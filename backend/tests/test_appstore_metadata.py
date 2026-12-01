@@ -177,7 +177,8 @@ def test_the_workflow_gives_deliver_a_deliverfile_so_it_does_not_ask_to_set_up()
 # texts in the listing, and App Store Connect rejects an over-long one only while you are
 # already in the dialog.
 
-IAP_LIMITS = {"Display name": 30, "Description": 45}
+# As App Store Connect's own counters report them in the localization dialog.
+IAP_LIMITS = {"Display name": 35, "Description": 55}
 
 
 def _iap_table(title_start: str) -> dict[str, str]:
