@@ -524,13 +524,14 @@ Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokena
 The subscription `supporter_yearly` carries two short texts of its own, per language, and they
 are **not** part of the listing that `deliver` uploads — they are typed into App Store Connect
 under the subscription itself. Apple shows them in the system purchase sheet, so every buyer
-reads them, and they are the shortest texts in this document: 30 and 45 characters.
+reads them, and they are the shortest texts in this document: 35 and 55 characters, as the
+dialog's own counters report them.
 
 The display name is the same in all five languages on purpose. "Supporter" is what the apps and
 the website call it (`price.sup.tier`, `btn.supporter`); a translated product name would be the
 one place where it is called something else.
 
-### Display name — max 30
+### Display name — max 35
 
 | | Text | Length |
 |---|---|---|
@@ -540,9 +541,9 @@ one place where it is called something else.
 | es | `HivePulse Supporter` | 19 |
 | pl | `HivePulse Supporter` | 19 |
 
-### Description — max 45
+### Description — max 55
 
-Forty-five characters hold one promise, not a list. It is the hive limit, plus the treatment
+Fifty-five characters hold one promise, not a list. It is the hive limit, plus the treatment
 record — the one thing a beekeeper has to keep anyway and the reason somebody pays without
 thinking about it.
 
