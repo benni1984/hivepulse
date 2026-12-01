@@ -29,7 +29,11 @@ final class MockPurchaseService: PurchaseServiceProtocol {
     func offers() async throws -> [SupporterOffer] {
         if isEmpty { return [] }
         return [
-            SupporterOffer(id: "$rc_annual", title: "Supporter (1 Year)", price: "€19.99"),
+            // The words App Store Connect actually shows: the product's display name is
+            // "HivePulse Supporter" in all five languages, and the price is 19,99 € in the
+            // euro countries. A screenshot of this screen goes to Apple with the product,
+            // so what stands in for the till should say what the till will say.
+            SupporterOffer(id: "$rc_annual", title: "HivePulse Supporter", price: "€19.99"),
         ]
     }
 

@@ -295,9 +295,14 @@ jobs:
     needs: changes
     runs-on: ${{ needs.changes.outputs.ios == 'true' && 'macos-latest' || 'ubuntu-latest' }}
     # A test that deadlocks does not fail, it waits -- and GitHub waits six hours with it. That
-    # happened twice before anybody worked out it was one test and not the runners (#558). The
-    # suite needs about ten minutes, twenty when the retry of a failing test runs.
-    timeout-minutes: 45
+    # happened twice before anybody worked out it was one test and not the runners (#558).
+    #
+    # The number is a deadlock guard, not a budget, and it has to stay clear of what the suite
+    # really takes. "About ten minutes" was true when it was written; the measured runs are now
+    # 38 to 47 minutes, and twice the job was killed at 45 with every test already green and the
+    # screenshots already uploaded -- a cancelled check that says nothing about the code. Raised
+    # so the guard still catches a six-hour hang and no longer catches a slow afternoon.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 

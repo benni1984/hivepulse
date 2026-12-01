@@ -74,9 +74,19 @@ in the system purchase sheet, so they are read by every buyer. Take the words fr
 `docs/store-listing.md` rather than inventing a sixth variant.
 
 **The review screenshot.** Apple requires one image per in-app purchase, showing where it is
-bought inside the app. Take it from the Supporter screen — `ScreenshotUITests` already
-photographs it, or `adb`-style by hand from a simulator. A missing one is an instant rejection
-of the product, not of the app, which is a confusing place to lose a day.
+bought inside the app. A missing one is an instant rejection of the *product*, not of the app,
+which is a confusing place to lose a day.
+
+`ScreenshotUITests.test_capture_supporter_paywall` takes it: the `ios` CI job writes it as
+`31-supporter-paywall.png` into the **`ios-screenshots`** artifact, one per language
+(`gh run download <run-id> -n ios-screenshots`). Upload the English one.
+
+It is a separate capture from `test_capture_members_supporter`, which photographs the health
+map a supporter already has rather than the screen where the subscription is bought — the
+two were confused once and this page said the picture existed when it did not. The capture
+launches with `-mockStoreOffers`, because a simulator has no store account and the real
+service can only reach "cannot be bought here"; a reviewer reads a picture of that as a
+purchase that does not work. `backend/tests/test_screenshot_scripts.py` pins both.
 
 > **The product is reviewed together with the first version that contains it.** Create it, fill
 > it in, and then attach it to the version in the **In-App Purchases** section of the version
