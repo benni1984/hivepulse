@@ -522,3 +522,40 @@ def test_the_login_label_really_is_a_substring_in_those_languages():
         f"only {caught} still contain the login label inside the link — if that changed on "
         f"purpose, the comments in reveal_email_form need rewriting, not the order"
     )
+
+
+# ── The picture Apple wants of the purchase itself ─────────────────────────────
+
+IOS_SHOTS = ROOT / "ios/HivePulseUITests/ScreenshotUITests.swift"
+
+
+def test_the_paywall_is_photographed_at_all():
+    """Apple requires one image per in-app purchase, showing where it is bought inside the app.
+    A missing one rejects the product rather than the app, and nothing else in this repository
+    would notice. `test_capture_members_supporter` is not it: that is the health map a supporter
+    already has, not the screen where the subscription is bought."""
+    swift = IOS_SHOTS.read_text(encoding="utf-8")
+
+    assert "func test_capture_supporter_paywall" in swift
+    assert '"31-supporter-paywall"' in swift
+
+
+def test_the_paywall_capture_stands_the_store_in():
+    """A simulator has no store account, so without the mock the real service reaches only
+    "cannot be bought here" — and a reviewer reads a picture of that as a broken purchase. The
+    shot also has to wait for the offer, which arrives asynchronously, or it catches a paywall
+    with nothing on it."""
+    swift = IOS_SHOTS.read_text(encoding="utf-8")
+    body = swift[swift.index("func test_capture_supporter_paywall"):]
+    body = body[:body.index(chr(10) + "    }")]
+
+    assert "-mockStoreOffers" in body, "the capture would photograph an unavailable purchase"
+    assert body.index("supporterBuy_") < body.index('snap("31-supporter-paywall"'),         "it must wait for the price before taking the picture"
+
+
+def test_the_mock_till_says_what_the_real_one_will_say():
+    """The picture goes to Apple beside the product, so the stand-in must not show a name the
+    store never shows. App Store Connect carries "HivePulse Supporter" in all five languages."""
+    mock = (ROOT / "ios/HivePulse/Testing/MockPurchaseService.swift").read_text(encoding="utf-8")
+
+    assert 'title: "HivePulse Supporter"' in mock

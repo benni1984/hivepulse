@@ -303,6 +303,35 @@ final class ScreenshotUITests: XCTestCase {
         snap("30-health-map", app)
     }
 
+    /// The paywall, which Apple wants a picture of for the subscription product itself.
+    ///
+    /// A missing one rejects the *product*, not the app, which is a confusing place to lose a
+    /// day. It lived nowhere until #17: `test_capture_members_supporter` photographs the health
+    /// map a supporter already has, not the screen where the subscription is bought.
+    ///
+    /// `-mockStoreOffers` stands in for the till, the way `-mockCameraPreview` stands in for the
+    /// camera. A simulator has no store account, so the real service can only ever reach "cannot
+    /// be bought here" — and a screenshot of *that* is worse than none, because a reviewer reads
+    /// it as "the purchase does not work".
+    func test_capture_supporter_paywall() {
+        let app = launch(["-resetKeychain", "-mockAuthenticated", "-mockStoreOffers"])
+        XCTAssertTrue(app.tabBars.buttons[label("tab.settings")].waitForExistence(timeout: 10),
+                      app.debugDescription)
+        app.tabBars.buttons[label("tab.settings")].tap()
+
+        // Settings is a long screen and the supporter row sits high in it on purpose: a reviewer
+        // who cannot find the purchase rejects the build.
+        let row = app.buttons["settingsSupporter"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+        row.tap()
+
+        // Wait for the price, not for the screen. The offer arrives from the store
+        // asynchronously, and a shot taken before it shows a paywall with nothing to buy.
+        let buy = app.buttons["supporterBuy_$rc_annual"]
+        XCTAssertTrue(buy.waitForExistence(timeout: 15), app.debugDescription)
+        snap("31-supporter-paywall", app)
+    }
+
     // MARK: - Helpers
 
     /// The language this run captures, from SCREENSHOT_LANG; English when unset.
