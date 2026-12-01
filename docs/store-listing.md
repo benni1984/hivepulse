@@ -519,6 +519,41 @@ Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokena
 ```
 (1690)
 
+## In-app purchase — what Apple shows in the purchase sheet
+
+The subscription `supporter_yearly` carries two short texts of its own, per language, and they
+are **not** part of the listing that `deliver` uploads — they are typed into App Store Connect
+under the subscription itself. Apple shows them in the system purchase sheet, so every buyer
+reads them, and they are the shortest texts in this document: 30 and 45 characters.
+
+The display name is the same in all five languages on purpose. "Supporter" is what the apps and
+the website call it (`price.sup.tier`, `btn.supporter`); a translated product name would be the
+one place where it is called something else.
+
+### Display name — max 30
+
+| | Text | Length |
+|---|---|---|
+| en | `HivePulse Supporter` | 19 |
+| de | `HivePulse Supporter` | 19 |
+| fr | `HivePulse Supporter` | 19 |
+| es | `HivePulse Supporter` | 19 |
+| pl | `HivePulse Supporter` | 19 |
+
+### Description — max 45
+
+Forty-five characters hold one promise, not a list. It is the hive limit, plus the treatment
+record — the one thing a beekeeper has to keep anyway and the reason somebody pays without
+thinking about it.
+
+| | Text | Length |
+|---|---|---|
+| en | `Unlimited hives and the treatment record` | 40 |
+| de | `Beliebig viele Völker und das Bestandsbuch` | 42 |
+| fr | `Ruches illimitées, registre des traitements` | 43 |
+| es | `Colmenas sin límite y libro de tratamientos` | 43 |
+| pl | `Bez limitu rodzin i książka leczenia` | 36 |
+
 ## The other fields
 
 | Field | Value |

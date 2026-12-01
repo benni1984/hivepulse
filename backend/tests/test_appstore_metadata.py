@@ -169,3 +169,35 @@ def test_the_workflow_creates_build_before_tee_writes_into_it():
 def test_the_workflow_gives_deliver_a_deliverfile_so_it_does_not_ask_to_set_up():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert text.index("touch Deliverfile") < text.index("fastlane deliver \\")
+
+
+# --- The in-app purchase texts -------------------------------------------------------------
+# These two are typed into App Store Connect under the subscription itself; `deliver` does not
+# upload them, so nothing else in this file would notice if they drifted. They are the shortest
+# texts in the listing, and App Store Connect rejects an over-long one only while you are
+# already in the dialog.
+
+IAP_LIMITS = {"Display name": 30, "Description": 45}
+
+
+def _iap_table(title_start: str) -> dict[str, str]:
+    sections = builder._sections(LISTING.read_text(encoding="utf-8"))
+    body = builder._find(sections, "In-app purchase — what Apple shows in the purchase sheet",
+                         title_start)
+    return builder._table(body)
+
+
+@pytest.mark.parametrize("title_start,limit", sorted(IAP_LIMITS.items()))
+def test_the_purchase_sheet_texts_exist_in_every_language(title_start, limit):
+    texts = _iap_table(title_start)
+
+    assert set(texts) == {"en", "de", "fr", "es", "pl"}
+    for code, text in texts.items():
+        assert text, f"{code} {title_start} is empty"
+        assert len(text) <= limit, f"{code} {title_start} is {len(text)} > {limit}"
+
+
+def test_the_product_is_called_Supporter_in_all_five_languages():
+    """The apps and the website say "Supporter" everywhere (price.sup.tier, btn.supporter).
+    A translated product name would make the purchase sheet the one place with another word."""
+    assert set(_iap_table("Display name").values()) == {"HivePulse Supporter"}
