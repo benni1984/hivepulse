@@ -172,6 +172,10 @@ None of these are available through the API, and all of them block submission.
 * **Contact info — email address:** collected, linked to the user, used for app functionality
   (the account) and not for tracking.
 * **User content — photos:** the hornet sighting photos. Linked to the user, app functionality.
+* **User content — other user content:** everything a beekeeper types and keeps — inspection
+  notes, apiary and hive names, custom fields. It is user-generated and it is stored on the
+  server, so leaving it out would be the privacy answer that does not match what the app
+  visibly does. Linked to the user, app functionality.
 * **Identifiers — user ID:** the account id, linked, app functionality.
 * **Diagnostics — crash data and performance data:** Sentry. **Not** linked to the user and not
   used for tracking; `scrub_event` in `backend/app/monitoring.py` removes the address and keeps
