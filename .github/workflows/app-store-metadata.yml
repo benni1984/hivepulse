@@ -28,9 +28,9 @@ on:
         default: true
         type: boolean
       app_version:
-        description: 'App Store version the texts belong to. Created when it does not exist yet.'
-        required: true
-        default: '1.0.0'
+        description: 'App Store version. Leave empty to use the one in Info.plist.'
+        required: false
+        default: ''
         type: string
       include_release_notes:
         description: 'Also send "What''s New". Apple rejects it on the very first version.'
@@ -67,7 +67,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       DRY_RUN: ${{ inputs.dry_run }}
-      APP_VERSION: ${{ inputs.app_version }}
       SHOTS: ${{ inputs.screenshots }}
       SHOTS_INPUT: ${{ inputs.screenshots_run_id }}
       ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -76,6 +75,32 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      # The version used to default to the literal 1.0.0, and a dispatch that left the field
+      # alone created a 1.0.0 draft in App Store Connect while the app had long since moved on.
+      # A build can only be attached to a version with the same number, so that draft was a
+      # dead end that said nothing about why. Info.plist is the one place the marketing version
+      # is decided; this reads it from there unless somebody deliberately types another.
+      - name: Which version the texts belong to
+        env:
+          # Not a job-level env: a job's env wins over GITHUB_ENV, so APP_VERSION would keep
+          # the empty input in every later step and the resolving below would do nothing.
+          TYPED_VERSION: ${{ inputs.app_version }}
+        run: |
+          APP_VERSION="$TYPED_VERSION"
+          if [ -z "$APP_VERSION" ]; then
+            APP_VERSION=$(python3 -c 'import plistlib,sys;print(plistlib.load(open(sys.argv[1],"rb"))["CFBundleShortVersionString"])' ios/HivePulse/Resources/Info.plist)
+            echo "Taking the version from Info.plist: $APP_VERSION"
+          else
+            echo "Version typed into the dispatch: $APP_VERSION"
+          fi
+          if [ -z "$APP_VERSION" ]; then
+            echo "::error::No version given and none found in Info.plist"
+            exit 1
+          fi
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          echo "App Store version: **$APP_VERSION**" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
 
       - name: Build and check the texts
         run: |
