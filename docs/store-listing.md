@@ -563,6 +563,7 @@ thinking about it.
 | Support URL | <https://hivepulse.multihead.de/help> |
 | Privacy policy URL | <https://hivepulse.multihead.de/privacy> |
 | Contact email | hivepulse@multihead.de |
+| Copyright (App Store, optional) | `2026 Benjamin Muller` — year and name, no © sign. The name is spelled the way the Apple account and the DSA trader entry spell it, without the umlaut; two spellings of the seller on one product page invite a question nobody wants to answer during a review. |
 | Content rating | Play questionnaire: no violence, no gambling, user-generated content **yes** (hornet photo reports) |
 | Age rating | App Store: 4+, with "user generated content" declared for the same reason |
 
