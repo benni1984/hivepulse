@@ -364,6 +364,52 @@ jobs:
             -test-iterations 2 \
             -resultBundlePath TestResults
 
+      # The iPad run is deliberately not the whole suite a second time: this job already takes
+      # close to forty minutes, and the rest of the suite says the same thing on both devices.
+      # What a device family change actually breaks is the app not launching and anything
+      # measured against an iPhone's geometry, and that is what IPadLayoutUITests covers. The
+      # class skips itself on an iPhone, so the run above does not pay for it either (#581).
+      - name: Resolve iPad simulator
+        if: needs.changes.outputs.ios == 'true'
+        run: |
+          # The UUID is matched as a UUID, not as "whatever is in the second bracket": an iPad is
+          # listed as `iPad Pro 13-inch (M4) (UUID) (Shutdown)`, so the iPhone step's awk split on
+          # brackets would hand back "M4" here.
+          uuid_of() { grep -oE '[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}' | head -1; }
+          AVAILABLE=$(xcrun simctl list devices available)
+          UDID=$(echo "$AVAILABLE" | grep -E 'iPad Pro (13|11)-inch' | head -1 | uuid_of)
+          if [ -z "$UDID" ]; then
+            echo "No iPad Pro simulator on this runner image - falling back to the first available iPad."
+            UDID=$(echo "$AVAILABLE" | grep -E '^ *iPad' | head -1 | uuid_of)
+          fi
+          if [ -z "$UDID" ]; then
+            echo "No iPad simulator found:"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "Found iPad simulator: $UDID"
+          echo "IPAD_SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Test on iPad
+        if: needs.changes.outputs.ios == 'true'
+        run: |
+          xcodebuild test \
+            -project ios/HivePulse.xcodeproj \
+            -scheme HivePulse \
+            -destination "platform=iOS Simulator,id=$IPAD_SIMULATOR_UDID" \
+            -only-testing:HivePulseUITests/IPadLayoutUITests \
+            -only-testing:HivePulseTests \
+            -retry-tests-on-failure \
+            -test-iterations 2 \
+            -resultBundlePath TestResultsIPad
+
+      - name: Upload iPad test results
+        if: always() && needs.changes.outputs.ios == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results-ipad
+          path: TestResultsIPad.xcresult
+
       - name: Upload test results
         if: always() && needs.changes.outputs.ios == 'true'
         uses: actions/upload-artifact@v4
