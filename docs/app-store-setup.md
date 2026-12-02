@@ -244,6 +244,53 @@ subscription under **In-App Purchases** on the same page.
 
 ---
 
+---
+
+## 5b. What "Add for Review" actually refuses — read this before planning a submission date
+
+App Store Connect validates a version only when it is **added to a submission**, and until then
+it shows nothing. On 2026-12-02 the Submit button was greyed out with *"Unable to Submit for
+Review — To submit your items for review, add an app version for the selected platform"*: the
+draft held the two subscription items (`supporter_yearly` and the group, both **Ready for
+Review**) and no version at all. The version could not be added either, because **Pricing and
+Availability was empty** — no price, no countries. Both had to be set first:
+
+* **Price** — *Pricing and Availability → Add Pricing*. Base country United States, price
+  **0,00**, which Apple copies to all 175 regions. The app is free; the subscription is the paid
+  part. This step exists even for a free app and blocks everything until it is done.
+* **Availability** — *Set Up Availability → All Countries or Regions*.
+
+Only then does *Add for Review* run the real check, and it listed four blockers. Two of them were
+caused by the availability choice itself:
+
+| Blocker | What it actually wants |
+|---|---|
+| A screenshot for **13-inch iPad** | The target is `TARGETED_DEVICE_FAMILY: "1"` — iPhone only — and the screenshot scripts produce iPhone sizes only. Apple still asks. Cheapest answer is one 13-inch image, not a second pipeline. |
+| **App Privacy** not published | The answers were complete (seven data types, as #572 settled them) but sat as a **draft**. There is a *Publish* button at the top right of *App Privacy*, and until it is pressed Apple counts the section as missing: *"an Admin must provide information about the app's privacy practices"*. |
+| **Sicherheitsbewertung**, China mainland | A Chinese security assessment plus an ICP filing number from the MIIT. Not obtainable by a Swiss individual. |
+| **Erklärung zu KI-generierten Inhalten**, China mainland | The same registration. |
+
+So **mainland China comes out of the availability list** — 174 countries, not 175. That is not a
+market decision, it is the only way to submit at all; the two China rows under *App Compliance*
+stay at "Missing Info" forever otherwise. The confirmation dialog warns *"Your app will be removed
+from the App Store in China mainland"*, which is alarming and untrue here: the app was never
+published there.
+
+**The build on the version was stale.** Build 86 (24 November) was attached while 87 and 88
+existed — so the submission would have shipped an app older than `main`, without the paywall
+review screenshot (#573) or the tour anchors (#577). Removing a build is a hover-only red button
+at the right end of the Build row; then *Add Build* offers the processed ones. Check the number
+against the newest green `testflight.yml` run before every submission.
+
+**What was already in order**, so it is not searched for again: the Paid Apps agreement (active
+24 Sept 2026 – 15 Sept 2027), the CHF bank account, and **both US tax forms including the W-8BEN,
+active since 24 November** — Apple's tax form is separate from Google's and was never the open
+item. Under *App Compliance* the Digital Services Act trader declaration is made; Apple's own
+verification of it showed "In Prüfung" on 1 December, and that is what decides EU availability.
+
+One scheduling note from Apple's own banner: reviews between **18 and 25 December** take longer
+than usual.
+
 ## 6. The switch, last
 
 `STORE_CHECKOUT_ENABLED=true` in Vercel on the production project, as a **plain** variable and
