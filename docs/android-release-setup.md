@@ -60,7 +60,9 @@ Without this, step 4 is clicking. With it, a release is a workflow run.
 
 1. <https://console.cloud.google.com> → create a project (any name).
 2. **IAM & Admin → Service Accounts → Create**, name `play-publisher`. Assign **no** Google
-   Cloud role — the permissions come from the Play Console, not from here.
+   Cloud role — the permissions come from the Play Console, not from here. (This holds for
+   *this* account, which only uploads. The second one, `revenuecat`, does need Cloud roles —
+   see section 6.)
 3. **APIs & Services → Library** → enable the **Google Play Android Developer API**. Skipping
    this produces a permission error later that looks like anything but a missing API.
 4. On the service account: **Keys → Add key → JSON**. Downloaded once. **This key can publish
@@ -131,41 +133,118 @@ Based on what the app actually does:
 Declare crash logs. Sentry is active in release builds, and an undeclared category is a
 common reason for a rejection.
 
-## 6. Selling in the app — the merchant account comes before everything else
+## 6. Selling in the app — done on 2026-12-02, and what each step actually cost
 
-Checked in the console on 2026-12-02: **Monetarisierung → Abos** does not open at all. It answers
+All of it is in place: merchant account, subscription product, a second service account, the
+purchase-validation link to RevenueCat and real-time notifications proven by a test message.
+What is written below is what was done, in the order it had to happen, with the two places
+that cost time marked. A third — the price field — is in `docs/store-listing.md`, because what
+it does belongs next to the texts it is printed beside.
+
+### The merchant account
+
+Until it exists, **Monetarisierung → Abos** does not open at all; it answers
 
 > Erforderliche Daten, die für den Zugriff auf diese Seite fehlen — Du musst ein Google
 > Payments-Händlerkonto einrichten, um auf diese Seite zuzugreifen
 
-So there is no Play subscription product yet, and none can be created. A **Google Payments
-merchant account** is the first step, not a formality on the way: it asks for identity and bank
-details and is verified by Google, which takes days rather than minutes. Nothing else on the
-Android side can start before it, and it is the one step here that nobody but the account holder
-can do.
+**Correction to what this page said before:** it does *not* necessarily take days. It asks for
+identity, address and a bank account, and it was active within minutes, because the Google
+payments profile and its verified identity already existed from other Google services — only
+the payout bank account had to be chosen. Plan for days only if no payments profile exists yet.
+The account type is fixed to *Organisation* on an existing business profile and cannot be
+changed there.
 
-The order afterwards, once it is verified:
+### The subscription product
 
-1. **Play Console → Monetarisierung → Abos → Abo erstellen.** Product ID `supporter_yearly` — the
-   same identifier the App Store and RevenueCat carry — one base plan, auto-renewing, 1 year,
-   €19.99, and the store listing texts per language from `docs/store-listing.md`.
-2. **A service account with Play Developer API access**, handed to RevenueCat as a JSON key, so it
-   can verify purchases and, within three days, *acknowledge* them. This is not optional
-   bookkeeping: Google refunds an unacknowledged purchase automatically, which looks exactly like
-   a customer who paid and then got their money back for no reason. It is a **different** service
-   account from `PLAY_SERVICE_ACCOUNT_JSON` in section 3, which only uploads bundles.
-3. **RevenueCat → Apps → New app configuration → Play Store**, package `com.hivepulse.app`, the
-   JSON key from step 2, then the product imported and attached to the **same** `supporter`
-   entitlement and the **same** `$rc_annual` package of the `default` offering as the App Store
-   and Paddle products.
-4. The configuration's **public SDK key** into the GitHub secret
-   `REVENUECAT_PUBLIC_KEY_ANDROID` (`android-release.yml` reads it). **It does not exist yet**, so
-   today's bundles ship saying the subscription cannot be bought here — which is the honest
-   answer while there is nothing to buy.
-5. **Lizenztester** (Einstellungen → Lizenztests) for the internal channel, so a test purchase
-   costs nothing.
+**Monetarisierung → Abos → Abo erstellen**, product ID `supporter_yearly` — the same identifier
+the App Store and RevenueCat carry. One base plan, `yearly`, auto-renewing, 1 year. The
+localised name, the four benefits per language, the base-plan settings and — importantly — the
+price are in `docs/store-listing.md` under "In-app purchase". **Read the price note there
+before touching the price:** the Play field is tax-exclusive, so the figure typed in is not the
+figure the customer pays.
 
-Nothing in the app's code is waiting on any of this: `PurchaseGateway.kt` and the paywall are
+Two permanences to get right the first time: the **subscription ID can never be changed or
+reused**, and a **base plan ID** takes only lowercase letters, digits and hyphens — no
+underscore, which is why the base plan is `yearly` and not `supporter_yearly`.
+
+### The second service account — read-only on purpose
+
+`revenuecat@hivepulse-publishing.iam.gserviceaccount.com`, created in the same Cloud project as
+`play-publisher` but **separate from it**: a leaked RevenueCat key must not be able to publish a
+release.
+
+In the **Play Console → Nutzer und Berechtigungen**, invited for HivePulse only, with:
+
+- *Finanzdaten, Bestellungen und Antworten aus der Kündigungsumfrage ansehen*
+- *Bestellungen und Abos verwalten* — this is the one that lets RevenueCat **acknowledge** a
+  purchase within three days. Without acknowledgement Google refunds it automatically, which
+  looks to the customer exactly like a payment reversed for no reason.
+- *App-Informationen ansehen und Bulk-Berichte herunterladen (schreibgeschützt)*, which pulls in
+  *Informationen zur App-Qualität ansehen* by itself
+
+**Not** *Store-Präsenz verwalten* and nothing that releases. This mirrors the decision not to
+hand Apple's App Store Connect API key to RevenueCat either: a validation service needs to read
+orders, not to ship apps.
+
+In **Google Cloud IAM**, on the project, it also needs two roles — and this is the first place
+that costs time, because nothing in RevenueCat says which:
+
+| Role | Why |
+|---|---|
+| `roles/pubsub.editor` | RevenueCat creates and manages the notification topic itself |
+| `roles/monitoring.viewer` | its credential check reads the topic's metrics |
+
+Two APIs have to be enabled in the project: **Google Play Android Developer API** and **Cloud
+Pub/Sub API**. Without the second, saving the credentials in RevenueCat answers "Google Cloud
+Pub/Sub API must first be enabled" — the JSON is stored anyway, so the error is easy to read as
+harmless and is not.
+
+Google documents that **new Play service credentials can take up to 36 hours** to work with the
+Play Developer API. Ours worked immediately; do not conclude from a first failure that
+something is wrong with the key.
+
+### RevenueCat, and notifications in both directions
+
+**RevenueCat → Apps → HivePulse (Play Store)**, package `com.hivepulse.app`: upload the JSON
+key, then press *Connect to Google* under Google developer notifications. Three checks have to
+go green — "Valid credentials". While the two Cloud roles were missing, the page said instead
+
+> Service account credentials need attention — We were unable to validate your credentials
+
+and the topic dropdown showed "No options", which is the same cause wearing a different hat.
+
+RevenueCat then creates the topic `projects/hivepulse-publishing/topics/Play-Store-Notifications`.
+Two things about it:
+
+1. The first *Connect to Google* threw console errors and did not persist — but it **had**
+   created the topic. Reload, pick the topic that now exists, press Connect again.
+2. Paste the topic name into **Play Console → Monetarisierung → Einrichtung der Monetarisierung
+   → Echtzeitbenachrichtigungen** and send the *Testbenachrichtigung*. It fails with "Die
+   Testbenachrichtigung konnte nicht gesendet werden" until
+   `google-play-developer-notifications@system.gserviceaccount.com` is added as **Pub/Sub
+   Publisher** on that topic. That is the second place that costs time, and it is Google
+   publishing into our own project — not RevenueCat.
+
+Verified end to end: RevenueCat recorded *Last received 2026-12-02, 10:37 a.m. UTC*.
+
+Finally, **RevenueCat → Products → HivePulse (Play Store) → Import** finds the product as
+`supporter_yearly:yearly` (`<product_id>:<base_plan_id>`). Attach it to the **same** `supporter`
+entitlement and add it to the **same** `$rc_annual` package of the **same** `default` offering
+as the App Store and Paddle products, so one package now carries all three stores.
+
+### The build value, and the one thing still open
+
+The configuration's **public SDK key** is in the GitHub secret `REVENUECAT_PUBLIC_KEY_ANDROID`
+(`android-release.yml` reads it) **as of 2026-12-02**. Bundles built before that date ship
+saying the subscription cannot be bought here, which was the honest answer while there was
+nothing to buy.
+
+Still to do, and only a person can: **Lizenztester** so a test purchase costs nothing — *Konto
+verwalten → Einstellungen für Google Play-Apps → Lizenztest*. Note this is an account-level
+page, not an app-level one.
+
+Nothing in the app's code was waiting on any of this: `PurchaseGateway.kt` and the paywall are
 finished, and `STORE_CHECKOUT_ENABLED` keeps them quiet until the server says otherwise. See
 `docs/subscription-setup.md` for the switch and `docs/app-store-setup.md` for the iPhone's half.
 

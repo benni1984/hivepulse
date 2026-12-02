@@ -519,13 +519,18 @@ Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokena
 ```
 (1690)
 
-## In-app purchase — what Apple shows in the purchase sheet
+## In-app purchase — what the stores show in the purchase sheet
 
-The subscription `supporter_yearly` carries two short texts of its own, per language, and they
-are **not** part of the listing that `deliver` uploads — they are typed into App Store Connect
-under the subscription itself. Apple shows them in the system purchase sheet, so every buyer
-reads them, and they are the shortest texts in this document: 35 and 55 characters, as the
-dialog's own counters report them.
+The subscription `supporter_yearly` carries short texts of its own, per language, and they are
+**not** part of the listing that `deliver` uploads — they are typed into App Store Connect and
+into the Play Console under the subscription itself. Both stores show them in the system
+purchase sheet, so every buyer reads them, and they are the shortest texts in this document:
+35, 55 and 40 characters, as the dialogs' own counters report them.
+
+**The two stores ask for different shapes.** Apple wants one display name and one description;
+Play wants a name and up to four *benefits*, each its own line in the purchase sheet. The
+display name is the same text on both. All of it was typed by hand on 2026-12-02 — no workflow
+uploads subscription texts.
 
 The display name is the same in all five languages on purpose. "Supporter" is what the apps and
 the website call it (`price.sup.tier`, `btn.supporter`); a translated product name would be the
@@ -554,6 +559,49 @@ thinking about it.
 | fr | `Ruches illimitées, registre des traitements` | 43 |
 | es | `Colmenas sin límite y libro de tratamientos` | 43 |
 | pl | `Bez limitu rodzin i książka leczenia` | 36 |
+
+### Play benefits — four per language, max 40 each
+
+Play shows these as a bulleted list rather than a sentence, so they are the same four promises
+as the description, split apart and in the same order on every language. The fourth is the
+regional health map, which is the only one of the four that is not also a sentence in the
+listing text above.
+
+| | Benefit 1 | Benefit 2 | Benefit 3 | Benefit 4 |
+|---|---|---|---|---|
+| en | `Unlimited hives` | `Treatment record` | `Full statistics history` | `Regional health map` |
+| de | `Beliebig viele Völker` | `Bestandsbuch` | `Ganze Statistik-Historie` | `Regionale Gesundheitskarte` |
+| fr | `Ruches illimitées` | `Registre des traitements` | `Historique complet des statistiques` | `Carte sanitaire régionale` |
+| es | `Colmenas sin límite` | `Libro de tratamientos` | `Historial completo de estadísticas` | `Mapa sanitario regional` |
+| pl | `Bez limitu rodzin` | `Książka leczenia` | `Pełna historia statystyk` | `Regionalna mapa zdrowia` |
+
+Play's optional **Beschreibung** (max 200) is left empty in every language: Google states it is
+not shown to users, and an unseen text is one more thing to keep translated.
+
+### The base plan, and the price Play actually charges
+
+| | |
+|---|---|
+| Base plan ID | `yearly` — permanent, like the product ID; Play allows only lowercase letters, digits and hyphens, so no underscore |
+| Type | auto-renewing, billing period 1 year, backwards compatible |
+| Grace period | 14 days, with Play's own 46-day account hold computed from it |
+| Resubscribe | allowed; prorated changes charged at the next billing date |
+| Countries | all 175 Play offers |
+| Tax category | *Verkäufe digitaler Apps · Dienst* |
+
+**The price field in the Play Console is the price before tax.** This is the one difference
+between the two stores that costs a thought: Apple's €19.99 is what the customer pays, VAT
+included, while Play adds the local rate on top of the number you type. Typing `19,99` there
+produced **23,99 €** in Germany — a fifth more than the listing text on the same page promises.
+
+The base plan is therefore set to **16,80 EUR**, which Play rounds to exactly **19,99 €** in
+Germany, Austria, France and Spain, 91,99 PLN in Poland, 17,99 USD, 16,99 GBP and 15,00 CHF.
+Check Germany in the price table after any price change: the entered figure and the charged
+figure are not the same number, and only the charged one appears next to the listing text.
+
+Two more things about that field, both learned the slow way: it takes the console's locale, so
+in German `19.99` is read as **1999**, and the currency selector defaults to the developer's
+own (CHF here), not to EUR.
 
 ## The other fields
 
