@@ -492,10 +492,24 @@ read **HivePulse**, as `CLAUDE.md` requires everywhere.
   0.35 CHF and asks for the amount from a dropdown — *Konto verwalten → Zahlungsprofil →
   Bestätigen*. The date Google triggers it is not the date it is credited; allow two to five Swiss
   banking days. Nobody but the account holder can read that amount off the statement.
-* **The 15 % service fee is signed up for but not in force.** The account group that declares the
-  linked developer accounts exists; the terms that actually drop the rate only appear once Google
-  has processed that group, and the reduced rate applies from the day the sign-up *completes* — not
-  retroactively, so the days in between are billed at 30 %.
+* **~~The 15 % service fee is signed up for but not in force.~~ Done on 2026-12-02.** The banner on
+  the payments profile reads *"Erstelle eine Kontogruppe … Akzeptiere anschließend die
+  Nutzungsbedingungen für die Servicegebühr"*, and the account group already existed — yet there was
+  no accept button anywhere: not on the payments profile, not in *Verwalten* on **Verknüpfte
+  Entwicklerkonten** (which offers only renaming and deleting the group), not in the **Anfragen**
+  tab, and not among the twelve monetization settings under *Konto verwalten → Einstellungen für
+  Google Play-Apps*. The missing step was the second half of the banner's first bullet, the part
+  that is easy to read as already satisfied: **"und teile uns mit, ob du verknüpfte Entwicklerkonten
+  hast"**. That is the *Starten* link at the bottom of the group's own page, which opens
+  **Kontogruppe verwalten** with two questions — whether the same legal person owns other developer
+  accounts, and whether anyone else publishes apps under a similar brand mark. Both were answered
+  **Nein** (one private account, no second brand). The moment that saved, the banner changed to
+  *"Überprüfen und anmelden"* → *"Bestätigen und Nutzungsbedingungen ansehen"* → **Akzeptieren und
+  anmelden**, and the page now lists *Programme und Dienste, für die du angemeldet bist: ✓ 15 %
+  Servicegebühr*. The reduced rate applies from the day the sign-up completes, not retroactively,
+  which is why this was worth chasing before the first sale rather than after it. If either answer
+  ever stops being true — a second developer account, a second brand — the same dialog is where it
+  is corrected, and the group has to contain every linked account for the enrolment to stand.
 
 #### Where the US tax form is, and what to put in it
 
