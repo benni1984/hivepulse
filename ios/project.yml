@@ -11,7 +11,10 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    TARGETED_DEVICE_FAMILY: "1"
+    # 1 = iPhone, 2 = iPad. The app was iPhone-only until this; nothing in it ever asked for a
+    # phone (no size-class branches, no UIScreen, no fixed page widths -- only icon sizes and
+    # computed canvas widths), so the iPad is a matter of letting it on rather than rebuilding it.
+    TARGETED_DEVICE_FAMILY: "1,2"
     ENABLE_PREVIEWS: YES
     DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
 

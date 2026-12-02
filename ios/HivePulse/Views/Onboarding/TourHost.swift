@@ -157,22 +157,53 @@ private struct TourTapObserver: ViewModifier {
 }
 
 /// The tab bar is UIKit's, and a `tabItem` label is not a live view that could measure itself.
-/// So the slot of a tab is worked out from the bar: the bar's width split evenly by the five tabs.
-/// On a bar whose items are not even this is a little off, never lost.
+/// So the slot of a tab is read off the bar itself.
+///
+/// **It used to be the bar's width split evenly by five, and that is an iPhone assumption.** There
+/// the five buttons do fill the bar, so the arithmetic lands on them. On an iPad they are a group
+/// in the *middle* of a bar as wide as the screen, so every fifth of that width points at empty
+/// chrome — the first tour step would light up the left edge and the beekeeper would look at
+/// nothing. The buttons are therefore measured where UIKit will give them to us, and the even
+/// split stays only as the answer of last resort (#449).
 @MainActor
 enum TabBarLocator {
     static func frame(ofTab index: Int, of count: Int = 5) -> CGRect? {
-        guard count > 0,
-              let window = UIApplication.shared.connectedScenes
+        guard let window = UIApplication.shared.connectedScenes
                 .compactMap({ $0 as? UIWindowScene })
                 .flatMap({ $0.windows })
                 .first(where: { $0.isKeyWindow }),
               let bar = tabBar(in: window), !bar.isHidden else { return nil }
         let whole = bar.convert(bar.bounds, to: nil)
-        guard whole.width > 0, whole.height > 0 else { return nil }
-        let width = whole.width / CGFloat(count)
-        return CGRect(x: whole.minX + width * CGFloat(index), y: whole.minY,
-                      width: width, height: whole.height)
+        let buttons = buttonFrames(of: bar)
+        return slot(ofTab: index, of: count, bar: whole, buttons: buttons)
+    }
+
+    /// The geometry on its own, so it can be tested without a window on screen.
+    /// `buttons` are in the same coordinate space as `bar`; an empty or unexpected list falls back
+    /// to the even split.
+    static func slot(ofTab index: Int, of count: Int, bar: CGRect, buttons: [CGRect]) -> CGRect? {
+        guard count > 0, index >= 0, index < count else { return nil }
+        guard bar.width > 0, bar.height > 0 else { return nil }
+        if buttons.count == count {
+            let rect = buttons[index]
+            // The bar's own height, not the button's: the shade should cut around the whole slot
+            // the finger aims at, which on both devices is taller than the icon and its label.
+            if rect.width > 0 {
+                return CGRect(x: rect.minX, y: bar.minY, width: rect.width, height: bar.height)
+            }
+        }
+        let width = bar.width / CGFloat(count)
+        return CGRect(x: bar.minX + width * CGFloat(index), y: bar.minY,
+                      width: width, height: bar.height)
+    }
+
+    /// UIKit's tab buttons are `UIControl`s and private otherwise. Ordered left to right, because
+    /// that is the order `MainTabView` declares them in and the order the beekeeper sees.
+    private static func buttonFrames(of bar: UITabBar) -> [CGRect] {
+        bar.subviews
+            .filter { $0 is UIControl && !$0.isHidden && $0.bounds.width > 0 && $0.bounds.height > 0 }
+            .map { $0.convert($0.bounds, to: nil) }
+            .sorted { $0.minX < $1.minX }
     }
 
     private static func tabBar(in view: UIView) -> UITabBar? {
