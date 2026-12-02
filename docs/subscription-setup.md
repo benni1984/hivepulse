@@ -484,10 +484,10 @@ read **HivePulse**, as `CLAUDE.md` requires everywhere.
 
 ### What is still missing on Google's side, and costs money
 
-* **No US tax information in the Google payments profile.** Apple has an active W-8BEN; Google has
-  nothing. Without it, up to 30 % of US-sourced earnings can be withheld. It is a form in the
-  payments profile, not in the Play Console, and it is the single most expensive open item on this
-  list.
+* **~~No US tax information in the Google payments profile.~~ Done on 2026-12-02.** It was the
+  single most expensive open item: without a form, up to 30 % of US-sourced earnings is withheld.
+  Submitted and **approved the same minute**, not "in review" — the outcome is in the next
+  section.
 * **The payments profile is not verified yet.** Google sends a real micro-deposit of under
   0.35 CHF and asks for the amount from a dropdown — *Konto verwalten → Zahlungsprofil →
   Bestätigen*. The date Google triggers it is not the date it is credited; allow two to five Swiss
@@ -510,6 +510,31 @@ status, and that alone is what keeps the 30 % off. Without a valid form Google a
 or 30 % chapter 3 withholding, and only the share of revenue earned from US users is affected at
 all. A submitted form is valid for **three years**, or less if circumstances change. Review takes
 up to seven business days.
+
+**What the form actually came out as (filed 2026-12-02, approved immediately).** The questionnaire
+has seven steps and the Play Console reaches it at *Konto verwalten → Zahlungsprofil →
+Steuerinformationen für Vereinigte Staaten → Steuerinformationen verwalten*. For the record, so it
+need not be reasoned out again in three years:
+
+| | |
+|---|---|
+| Form | W-8BEN (account type is already *Natürliche Person*) |
+| Income type | **Sonstiges Urheberrecht** — the German list names Play Pass, the English one names Google Play |
+| Treaty article | **Artikel 12, Paragraf 1** — the only option Google offers for Switzerland |
+| Withholding rate | **0 %**, against "30 % (Standardrate – kein Steuerabkommen)" |
+| US activities | No, plus the certificate that all services and all capital sit outside the US |
+| Status | **Genehmigt**, same minute; expires **31 December 2029** |
+
+Services (AdSense) and Motion Picture & TV stay at the default 30 %: there is no income in either,
+and every ticked category is one more statement to stand behind. "Neues Formular senden" adds them
+if that ever changes. The optional *affidavit of unchanged status* was deliberately **not** signed —
+it only helps reclaim withholding from the current calendar year, nothing has ever been paid out, and
+it would have sworn the details unchanged since 1 January 2020.
+
+Two traps the form sets. **The name takes no umlaut:** Google rejects it and asks for the base
+letter, so `Benjamin Muller`, not `Mueller` — and the bank account in the same profile reads
+*Mueller*, which is a difference to expect rather than to fix. And the form obliges you to **file a
+new one within 30 days** if anything it certifies stops being true, a move being the obvious case.
 
 **The foreign TIN is the AHV number, and this is the source that says so.** Switzerland's own
 `AIAG` designates it: Article 2 paragraph 1 letter f names the *AHV-Versichertennummer* (OASI
