@@ -1,12 +1,20 @@
 name: iOS Store Screenshots
 
 # Captures the App Store screenshots in all five store languages, by running the existing
-# ScreenshotUITests once per language on the largest iPhone simulator the runner has. Nothing new is photographed — the same screens the design
-# review already captures, on a device whose pixel size App Store Connect accepts.
+# ScreenshotUITests once per language and per device family. Nothing new is photographed — the same
+# screens the design review already captures, on devices whose pixel size App Store Connect accepts.
 #
-# Apple requires one set for the 6.9" iPhone slot and derives the smaller sizes from it; the
-# accepted pixel sizes for that slot are 1320×2868 and 1290×2796. An upload is rejected over a
-# single wrong pixel, so the size is checked here rather than in the console.
+# Apple keeps one set per device family, and both are required once the binary runs on both:
+#
+#   * the 6.9" iPhone slot, from which Apple derives the smaller iPhone sizes. Accepted pixel
+#     sizes: 1320x2868 and 1290x2796.
+#   * the 13" iPad slot, which became mandatory with #581 — the release that let the app onto the
+#     iPad. Accepted: 2064x2752 (iPad Pro 13-inch, what the runners have) and 2048x2732.
+#
+# An upload is rejected over a single wrong pixel, so the size is checked here rather than in the
+# console. fastlane's deliver files both sets by size, 2064x2752 under the 13" display type — that
+# needs fastlane 2.230 or newer, which is why app-store-metadata.yml installs the current gem and
+# pins nothing.
 #
 # The device list of the macOS runner image changes without notice — hence a preference list
 # instead of one pinned device, and a check against every accepted size instead of one pair.
@@ -26,7 +34,7 @@ on:
 
 jobs:
   capture:
-    name: App Store screenshots (${{ matrix.language }})
+    name: App Store screenshots (${{ matrix.device }}, ${{ matrix.language }})
     runs-on: macos-latest
     timeout-minutes: 60
 
@@ -37,6 +45,33 @@ jobs:
         # interface reads as "not translated" — the one screenshot detail that actually
         # changes whether somebody installs.
         language: [de, en, fr, es, pl]
+        # Ten legs, and all ten are needed: a missing 13" set is a rejected version, not a
+        # thinner listing.
+        device: [iphone, ipad]
+        include:
+          # The iPhone leg keeps the artifact names it always had. "Update help page screenshots"
+          # cuts the iPhone help images out of all-screenshots-en, and app-store-metadata.yml
+          # finds the run to upload by looking for app-store-screenshots-en.
+          - device: iphone
+            slot: '6.9" iPhone'
+            candidates: 'iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max|iPhone 17 Plus|iPhone 16 Plus'
+            accepted: '1320x2868 2868x1320 1290x2796 2796x1290'
+            store_artifact: app-store-screenshots
+            all_artifact: all-screenshots
+            # The listing files are 1-… to 8-…, which is the order they are uploaded in.
+            prefix: ''
+          - device: ipad
+            slot: '13" iPad'
+            # Any 13" iPad will do — the slot goes by pixels, not by model. The 12.9" Pro is last
+            # because Xcode 16 stopped shipping it; it is listed in case an older image is used.
+            candidates: 'iPad Pro 13-inch (M5)|iPad Pro 13-inch (M4)|iPad Air 13-inch (M3)|iPad Air 13-inch (M2)|iPad Pro (12.9-inch) (6th generation)'
+            accepted: '2064x2752 2752x2064 2048x2732 2732x2048'
+            store_artifact: app-store-screenshots-ipad
+            all_artifact: all-screenshots-ipad
+            # Both sets end up in one folder per language for the upload, so the iPad files carry
+            # their own prefix. Without it the eight iPad pictures would overwrite the eight
+            # iPhone ones and the listing would lose a device family without a word being said.
+            prefix: 'ipad-'
 
     steps:
       - uses: actions/checkout@v4
@@ -57,17 +92,22 @@ jobs:
           brew install xcodegen
           cd ios && xcodegen generate
 
-      - name: Resolve the largest available iPhone simulator
+      - name: Resolve a simulator for the ${{ matrix.slot }} slot
+        env:
+          CANDIDATES: ${{ matrix.candidates }}
         run: |
           available=$(xcrun simctl list devices available)
-          for candidate in \
-            "iPhone 17 Pro Max" \
-            "iPhone 16 Pro Max" \
-            "iPhone 15 Pro Max" \
-            "iPhone 17 Plus" \
-            "iPhone 16 Plus"
+          # simctl prints "iPad Pro 13-inch (M4) (UUID) (Shutdown)". Splitting on brackets returns
+          # the chip, not the device — so the UUID is matched by its shape instead.
+          uuid_of() {
+            printf '%s\n' "$1" | grep -oE '[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}' | head -1
+          }
+          udid=''
+          IFS='|'
+          for candidate in $CANDIDATES
           do
-            udid=$(printf '%s\n' "$available" | grep -F "$candidate (" | head -1 | awk -F'[()]' '{print $2}')
+            line=$(printf '%s\n' "$available" | grep -F "$candidate (" | head -1)
+            udid=$(uuid_of "$line")
             if [ -n "$udid" ]; then
               echo "Using $candidate ($udid)"
               echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
@@ -75,10 +115,11 @@ jobs:
               break
             fi
           done
-          if [ -z "${SIMULATOR_UDID:-}" ] && ! grep -q SIMULATOR_UDID "$GITHUB_ENV"; then
+          unset IFS
+          if [ -z "$udid" ]; then
             echo "::error::None of the candidate simulators exist on this runner image."
-            echo "Available iPhone simulators:"
-            printf '%s\n' "$available" | grep iPhone || true
+            echo "Available iPhone and iPad simulators:"
+            printf '%s\n' "$available" | grep -E '^ *(iPhone|iPad)' || true
             exit 1
           fi
 
@@ -99,9 +140,11 @@ jobs:
             -only-testing:HivePulseUITests/ScreenshotUITests \
             -retry-tests-on-failure \
             -test-iterations 2 \
-            -resultBundlePath "StoreScreenshots-${{ matrix.language }}"
+            -resultBundlePath "StoreScreenshots-${{ matrix.device }}-${{ matrix.language }}"
 
       - name: Check the images are a size App Store Connect accepts
+        env:
+          ACCEPTED: ${{ matrix.accepted }}
         run: |
           cd "$GITHUB_WORKSPACE/screenshots/${{ matrix.language }}"
           count=$(ls -1 *.png 2>/dev/null | wc -l | tr -d ' ')
@@ -109,15 +152,13 @@ jobs:
             echo "::error::No screenshots were written although the capture step succeeded."
             exit 1
           fi
-          # The 6.9" iPhone slot; Apple derives the smaller device sizes from it.
-          accepted="1320x2868 2868x1320 1290x2796 2796x1290"
           wrong=0
           sizes=""
           for f in *.png; do
             read -r w h <<< "$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
-            case " $accepted " in
+            case " $ACCEPTED " in
               *" ${w}x${h} "*) ;;
-              *) echo "::warning file=$f::$f is ${w}x${h}, which the 6.9\" slot does not accept"
+              *) echo "::warning file=$f::$f is ${w}x${h}, which the ${{ matrix.slot }} slot does not accept"
                  wrong=$((wrong + 1));;
             esac
             sizes="$sizes ${w}x${h}"
@@ -125,13 +166,14 @@ jobs:
           {
             echo "### App Store screenshots"
             echo ""
+            echo "- Slot: ${{ matrix.slot }}"
             echo "- Language: ${{ matrix.language }}"
             echo "- Simulator: $SIMULATOR_NAME"
             echo "- Images: $count, $wrong with a size the store does not accept"
             echo "- Sizes seen:$(printf '%s\n' $sizes | sort -u | tr '\n' ' ')"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$wrong" -gt 0 ]; then
-            echo "::error::$wrong of $count images are not an accepted 6.9\" size."
+            echo "::error::$wrong of $count images are not an accepted ${{ matrix.slot }} size."
             exit 1
           fi
           echo "All $count images are an accepted size"
@@ -146,13 +188,15 @@ jobs:
           i=1
           # The same eight as the Play listing, in the same order: what is due, one hive, record a
           # visit, tap the frame count, the season ahead, where the hives went, what is planned for
-          # them, and how the region is doing.
+          # them, and how the region is doing. The iPad shows the same eight, because it is the
+          # same app on a bigger screen (#581); a different eight would be a second listing to
+          # keep in step with this one.
           names="23-home-summary 05-hive-detail 18-inspection-form 19-inspection-frames"
           names="$names 27-beekeeping-year 28-moves-map 29-treatments-planned 30-health-map"
           for name in $names
           do
             if [ -f "$src/$name.png" ]; then
-              cp "$src/$name.png" "$out/$(printf '%d' $i)-$name.png"
+              cp "$src/$name.png" "$out/${{ matrix.prefix }}$(printf '%d' $i)-$name.png"
               i=$((i + 1))
             else
               echo "::warning::$name.png was not captured, the listing set is one short"
@@ -165,7 +209,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app-store-screenshots-${{ matrix.language }}
+          name: ${{ matrix.store_artifact }}-${{ matrix.language }}
           path: store/${{ matrix.language }}/*.png
           if-no-files-found: error
           retention-days: 30
@@ -173,7 +217,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: all-screenshots-${{ matrix.language }}
+          name: ${{ matrix.all_artifact }}-${{ matrix.language }}
           path: screenshots/${{ matrix.language }}/*.png
           if-no-files-found: error
           retention-days: 30
@@ -182,6 +226,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: store-screenshots-results-${{ matrix.language }}
-          path: StoreScreenshots-${{ matrix.language }}.xcresult
+          name: store-screenshots-results-${{ matrix.device }}-${{ matrix.language }}
+          path: StoreScreenshots-${{ matrix.device }}-${{ matrix.language }}.xcresult
           retention-days: 7

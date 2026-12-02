@@ -643,10 +643,18 @@ for any language where none are uploaded, so one set works to start with.
 **Play accepts 8 phone screenshots per language, the App Store 10**, and each language is
 listed separately — a German listing showing an English interface reads as "not translated".
 
-**Actions → "iOS Store Screenshots"** captures the iPhone set in all five languages and
-uploads two artifacts per language: `app-store-screenshots-<lang>` holds exactly the eight
-below, numbered in upload order, and `all-screenshots-<lang>` holds all nineteen for
-reference.
+**Actions → "iOS Store Screenshots"** captures the set in all five languages and on both
+device families, and uploads two artifacts per language and family:
+`app-store-screenshots-<lang>` holds exactly the eight below, numbered in upload order, and
+`all-screenshots-<lang>` holds all nineteen for reference. The iPad set is the same again under
+`app-store-screenshots-ipad-<lang>` and `all-screenshots-ipad-<lang>`, with every file prefixed
+`ipad-`, because both sets share one folder per language when they are uploaded and the eight
+names are otherwise identical.
+
+**The iPad set is not optional.** Since the app runs on the iPad (#581) Apple keeps a screenshot
+set per device family and refuses a version whose 13" slot is empty, so "App Store Metadata"
+demands both sets before it sends anything. The pictures are the same eight screens: it is the
+same app on a bigger screen, and a different eight would be a second listing to keep in step.
 
 | # | Screen | Why it earns a slot |
 |---|--------|---------------------|
@@ -664,7 +672,9 @@ form. The offline state would deserve a slot, but it needs a capture with the pe
 visible, which the screenshot test does not produce yet.
 
 Play also wants at least 320px and at most 3840px per side; the App Store wants 1320×2868 or
-1290×2796 for the 6.9" slot and derives the smaller sizes from it.
+1290×2796 for the 6.9" iPhone slot and derives the smaller iPhone sizes from it, and 2064×2752
+or 2048×2732 for the 13" iPad slot. The workflow checks every picture against that list before
+it uploads anything, because a single wrong pixel is a rejected upload.
 
 `public/docs/screenshots/` already holds captures taken for the help pages. Measured, not
 assumed:
