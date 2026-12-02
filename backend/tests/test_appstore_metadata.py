@@ -5,6 +5,7 @@ missing language silently leaves that listing empty. These tests read the real l
 edit to the document that breaks either fails here, in CI, and not in the console.
 """
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -172,19 +173,24 @@ def test_the_workflow_gives_deliver_a_deliverfile_so_it_does_not_ask_to_set_up()
 
 
 # --- The in-app purchase texts -------------------------------------------------------------
-# These two are typed into App Store Connect under the subscription itself; `deliver` does not
-# upload them, so nothing else in this file would notice if they drifted. They are the shortest
-# texts in the listing, and App Store Connect rejects an over-long one only while you are
-# already in the dialog.
+# These are typed into App Store Connect and the Play Console under the subscription itself;
+# `deliver` does not upload them, so nothing else in this file would notice if they drifted.
+# They are the shortest texts in the listing, and both consoles reject an over-long one only
+# while you are already in the dialog.
 
-# As App Store Connect's own counters report them in the localization dialog.
+# As the consoles' own counters report them in the localization dialog.
 IAP_LIMITS = {"Display name": 35, "Description": 55}
+
+IAP_SECTION = "In-app purchase — what the stores show in the purchase sheet"
+
+# Play shows four of these per language, each its own line in the purchase sheet.
+PLAY_BENEFIT_LIMIT = 40
+PLAY_BENEFIT_COLUMNS = 4
 
 
 def _iap_table(title_start: str) -> dict[str, str]:
     sections = builder._sections(LISTING.read_text(encoding="utf-8"))
-    body = builder._find(sections, "In-app purchase — what Apple shows in the purchase sheet",
-                         title_start)
+    body = builder._find(sections, IAP_SECTION, title_start)
     return builder._table(body)
 
 
@@ -202,6 +208,28 @@ def test_the_product_is_called_Supporter_in_all_five_languages():
     """The apps and the website say "Supporter" everywhere (price.sup.tier, btn.supporter).
     A translated product name would make the purchase sheet the one place with another word."""
     assert set(_iap_table("Display name").values()) == {"HivePulse Supporter"}
+
+
+def _play_benefits() -> dict[str, list[str]]:
+    """Rows like  | en | `one` | `two` | `three` | `four` |  per language."""
+    sections = builder._sections(LISTING.read_text(encoding="utf-8"))
+    body = builder._find(sections, IAP_SECTION, "Play benefits")
+    rows = re.findall(r"^\|\s*(en|de|fr|es|pl)\s*\|(.+)$", body, re.MULTILINE)
+    return {code: re.findall(r"`([^`]+)`", rest) for code, rest in rows}
+
+
+def test_the_play_benefits_exist_four_per_language():
+    """Play shows these as four separate lines in the purchase sheet, and it refuses to save
+    the subscription until every added language is filled — so a missing one is not a silent
+    fallback to English, it is a console that will not let you leave the dialog."""
+    benefits = _play_benefits()
+
+    assert set(benefits) == {"en", "de", "fr", "es", "pl"}
+    for code, texts in benefits.items():
+        assert len(texts) == PLAY_BENEFIT_COLUMNS, f"{code} has {len(texts)} benefits"
+        for text in texts:
+            assert len(text) <= PLAY_BENEFIT_LIMIT, (
+                f"{code} benefit '{text}' is {len(text)} > {PLAY_BENEFIT_LIMIT}")
 
 
 # --- Which version the texts are sent to ---------------------------------------------------

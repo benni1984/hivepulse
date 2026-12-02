@@ -66,10 +66,14 @@ def test_the_tag_is_written_after_play_has_taken_the_bundle():
     assert upload < tagging, "the tag is written before Play has accepted the bundle"
 
 
-def test_a_rerun_does_not_fail_on_the_tag_it_wrote_the_first_time():
+def test_a_rerun_asks_the_remote_whether_the_tag_exists():
+    """The guard used to be `git rev-parse`, which reads the checkout - and actions/checkout
+    fetches no tags. So it answered "no such tag" every time, the guard never fired, and every
+    re-run died on `git push` with `! [rejected] (already exists)`, after Play had taken the
+    bundle. Only the remote knows."""
     run = _tag_step()["run"]
 
-    assert "git rev-parse" in run and "exit 0" in run, (
+    assert "git ls-remote" in run and "exit 0" in run, (
         "re-running a release would fail at the tag, after Play has already taken the upload"
     )
 

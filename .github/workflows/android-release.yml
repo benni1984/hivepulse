@@ -241,8 +241,12 @@ jobs:
           TRACK: ${{ inputs.track }}
         run: |
           tag="v$VERSION"
-          # A re-run of a release must not fail on the tag it wrote the first time.
-          if git rev-parse "$tag" >/dev/null 2>&1; then
+          # A re-run of a release must not fail on the tag it wrote the first time. Ask the
+          # remote, not the checkout: actions/checkout fetches no tags, so `git rev-parse` here
+          # always answered "no such tag" and the guard let every re-run fall through to a push
+          # that died with `! [rejected] v1.1.0 (already exists)` - after Play had taken the
+          # bundle, which is the worst possible moment to fail.
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
             echo "- \`$tag\` already exists, left alone" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
