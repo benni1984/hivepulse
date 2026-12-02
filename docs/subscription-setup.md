@@ -164,10 +164,21 @@ on `/dashboard/subscription` opens. Forget this permission and that button leads
    purchases and updates via webhooks — no setup needed"). The page never tells our backend what
    was bought; RevenueCat does, through the webhook in 2.4.
 
-**There is no Web Purchase Link, and there must not be one.** A hosted link lives on
-`pay.rev.cat`, and Paddle cannot approve that domain (1.3). Creating one anyway would give you a
-URL that looks right, takes a customer to a checkout, and fails in their face with
-"Something went wrong."
+**The Web Purchase Link must never be used, and one exists anyway.** A hosted link lives on
+`pay.rev.cat`, and Paddle cannot approve that domain (1.3). Following it gives a customer a URL
+that looks right, takes them to a checkout, and fails in their face with "Something went wrong."
+
+RevenueCat creates one per offering and **offers no way to delete or disable it**: checked on
+2026-12-02, the row menu under *Purchase links* has only Edit, Copy link template, Open config
+settings and Edit appearance, and the edit form has no status of its own. So `default` carries
+"HivePulse Supporter – annuel (Live)", created 2026-11-20, with $0 revenue and no subscription
+ever bought through it — the "(Live)" in the name is RevenueCat's word, not a state anybody chose.
+
+It is inert, and that is deliberate rather than lucky: nothing in this repository builds that URL.
+`lib/revenuecatWeb.ts` runs the Paddle checkout itself, the backend has no purchase-link token
+(`test_no_purchase_link_token_is_configurable_any_more` holds that open), and the only mentions of
+`pay.rev.cat` anywhere are comments saying why it is not used. **The one rule, then: never paste
+that URL anywhere.** It is reachable only by somebody who was handed it.
 
 Two things the hosted flow could not do, and the SDK does:
 
