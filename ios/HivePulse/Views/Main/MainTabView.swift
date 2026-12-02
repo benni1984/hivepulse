@@ -26,7 +26,6 @@ struct MainTabView: View {
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.scan", comment: ""), systemImage: "qrcode.viewfinder")
-                    .tourAnchor(TourAnchors.scanTab)
             }
             .tag(1)
 
@@ -38,7 +37,6 @@ struct MainTabView: View {
                     Image(uiImage: HornetIcon.tabImage)
                 }
             }
-            .tourAnchor(TourAnchors.hornetsTab)
             .tag(2)
 
             NavigationStack {
@@ -65,5 +63,10 @@ struct MainTabView: View {
         .tint(.hpAmber)
         .font(.dmSans(17))
         .task { await apiaryVM.load() }
+        // The tab bar is the system's, so the tour cannot watch a tap on it. It is told which tab
+        // was chosen instead (the anchors for the tabs themselves are worked out in `TabBarLocator`).
+        .onChange(of: selection) { _, new in
+            if let tab = RootTab(rawValue: new) { TourController.shared.tabSelected(tab) }
+        }
     }
 }

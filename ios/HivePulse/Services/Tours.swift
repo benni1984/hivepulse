@@ -22,6 +22,9 @@ enum TourAdvance {
     /// used. For a row that pushes another screen: a `TapGesture` on a `NavigationLink` competes
     /// with the link's own and the navigation stops happening.
     case navigates
+    /// The step ends when the beekeeper picks the tab it points at. The tab bar is the system's,
+    /// so no gesture of ours can watch it; `MainTabView` reports the selection instead.
+    case tabSelected
     /// A small "next" for a step that only explains something. Used sparingly: a tour made of
     /// these is the carousel again, and `ToursTests` forbids one.
     case manual
@@ -82,6 +85,19 @@ enum TourAnchors {
     static let fieldNew = "field-new"
     static let moveHives = "move-hives"
     static let movesOverview = "moves-overview"
+
+    /// How far down the apiaries tab a control lives: 0 is the list, 1 an apiary, 2 a hive. Nil for
+    /// a control that is not on one of those (a sheet, a screen the tour's own tap opens, another
+    /// tab). A tour started from Settings uses this to take the beekeeper to the screen the step
+    /// is on, and a step after a tap on a link does not need it: the link goes there itself.
+    static func depth(of anchor: String) -> Int? {
+        switch anchor {
+        case newApiary, apiaryOpen, qrBatches, movesOverview, beekeepingYear: return 0
+        case newHive, moveHives, shareApiary, treatments, customFields: return 1
+        case newInspection: return 2
+        default: return nil
+        }
+    }
 }
 
 enum Tours {
@@ -114,7 +130,8 @@ enum Tours {
             titleKey: "tour.qrCodes.title",
             summaryKey: "tour.qrCodes.summary",
             steps: [
-                TourStep(anchor: TourAnchors.qrBatches, textKey: "tour.qrCodes.step1", tab: .apiaries),
+                TourStep(anchor: TourAnchors.qrBatches, textKey: "tour.qrCodes.step1",
+                         advance: .navigates, tab: .apiaries),
                 TourStep(anchor: TourAnchors.newQrBatch, textKey: "tour.qrCodes.step2"),
                 TourStep(anchor: TourAnchors.scanTab, textKey: "tour.qrCodes.step3", advance: .manual),
             ]
@@ -124,7 +141,8 @@ enum Tours {
             titleKey: "tour.hornets.title",
             summaryKey: "tour.hornets.summary",
             steps: [
-                TourStep(anchor: TourAnchors.hornetsTab, textKey: "tour.hornets.step1"),
+                TourStep(anchor: TourAnchors.hornetsTab, textKey: "tour.hornets.step1",
+                         advance: .tabSelected),
                 TourStep(anchor: TourAnchors.trapNew, textKey: "tour.hornets.step2", tab: .hornets),
                 TourStep(anchor: TourAnchors.trapName, textKey: "tour.hornets.step3", advance: .manual),
                 TourStep(anchor: TourAnchors.trapRegister, textKey: "tour.hornets.step4"),
@@ -135,7 +153,8 @@ enum Tours {
             titleKey: "tour.year.title",
             summaryKey: "tour.year.summary",
             steps: [
-                TourStep(anchor: TourAnchors.beekeepingYear, textKey: "tour.year.step1", tab: .apiaries),
+                TourStep(anchor: TourAnchors.beekeepingYear, textKey: "tour.year.step1",
+                         advance: .navigates, tab: .apiaries),
                 TourStep(anchor: TourAnchors.yearRate, textKey: "tour.year.step2", advance: .manual),
             ]
         ),
@@ -144,7 +163,8 @@ enum Tours {
             titleKey: "tour.treatments.title",
             summaryKey: "tour.treatments.summary",
             steps: [
-                TourStep(anchor: TourAnchors.treatments, textKey: "tour.treatments.step1"),
+                TourStep(anchor: TourAnchors.treatments, textKey: "tour.treatments.step1",
+                         advance: .navigates),
                 TourStep(anchor: TourAnchors.treatmentPlan, textKey: "tour.treatments.step2"),
             ]
         ),
@@ -153,7 +173,8 @@ enum Tours {
             titleKey: "tour.sharing.title",
             summaryKey: "tour.sharing.summary",
             steps: [
-                TourStep(anchor: TourAnchors.shareApiary, textKey: "tour.sharing.step1"),
+                TourStep(anchor: TourAnchors.shareApiary, textKey: "tour.sharing.step1",
+                         advance: .navigates),
                 TourStep(anchor: TourAnchors.sharingInvite, textKey: "tour.sharing.step2", advance: .manual),
             ]
         ),
@@ -162,7 +183,8 @@ enum Tours {
             titleKey: "tour.customFields.title",
             summaryKey: "tour.customFields.summary",
             steps: [
-                TourStep(anchor: TourAnchors.customFields, textKey: "tour.customFields.step1"),
+                TourStep(anchor: TourAnchors.customFields, textKey: "tour.customFields.step1",
+                         advance: .navigates),
                 TourStep(anchor: TourAnchors.fieldNew, textKey: "tour.customFields.step2"),
             ]
         ),

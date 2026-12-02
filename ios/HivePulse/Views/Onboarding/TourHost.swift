@@ -1,12 +1,25 @@
 import SwiftUI
+import UIKit
 
 /// The tour engine: it points at the real control and waits for the real tap (#449).
 ///
 /// On the website this is a DOM overlay. Here there is no DOM, so the targets report their own
-/// position — `.tourAnchor(id)` publishes the view's bounds through a preference — and the
-/// overlay draws over the rectangle it is handed. That is the whole difference between the two
-/// engines, and the reason they could not be shared. Android does the same thing with
-/// `onGloballyPositioned`; the three files read alike on purpose.
+/// position — `.tourAnchor(id)` measures the view in window coordinates and hands the rectangle
+/// to the controller — and the overlay draws over the rectangle it is handed. That is the whole
+/// difference between the two engines, and the reason they could not be shared. Android does the
+/// same thing with `onGloballyPositioned`; the three files read alike on purpose.
+///
+/// **Why a store and not a `PreferenceKey`.** The first version published the rectangles through
+/// a preference and drew over the tab view. A preference only travels *up* the view it was set
+/// in, so a control inside a sheet (the apiary form) or in a navigation bar never reached the
+/// overlay: the second step of the first tour said "this control is not on this screen" over a
+/// screen that had it. A measurement written into a store reaches whoever asks, wherever the view
+/// lives.
+///
+/// **Which is why a sheet needs an overlay of its own.** A sheet is drawn above everything under
+/// it, the overlay included. A view that hosts anchors says `.tourOverlay(inSheet: true)`; that
+/// overlay draws only for anchors measured inside it, and only the root one ever shows the "I
+/// cannot find it" card.
 ///
 /// **One shade with the target cut out of it**, where the website draws four rectangles around
 /// the target instead. The website needs the four because a `<div>` over a button swallows the
@@ -25,11 +38,15 @@ import SwiftUI
 
 // MARK: - The anchors
 
-struct TourAnchorKey: PreferenceKey {
-    static var defaultValue: [String: Anchor<CGRect>] = [:]
-    static func reduce(value: inout [String: Anchor<CGRect>],
-                       nextValue: () -> [String: Anchor<CGRect>]) {
-        value.merge(nextValue()) { _, new in new }
+private struct TourInSheetKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Set by `.tourOverlay(inSheet: true)`: the anchors below it belong to a sheet's overlay.
+    var tourInSheet: Bool {
+        get { self[TourInSheetKey.self] }
+        set { self[TourInSheetKey.self] = newValue }
     }
 }
 
@@ -43,12 +60,86 @@ extension View {
     /// **Except on a `NavigationLink`**, where a `TapGesture` — simultaneous or not — competes
     /// with the link's own and the navigation stops happening. That is not a tour bug a test
     /// would report as one: every test that opens an apiary fails instead, which is how this was
-    /// found. A row like that is a `.navigates` step and passes `observesTap: false`; the engine
-    /// then takes the control's *disappearance* as the tap, which is the only way it can go.
+    /// found. A link like that is a `.navigates` step and passes `observesTap: false`; the engine
+    /// then takes the *next* step's control showing up as the tap, which is the only way it can
+    /// go. That covers the links in the navigation bar too.
     func tourAnchor(_ id: String, observesTap: Bool = true) -> some View {
         self
-            .anchorPreference(key: TourAnchorKey.self, value: .bounds) { [id: $0] }
+            .background(TourFrameReader(id: id))
             .modifier(TourTapObserver(id: id, enabled: observesTap))
+    }
+
+    /// Draws the tour over this view. The app root has one (`TourHost`); a sheet that hosts
+    /// anchors needs its own, because it is drawn above the root's.
+    @MainActor
+    func tourOverlay(inSheet: Bool = false) -> some View {
+        self
+            .modifier(TourOverlay(controller: TourController.shared, inSheet: inSheet))
+            .environment(\.tourInSheet, inSheet)
+    }
+
+    /// Lets the tour take the beekeeper to this screen of the apiaries tab, or away from it
+    /// (`depth`: 0 the list, 1 an apiary, 2 a hive). `open` opens the screen below this one, and
+    /// `canOpen` says there is something to open (its data has arrived). `busy` is true while a sheet
+    /// of this screen is up: leaving then would pull the screen out from under it.
+    @MainActor
+    func tourDepth(_ depth: Int, open: Binding<Bool>? = nil, canOpen: Bool = false,
+                   busy: Bool = false) -> some View {
+        self.modifier(TourDepth(controller: TourController.shared, depth: depth, open: open,
+                                canOpen: canOpen, busy: busy))
+    }
+}
+
+/// See `View.tourDepth`. Only the screen the beekeeper is looking at moves: a pushed one pops
+/// itself when the step lives higher up, the list or an apiary pushes the first of what it holds
+/// when the step lives lower down.
+private struct TourDepth: ViewModifier {
+    @ObservedObject var controller: TourController
+    let depth: Int
+    let open: Binding<Bool>?
+    let canOpen: Bool
+    let busy: Bool
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                controller.screenAppeared(depth: depth)
+                move()
+            }
+            .onChange(of: controller.wantedDepth) { _, _ in move() }
+            .onChange(of: canOpen) { _, _ in move() }
+            .onChange(of: busy) { _, _ in move() }
+    }
+
+    private func move() {
+        guard let want = controller.wantedDepth,
+              controller.screenDepth == depth, !busy else { return }
+        if want < depth {
+            dismiss()
+        } else if want > depth, canOpen, let open, !open.wrappedValue {
+            open.wrappedValue = true
+        }
+    }
+}
+
+/// Measures the view it is the background of, in window coordinates, and keeps the controller
+/// told. It also takes the measurement back when the view goes, so a screen that has been left
+/// does not stay lit.
+private struct TourFrameReader: View {
+    let id: String
+    @Environment(\.tourInSheet) private var inSheet
+
+    var body: some View {
+        GeometryReader { proxy in
+            let frame = proxy.frame(in: .global)
+            Color.clear
+                .onAppear { TourController.shared.report(id, frame: frame, inSheet: inSheet) }
+                .onChange(of: frame) { _, new in
+                    TourController.shared.report(id, frame: new, inSheet: inSheet)
+                }
+                .onDisappear { TourController.shared.report(id, frame: nil, inSheet: inSheet) }
+        }
     }
 }
 
@@ -65,16 +156,71 @@ private struct TourTapObserver: ViewModifier {
     }
 }
 
+/// The tab bar is UIKit's, and a `tabItem` label is not a live view that could measure itself.
+/// So the slot of a tab is worked out from the bar: the bar's width split evenly by the five tabs.
+/// On a bar whose items are not even this is a little off, never lost.
+@MainActor
+enum TabBarLocator {
+    static func frame(ofTab index: Int, of count: Int = 5) -> CGRect? {
+        guard count > 0,
+              let window = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .flatMap({ $0.windows })
+                .first(where: { $0.isKeyWindow }),
+              let bar = tabBar(in: window), !bar.isHidden else { return nil }
+        let whole = bar.convert(bar.bounds, to: nil)
+        guard whole.width > 0, whole.height > 0 else { return nil }
+        let width = whole.width / CGFloat(count)
+        return CGRect(x: whole.minX + width * CGFloat(index), y: whole.minY,
+                      width: width, height: whole.height)
+    }
+
+    private static func tabBar(in view: UIView) -> UITabBar? {
+        if let bar = view as? UITabBar { return bar }
+        for child in view.subviews {
+            if let bar = tabBar(in: child) { return bar }
+        }
+        return nil
+    }
+}
+
+private extension CGRect {
+    func isClose(to other: CGRect) -> Bool {
+        abs(minX - other.minX) < 0.5 && abs(minY - other.minY) < 0.5
+            && abs(width - other.width) < 0.5 && abs(height - other.height) < 0.5
+    }
+}
+
 // MARK: - The controller
 
 @MainActor
 final class TourController: ObservableObject {
     static let shared = TourController()
 
+    /// The anchors that are a slot of the tab bar rather than a view.
+    static let tabAnchors: [String: RootTab] = [
+        TourAnchors.scanTab: .scan,
+        TourAnchors.hornetsTab: .hornets,
+    ]
+
     @Published private(set) var activeId: String?
     @Published private(set) var index = 0
+    /// How deep in the apiaries tab the beekeeper is (0 list, 1 apiary, 2 hive): each of those
+    /// screens says so when it appears. See `TourAnchors.depth(of:)`.
+    private(set) var screenDepth = 0
+    /// Where the current step needs the beekeeper to be, while they are not there yet.
+    @Published private(set) var wantedDepth: Int?
     /// Set by the host so a step can send the beekeeper to the tab it lives on.
     var selectTab: ((RootTab) -> Void)?
+
+    private struct Reported {
+        var rect: CGRect
+        var inSheet: Bool
+    }
+
+    /// Where every anchor on screen is, in window coordinates. Not `@Published`: views report on
+    /// every layout pass, and only the step that is showing cares (see `report`).
+    private var reported: [String: Reported] = [:]
 
     private let onboarding: OnboardingStore
 
@@ -90,25 +236,51 @@ final class TourController: ObservableObject {
 
     func start(_ id: String) {
         guard let tour = Tours.byId(id) else { return }
+        index = 0
+        activeId = id
         // Take them to where the first step lives, before anything is drawn. Without this, every
         // tour started from Settings would open on "the control for this step is not on this
         // screen" — honest, and useless.
-        if let tab = tour.steps.first?.tab { selectTab?(tab) }
-        index = 0
-        activeId = id
+        settle(navigate: true)
     }
 
-    func stop() { activeId = nil }
+    func stop() {
+        activeId = nil
+        wantedDepth = nil
+    }
 
-    func next() {
+    /// `navigate` is false when the step is moving on because the screen it was waiting for has
+    /// just arrived: the beekeeper is where they need to be, and sending them anywhere would only
+    /// get in the way.
+    func next(navigate: Bool = true) {
         guard let tour else { return }
         guard index + 1 < tour.steps.count else {
             onboarding.markTourFinished(tour.id)
             activeId = nil
+            wantedDepth = nil
             return
         }
         index += 1
-        if let tab = step?.tab { selectTab?(tab) }
+        settle(navigate: navigate)
+    }
+
+    /// Gets the beekeeper to the tab and the screen the current step is on.
+    private func settle(navigate: Bool) {
+        guard let step else { wantedDepth = nil; return }
+        let depth = TourAnchors.depth(of: step.anchor)
+        if let tab = step.tab {
+            selectTab?(tab)
+        } else if depth != nil {
+            selectTab?(.apiaries)
+        }
+        guard navigate, let depth, depth != screenDepth else { wantedDepth = nil; return }
+        wantedDepth = depth
+    }
+
+    /// Called by the screens of the apiaries tab as they come into view.
+    func screenAppeared(depth: Int) {
+        screenDepth = depth
+        if wantedDepth == depth { wantedDepth = nil }
     }
 
     /// Called by `tourAnchor` when a control the current step points at is pressed.
@@ -116,35 +288,93 @@ final class TourController: ObservableObject {
         guard let step, step.anchor == anchor, step.advance == .tap else { return }
         next()
     }
+
+    /// Called when the beekeeper has chosen a tab: ends a `.tabSelected` step that points at it.
+    func tabSelected(_ tab: RootTab) {
+        guard let step, step.advance == .tabSelected,
+              Self.tabAnchors[step.anchor] == tab else { return }
+        next()
+    }
+
+    /// Where `anchor` is, as measured by the screen it is in. `inSheet` picks which overlay is
+    /// asking: the root's sees what is under the sheets, a sheet's sees what is in it.
+    func frame(for anchor: String, inSheet: Bool) -> CGRect? {
+        if let tab = Self.tabAnchors[anchor] {
+            return inSheet ? nil : TabBarLocator.frame(ofTab: tab.rawValue)
+        }
+        guard let found = reported[anchor], found.inSheet == inSheet else { return nil }
+        return found.rect
+    }
+
+    /// Called by the anchored view when it appears, moves, or goes. `frame == nil` takes the
+    /// measurement back.
+    func report(_ id: String, frame: CGRect?, inSheet: Bool) {
+        if let frame, frame.width > 0, frame.height > 0 {
+            if let old = reported[id], old.inSheet == inSheet, old.rect.isClose(to: frame) { return }
+            reported[id] = Reported(rect: frame, inSheet: inSheet)
+        } else {
+            // Only whoever reported it takes it back: a screen that goes while another with the
+            // same anchor has just arrived must not erase the arrival.
+            guard let old = reported[id], old.inSheet == inSheet else { return }
+            reported[id] = nil
+        }
+
+        guard let tour, index < tour.steps.count else { return }
+        let current = tour.steps[index]
+
+        // A `.navigates` step ends when the next step's control shows up: the link that was
+        // tapped pushed the screen that has it. This is the way a `NavigationLink` is observed
+        // without a gesture on it.
+        if frame != nil, current.advance == .navigates,
+           index + 1 < tour.steps.count, tour.steps[index + 1].anchor == id {
+            next(navigate: false)
+            return
+        }
+        if id == current.anchor { objectWillChange.send() }
+    }
 }
 
 // MARK: - The overlay
 
+/// The root of the tour: draws it over the whole app.
 struct TourHost<Content: View>: View {
     @ObservedObject var controller: TourController
     let selectTab: (RootTab) -> Void
     @ViewBuilder var content: () -> Content
 
+    var body: some View {
+        content()
+            .tourOverlay(inSheet: false)
+            .onAppear { controller.selectTab = selectTab }
+    }
+}
+
+struct TourOverlay: ViewModifier {
+    @ObservedObject var controller: TourController
+    let inSheet: Bool
+
     /// Long enough for a route change or a list to arrive, short enough not to feel stuck.
     private let findTimeout: TimeInterval = 2.5
 
     @State private var lost = false
-    /// Whether the current step's control has been on screen yet — a `.navigates` step ends when
-    /// it has been and then is not.
-    @State private var seen = false
 
-    var body: some View {
-        content()
-            .overlayPreferenceValue(TourAnchorKey.self) { anchors in
-                GeometryReader { proxy in
-                    if let tour = controller.tour, let step = controller.step {
-                        overlay(tour: tour, step: step,
-                                rect: anchors[step.anchor].map { proxy[$0] },
-                                height: proxy.size.height)
+    func body(content: Content) -> some View {
+        content.overlay {
+            GeometryReader { proxy in
+                if let tour = controller.tour, let step = controller.step {
+                    let origin = proxy.frame(in: .global).origin
+                    let rect = controller.frame(for: step.anchor, inSheet: inSheet)
+                        .map { $0.offsetBy(dx: -origin.x, dy: -origin.y) }
+                    // A sheet draws only what is in it, and never the "cannot find it" card: that
+                    // one belongs to the root, which is the only overlay that can see the whole
+                    // screen.
+                    if rect != nil || !inSheet {
+                        overlay(tour: tour, step: step, rect: rect, height: proxy.size.height)
                     }
                 }
             }
-            .onAppear { controller.selectTab = selectTab }
+            .ignoresSafeArea()
+        }
     }
 
     @ViewBuilder
@@ -167,7 +397,6 @@ struct TourHost<Content: View>: View {
                             .frame(width: rect.width + 12, height: rect.height + 12)
                             .position(x: rect.midX, y: rect.midY)
                     }
-                    .ignoresSafeArea()
                     .allowsHitTesting(false)
 
                 RoundedRectangle(cornerRadius: 10)
@@ -196,17 +425,11 @@ struct TourHost<Content: View>: View {
                          nextLabel: lost ? "tour.skipStep" : "tour.next",
                          onNext: (lost && controller.index + 1 < tour.steps.count) || (!lost && manual)
                             ? { controller.next() } : nil)
-                        .padding(16)
+                        .padding(.horizontal, 16)
+                        // Above the tab bar, not over it: the beekeeper may need it to get to
+                        // the screen the step belongs to.
+                        .padding(.bottom, 100)
                 }
-            }
-        }
-        // A `.navigates` step ends when its control is gone: it points at a row that pushes
-        // another screen, and on such a row the engine cannot watch for the tap itself.
-        .onChange(of: rect != nil) { _, present in
-            if present {
-                seen = true
-            } else if seen && step.advance == .navigates {
-                controller.next()
             }
         }
         // Only the branch above reads `lost`, and that branch only exists while the anchor has
@@ -214,7 +437,6 @@ struct TourHost<Content: View>: View {
         // lit branch takes over and nobody ever sees the sentence.
         .task(id: "\(step.anchor)-\(controller.index)") {
             lost = false
-            seen = rect != nil
             try? await Task.sleep(nanoseconds: UInt64(findTimeout * 1_000_000_000))
             lost = true
         }

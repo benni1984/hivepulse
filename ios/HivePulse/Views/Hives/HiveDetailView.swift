@@ -98,6 +98,7 @@ struct HiveDetailView: View {
         }
         .navigationTitle(hive.name)
         .hpScreenBackground()
+        .tourDepth(2, busy: showAddInspection || showEdit || showMove || showStats || showQR)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if hive.isOwner {

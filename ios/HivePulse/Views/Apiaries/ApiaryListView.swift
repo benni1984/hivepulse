@@ -12,6 +12,7 @@ struct ApiaryListView: View {
     /// and two instances would be two chances to disagree about which key holds what.
     private let onboarding = OnboardingStore()
     @State private var showRedeem = false
+    @State private var tourOpensApiary = false
     @State private var pastedLink = ""
 
     /// Invitations to an existing account just show up above the list. A link is only needed for one made to an
@@ -108,6 +109,12 @@ struct ApiaryListView: View {
         }
         .navigationTitle(NSLocalizedString("screen.apiaries", comment: ""))
         .hpScreenBackground()
+        // A tour that lives inside an apiary opens the first one for the beekeeper (#449).
+        .tourDepth(0, open: $tourOpensApiary, canOpen: !apiaryVM.apiaries.isEmpty,
+                   busy: showCreate || showRedeem)
+        .navigationDestination(isPresented: $tourOpensApiary) {
+            if let first = apiaryVM.apiaries.first { ApiaryDetailView(apiary: first) }
+        }
         .hpFloatingButton(NSLocalizedString("action.newApiary", comment: ""), identifier: "newApiaryButton",
                           tourAnchor: TourAnchors.newApiary) {
             showCreate = true
@@ -142,7 +149,7 @@ struct ApiaryListView: View {
                 }
                 .accessibilityLabel(NSLocalizedString("screen.qrBatches", comment: ""))
                 .accessibilityIdentifier("qrBatchesButton")
-                .tourAnchor(TourAnchors.qrBatches)
+                .tourAnchor(TourAnchors.qrBatches, observesTap: false)
                 NavigationLink {
                     MovesOverviewView()
                 } label: {
@@ -150,7 +157,7 @@ struct ApiaryListView: View {
                 }
                 .accessibilityLabel(NSLocalizedString("moves.overviewTitle", comment: ""))
                 .accessibilityIdentifier("movesOverviewButton")
-                .tourAnchor(TourAnchors.movesOverview)
+                .tourAnchor(TourAnchors.movesOverview, observesTap: false)
                 NavigationLink {
                     BeekeepingYearView()
                 } label: {
@@ -158,7 +165,7 @@ struct ApiaryListView: View {
                 }
                 .accessibilityLabel(NSLocalizedString("calendar.title", comment: ""))
                 .accessibilityIdentifier("beekeepingYearButton")
-                .tourAnchor(TourAnchors.beekeepingYear)
+                .tourAnchor(TourAnchors.beekeepingYear, observesTap: false)
             }
         }
         .task {
