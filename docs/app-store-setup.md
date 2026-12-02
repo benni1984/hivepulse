@@ -274,7 +274,21 @@ So **mainland China comes out of the availability list** — 174 countries, not 
 market decision, it is the only way to submit at all; the two China rows under *App Compliance*
 stay at "Missing Info" forever otherwise. The confirmation dialog warns *"Your app will be removed
 from the App Store in China mainland"*, which is alarming and untrue here: the app was never
-published there.
+published there. The two blue China banners on the version page stay after that and are only
+informational; they are not the blockers and can be dismissed.
+
+**Three of the four cleared in one pass**, and the list is recomputed on every *Add for Review*:
+dropping China removed two rows, pressing *Publish* on App Privacy removed the third. What remains
+is the 13-inch iPad screenshot, and it is worth saying what is **not** the cause, so the next
+person does not look there: the binary is iPhone-only (`settings.base.TARGETED_DEVICE_FAMILY: "1"`
+in `ios/project.yml`, project-wide), so the device family is not it. The two remaining candidates
+are the checkboxes further down the same *Pricing and Availability* page — *iPhone and iPad Apps on
+Apple Silicon Macs* and *iPhone and iPad Apps on Apple Vision Pro*, both ticked by default on a new
+app. Unticking Vision Pro is the cheap thing to try first and is defensible on its own: an app
+whose core gesture is holding a phone camera against a QR code on a hive has little to do on a
+headset. If the requirement survives that, one 13-inch portrait image (2064 × 2752) satisfies it —
+cheaper than teaching `ScreenshotUITests` a second device class for a device the app does not
+support.
 
 **The build on the version was stale.** Build 86 (24 November) was attached while 87 and 88
 existed — so the submission would have shipped an app older than `main`, without the paywall
