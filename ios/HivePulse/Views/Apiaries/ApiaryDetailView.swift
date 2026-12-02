@@ -7,6 +7,7 @@ struct ApiaryDetailView: View {
     @State private var showEdit = false
     @State private var showAddHive = false
     @State private var showMove = false
+    @State private var tourOpensHive = false
 
     init(apiary: ApiaryOut) {
         _apiary = State(initialValue: apiary)
@@ -60,6 +61,12 @@ struct ApiaryDetailView: View {
         }
         .navigationTitle(apiary.name)
         .hpScreenBackground()
+        // A tour step on a hive: open the first one (#449).
+        .tourDepth(1, open: $tourOpensHive, canOpen: !hiveVM.hives.isEmpty,
+                   busy: showEdit || showAddHive || showMove)
+        .navigationDestination(isPresented: $tourOpensHive) {
+            if let first = hiveVM.hives.first { HiveDetailView(hive: first, apiaryId: apiary.id) }
+        }
         // Making a hive by hand, as the web has it: a sticker is not needed to start. Not for somebody who was
         // given single hives of this apiary: the server would refuse.
         .hpFloatingButton(NSLocalizedString("action.newHive", comment: ""), identifier: "newHiveButton",
@@ -84,7 +91,7 @@ struct ApiaryDetailView: View {
                     }
                     .accessibilityLabel(NSLocalizedString("sharing.title", comment: ""))
                     .accessibilityIdentifier("shareApiaryButton")
-                    .tourAnchor(TourAnchors.shareApiary)
+                    .tourAnchor(TourAnchors.shareApiary, observesTap: false)
                 }
                 // Somebody who has single hives of it cannot edit the apiary around them.
                 if apiary.canEdit {
@@ -93,13 +100,13 @@ struct ApiaryDetailView: View {
                     }
                     .accessibilityLabel(NSLocalizedString("treatments.title", comment: ""))
                     .accessibilityIdentifier("apiaryTreatmentsButton")
-                    .tourAnchor(TourAnchors.treatments)
+                    .tourAnchor(TourAnchors.treatments, observesTap: false)
                     NavigationLink(destination: FieldDefinitionsView(apiaryId: apiary.id)) {
                         Image(systemName: "slider.horizontal.3")
                     }
                     .accessibilityLabel(NSLocalizedString("fielddefs.apiaryTitle", comment: ""))
                     .accessibilityIdentifier("apiaryFieldsButton")
-                    .tourAnchor(TourAnchors.customFields)
+                    .tourAnchor(TourAnchors.customFields, observesTap: false)
                     Button { showEdit = true } label: {
                         Image(systemName: "pencil")
                     }

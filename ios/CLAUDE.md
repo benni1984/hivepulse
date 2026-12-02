@@ -119,10 +119,29 @@ You can write test files on any OS and let CI run them — no local macOS needed
 
 The tour points at the real control and waits for the real tap (#449). `TourHost` wraps
 `MainTabView`, so a step can point at a tab as well as at anything inside a screen, and
-`.tourAnchor(TourAnchors.x)` marks a target — it publishes the view's bounds through
-`TourAnchorKey` and observes the tap with a `simultaneousGesture`, so the control underneath stays
-a control. The shade is drawn with `allowsHitTesting(false)` and a `reverseMask`, which is why the
-lit button is still tappable.
+`.tourAnchor(TourAnchors.x)` marks a target — it measures the view in window coordinates and
+reports the rectangle to `TourController`, and observes the tap with a `simultaneousGesture`, so
+the control underneath stays a control. The shade is drawn with `allowsHitTesting(false)` and a
+`reverseMask`, which is why the lit button is still tappable.
+
+**A measurement is reported to the controller, not published as a `PreferenceKey`.** The first
+version used `anchorPreference`, and a preference only travels *up* the view it was set in: a
+control in a sheet or in a navigation bar never reached the overlay, so the second step of the
+first tour said “not on this screen” over a screen that plainly had it. Hence also
+`.tourOverlay(inSheet: true)` on `ApiaryFormView` — a sheet is drawn above the root's overlay, so
+it needs one of its own, which draws only what was measured inside it and never the “cannot find
+it” card.
+
+**The tab bar is UIKit's and cannot measure itself.** A `tabItem` label is not a live view, so the
+slot of a tab is worked out from the real `UITabBar` in `TabBarLocator` — its width split evenly
+by the five tabs. For the same reason a step pointing at a tab is `.tabSelected`: no gesture of
+ours can see that tap, so `MainTabView` reports the selection.
+
+**A tour started from Settings walks to the screen its step is on.** `TourAnchors.depth(of:)` says
+how far down the apiaries tab a control lives (0 the list, 1 an apiary, 2 a hive); the three
+screens say where they are with `.tourDepth(_:open:canOpen:busy:)`, and the one the beekeeper is
+looking at either pops itself or pushes the first of what it holds. `busy` keeps it still while a
+sheet of that screen is up, which would otherwise be pulled out from under it.
 
 `Tours.swift` mirrors `lib/tours.ts` and Android's `Tours.kt`: same nine, same order, same words,
 strings generated from the website's file. `ToursTests` pins the anchors, the order and all five
@@ -132,7 +151,10 @@ languages; `TourUITests` covers the overlay. The amber create button carries its
 **A step pointing at a row that pushes another screen is `.navigates`, and its anchor does not
 watch for the tap.** A `TapGesture` on a `NavigationLink` — simultaneous or not — competes with
 the link's own and the navigation stops happening; that cost every test which opens an apiary
-before CI caught it. Such a step ends when its control is gone instead.
+before CI caught it. Such a step ends when the *next* step's control is measured on screen — the
+link that was tapped pushed the screen that has it. Watching for the current control to disappear
+was the earlier answer and the wrong one: a toolbar link's icon stays on screen after it has
+pushed, so the step never ended.
 
 **The caption card carries no identifier of its own.** One on the card's stack is not a container
 element with that name: SwiftUI stamps it onto every child and overwrites `tourText` and

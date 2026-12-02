@@ -172,4 +172,97 @@ final class ToursTests: XCTestCase {
         controller.start("no-such-tour")
         XCTAssertEqual(controller.activeId, "first-steps")
     }
+
+    @MainActor
+    func testALinkIsFollowedByItsNextControlShowingUp() throws {
+        // A NavigationLink cannot be watched with a gesture (it would stop navigating), so the
+        // step ends when the control of the next step is measured on screen.
+        let controller = TourController()
+        controller.start("treatments")
+        XCTAssertEqual(controller.index, 0)
+
+        // Something else appearing is not it.
+        controller.report(TourAnchors.newHive, frame: CGRect(x: 0, y: 0, width: 10, height: 10), inSheet: false)
+        XCTAssertEqual(controller.index, 0)
+
+        controller.report(TourAnchors.treatmentPlan, frame: CGRect(x: 0, y: 0, width: 10, height: 10), inSheet: false)
+        XCTAssertEqual(controller.index, 1)
+    }
+
+    @MainActor
+    func testAControlInASheetIsNotSeenByTheRootAndTheOtherWayRound() throws {
+        let controller = TourController()
+        controller.report(TourAnchors.apiaryName, frame: CGRect(x: 5, y: 5, width: 50, height: 20), inSheet: true)
+        XCTAssertNotNil(controller.frame(for: TourAnchors.apiaryName, inSheet: true))
+        XCTAssertNil(controller.frame(for: TourAnchors.apiaryName, inSheet: false))
+
+        // A screen going takes back only its own measurement.
+        controller.report(TourAnchors.apiaryName, frame: nil, inSheet: false)
+        XCTAssertNotNil(controller.frame(for: TourAnchors.apiaryName, inSheet: true))
+        controller.report(TourAnchors.apiaryName, frame: nil, inSheet: true)
+        XCTAssertNil(controller.frame(for: TourAnchors.apiaryName, inSheet: true))
+    }
+
+    @MainActor
+    func testATourInsideAnApiaryAsksForItAndIsToldWhenItIsThere() throws {
+        let controller = TourController()
+        var tabs: [RootTab] = []
+        controller.selectTab = { tabs.append($0) }
+
+        controller.start("treatments")      // its first control is on an apiary's screen
+        XCTAssertEqual(tabs, [.apiaries])
+        XCTAssertEqual(controller.wantedDepth, 1)
+
+        controller.screenAppeared(depth: 0)
+        XCTAssertEqual(controller.wantedDepth, 1, "the list is not the screen it wants")
+        controller.screenAppeared(depth: 1)
+        XCTAssertNil(controller.wantedDepth)
+    }
+
+    @MainActor
+    func testAStepHigherUpAsksForTheBeekeeperToComeBack() throws {
+        let controller = TourController()
+        controller.selectTab = { _ in }
+        controller.screenAppeared(depth: 1)
+
+        controller.start("moves")           // the first control is on the apiary: already here
+        XCTAssertNil(controller.wantedDepth)
+        controller.tapped(TourAnchors.moveHives)
+        XCTAssertEqual(controller.index, 1)
+        XCTAssertEqual(controller.wantedDepth, 0, "its second control is on the list")
+    }
+
+    @MainActor
+    func testAScreenThatArrivedByItselfIsNotNavigatedAwayFrom() throws {
+        let controller = TourController()
+        controller.selectTab = { _ in }
+        controller.start("treatments")
+        controller.screenAppeared(depth: 1)
+        controller.report(TourAnchors.treatmentPlan, frame: CGRect(x: 0, y: 0, width: 10, height: 10), inSheet: false)
+        XCTAssertEqual(controller.index, 1)
+        XCTAssertNil(controller.wantedDepth)
+    }
+
+    @MainActor
+    func testEveryDepthIsForAControlThatIsInAnyTour() throws {
+        for tour in Tours.all {
+            for step in tour.steps {
+                if let depth = TourAnchors.depth(of: step.anchor) {
+                    XCTAssertTrue((0...2).contains(depth), "\(step.anchor)")
+                }
+            }
+        }
+    }
+
+    @MainActor
+    func testPickingTheTabEndsTheStepThatPointsAtIt() throws {
+        let controller = TourController()
+        controller.start("hornets")
+        XCTAssertEqual(controller.index, 0)
+
+        controller.tabSelected(.members)
+        XCTAssertEqual(controller.index, 0)
+        controller.tabSelected(.hornets)
+        XCTAssertEqual(controller.index, 1)
+    }
 }

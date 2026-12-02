@@ -103,6 +103,9 @@ struct ApiaryFormView: View {
                 }
             }
         }
+        // A sheet is drawn above the tour's overlay on the root, so the form carries its own: the
+        // name and Save steps of the first tour point at things in here (#449).
+        .tourOverlay(inSheet: true)
     }
 
     private func save() async {

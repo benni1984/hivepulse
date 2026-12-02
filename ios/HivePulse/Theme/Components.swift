@@ -151,8 +151,11 @@ extension View {
                         .clipShape(Capsule())
                         .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
                 }
-                .padding(16)
+                // The anchor goes on the button itself, before the padding: the lit rectangle is
+                // the anchored view's bounds, and with the padding inside it the hole was 32 pt
+                // bigger than the button and ran off the edge of the screen.
                 .modifier(OptionalTourAnchor(id: tourAnchor))
+                .padding(16)
                 .accessibilityIdentifier(identifier)
                 }
             }
