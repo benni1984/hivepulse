@@ -437,6 +437,112 @@ Payments** behind the same RevenueCat interface:
 * What it does cost is text: Paddle is named as the seller in the privacy policy, the terms and the
   refund policy, in five languages, plus sections 1 and 6 of this document.
 
+## The four consoles, checked against each other — 2026-12-02 (#17)
+
+Apple, Google, Paddle and RevenueCat each hold a copy of the same facts, and nothing warns you when
+two of them drift apart. They were read side by side once, and this is what was found, so the
+expensive questions are not asked a second time.
+
+### The price agrees, and €19.99 is gross everywhere
+
+| Console | What it stores | Reads as |
+|---|---|---|
+| App Store Connect | €19.99 for the EU storefronts, tax included | €19.99 gross |
+| Play Console | 16.80 € net, Google adds the tax | €19.99 gross |
+| Paddle | €19.99 at `tax_mode: internal` | €19.99 gross |
+
+That is the number `docs/store-listing.md` promises in all five languages, and the three stores can
+now be compared without converting anything.
+
+**Where Paddle keeps that setting, because it is not where you would look.** A Paddle *Business*
+account has no tax page at all — `/tax-settings`, `/account/settings/sales-tax` and
+`/settings/sales-tax` are all 404. Tax inclusivity is a property of the **price**, not of the
+account: *Catalog → Products → the product → the price's ⋯ → Edit price*, the combobox
+labelled **Includes tax**, whose stored value is `internal` (inclusive) against `external`
+(exclusive), `location` or `account_setting`. Ours is `internal`.
+
+### Who the customer sees as the seller
+
+Three different names are correct at the same time, and that is not a drift:
+
+* **The web** sells through Paddle as **merchant of record** — the checkout and the invoice name
+  *Paddle.com Market Limited, 30 Old Bailey, London*, not the operator. Paddle collects and remits
+  EU VAT.
+* **`lib/imprint.ts`** names the operator, *Benjamin Müller* in Sissach, which is the legal
+  identity behind all three stores.
+* **The Play developer display name is "Multihead"** while the merchant profile and therefore the
+  card statement read HivePulse / HIVEPULSE. A buyer can see both. Whether to level that out is
+  open; it is cosmetic, and changing a developer name in Play is its own review.
+
+The customer-facing Paddle price name was `Supporter – 1 an` — a half-translated string that would
+have appeared on every invoice. It now reads **`HivePulse Supporter – 1 year`**. The internal
+description (`supporter_yearly · 19.99 EUR · Web über RevenueCat`) is deliberately *not* that
+string: Paddle never shows it to a customer.
+
+RevenueCat held the brand name twice with a lowercase p — the project and the Paddle app. Both now
+read **HivePulse**, as `CLAUDE.md` requires everywhere.
+
+### What is still missing on Google's side, and costs money
+
+* **No US tax information in the Google payments profile.** Apple has an active W-8BEN; Google has
+  nothing. Without it, up to 30 % of US-sourced earnings can be withheld. It is a form in the
+  payments profile, not in the Play Console, and it is the single most expensive open item on this
+  list.
+* **The payments profile is not verified yet.** Google sends a real micro-deposit of under
+  0.35 CHF and asks for the amount from a dropdown — *Konto verwalten → Zahlungsprofil →
+  Bestätigen*. The date Google triggers it is not the date it is credited; allow two to five Swiss
+  banking days. Nobody but the account holder can read that amount off the statement.
+* **The 15 % service fee is signed up for but not in force.** The account group that declares the
+  linked developer accounts exists; the terms that actually drop the rate only appear once Google
+  has processed that group, and the reduced rate applies from the day the sign-up *completes* — not
+  retroactively, so the days in between are billed at 30 %.
+
+#### Where the US tax form is, and what to put in it
+
+Google describes two doors to the same page. Payments center: **payments.google.com → Settings →**
+next to **United States tax info → Edit → Manage tax information → Add tax info**. Play Console:
+**Manage account → Play apps settings → Monetization settings → Payments profile**, then the
+*"[your country] tax info"* row → **Edit → Add tax info**. You do not choose a form; Google builds
+it from the answers, and for an individual outside the US that is the **W-8BEN**.
+
+**The form is required even if no treaty benefit is claimed** — Google needs proof of non-US
+status, and that alone is what keeps the 30 % off. Without a valid form Google applies 24 % backup
+or 30 % chapter 3 withholding, and only the share of revenue earned from US users is affected at
+all. A submitted form is valid for **three years**, or less if circumstances change. Review takes
+up to seven business days.
+
+**The foreign TIN is the AHV number, and this is the source that says so.** Switzerland's own
+`AIAG` designates it: Article 2 paragraph 1 letter f names the *AHV-Versichertennummer* (OASI
+Number) as the tax identification number **for individuals**, letter g the UID as the one for
+entities. On the OECD's question of whether TINs are issued to all residents for tax purposes,
+Switzerland answers **YES** for individuals. Format: country prefix `756`, nine random digits, a
+check digit, written in dotted blocks — `756.1234.5678.97` — and it is printed on the AHV insurance
+certificate and on the Swiss health-insurance card.
+
+* **The field cannot be skipped.** The IRS list of jurisdictions that do not issue foreign TINs
+  names only Australia, Bermuda, the British Virgin Islands, the Cayman Islands and Japan.
+  Switzerland is not on it, so the "FTIN not legally required" exception does not apply.
+* **Not the UID.** An individual carrying on a trade is also assigned a UID per business, but the
+  payments profile here is an *Individual* account and the W-8BEN is signed by the beneficial owner
+  as a natural person.
+* **Name and address fields accept only `a–z`, `A–Z`, `0–9`, space, hyphen and `&`.** "Müller"
+  with the umlaut will not go through — the same trap that already cost a round on the iOS signing
+  certificate.
+* **Not established:** whether Google's field wants the dots or not, and whether Google accepts the
+  AHV number by that name — its own examples list India, Indonesia, Japan, Russia and the UK and
+  otherwise says to ask the local tax authority. What is established is that this *is* the Swiss
+  individual TIN.
+* **A Swiss nuance worth one sentence to a Treuhand:** articles 50c/50d AHVG restrict the
+  *systematic* use of the AHV number to accredited authorities, and for the automatic exchange of
+  information to financial institutions of partner jurisdictions. That binds those bodies, not the
+  person entering their own number on their own tax form — but it belongs in the same conversation
+  as the trade-registration question at the end of this document.
+* **If withholding has already happened,** an "affidavit of unchanged status" can reclaim it, but
+  only by 31 December of the year in which it occurred.
+
+Account, profile and merchant identifiers are deliberately not written down here. This repository
+is public.
+
 ## What this document does not know
 
 - **Whether you need a trade registration.** `lib/imprint.ts` puts the operator in Sissach, so
