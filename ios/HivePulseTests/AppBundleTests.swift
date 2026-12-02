@@ -41,6 +41,17 @@ final class AppBundleTests: XCTestCase {
         XCTAssertEqual(Set(orientations).count, 4)
     }
 
+    func test_deviceFamily_includesTheIPad() {
+        // Xcode writes UIDeviceFamily from TARGETED_DEVICE_FAMILY; 1 is iPhone, 2 is iPad. The app
+        // was iPhone-only until #581, and the whole of "it runs on iPad" is this one number -- so
+        // it is worth a test that fails in CI rather than a build that quietly ships as a phone
+        // app and takes the 13-inch screenshot requirement with it.
+        let families = info["UIDeviceFamily"] as? [Int] ?? []
+
+        XCTAssertTrue(families.contains(1), "iPhone must stay supported, got \(families)")
+        XCTAssertTrue(families.contains(2), "iPad support is missing, got \(families)")
+    }
+
     func test_userInterfaceStyle_isForcedLight() {
         // The HivePulse palette (white cards and inputs) is light-only; in Dark Mode system label colours
         // turned typed text white on white.

@@ -47,6 +47,9 @@ jobs:
               # green-means-untested hole as #459.
               - '.github/workflows/**'
               - 'scripts/**'
+              # test_ios_device_family.py and test_testflight_signing.py read this, and a guard
+              # that stays green while the thing it guards is reverted is the #459 hole again.
+              - 'ios/project.yml'
             android:
               - 'android/**'
               - '.github/workflows/ci.yml'
