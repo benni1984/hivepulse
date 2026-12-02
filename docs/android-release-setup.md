@@ -240,9 +240,19 @@ The configuration's **public SDK key** is in the GitHub secret `REVENUECAT_PUBLI
 saying the subscription cannot be bought here, which was the honest answer while there was
 nothing to buy.
 
-Still to do, and only a person can: **Lizenztester** so a test purchase costs nothing — *Konto
-verwalten → Einstellungen für Google Play-Apps → Lizenztest*. Note this is an account-level
-page, not an app-level one.
+**Lizenztester** are set, on 2026-12-02: *Konto verwalten → Einstellungen für Google Play-Apps
+→ Lizenztest*. Note this is an account-level page, not an app-level one, and the change it saves
+"betrifft alle deine Apps".
+
+It takes an **e-mail list**, not single addresses, and the closed test's own list — "Geschlossener
+Test 1", 14 testers — is the one ticked. That is deliberate: the people who should try the
+purchase are exactly the people testing the app, and a tester charged €19.99 for helping is a
+tester who stops helping. Licence response stays **RESPOND_NORMALLY**, so a test purchase behaves
+like a real one instead of answering with a canned licence state.
+
+A test purchase renews on Play's accelerated clock rather than yearly, so a yearly subscription
+expires in minutes. That is the point of it, and the reason a tester's "it cancelled itself" is
+not a bug report.
 
 Nothing in the app's code was waiting on any of this: `PurchaseGateway.kt` and the paywall are
 finished, and `STORE_CHECKOUT_ENABLED` keeps them quiet until the server says otherwise. See
