@@ -93,33 +93,47 @@ purchase that does not work. `backend/tests/test_screenshot_scripts.py` pins bot
 > page. Submitting the app without attaching it leaves the product in "Waiting for Review"
 > for ever, and the app ships unable to sell.
 
-### RevenueCat needs an App Store app of its own
+### RevenueCat's App Store app — done, and how it was done
 
-**This does not exist yet.** RevenueCat's *Apps* page for the project is empty apart from the
-Test Store; the Paddle configuration lives under *Web* and is a different thing entirely. Until
-an App Store configuration is created there, nothing on the iPhone can sell: there is no public
-SDK key to put in `REVENUECAT_PUBLIC_KEY_IOS`, and a build without it ships saying the
-subscription cannot be bought here.
+**This exists** (2026-12-02): *Apps → HivePulse (App Store)*, bundle ID `com.hivepulse.app`,
+REST identifier `app16483fe7e1`. On it:
 
-**RevenueCat → Project → Apps → New app configuration → App Store**, bundle ID
-`com.hivepulse.app`. Then, on that configuration:
+1. The **In-App Purchase key** is uploaded and RevenueCat reports *Valid credentials*. Without
+   it, StoreKit 2 transactions are not recorded at all and a buyer pays without being unlocked —
+   which is why it is the one field RevenueCat marks *Required*.
+2. The **public SDK key** is in the GitHub secret `REVENUECAT_PUBLIC_KEY_IOS`. The TestFlight
+   workflow passes it to the build as `REVENUECAT_PUBLIC_KEY`; it is public by design and still
+   does not belong in this repository, which is.
+3. The product, the entitlement and the offering are wired up: `supporter_yearly` under the App
+   Store app, attached to the **same** `supporter` entitlement as the Paddle product and added to
+   the **same** `$rc_annual` package of the **same** `default` offering. Two products, one
+   entitlement, one package: that is what lets somebody buy on the website and be a supporter on
+   the iPhone.
 
-1. Paste the **In-App Purchase key** (next section) so RevenueCat can verify receipts.
-2. Copy its **public SDK key** into the GitHub secret `REVENUECAT_PUBLIC_KEY_IOS`. The
-   TestFlight workflow passes it to the build as `REVENUECAT_PUBLIC_KEY`; it is public by
-   design and still does not belong in this repository, which is.
-3. **Import the product.** `supporter_yearly` already exists in RevenueCat — as the *Paddle*
-   product. The App Store one is a separate product that is imported from App Store Connect
-   after the subscription there is created, and it has to be attached to the **same**
-   `supporter` entitlement and added as a package to the **same** `default` offering. Two
-   products, one entitlement, one offering: that is what lets somebody buy on the website and
-   be a supporter on the iPhone.
+> **The product was created by hand, not imported.** Importing needs an *App Store Connect API
+> key* on the app configuration, and that is a second key with far wider reach than the In-App
+> Purchase one — it is the key that can read and write the whole account. It is deliberately not
+> given to RevenueCat, and the price is small and visible: the product page says
+> **Store Status: could not check**, and a price change in App Store Connect is not mirrored into
+> RevenueCat's dashboard. Neither matters to a buyer. **The price on the paywall comes from
+> StoreKit on the device**, not from RevenueCat's copy of it, so the button is right even when
+> the dashboard's figure is stale.
 
 ### Server notifications and the key RevenueCat needs
 
 * **App Store Connect → your app → App Information → App Store Server Notifications.** Set the
-  production and sandbox URLs to the ones RevenueCat shows under its App Store app
-  configuration. Without them a cancellation or a refund never reaches us.
+  production and sandbox URLs to the one RevenueCat shows under its App Store app configuration
+  (*Apple Server to Server notification settings*; the same URL goes in both fields). Without
+  them a cancellation or a refund never reaches us, and RevenueCat keeps reporting
+  *No notifications received*.
+
+  **Both fields carry it since 2026-12-02.** RevenueCat's own *Apply in App Store Connect*
+  button would have set them, but it needs the App Store Connect API key on the configuration —
+  the one deliberately not given (above). Typing them by hand is the price of that decision.
+
+  **Revealing that URL asks for the RevenueCat account password**, and there is no copy button
+  beside it — so this is a step a person does, not a workflow and not an assistant. The URL is a
+  secret in URL clothing: anybody holding it can post subscription events into our project.
 * **Users and Access → Integrations → In-App Purchase** → create a key, download the `.p8`
   once, and paste it into RevenueCat's App Store app configuration. This is what lets RevenueCat verify a receipt
   and refresh a subscription. It is a different key from the App Store Connect API key the

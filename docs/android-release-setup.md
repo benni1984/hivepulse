@@ -131,6 +131,44 @@ Based on what the app actually does:
 Declare crash logs. Sentry is active in release builds, and an undeclared category is a
 common reason for a rejection.
 
+## 6. Selling in the app — the merchant account comes before everything else
+
+Checked in the console on 2026-12-02: **Monetarisierung → Abos** does not open at all. It answers
+
+> Erforderliche Daten, die für den Zugriff auf diese Seite fehlen — Du musst ein Google
+> Payments-Händlerkonto einrichten, um auf diese Seite zuzugreifen
+
+So there is no Play subscription product yet, and none can be created. A **Google Payments
+merchant account** is the first step, not a formality on the way: it asks for identity and bank
+details and is verified by Google, which takes days rather than minutes. Nothing else on the
+Android side can start before it, and it is the one step here that nobody but the account holder
+can do.
+
+The order afterwards, once it is verified:
+
+1. **Play Console → Monetarisierung → Abos → Abo erstellen.** Product ID `supporter_yearly` — the
+   same identifier the App Store and RevenueCat carry — one base plan, auto-renewing, 1 year,
+   €19.99, and the store listing texts per language from `docs/store-listing.md`.
+2. **A service account with Play Developer API access**, handed to RevenueCat as a JSON key, so it
+   can verify purchases and, within three days, *acknowledge* them. This is not optional
+   bookkeeping: Google refunds an unacknowledged purchase automatically, which looks exactly like
+   a customer who paid and then got their money back for no reason. It is a **different** service
+   account from `PLAY_SERVICE_ACCOUNT_JSON` in section 3, which only uploads bundles.
+3. **RevenueCat → Apps → New app configuration → Play Store**, package `com.hivepulse.app`, the
+   JSON key from step 2, then the product imported and attached to the **same** `supporter`
+   entitlement and the **same** `$rc_annual` package of the `default` offering as the App Store
+   and Paddle products.
+4. The configuration's **public SDK key** into the GitHub secret
+   `REVENUECAT_PUBLIC_KEY_ANDROID` (`android-release.yml` reads it). **It does not exist yet**, so
+   today's bundles ship saying the subscription cannot be bought here — which is the honest
+   answer while there is nothing to buy.
+5. **Lizenztester** (Einstellungen → Lizenztests) for the internal channel, so a test purchase
+   costs nothing.
+
+Nothing in the app's code is waiting on any of this: `PurchaseGateway.kt` and the paywall are
+finished, and `STORE_CHECKOUT_ENABLED` keeps them quiet until the server says otherwise. See
+`docs/subscription-setup.md` for the switch and `docs/app-store-setup.md` for the iPhone's half.
+
 ## One upload warning that is expected — and please read this before acting on it
 
 **"Contains native code without debug symbols"** stays, on every upload, and is not a problem.
