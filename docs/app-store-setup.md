@@ -127,6 +127,10 @@ REST identifier `app16483fe7e1`. On it:
   them a cancellation or a refund never reaches us, and RevenueCat keeps reporting
   *No notifications received*.
 
+  **Both fields carry it since 2026-12-02.** RevenueCat's own *Apply in App Store Connect*
+  button would have set them, but it needs the App Store Connect API key on the configuration —
+  the one deliberately not given (above). Typing them by hand is the price of that decision.
+
   **Revealing that URL asks for the RevenueCat account password**, and there is no copy button
   beside it — so this is a step a person does, not a workflow and not an assistant. The URL is a
   secret in URL clothing: anybody holding it can post subscription events into our project.
