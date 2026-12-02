@@ -437,6 +437,69 @@ Payments** behind the same RevenueCat interface:
 * What it does cost is text: Paddle is named as the seller in the privacy policy, the terms and the
   refund policy, in five languages, plus sections 1 and 6 of this document.
 
+## The four consoles, checked against each other — 2026-12-02 (#17)
+
+Apple, Google, Paddle and RevenueCat each hold a copy of the same facts, and nothing warns you when
+two of them drift apart. They were read side by side once, and this is what was found, so the
+expensive questions are not asked a second time.
+
+### The price agrees, and €19.99 is gross everywhere
+
+| Console | What it stores | Reads as |
+|---|---|---|
+| App Store Connect | €19.99 for the EU storefronts, tax included | €19.99 gross |
+| Play Console | 16.80 € net, Google adds the tax | €19.99 gross |
+| Paddle | €19.99 at `tax_mode: internal` | €19.99 gross |
+
+That is the number `docs/store-listing.md` promises in all five languages, and the three stores can
+now be compared without converting anything.
+
+**Where Paddle keeps that setting, because it is not where you would look.** A Paddle *Business*
+account has no tax page at all — `/tax-settings`, `/account/settings/sales-tax` and
+`/settings/sales-tax` are all 404. Tax inclusivity is a property of the **price**, not of the
+account: *Catalog → Products → the product → the price's ⋯ → Edit price*, the combobox
+labelled **Includes tax**, whose stored value is `internal` (inclusive) against `external`
+(exclusive), `location` or `account_setting`. Ours is `internal`.
+
+### Who the customer sees as the seller
+
+Three different names are correct at the same time, and that is not a drift:
+
+* **The web** sells through Paddle as **merchant of record** — the checkout and the invoice name
+  *Paddle.com Market Limited, 30 Old Bailey, London*, not the operator. Paddle collects and remits
+  EU VAT.
+* **`lib/imprint.ts`** names the operator, *Benjamin Müller* in Sissach, which is the legal
+  identity behind all three stores.
+* **The Play developer display name is "Multihead"** while the merchant profile and therefore the
+  card statement read HivePulse / HIVEPULSE. A buyer can see both. Whether to level that out is
+  open; it is cosmetic, and changing a developer name in Play is its own review.
+
+The customer-facing Paddle price name was `Supporter – 1 an` — a half-translated string that would
+have appeared on every invoice. It now reads **`HivePulse Supporter – 1 year`**. The internal
+description (`supporter_yearly · 19.99 EUR · Web über RevenueCat`) is deliberately *not* that
+string: Paddle never shows it to a customer.
+
+RevenueCat held the brand name twice with a lowercase p — the project and the Paddle app. Both now
+read **HivePulse**, as `CLAUDE.md` requires everywhere.
+
+### What is still missing on Google's side, and costs money
+
+* **No US tax information in the Google payments profile.** Apple has an active W-8BEN; Google has
+  nothing. Without it, up to 30 % of US-sourced earnings can be withheld. It is a form in the
+  payments profile, not in the Play Console, and it is the single most expensive open item on this
+  list.
+* **The payments profile is not verified yet.** Google sends a real micro-deposit of under
+  0.35 CHF and asks for the amount from a dropdown — *Konto verwalten → Zahlungsprofil →
+  Bestätigen*. The date Google triggers it is not the date it is credited; allow two to five Swiss
+  banking days. Nobody but the account holder can read that amount off the statement.
+* **The 15 % service fee is signed up for but not in force.** The account group that declares the
+  linked developer accounts exists; the terms that actually drop the rate only appear once Google
+  has processed that group, and the reduced rate applies from the day the sign-up *completes* — not
+  retroactively, so the days in between are billed at 30 %.
+
+Account, profile and merchant identifiers are deliberately not written down here. This repository
+is public.
+
 ## What this document does not know
 
 - **Whether you need a trade registration.** `lib/imprint.ts` puts the operator in Sissach, so
