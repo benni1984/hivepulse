@@ -91,6 +91,31 @@ the other in the same PR.
   reviewer who cannot find the purchase rejects the build, and it is where somebody looks for what
   they pay for.
 
+### The iPad is the same app, not a second one (#581)
+
+**The iPhone app runs on the iPad, and runs the iPhone layout there.** `TARGETED_DEVICE_FAMILY`
+is `1,2`, and that one number is the whole of it: the five tabs along the bottom, the amber create
+button at the bottom right, every screen where it is on the phone, the same words. Nothing in the
+app branches on size class, measures a `UIScreen` or fixes a width in points, which is why this was
+a day's work and not a rebuild — keep it that way.
+
+**A bigger screen is not a different navigation, so the rule above is not broken by it.** Same
+places, same order, same wording on both apps, whatever the screen measures. What *would* break it
+is a sidebar, a list and detail side by side, or a column that appears when the iPad is turned:
+that is a layout of its own, and nobody has decided to have one. Do not add it without asking.
+
+**Android tablets are a separate decision, and not this one.** Compose would need the same
+treatment on its own terms, and the parity rule does not force it: the two phones are what must
+look alike. Until somebody takes that decision, an iPad-only release is not an asymmetry to level
+out.
+
+**What the iPad costs in the pipeline:** Apple keeps one screenshot set per device family and
+refuses a version whose 13" slot is empty, so `ios-store-screenshots.yml` runs ten legs — five
+languages times iPhone and iPad — and `app-store-metadata.yml` uploads both sets. `IPadLayoutUITests`
+is the only class that runs on an iPad simulator in CI, and it checks the two things a device family
+change actually breaks: the app coming up at all, and anything that was measured against a phone's
+geometry (`TabBarLocator`, whose even split pointed at empty chrome on an iPad).
+
 ### Buying the subscription — in both apps, and nowhere else in them
 
 Both apps sell the supporter subscription through the RevenueCat SDK, which buys through StoreKit 2
@@ -325,7 +350,9 @@ the same piece of work, not promised for later:
   (max 500 characters each).
 - **Pictures:** the store screenshots of both stores are one set of eight screens, the same on
   Android and iPhone (`scripts/android-store-screenshots.py`, `ScreenshotUITests` and the pick in
-  `ios-store-screenshots.yml`). A new feature that belongs in the listing replaces the weakest
+  `ios-store-screenshots.yml`). The App Store takes that set twice, once for the 6.9" iPhone slot
+  and once for the 13" iPad slot, in all five languages; both are required and both are taken by
+  the same workflow. A new feature that belongs in the listing replaces the weakest
   of the eight; a screen that needs data gets it in the seed (`backend/scripts/seed_staging.py`,
   the `screenshots-<lang>` accounts) and, on iPhone, in the mock (`-mockStoreData`). Help-page
   screenshots follow automatically (see "Screenshots").

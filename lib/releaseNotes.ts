@@ -35,6 +35,38 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-03',
+    title: t(
+      'The iPhone app runs on the iPad',
+      'Die iPhone-App läuft auf dem iPad',
+      'L’application iPhone fonctionne sur iPad',
+      'La app de iPhone funciona en el iPad',
+      'Aplikacja na iPhone’a działa na iPadzie',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'HivePulse now installs on an iPad from the App Store. It is the same app, not a second one: the five tabs along the bottom, the amber button at the bottom right, everything in the same place and the same words. What changes is the room — a hive and its visits on a screen you can read at the kitchen table while the record for the year gets written.',
+          'HivePulse lässt sich jetzt aus dem App Store auf einem iPad installieren. Es ist dieselbe App, keine zweite: die fünf Reiter unten, der bernsteinfarbene Knopf unten rechts, alles an derselben Stelle und mit denselben Worten. Anders ist der Platz — ein Volk und seine Kontrollen auf einem Bildschirm, den man am Küchentisch lesen kann, während das Bestandsbuch fürs Jahr geschrieben wird.',
+          'HivePulse s’installe désormais sur un iPad depuis l’App Store. C’est la même application, pas une seconde : les cinq onglets en bas, le bouton ambre en bas à droite, tout à la même place et avec les mêmes mots. Ce qui change, c’est la place — une ruche et ses visites sur un écran lisible à la table de la cuisine, pendant que le registre de l’année s’écrit.',
+          'HivePulse ya se instala en un iPad desde la App Store. Es la misma aplicación, no una segunda: las cinco pestañas abajo, el botón ámbar abajo a la derecha, todo en el mismo sitio y con las mismas palabras. Lo que cambia es el espacio — una colmena y sus revisiones en una pantalla que se lee en la mesa de la cocina mientras se escribe el libro del año.',
+          'HivePulse instaluje się teraz na iPadzie z App Store. To ta sama aplikacja, nie druga: pięć zakładek u dołu, bursztynowy przycisk w prawym dolnym rogu, wszystko w tym samym miejscu i tymi samymi słowami. Zmienia się miejsce — rodzina i jej przeglądy na ekranie, który da się czytać przy kuchennym stole, kiedy pisze się księgę na rok.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A guided tour step that points at one of the five tabs now finds it on an iPad. The spotlight was worked out by splitting the bar’s width into five, which is where the buttons are on a phone; on an iPad they sit as a group in the middle of a bar as wide as the screen, so the first step of the hornet tour lit up empty chrome.',
+          'Ein Tourschritt, der auf einen der fünf Reiter zeigt, findet ihn jetzt auch auf dem iPad. Der Lichtkegel wurde aus der Leistenbreite geteilt durch fünf berechnet — da sitzen die Knöpfe auf dem Telefon; auf dem iPad stehen sie als Gruppe in der Mitte einer bildschirmbreiten Leiste, und so leuchtete der erste Schritt der Hornissen-Tour auf leere Leiste.',
+          'Une étape de visite qui pointe l’un des cinq onglets le trouve maintenant sur iPad. Le halo était calculé en divisant la largeur de la barre par cinq — c’est là que sont les boutons sur un téléphone ; sur iPad ils forment un groupe au milieu d’une barre large comme l’écran, et la première étape de la visite frelons éclairait donc du vide.',
+          'Un paso de tour que señala una de las cinco pestañas ahora la encuentra en el iPad. El foco se calculaba dividiendo el ancho de la barra entre cinco — ahí están los botones en un teléfono; en el iPad forman un grupo en el centro de una barra tan ancha como la pantalla, así que el primer paso del tour de avispas iluminaba barra vacía.',
+          'Krok przewodnika wskazujący jedną z pięciu zakładek znajduje ją teraz na iPadzie. Światło wyliczano, dzieląc szerokość paska na pięć — tam są przyciski w telefonie; na iPadzie stoją grupą w środku paska szerokiego jak ekran, więc pierwszy krok przewodnika o szerszeniach świecił na pusty pasek.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     title: t(
       'The apps point at the real button too',
@@ -1382,6 +1414,13 @@ export const FEATURES: FeatureGroup[] = [
     id: 'platforms',
     title: t('Website and apps', 'Webseite und Apps', 'Site et applications', 'Web y apps', 'Serwis i aplikacje'),
     items: [
+      t(
+        'The iPhone app installs on an iPad as well, with the same screens and the same places.',
+        'Die iPhone-App lässt sich auch auf einem iPad installieren, mit denselben Bildschirmen an denselben Stellen.',
+        'L’application iPhone s’installe aussi sur un iPad, avec les mêmes écrans aux mêmes endroits.',
+        'La app de iPhone también se instala en un iPad, con las mismas pantallas en los mismos sitios.',
+        'Aplikacja na iPhone’a instaluje się też na iPadzie, z tymi samymi ekranami w tych samych miejscach.',
+      ),
       t(
         'Website, iPhone app and Android app, with the same layout in both apps.',
         'Webseite, iPhone-App und Android-App, in beiden Apps gleich aufgebaut.',

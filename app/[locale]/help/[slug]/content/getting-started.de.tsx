@@ -32,6 +32,8 @@ export default function GettingStartedContent({ Screenshot }: { Screenshot: type
             <div className="help-stat-card-desc">
               Native iPhone-App für den Feldeinsatz optimiert. Scannen Sie den QR-Code auf einem Bienenstock,
               um ihn sofort zu öffnen, eine Kontrolle zu protokollieren und Völkerstatistiken anzuzeigen — ohne Browser.
+              Auf dem iPad ist es dieselbe App aus dem App Store, mit den Reitern unten und der Volksseite auf
+              einem Bildschirm, der sich am Küchentisch lesen lässt.
             </div>
           </div>
           <div className="help-stat-card">
