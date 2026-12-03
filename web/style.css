@@ -757,6 +757,9 @@ h1, h2, h3, .lead { text-wrap: pretty; }
 .legal-list li { margin-bottom: 6px; }
 .beta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 14px; }
 .beta-note { font-size: 13.5px; color: var(--muted); max-width: 72ch; }
+.beta-steps { list-style: decimal; padding-left: 1.4em; margin: 4px 0 14px; display: flex; flex-direction: column; gap: 14px; max-width: 46rem; }
+.beta-steps li::marker { font-weight: 700; color: var(--amber-dark); }
+.beta-steps p { margin: 0 0 8px; }
 
 /* Signing up for a store test (#568). Its own namespace rather than .hornets-form, which is
    red: this page is not the hornet tracker, and borrowing its focus colour would say it was. */
