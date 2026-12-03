@@ -28,7 +28,10 @@ export interface BetaLinks {
 export const BETA: BetaLinks = {
   android: 'https://play.google.com/apps/testing/com.hivepulse.app',
   ios: 'https://testflight.apple.com/join/zpTayMSE',
-  group: 'https://groups.google.com/g/hivepulse-testeurs',
+  // Switched off until the group is linked as a tester source in Play Console: until then a
+  // visitor who joins it still meets "App not available", and switching the source risks the
+  // 14-day count of the existing list. Value: https://groups.google.com/g/hivepulse-testeurs
+  group: '',
   email: 'hivepulse@multihead.de',
 };
 
