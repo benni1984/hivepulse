@@ -145,6 +145,11 @@ jobs:
       - name: Check the images are a size App Store Connect accepts
         env:
           ACCEPTED: ${{ matrix.accepted }}
+          # Through the environment, not into the script: the slot names carry a double
+          # quote (6.9" iPhone, 13" iPad), and substituted into a double-quoted shell
+          # string that quote ended it. All ten legs died on `syntax error near
+          # unexpected token '}'` -- the summary block below, three lines further on.
+          SLOT: ${{ matrix.slot }}
         run: |
           cd "$GITHUB_WORKSPACE/screenshots/${{ matrix.language }}"
           count=$(ls -1 *.png 2>/dev/null | wc -l | tr -d ' ')
@@ -158,7 +163,7 @@ jobs:
             read -r w h <<< "$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
             case " $ACCEPTED " in
               *" ${w}x${h} "*) ;;
-              *) echo "::warning file=$f::$f is ${w}x${h}, which the ${{ matrix.slot }} slot does not accept"
+              *) echo "::warning file=$f::$f is ${w}x${h}, which the $SLOT slot does not accept"
                  wrong=$((wrong + 1));;
             esac
             sizes="$sizes ${w}x${h}"
@@ -166,14 +171,14 @@ jobs:
           {
             echo "### App Store screenshots"
             echo ""
-            echo "- Slot: ${{ matrix.slot }}"
+            echo "- Slot: $SLOT"
             echo "- Language: ${{ matrix.language }}"
             echo "- Simulator: $SIMULATOR_NAME"
             echo "- Images: $count, $wrong with a size the store does not accept"
             echo "- Sizes seen:$(printf '%s\n' $sizes | sort -u | tr '\n' ' ')"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$wrong" -gt 0 ]; then
-            echo "::error::$wrong of $count images are not an accepted ${{ matrix.slot }} size."
+            echo "::error::$wrong of $count images are not an accepted $SLOT size."
             exit 1
           fi
           echo "All $count images are an accepted size"
