@@ -8,7 +8,7 @@
 - Database: SQLite for dev, PostgreSQL (Neon) for staging/production
 - ORM: SQLAlchemy + Alembic migrations in `backend/alembic/versions/`
 - Latest migration: `023_invoicing.py`
-- Invoicing (`app/invoicing/`, `routers/invoices.py`, `tests/test_invoices.py`): behind `INVOICES_ENABLED` (off by default, admins always allowed, otherwise 404 `INVOICING_NOT_AVAILABLE`). Invoices are never edited or deleted (credit note instead); numbering per user and year; money as Decimal text; seller/customer copied into the invoice; PDF/Factur-X generated on demand; schematron check (saxonche) is test-only.
+- Invoicing (`app/invoicing/`, `routers/invoices.py`, `tests/test_invoices.py`): behind `INVOICES_ENABLED` (on by default for the closed test; `INVOICES_ENABLED=0` switches it off, then only admins get in, otherwise 404 `INVOICING_NOT_AVAILABLE`). Invoices are never edited or deleted (credit note instead); numbering per user and year; money as Decimal text; seller/customer copied into the invoice; PDF/Factur-X generated on demand; schematron check (saxonche) is test-only.
 
 ## Push notifications
 

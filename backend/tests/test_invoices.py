@@ -51,8 +51,8 @@ def make_invoice(client, lines=None, issue="2026-03-15", **extra):
 # The switch
 # ---------------------------------------------------------------------------
 
-def test_it_is_off_for_everybody_but_an_admin(auth_client):
-    assert settings.invoices_enabled is False
+def test_it_is_off_for_everybody_but_an_admin(auth_client, monkeypatch):
+    monkeypatch.setattr(settings, "invoices_enabled", False)
     assert auth_client.get(f"{API}/status").json() == {"enabled": False}
     r = auth_client.get(f"{API}/invoices")
     assert r.status_code == 404
@@ -60,7 +60,12 @@ def test_it_is_off_for_everybody_but_an_admin(auth_client):
     assert auth_client.post(f"{API}/invoices", json={}).status_code == 404
 
 
-def test_an_admin_can_use_it_while_it_is_off(admin_client):
+def test_it_is_on_by_default_for_the_closed_test():
+    assert settings.invoices_enabled is True
+
+
+def test_an_admin_can_use_it_while_it_is_off(admin_client, monkeypatch):
+    monkeypatch.setattr(settings, "invoices_enabled", False)
     assert admin_client.get(f"{API}/status").json() == {"enabled": True}
     assert admin_client.get(f"{API}/invoices").status_code == 200
 
@@ -157,7 +162,8 @@ def test_the_live_preview_draws_the_form_before_it_is_saved(seller):
     assert seller.get(f"{API}/company").json()["name"] == before
 
 
-def test_the_live_preview_needs_the_switch_like_everything_else(auth_client):
+def test_the_live_preview_needs_the_switch_like_everything_else(auth_client, monkeypatch):
+    monkeypatch.setattr(settings, "invoices_enabled", False)
     r = auth_client.post(f"{API}/company/preview.pdf", json={"name": "x"})
     assert r.status_code == 404
 

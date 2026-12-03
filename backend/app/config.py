@@ -71,10 +71,10 @@ class Settings(BaseSettings):
     #: before it offers anything, so the gate costs no extra request.
     store_checkout_enabled: bool = False
     #: Whether the invoicing module (French invoices and credit notes as Factur-X PDFs) is open
-    #: to everybody. **Off by default.** While it is off, only an admin can reach it, so the
-    #: feature can be deployed, tried and tested on production data paths before anybody else
-    #: sees it. Going live waits on the open legal questions in the integration plan.
-    invoices_enabled: bool = False
+    #: to everybody. **On by default** for the closed test (the product is not public yet). Set
+    #: `INVOICES_ENABLED=0` to switch it off: then only an admin can reach it. It must be switched
+    #: off again, or the legal questions in the integration plan answered, before a public launch.
+    invoices_enabled: bool = True
     # Push — Android (FCM HTTP v1). The legacy server key was retired by Google in 2024,
     # so delivery needs a service account; push is skipped while these are empty.
     firebase_project_id: str = ""
