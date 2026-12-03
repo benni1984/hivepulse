@@ -21,3 +21,6 @@ pytest-xdist==3.8.0   # `pytest -n auto`: 8:16 -> 2:02 on 8 cores. Safe only bec
 sentry-sdk[fastapi]==2.71.0   # error reporting; inert without SENTRY_DSN. 2.20 crashed at
                               # startup when markupsafe was installed but jinja2 was not —
                               # exactly what alembic -> Mako gives us (fixed upstream in 2.56)
+factur-x==7.10        # invoicing: Factur-X (EN 16931) PDF/A-3 with the XML inside
+lxml==6.1.1
+saxonche==13.1.1       # test-only: Schematron check of the invoice XML (large, slow to start)

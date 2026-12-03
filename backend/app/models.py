@@ -3,7 +3,7 @@ from datetime import date
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey,
-    Integer, String, Text, JSON, UniqueConstraint, Enum as SAEnum
+    Integer, LargeBinary, String, Text, JSON, UniqueConstraint, Enum as SAEnum
 )
 from sqlalchemy.orm import backref, relationship
 
@@ -572,3 +572,125 @@ class Subscription(Base):
         "User",
         backref=backref("subscriptions", cascade="all, delete-orphan"),
     )
+
+
+# ---------------------------------------------------------------------------
+# Invoicing (French invoices and credit notes as Factur-X PDFs)
+#
+# Behind `settings.invoices_enabled`. Every row belongs to one user and every query filters on
+# it; the tests ask each endpoint with a second account to prove it.
+#
+# Money is stored as decimal text, exactly like the standalone tool it came from: a float would
+# turn 7.11 into 7.1100000000000003 and a rounded total would no longer add up. Prices keep up to
+# four decimals, line totals two (see `app.invoicing.calc`).
+# ---------------------------------------------------------------------------
+
+class InvoiceCompany(Base):
+    """The seller's details. A new invoice takes a **copy** of this row, so changing it never
+    rewrites an invoice that was already issued."""
+
+    __tablename__ = "invoice_companies"
+
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    name = Column(String(200), nullable=True)
+    legal_form = Column(String(100), nullable=True)
+    capital = Column(String(50), nullable=True)
+    address = Column(String(300), nullable=True)
+    zip = Column(String(20), nullable=True)
+    city = Column(String(100), nullable=True)
+    country = Column(String(100), nullable=True, default="France")
+    siret = Column(String(20), nullable=True)
+    tva_number = Column(String(30), nullable=True)
+    rcs = Column(String(100), nullable=True)
+    email = Column(String(200), nullable=True)
+    phone = Column(String(50), nullable=True)
+    iban = Column(String(40), nullable=True)
+    bic = Column(String(20), nullable=True)
+    # Franchise en base de TVA: no VAT is charged and every rate is 0.
+    tva_exempt = Column(Boolean, default=False, nullable=False)
+    payment_days = Column(Integer, default=30, nullable=False)
+    late_rate = Column(String(200), nullable=True, default="3 x le taux d'intérêt légal")
+    prefix = Column(String(10), nullable=False, default="FA")
+    footer = Column(Text, nullable=True)
+    color = Column(String(7), nullable=True)
+    accent = Column(String(7), nullable=True)
+    # Name of the current logo in `invoice_logos` (a hash of its content).
+    logo = Column(String(60), nullable=True)
+
+
+class InvoiceLogo(Base):
+    """A resized PNG, a few kilobytes, named by a hash of its content. An invoice remembers the
+    name in its seller copy, so changing the logo later does not change how an old invoice looks
+    when its PDF is made again."""
+
+    __tablename__ = "invoice_logos"
+
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    name = Column(String(60), primary_key=True)
+    data = Column(LargeBinary, nullable=False)
+
+
+class InvoiceCustomer(Base):
+    __tablename__ = "invoice_customers"
+
+    id = Column(String, primary_key=True, default=_uuid)
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(200), nullable=False)
+    address = Column(String(300), nullable=True)
+    zip = Column(String(20), nullable=True)
+    city = Column(String(100), nullable=True)
+    country = Column(String(100), nullable=True, default="France")
+    siret = Column(String(20), nullable=True)
+    tva_number = Column(String(30), nullable=True)
+    email = Column(String(200), nullable=True)
+    is_business = Column(Boolean, default=False, nullable=False)
+
+
+class InvoiceProduct(Base):
+    __tablename__ = "invoice_products"
+
+    id = Column(String, primary_key=True, default=_uuid)
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(200), nullable=False)
+    description = Column(String(500), nullable=True)
+    unit = Column(String(30), nullable=False, default="pièce")
+    price_ht = Column(String(20), nullable=False)   # decimal text, up to 4 places
+    vat_rate = Column(String(6), nullable=False, default="5.5")
+
+
+class Invoice(Base):
+    """An invoice or a credit note. **Never updated, never deleted** (except with the account):
+    a mistake is corrected by a credit note, which is the rule for invoices in France."""
+
+    __tablename__ = "invoices"
+    __table_args__ = (
+        # One number sequence per user and year, shared by invoices and credit notes. The database
+        # enforces it, so two requests at the same moment cannot both take the same number.
+        UniqueConstraint("user_id", "year", "seq", name="uq_invoice_user_year_seq"),
+    )
+
+    id = Column(String, primary_key=True, default=_uuid)
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    year = Column(Integer, nullable=False)
+    seq = Column(Integer, nullable=False)
+    number = Column(String(40), nullable=False)
+    kind = Column(String(10), nullable=False, default="invoice")   # "invoice" | "credit"
+    issue_date = Column(String(10), nullable=False)                  # YYYY-MM-DD
+    delivery_date = Column(String(10), nullable=True)
+    due_date = Column(String(10), nullable=True)
+    operation = Column(String(100), nullable=True)
+    payment_method = Column(String(60), nullable=True)
+    notes = Column(Text, nullable=True)
+    # The seller and the customer as they were on the day, and the lines. Copies, not links.
+    seller = Column(JSON, nullable=False)
+    customer = Column(JSON, nullable=False)
+    lines = Column(JSON, nullable=False)
+    total_ht = Column(String(20), nullable=False)
+    total_tva = Column(String(20), nullable=False)
+    total_ttc = Column(String(20), nullable=False)
+    # Only for a credit note: what it corrects.
+    ref_id = Column(String, ForeignKey("invoices.id", ondelete="CASCADE"), nullable=True, index=True)
+    ref_number = Column(String(40), nullable=True)
+    ref_date = Column(String(10), nullable=True)
+    reason = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=now_utc, nullable=False)

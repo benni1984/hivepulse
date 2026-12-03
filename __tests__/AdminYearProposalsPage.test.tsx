@@ -51,6 +51,7 @@ vi.mock('@/i18n/navigation', () => ({
     <a href={href} className={className}>{children}</a>,
 }));
 vi.mock('@/lib/api', () => ({
+  getInvoicingStatus: vi.fn().mockResolvedValue(false),
   adminGetYearProposals: mockList,
   adminApproveYearProposal: mockApprove,
   adminRejectYearProposal: mockReject,

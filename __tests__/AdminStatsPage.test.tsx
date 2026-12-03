@@ -18,6 +18,7 @@ vi.mock('@/i18n/navigation', () => ({
     <a href={href} className={className}>{children}</a>,
 }));
 vi.mock('@/lib/api', () => ({
+  getInvoicingStatus: vi.fn().mockResolvedValue(false),
   adminGetStats: mockAdminGetStats,
   adminGetTokenStats: mockAdminGetTokenStats,
   logout: vi.fn(),

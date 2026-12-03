@@ -7,7 +7,8 @@
   parallel workers are safe because each one gets its own in-memory database (#445, #486)
 - Database: SQLite for dev, PostgreSQL (Neon) for staging/production
 - ORM: SQLAlchemy + Alembic migrations in `backend/alembic/versions/`
-- Latest migration: `018_beekeeping_year_region.py`
+- Latest migration: `023_invoicing.py`
+- Invoicing (`app/invoicing/`, `routers/invoices.py`, `tests/test_invoices.py`): behind `INVOICES_ENABLED` (off by default, admins always allowed, otherwise 404 `INVOICING_NOT_AVAILABLE`). Invoices are never edited or deleted (credit note instead); numbering per user and year; money as Decimal text; seller/customer copied into the invoice; PDF/Factur-X generated on demand; schematron check (saxonche) is test-only.
 
 ## Push notifications
 

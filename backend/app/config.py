@@ -70,6 +70,11 @@ class Settings(BaseSettings):
     #: Reaches the apps on `GET /subscriptions/me`, which their paywall already fetches
     #: before it offers anything, so the gate costs no extra request.
     store_checkout_enabled: bool = False
+    #: Whether the invoicing module (French invoices and credit notes as Factur-X PDFs) is open
+    #: to everybody. **Off by default.** While it is off, only an admin can reach it, so the
+    #: feature can be deployed, tried and tested on production data paths before anybody else
+    #: sees it. Going live waits on the open legal questions in the integration plan.
+    invoices_enabled: bool = False
     # Push — Android (FCM HTTP v1). The legacy server key was retired by Google in 2024,
     # so delivery needs a service account; push is skipped while these are empty.
     firebase_project_id: str = ""

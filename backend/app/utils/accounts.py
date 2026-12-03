@@ -11,6 +11,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.models import (
+    Invoice, InvoiceCompany, InvoiceCustomer, InvoiceLogo, InvoiceProduct,
     Apiary, FieldDefinition, Hive, HiveMove, Inspection, PlannedTreatment, QrBatch, QrToken, Share, User,
 )
 
@@ -145,6 +146,13 @@ def delete_account(db: Session, user: User) -> None:
     db.query(PlannedTreatment).filter(
         PlannedTreatment.apiary_id.in_(db.query(Apiary.id).filter(Apiary.user_id == uid))
     ).delete(synchronize_session=False)
+    # Invoicing. Invoices are otherwise never deleted: they go with the account (the website is
+    # to offer an export first). Credit notes point at their invoice, so those go first.
+    db.query(Invoice).filter(Invoice.user_id == uid, Invoice.ref_id.isnot(None)).delete(
+        synchronize_session=False)
+    db.query(Invoice).filter(Invoice.user_id == uid).delete(synchronize_session=False)
+    for model in (InvoiceProduct, InvoiceCustomer, InvoiceLogo, InvoiceCompany):
+        db.query(model).filter(model.user_id == uid).delete(synchronize_session=False)
     # Delete in FK order: inspections and moves → hives → user (the cascade handles the rest).
     db.query(HiveMove).filter(HiveMove.hive_id.in_(leaving_hives)).delete(synchronize_session=False)
     db.query(Inspection).filter(Inspection.hive_id.in_(leaving_hives)).delete(synchronize_session=False)

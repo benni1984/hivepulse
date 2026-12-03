@@ -19,3 +19,5 @@ reportlab==4.4.0
 psycopg2-binary==2.9.10
 httpx[http2]==0.28.1   # http2 extra: APNs only speaks HTTP/2
 sentry-sdk[fastapi]==2.71.0   # error reporting; inert without SENTRY_DSN
+factur-x==7.10
+lxml==6.1.1

@@ -27,6 +27,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 vi.mock('@/lib/api', () => ({
+  getInvoicingStatus: vi.fn().mockResolvedValue(false),
   logout: mockLogout,
 }));
 

@@ -1,9 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { usePathname } from 'next/navigation';
-import { logout } from '@/lib/api';
+import { getInvoicingStatus, logout } from '@/lib/api';
 import { useDashboardAuth } from '@/hooks/useDashboardAuth';
 
 function initials(name: string) {
@@ -31,6 +31,11 @@ export default function DashboardShell({ children, adminOnly = false, memberOnly
   const pathname = usePathname();
   const t = useTranslations('dash');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  // Invoicing is behind a switch on the server; the menu entry only exists where it is on.
+  const [invoicing, setInvoicing] = useState(false);
+  useEffect(() => {
+    if (user) getInvoicingStatus().then(setInvoicing);
+  }, [user]);
 
   const isActive = (href: string) => {
     if (!pathname) return false;
@@ -124,6 +129,7 @@ export default function DashboardShell({ children, adminOnly = false, memberOnly
             {nav('/dashboard/calendar',        I.cal,    t('nav.calendar'))}
             {nav('/dashboard/qr-batches',      I.qr,     t('nav.qrBatches'))}
             {nav('/dashboard/field-definitions', I.fields, t('nav.customFields'))}
+            {invoicing && nav('/dashboard/invoices', I.fields, t('nav.invoices'))}
             <div className="dash-nav-section" style={{ marginTop: 16 }}>{t('nav.sectionCommunity')}</div>
             {(user.is_supporter || user.is_admin) && nav('/dashboard/members', I.users, t('nav.members'))}
             {nav('/dashboard/profile',         I.user,   t('nav.profile'))}

@@ -1578,3 +1578,135 @@ export async function submitBetaSignup(data: BetaSignupInput): Promise<void> {
   });
   if (!res.ok) await failure(res, 'Could not send the request');
 }
+
+
+// -- Invoicing (French invoices and credit notes as Factur-X PDFs) ----------------------------
+//
+// Behind a switch on the server: `getInvoicingStatus` says whether this account may use it, and
+// every other call answers 404 while it may not.
+
+export interface InvoicingCompany {
+  name: string; legal_form: string; capital: string; address: string; zip: string; city: string;
+  country: string; siret: string; tva_number: string; rcs: string; email: string; phone: string;
+  iban: string; bic: string; tva_exempt: boolean; payment_days: number; late_rate: string;
+  prefix: string; footer: string; color: string | null; accent: string | null;
+  has_logo: boolean; logo_data_url: string | null; complete: boolean;
+}
+
+export interface InvoicingCustomerInput {
+  name: string; address: string; zip: string; city: string; country: string; siret: string;
+  tva_number: string; email: string; is_business: boolean;
+}
+export interface InvoicingCustomer extends InvoicingCustomerInput { id: string }
+
+export interface InvoicingProductInput {
+  name: string; description: string; unit: string; vat_rate: string;
+  price_basis: 'ht' | 'ttc'; price_ht?: string; price_ttc?: string;
+}
+export interface InvoicingProduct {
+  id: string; name: string; description: string; unit: string; vat_rate: string;
+  price_ht: string; price_ttc: string;
+}
+
+export interface InvoicingLineInput {
+  name: string; desc: string; qty: string; unit: string; vat: string;
+  price_basis: 'ht' | 'ttc'; price_ht?: string; price_ttc?: string;
+}
+export interface InvoicingInvoiceInput {
+  customer: InvoicingCustomerInput; save_customer: boolean; issue_date: string;
+  delivery_date?: string; due_date?: string; operation: string; payment_method: string;
+  notes: string; lines: InvoicingLineInput[];
+}
+export interface InvoicingSummary {
+  id: string; number: string; kind: 'invoice' | 'credit'; year: number; issue_date: string;
+  customer_name: string; total_ttc: string; ref_number: string | null;
+}
+export interface InvoicingLine {
+  name: string; desc: string; qty: string; unit: string; price: string; vat: string; total: string;
+}
+export interface InvoicingInvoice {
+  id: string; number: string; kind: 'invoice' | 'credit'; year: number; seq: number;
+  issue_date: string; delivery_date: string | null; due_date: string | null;
+  operation: string | null; payment_method: string | null; notes: string | null;
+  seller: Record<string, unknown>; customer: Record<string, unknown>; lines: InvoicingLine[];
+  total_ht: string; total_tva: string; total_ttc: string;
+  ref_id: string | null; ref_number: string | null; ref_date: string | null; reason: string | null;
+  creditable: Record<string, string>; credits: InvoicingSummary[];
+}
+
+async function invoicingJson<T>(path: string, init: { method?: string; body?: unknown } = {}, fallback = 'Request failed'): Promise<T> {
+  const res = await apiFetch(`/invoicing${path}`, {
+    method: init.method,
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+  if (!res.ok) await failure(res, fallback);
+  if (res.status === 204) return undefined as T;
+  return res.json();
+}
+
+export async function getInvoicingStatus(): Promise<boolean> {
+  try {
+    const res = await apiFetch('/invoicing/status');
+    return res.ok && (await res.json()).enabled === true;
+  } catch {
+    return false;
+  }
+}
+
+export const getInvoicingCompany = () => invoicingJson<InvoicingCompany>('/company');
+export const saveInvoicingCompany = (data: Partial<InvoicingCompany>) =>
+  invoicingJson<InvoicingCompany>('/company', { method: 'PUT', body: data });
+export const deleteInvoicingLogo = () => invoicingJson<InvoicingCompany>('/company/logo', { method: 'DELETE' });
+
+export async function uploadInvoicingLogo(file: File): Promise<InvoicingCompany> {
+  const send = () => {
+    const form = new FormData();
+    form.append('file', file);
+    const token = getToken();
+    return fetch(`${BASE}/invoicing/company/logo`, {
+      method: 'PUT', body: form,
+      headers: { 'Accept-Language': acceptLanguage(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+  };
+  let res = await send();
+  if (res.status === 401 && (await tryRefresh())) res = await send();
+  if (!res.ok) await failure(res, 'Upload failed');
+  return res.json();
+}
+
+export async function getInvoicingPreview(color?: string | null, accent?: string | null): Promise<Blob> {
+  const q = new URLSearchParams();
+  if (color) q.set('color', color);
+  if (accent) q.set('accent', accent);
+  const res = await apiFetch(`/invoicing/company/preview.pdf?${q}`);
+  if (!res.ok) await failure(res, 'Preview failed');
+  return res.blob();
+}
+
+export const getInvoicingCustomers = () => invoicingJson<InvoicingCustomer[]>('/customers');
+export const createInvoicingCustomer = (data: InvoicingCustomerInput) =>
+  invoicingJson<InvoicingCustomer>('/customers', { method: 'POST', body: data });
+export const updateInvoicingCustomer = (id: string, data: InvoicingCustomerInput) =>
+  invoicingJson<InvoicingCustomer>(`/customers/${id}`, { method: 'PUT', body: data });
+export const deleteInvoicingCustomer = (id: string) => invoicingJson<void>(`/customers/${id}`, { method: 'DELETE' });
+
+export const getInvoicingProducts = () => invoicingJson<InvoicingProduct[]>('/products');
+export const createInvoicingProduct = (data: InvoicingProductInput) =>
+  invoicingJson<InvoicingProduct>('/products', { method: 'POST', body: data });
+export const updateInvoicingProduct = (id: string, data: InvoicingProductInput) =>
+  invoicingJson<InvoicingProduct>(`/products/${id}`, { method: 'PUT', body: data });
+export const deleteInvoicingProduct = (id: string) => invoicingJson<void>(`/products/${id}`, { method: 'DELETE' });
+
+export const getInvoicingInvoices = (year?: number) =>
+  invoicingJson<InvoicingSummary[]>(`/invoices${year ? `?year=${year}` : ''}`);
+export const getInvoicingInvoice = (id: string) => invoicingJson<InvoicingInvoice>(`/invoices/${id}`);
+export const createInvoicingInvoice = (data: InvoicingInvoiceInput) =>
+  invoicingJson<InvoicingInvoice>('/invoices', { method: 'POST', body: data });
+export const createInvoicingCredit = (id: string, data: { reason: string; issue_date?: string; lines: { index: number; qty: string }[] }) =>
+  invoicingJson<InvoicingInvoice>(`/invoices/${id}/credit`, { method: 'POST', body: data });
+
+export async function downloadInvoicingFile(id: string, kind: 'pdf' | 'xml'): Promise<Blob> {
+  const res = await apiFetch(`/invoicing/invoices/${id}/${kind}`);
+  if (!res.ok) await failure(res, 'Download failed');
+  return res.blob();
+}
