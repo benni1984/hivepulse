@@ -141,6 +141,15 @@ describe('the beta texts', () => {
       expect(screen.getByText('groupNote')).toBeTruthy();
     });
 
+    it('still offers the iPhone test next to the group steps', async () => {
+      links.current = { ...withGroup, ios: 'https://testflight.apple.com/join/y' };
+
+      const { container } = await render_();
+
+      const ios = container.querySelector('.beta-actions a');
+      expect(ios?.getAttribute('href')).toContain('testflight.apple.com');
+    });
+
     it('keeps the request form while there is no group yet', async () => {
       links.current = { ...withGroup, group: '' };
 

@@ -46,6 +46,7 @@ export default async function BetaPage({
           {viaGroup ? (
             // Two steps instead of a request form: joining the group puts the account on the
             // tester list, and only then does the opt-in link let it in.
+            <>
             <ol className="beta-steps" data-testid="beta-group-steps">
               <li>
                 <p>{t('groupStep1')}</p>
@@ -60,6 +61,14 @@ export default async function BetaPage({
                 </a>
               </li>
             </ol>
+            {BETA.ios && (
+              <div className="beta-actions">
+                <a className="btn-outline" href={BETA.ios} target="_blank" rel="noopener">
+                  {t('joinIos')}
+                </a>
+              </div>
+            )}
+            </>
           ) : links ? (
             <div className="beta-actions">
               {BETA.android && (
