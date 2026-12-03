@@ -17,9 +17,15 @@ deploy.
 | Build, sign and upload to TestFlight | `.github/workflows/testflight.yml` | every push to `main` touching `ios/HivePulse/**` or `ios/project.yml` |
 | Build number | the workflow, from `github.run_number` | every build |
 | Marketing version | **you**, in `ios/HivePulse/Resources/Info.plist` | every release |
-| The eight App Store screenshots, five languages | `ios-store-screenshots.yml`, and the nightly screenshot run | when the interface changes |
+| The eight App Store screenshots, five languages, iPhone **and** 13" iPad | `ios-store-screenshots.yml`, and the nightly screenshot run | when the interface changes |
 | Listing texts, five languages | `app-store-metadata.yml`, from `docs/store-listing.md` | on demand |
 | Export compliance | `ITSAppUsesNonExemptEncryption = false` in `Info.plist` | already there |
+
+**The 13" iPad set became mandatory with the iPad (#581).** Apple keeps one screenshot set per
+device family, and a version whose 13" slot is empty cannot be added to a submission — the same
+validation that holds up everything else on the way to review. Both sets are taken by the same
+workflow and uploaded by the same one; neither is typed into the console. What this costs is
+runner time: ten legs instead of five on every automatic screenshot run.
 
 **The marketing version is the one thing that is not automatic.** `CFBundleShortVersionString`
 sits in `Info.plist` and has to be raised by hand for every release; the workflow only sets the

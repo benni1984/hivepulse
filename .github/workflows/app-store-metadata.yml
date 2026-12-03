@@ -147,6 +147,11 @@ jobs:
           esac
           echo "SHOTS_RUN=$RUN" >> "$GITHUB_ENV"
 
+      # Two sets per language since #581: the 6.9" iPhone and the 13" iPad. Apple keeps one set
+      # per device family and refuses a version that supports the iPad without 13" pictures, so
+      # both are required here rather than reported afterwards. deliver sorts them into the
+      # right slot by pixel size; they share one folder per language, which is why the iPad
+      # files carry an "ipad-" prefix from the screenshot workflow.
       - name: Fetch the screenshots
         if: env.SHOTS_RUN != ''
         run: |
@@ -154,11 +159,18 @@ jobs:
           for lang in en de fr es pl; do
             dir="build/appstore/screenshots/${FOLDER[$lang]}"
             mkdir -p "$dir"
-            gh run download "$SHOTS_RUN" --repo "$GITHUB_REPOSITORY" \
-              --name "app-store-screenshots-$lang" --dir "$dir"
-            count=$(find "$dir" -name '*.png' | wc -l)
-            echo "$lang: $count screenshots"
-            test "$count" -ge 1 || { echo "::error::no screenshots for $lang in run $SHOTS_RUN"; exit 1; }
+            for artifact in app-store-screenshots app-store-screenshots-ipad; do
+              if ! gh run download "$SHOTS_RUN" --repo "$GITHUB_REPOSITORY" --name "$artifact-$lang" --dir "$dir"; then
+                echo "::error::run $SHOTS_RUN holds no '$artifact-$lang'. A run from before the iPad was"
+                echo "::error::supported has iPhone pictures only - retake them with 'Update help page screenshots'."
+                exit 1
+              fi
+            done
+            phone=$(find "$dir" -name '*.png' -not -name 'ipad-*' | wc -l)
+            pad=$(find "$dir" -name 'ipad-*.png' | wc -l)
+            echo "$lang: $phone iPhone, $pad iPad"
+            test "$phone" -ge 1 || { echo "::error::no iPhone screenshots for $lang in run $SHOTS_RUN"; exit 1; }
+            test "$pad" -ge 1 || { echo "::error::no iPad screenshots for $lang in run $SHOTS_RUN"; exit 1; }
           done
 
       - uses: actions/upload-artifact@v4

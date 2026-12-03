@@ -118,6 +118,17 @@ def test_the_pipeline_itself_still_re_runs_every_suite():
     )
 
 
+def test_the_backend_suite_runs_when_the_ios_project_file_changes():
+    """test_ios_device_family.py and test_testflight_signing.py both read ios/project.yml.
+
+    It is the only file outside backend/ whose *contents* those guards assert on, and it sits
+    under ios/, which the backend filter deliberately does not cover wholesale.
+    """
+    assert covers(filters()["backend"], "ios/project.yml"), (
+        "ios/project.yml is read by backend guards but does not run them"
+    )
+
+
 @pytest.mark.parametrize("path", [
     ".github/workflows/testflight.yml",
     ".github/workflows/ios-store-screenshots.yml",

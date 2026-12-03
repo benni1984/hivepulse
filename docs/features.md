@@ -6,7 +6,8 @@ the apps open that page from **Settings → Release notes**. Keep the three in s
 add it to `lib/releaseNotes.ts` (a line in `RELEASES`, and in `FEATURES` if it is new), write or extend its
 help page in `app/[locale]/help/[slug]/content/`, add a News entry in `lib/news.ts`, and update this file.
 
-Platforms: **W** website, **I** iPhone app, **A** Android app.
+Platforms: **W** website, **I** iPhone app, **A** Android app. The iPhone app installs on an
+iPad as well (#581) and shows the same screens there, so an **I** means both.
 
 ## Apiaries and hives
 
@@ -328,6 +329,14 @@ Tabs: Apiaries, Scan, Hornets, Members, Settings. Apiary list toolbar: statistic
 moves, beekeeping year. Every create action is the amber labelled button at the bottom right.
 Settings: custom fields, profile, change password, reminders, region, export, admin, help and tour, release
 notes, diagnostics, log out, danger zone. See `CLAUDE.md`.
+
+**On an iPad it is the same navigation again** (#581): the same five tabs in the same order, the
+amber create button at the bottom right, every screen where it is on the phone. iPadOS puts the
+tabs along the top of the window rather than the bottom, which is Apple's placement and not a
+layout of ours. No sidebar, no list and detail side by side, nothing that appears when the iPad
+is turned. A split view would be a layout of its
+own and is a decision nobody has taken yet; what this is is the iPhone app on a screen big enough
+to do the paperwork on.
 
 ## Wording
 

@@ -157,22 +157,94 @@ private struct TourTapObserver: ViewModifier {
 }
 
 /// The tab bar is UIKit's, and a `tabItem` label is not a live view that could measure itself.
-/// So the slot of a tab is worked out from the bar: the bar's width split evenly by the five tabs.
-/// On a bar whose items are not even this is a little off, never lost.
+/// So the slot of a tab is read off the bar itself.
+///
+/// **It used to be the bar's width split evenly by five, and that is an iPhone assumption.** There
+/// the five buttons do fill the bar, so the arithmetic lands on them. On an iPad they are a group
+/// in the *middle* of a row as wide as the screen, so every fifth of that width points at empty
+/// chrome — the first tour step would light up the left edge and the beekeeper would look at
+/// nothing. The buttons are therefore measured where UIKit will give them to us, and the even
+/// split stays only as the answer of last resort (#449).
+///
+/// **And on an iPad there is no `UITabBar` to read at all** (#581). From iPadOS 18 the system
+/// draws a `TabView`'s tabs as a row of its own, floating at the top of the window; XCUITest
+/// reports no `TabBar` element for it and this search found no bar either, which left a tab step
+/// saying "not on this screen". The row has no public class to ask for, so it is found by its
+/// shape — `count` controls of one height, side by side, filling the width of an edge of the
+/// window — and that shape is checked in `looksLikeATabRow` so it can be tested without a window.
 @MainActor
 enum TabBarLocator {
     static func frame(ofTab index: Int, of count: Int = 5) -> CGRect? {
-        guard count > 0,
-              let window = UIApplication.shared.connectedScenes
+        guard let window = UIApplication.shared.connectedScenes
                 .compactMap({ $0 as? UIWindowScene })
                 .flatMap({ $0.windows })
-                .first(where: { $0.isKeyWindow }),
-              let bar = tabBar(in: window), !bar.isHidden else { return nil }
-        let whole = bar.convert(bar.bounds, to: nil)
-        guard whole.width > 0, whole.height > 0 else { return nil }
-        let width = whole.width / CGFloat(count)
-        return CGRect(x: whole.minX + width * CGFloat(index), y: whole.minY,
-                      width: width, height: whole.height)
+                .first(where: { $0.isKeyWindow }) else { return nil }
+
+        if let bar = tabBar(in: window), !bar.isHidden, bar.bounds.width > 0 {
+            return slot(ofTab: index, of: count,
+                        bar: bar.convert(bar.bounds, to: nil),
+                        buttons: buttonFrames(of: bar))
+        }
+        if let row = tabRow(in: window, count: count) {
+            return slot(ofTab: index, of: count, bar: row.row, buttons: row.buttons)
+        }
+        return nil
+    }
+
+    /// Does this look like the bar of tabs? All rectangles are in window coordinates.
+    ///
+    /// The point of asking is that the search below walks the whole window, so it has to tell a
+    /// row of tabs from a toolbar, a segmented control or five cells of a list. What a tab bar is,
+    /// on both idioms: as wide as an edge of the window, sitting at that edge, holding exactly the
+    /// tabs, all of one height and side by side.
+    static func looksLikeATabRow(row: CGRect, buttons: [CGRect], window: CGRect, count: Int) -> Bool {
+        guard count > 0, buttons.count == count else { return false }
+        guard row.width >= window.width / 2, row.height > 0 else { return false }
+        // At the top (iPad) or at the bottom (iPhone), never in the middle of the content.
+        guard row.minY < window.minY + window.height / 5
+                || row.maxY > window.maxY - window.height / 5 else { return false }
+
+        guard let first = buttons.first else { return false }
+        for button in buttons {
+            guard button.width > 0, button.height > 0 else { return false }
+            // One height, one baseline: a row, not a column and not a grid.
+            guard abs(button.minY - first.minY) < 1, abs(button.height - first.height) < 1 else { return false }
+            guard row.insetBy(dx: -1, dy: -1).contains(button) else { return false }
+        }
+        // Left to right, and not on top of one another. Widths differ: on an iPad each button is
+        // as wide as its own label.
+        for (earlier, later) in zip(buttons, buttons.dropFirst()) {
+            guard earlier.maxX <= later.minX + 1 else { return false }
+        }
+        return true
+    }
+
+    /// The geometry on its own, so it can be tested without a window on screen.
+    /// `buttons` are in the same coordinate space as `bar`; an empty or unexpected list falls back
+    /// to the even split.
+    static func slot(ofTab index: Int, of count: Int, bar: CGRect, buttons: [CGRect]) -> CGRect? {
+        guard count > 0, index >= 0, index < count else { return nil }
+        guard bar.width > 0, bar.height > 0 else { return nil }
+        if buttons.count == count {
+            let rect = buttons[index]
+            // The bar's own height, not the button's: the shade should cut around the whole slot
+            // the finger aims at, which on both devices is taller than the icon and its label.
+            if rect.width > 0 {
+                return CGRect(x: rect.minX, y: bar.minY, width: rect.width, height: bar.height)
+            }
+        }
+        let width = bar.width / CGFloat(count)
+        return CGRect(x: bar.minX + width * CGFloat(index), y: bar.minY,
+                      width: width, height: bar.height)
+    }
+
+    /// UIKit's tab buttons are `UIControl`s and private otherwise. Ordered left to right, because
+    /// that is the order `MainTabView` declares them in and the order the beekeeper sees.
+    private static func buttonFrames(of bar: UITabBar) -> [CGRect] {
+        bar.subviews
+            .filter { $0 is UIControl && !$0.isHidden && $0.bounds.width > 0 && $0.bounds.height > 0 }
+            .map { $0.convert($0.bounds, to: nil) }
+            .sorted { $0.minX < $1.minX }
     }
 
     private static func tabBar(in view: UIView) -> UITabBar? {
@@ -181,6 +253,34 @@ enum TabBarLocator {
             if let bar = tabBar(in: child) { return bar }
         }
         return nil
+    }
+
+    /// The iPad's row of tabs, which is no `UITabBar`. The shallowest view whose own controls look
+    /// like the tabs wins; navigation bars and toolbars are skipped whole, because a toolbar of
+    /// five icons at the top of the window is the one thing that would otherwise pass the shape
+    /// test.
+    private static func tabRow(in window: UIWindow, count: Int) -> (row: CGRect, buttons: [CGRect])? {
+        let bounds = window.convert(window.bounds, to: nil)
+
+        func search(_ view: UIView) -> (row: CGRect, buttons: [CGRect])? {
+            if view is UINavigationBar || view is UIToolbar { return nil }
+            guard !view.isHidden, view.alpha > 0.01 else { return nil }
+
+            let buttons = view.subviews
+                .filter { $0 is UIControl && !$0.isHidden && $0.alpha > 0.01 }
+                .map { $0.convert($0.bounds, to: nil) }
+                .sorted { $0.minX < $1.minX }
+            let row = view.convert(view.bounds, to: nil)
+            if looksLikeATabRow(row: row, buttons: buttons, window: bounds, count: count) {
+                return (row, buttons)
+            }
+            for child in view.subviews {
+                if let found = search(child) { return found }
+            }
+            return nil
+        }
+
+        return search(window)
     }
 }
 

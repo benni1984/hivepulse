@@ -31,7 +31,9 @@ export default function GettingStartedContent({ Screenshot }: { Screenshot: type
             <div className="help-stat-card-name"><i className="fab fa-apple" style={{ marginRight: 6 }} />Aplikacja na iOS</div>
             <div className="help-stat-card-desc">
               Natywna aplikacja na iPhone'a zaprojektowana do pracy w terenie. Zeskanuj kod QR na ulu, aby go od razu otworzyć,
-              zapisz przegląd i obejrzyj statystyki rodziny, wszystko bez otwierania przeglądarki.
+              zapisz przegląd i obejrzyj statystyki rodziny, wszystko bez otwierania przeglądarki. Na iPadzie to ta
+              sama aplikacja z App Store, z zakładkami u góry — tam je umieszcza iPadOS — i stroną rodziny na
+              ekranie dość dużym, by czytać ją przy kuchennym stole.
             </div>
           </div>
           <div className="help-stat-card">

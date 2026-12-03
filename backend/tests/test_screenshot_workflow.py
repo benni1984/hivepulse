@@ -19,6 +19,14 @@ def _workflow(name: str) -> dict:
     return yaml.safe_load((WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8"))
 
 
+def _ios_leg(device: str) -> dict:
+    """The per-device half of the iPhone/iPad matrix: simulators, accepted sizes, artifact names."""
+    matrix = _workflow("ios-store-screenshots")["jobs"]["capture"]["strategy"]["matrix"]
+    legs = [leg for leg in matrix["include"] if leg["device"] == device]
+    assert len(legs) == 1, f"{device} is not in the matrix exactly once: {legs}"
+    return legs[0]
+
+
 def _triggers(workflow: dict) -> dict:
     # YAML reads a bare `on:` as the boolean True.
     return workflow.get("on") or workflow.get(True)
@@ -78,7 +86,10 @@ def test_the_iphone_help_images_come_from_the_english_store_set():
     commit = _text("update-help-screenshots")
 
     # One artifact per language, named after it; the English one is what the help images are cut from.
-    assert "name: all-screenshots-${{ matrix.language }}" in _text("ios-store-screenshots")
+    # One artifact per language and device family. Since #581 the name comes from the matrix,
+    # and the iPhone leg is the one that has to keep the old name.
+    assert "name: ${{ matrix.all_artifact }}-${{ matrix.language }}" in _text("ios-store-screenshots")
+    assert _ios_leg("iphone")["all_artifact"] == "all-screenshots"
     assert "language: [de, en, fr, es, pl]" in _text("ios-store-screenshots")
     assert "name: all-screenshots-en" in commit
     assert "pick_ios_help_screenshots.py" in commit
@@ -270,3 +281,64 @@ def test_the_gate_in_front_of_production_installs_from_the_lockfile():
         assert "rm -f package-lock.json" not in run, (
             "the lock file deletion is back in the gate in front of the production deploy"
         )
+
+
+# --- The iPad set (#581) -------------------------------------------------------------------
+# Apple keeps one screenshot set per device family and refuses a version that supports the iPad
+# without 13" pictures. The second leg of the matrix is the whole of that requirement, and none of
+# it can be seen before a release is sent off, so it is pinned here.
+
+
+def test_both_device_families_are_photographed_in_every_language():
+    matrix = _workflow("ios-store-screenshots")["jobs"]["capture"]["strategy"]["matrix"]
+
+    assert matrix["device"] == ["iphone", "ipad"]
+    assert matrix["language"] == ["de", "en", "fr", "es", "pl"]
+
+
+def test_the_ipad_leg_asks_for_a_size_the_thirteen_inch_slot_accepts():
+    sizes = _ios_leg("ipad")["accepted"].split()
+
+    # What an iPad Pro 13-inch simulator writes, and the older 12.9" pixel size Apple still takes.
+    assert "2064x2752" in sizes
+    assert "2048x2732" in sizes
+    # The iPhone sizes must not be accepted here: a run that quietly photographed a phone would
+    # upload eight pictures Apple rejects, and the error arrives in the console.
+    assert "1320x2868" not in sizes
+
+
+def test_every_ipad_candidate_is_a_thirteen_inch_device():
+    for candidate in _ios_leg("ipad")["candidates"].split("|"):
+        assert "13-inch" in candidate or "12.9-inch" in candidate, candidate
+
+
+def test_the_simulator_is_found_by_the_shape_of_its_uuid():
+    """simctl prints "iPad Pro 13-inch (M4) (UUID) (Shutdown)". The iPhone step used to split on
+    brackets and take the second field, which on an iPad is the chip, not the device - the
+    destination would then be a name xcodebuild has never heard of."""
+    text = _text("ios-store-screenshots")
+
+    assert "[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}" in text
+    assert "awk -F'[()]'" not in text, "back to splitting a device name on its brackets"
+
+
+def test_the_two_sets_cannot_overwrite_each_other():
+    """Both end up in one folder per language for the upload, and the eight file names are the
+    same on both devices. Without the prefix the iPad pictures would land on top of the iPhone
+    ones and the listing would lose a device family without a word being said."""
+    assert _ios_leg("iphone")["prefix"] == ""
+    assert _ios_leg("ipad")["prefix"] == "ipad-"
+    assert _ios_leg("iphone")["store_artifact"] == "app-store-screenshots"
+    assert _ios_leg("ipad")["store_artifact"] == "app-store-screenshots-ipad"
+    assert "${{ matrix.prefix }}" in _text("ios-store-screenshots")
+
+
+def test_the_upload_sends_both_sets_to_the_console():
+    """The pictures are of no use in an artifact nobody reads: App Store Metadata is what puts
+    them in the console, and it has to ask for the iPad set by name."""
+    text = _text("app-store-metadata")
+
+    assert "app-store-screenshots app-store-screenshots-ipad" in text
+    # And it must notice a run from before the iPad was supported instead of uploading half a
+    # listing and leaving the 13" slot empty.
+    assert "no iPad screenshots for $lang" in text

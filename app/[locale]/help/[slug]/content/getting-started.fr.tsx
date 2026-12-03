@@ -31,7 +31,9 @@ export default function GettingStartedContent({ Screenshot }: { Screenshot: type
             <div className="help-stat-card-name"><i className="fab fa-apple" style={{ marginRight: 6 }} />Application iOS</div>
             <div className="help-stat-card-desc">
               Application iPhone native optimisée pour une utilisation sur le terrain. Scannez un QR code sur une ruche pour l'ouvrir instantanément,
-              enregistrer une visite et consulter les statistiques — sans ouvrir un navigateur.
+              enregistrer une visite et consulter les statistiques — sans ouvrir un navigateur. Sur iPad, c'est la
+              même application, depuis l'App Store, avec les onglets en haut — c'est là qu'iPadOS les place —
+              et la page de la ruche sur un écran assez grand pour se lire à la table de la cuisine.
             </div>
           </div>
           <div className="help-stat-card">

@@ -386,10 +386,15 @@ with or without a subscription; you simply cannot add an eleventh colony until t
 And after a few days the app asks, once, how it is going. Whichever button you press it does not
 come back. The answers are read — the last round of reports became ten fixes in two days.
 
+And it runs on the iPad. The same app, not a second one: the same five tabs in the same order
+(iPadOS puts them along the top), the amber button at the bottom right, every screen where it is
+on the phone. What changes is the room — a colony and its visits on a screen you can read at the
+kitchen table while the record for the year gets written.
+
 Fixed: after about a month the app could get stuck behind a message about sign-in details. The
 session had simply run out; it now signs you back in instead of talking about tokens.
 ```
-(1752)
+(2099)
 
 **de**
 ```
@@ -418,11 +423,17 @@ Und nach ein paar Tagen fragt die App einmal, wie es läuft. Welchen Knopf du au
 kommt nicht wieder. Die Antworten werden gelesen — aus der letzten Runde wurden in zwei Tagen
 zehn Korrekturen.
 
+Und sie läuft auf dem iPad. Dieselbe App, keine zweite: dieselben fünf Reiter in derselben
+Reihenfolge (iPadOS setzt sie oben an den Fensterrand), der bernsteinfarbene Knopf unten
+rechts, jeder Bildschirm da, wo er auf dem Telefon ist. Anders ist der Platz — ein Volk und
+seine Kontrollen auf einem Bildschirm, den man am Küchentisch lesen kann, während das
+Bestandsbuch fürs Jahr geschrieben wird.
+
 Behoben: Nach etwa einem Monat konnte die App hinter einer Meldung über Anmeldedaten
 hängenbleiben. Die Sitzung war schlicht abgelaufen; jetzt meldet sie dich wieder an, statt von
 Tokens zu reden.
 ```
-(1890)
+(2290)
 
 **fr**
 ```
@@ -451,11 +462,16 @@ Et après quelques jours, l'application demande une fois comment ça se passe. Q
 bouton, elle ne revient pas. Les réponses sont lues — la dernière série a donné dix corrections
 en deux jours.
 
+Et elle fonctionne sur iPad. La même application, pas une seconde : les mêmes cinq onglets dans
+le même ordre (iPadOS les place en haut), le bouton ambre en bas à droite, chaque écran là où il
+est sur le téléphone. Ce qui change, c'est la place — une ruche et ses visites sur un écran
+lisible à la table de la cuisine, pendant que le registre de l'année s'écrit.
+
 Corrigé : au bout d'un mois environ, l'application pouvait rester bloquée derrière un message sur
 les identifiants. La session avait simplement expiré ; elle vous reconnecte désormais au lieu de
 parler de jetons.
 ```
-(1967)
+(2331)
 
 **es**
 ```
@@ -483,11 +499,16 @@ suscripción; simplemente no puedes añadir una undécima colmena hasta que la h
 Y al cabo de unos días la app pregunta, una vez, cómo va. Pulses el botón que pulses, no vuelve.
 Las respuestas se leen: de la última ronda salieron diez correcciones en dos días.
 
+Y funciona en el iPad. La misma aplicación, no una segunda: las mismas cinco pestañas en el
+mismo orden (iPadOS las coloca arriba), el botón ámbar abajo a la derecha, cada pantalla donde
+está en el teléfono. Lo que cambia es el espacio — una colmena y sus revisiones en una pantalla
+que se lee en la mesa de la cocina mientras se escribe el libro del año.
+
 Corregido: al cabo de un mes aproximadamente la app podía quedarse detrás de un mensaje sobre
 las credenciales. La sesión simplemente había caducado; ahora vuelve a iniciarla en lugar de
 hablar de tokens.
 ```
-(1838)
+(2195)
 
 **pl**
 ```
@@ -514,10 +535,15 @@ usuwane, z abonamentem czy bez; po prostu nie dodasz jedenastej rodziny, dopóki
 A po kilku dniach aplikacja pyta raz, jak idzie. Którykolwiek przycisk naciśniesz, nie wraca.
 Odpowiedzi są czytane — z ostatniej rundy powstało w dwa dni dziesięć poprawek.
 
+I działa na iPadzie. Ta sama aplikacja, nie druga: te same pięć zakładek w tej samej kolejności
+(iPadOS umieszcza je u góry), bursztynowy przycisk w prawym dolnym rogu, każdy ekran tam, gdzie
+w telefonie. Zmienia się miejsce — rodzina i jej przeglądy na ekranie, który da się czytać przy
+kuchennym stole, kiedy pisze się księgę na rok.
+
 Poprawione: po około miesiącu aplikacja potrafiła utknąć za komunikatem o danych logowania.
 Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokenach.
 ```
-(1690)
+(2027)
 
 ## In-app purchase — what the stores show in the purchase sheet
 
@@ -643,10 +669,18 @@ for any language where none are uploaded, so one set works to start with.
 **Play accepts 8 phone screenshots per language, the App Store 10**, and each language is
 listed separately — a German listing showing an English interface reads as "not translated".
 
-**Actions → "iOS Store Screenshots"** captures the iPhone set in all five languages and
-uploads two artifacts per language: `app-store-screenshots-<lang>` holds exactly the eight
-below, numbered in upload order, and `all-screenshots-<lang>` holds all nineteen for
-reference.
+**Actions → "iOS Store Screenshots"** captures the set in all five languages and on both
+device families, and uploads two artifacts per language and family:
+`app-store-screenshots-<lang>` holds exactly the eight below, numbered in upload order, and
+`all-screenshots-<lang>` holds all nineteen for reference. The iPad set is the same again under
+`app-store-screenshots-ipad-<lang>` and `all-screenshots-ipad-<lang>`, with every file prefixed
+`ipad-`, because both sets share one folder per language when they are uploaded and the eight
+names are otherwise identical.
+
+**The iPad set is not optional.** Since the app runs on the iPad (#581) Apple keeps a screenshot
+set per device family and refuses a version whose 13" slot is empty, so "App Store Metadata"
+demands both sets before it sends anything. The pictures are the same eight screens: it is the
+same app on a bigger screen, and a different eight would be a second listing to keep in step.
 
 | # | Screen | Why it earns a slot |
 |---|--------|---------------------|
@@ -664,7 +698,9 @@ form. The offline state would deserve a slot, but it needs a capture with the pe
 visible, which the screenshot test does not produce yet.
 
 Play also wants at least 320px and at most 3840px per side; the App Store wants 1320×2868 or
-1290×2796 for the 6.9" slot and derives the smaller sizes from it.
+1290×2796 for the 6.9" iPhone slot and derives the smaller iPhone sizes from it, and 2064×2752
+or 2048×2732 for the 13" iPad slot. The workflow checks every picture against that list before
+it uploads anything, because a single wrong pixel is a rejected upload.
 
 `public/docs/screenshots/` already holds captures taken for the help pages. Measured, not
 assumed:
