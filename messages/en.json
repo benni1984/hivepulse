@@ -1474,6 +1474,7 @@
     "groupJoin": "Join the tester group",
     "groupStep2": "Then open the test link on your phone and tap “Become a tester”, then install the app from Google Play.",
     "groupNote": "On Android, Google only lets in accounts on the tester list. That list is the group above: once you have joined, the link below works — within a few minutes.",
+    "groupSoon": "The test starts next week. You can join the group now; the second link only works from then on and says “App not available” until it does. That is expected. We will post in the group as soon as it is open.",
     "formTitle": "Ask to be let in",
     "formLead": "One field is enough. It sends us a message and stores nothing — no account, and no list you have to get yourself off again later.",
     "formEmail": "Your store account",

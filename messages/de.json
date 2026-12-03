@@ -1474,6 +1474,7 @@
     "groupJoin": "Der Testergruppe beitreten",
     "groupStep2": "Öffne danach den Testlink auf deinem Telefon, tippe auf „Tester werden“ und installiere die App aus Google Play.",
     "groupNote": "Bei Android lässt Google nur Konten auf der Testerliste herein. Diese Liste ist die Gruppe oben: Sobald du beigetreten bist, funktioniert der Link darunter — nach wenigen Minuten.",
+    "groupSoon": "Der Test beginnt nächste Woche. Der Gruppe kannst du schon jetzt beitreten; der zweite Link funktioniert erst ab dann und zeigt bis dahin „App nicht verfügbar“. Das ist so gewollt. Wir schreiben in der Gruppe, sobald er offen ist.",
     "formTitle": "Um Aufnahme bitten",
     "formLead": "Ein Feld genügt. Es schickt uns eine Nachricht und speichert nichts — kein Konto, und keine Liste, aus der du dich später wieder austragen musst.",
     "formEmail": "Dein Store-Konto",
