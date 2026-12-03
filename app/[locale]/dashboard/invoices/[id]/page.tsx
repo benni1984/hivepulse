@@ -26,6 +26,7 @@ export default function InvoicePage({ params }: { params: Promise<{ id: string }
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [reason, setReason] = useState('');
   const [showCredit, setShowCredit] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
 
   useEffect(() => {
     getInvoicingStatus().then(on => {
@@ -39,6 +40,13 @@ export default function InvoicePage({ params }: { params: Promise<{ id: string }
   async function download(kind: 'pdf' | 'xml') {
     if (!inv) return;
     try { save(await downloadInvoicingFile(inv.id, kind), `${inv.number}.${kind}`); } catch (err) { fail(err); }
+  }
+
+  // The PDF is shown right on the page, in the browser's own viewer.
+  async function view() {
+    if (!inv) return;
+    if (pdfUrl) { URL.revokeObjectURL(pdfUrl); setPdfUrl(null); return; }
+    try { setPdfUrl(URL.createObjectURL(await downloadInvoicingFile(inv.id, 'pdf'))); } catch (err) { fail(err); }
   }
 
   async function makeCredit(e: React.FormEvent) {
@@ -79,13 +87,15 @@ export default function InvoicePage({ params }: { params: Promise<{ id: string }
               {t('totalHt')}: {inv.total_ht} € · {t('totalVat')}: {inv.total_tva} € · <strong>{t('totalTtc')}: {inv.total_ttc} €</strong>
             </p>
           </div>
-          <div className="dash-form-actions" style={{ marginTop: 12, flexWrap: 'wrap' }}>
-            <button className="dash-submit-btn" onClick={() => download('pdf')}>{t('downloadPdf')}</button>
+          <div className="inv-actions">
+            <button className="dash-submit-btn" onClick={view}>{pdfUrl ? t('hidePdf') : t('viewPdf')}</button>
+            <button className="dash-cancel-btn" onClick={() => download('pdf')}>{t('downloadPdf')}</button>
             <button className="dash-cancel-btn" onClick={() => download('xml')}>{t('downloadXml')}</button>
             {canCredit && !showCredit && (
               <button className="dash-cancel-btn" onClick={() => setShowCredit(true)}>{t('correctionTitle')}</button>
             )}
           </div>
+          {pdfUrl && <iframe className="inv-pdf" src={pdfUrl} title={inv.number} />}
           <p><small>{t('einvoiceHint')}</small></p>
 
           {showCredit && canCredit && (

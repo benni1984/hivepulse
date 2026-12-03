@@ -12,7 +12,13 @@ import { getInvoicingStatus } from '@/lib/api';
  * answer to "may this account use it at all". While invoicing is switched off on the server the
  * pages show a short notice instead of failing on every request.
  */
-export default function InvoicingFrame({ children, title }: { children: React.ReactNode; title?: string }) {
+export default function InvoicingFrame({ children, title, tabs: showTabs = true, notice = false }: {
+  children: React.ReactNode; title?: string;
+  /** The four tabs; the guide has its own entry in the menu and leaves them out. */
+  tabs?: boolean;
+  /** The "France only, at your own risk" note, on the pages that write and explain invoices. */
+  notice?: boolean;
+}) {
   const t = useTranslations('dash.invoicing');
   const ready = useDashboardReady();
   const pathname = usePathname() ?? '';
@@ -44,15 +50,20 @@ export default function InvoicingFrame({ children, title }: { children: React.Re
       {enabled === null && <div className="spinner" />}
       {enabled && (
         <>
-          <p style={{ marginBottom: 12 }}>{t('intro')}</p>
-          <div className="dash-form-actions" style={{ marginBottom: 16, flexWrap: 'wrap' }} role="tablist">
-            {tabs.map(([href, label]) => (
-              <Link key={href} href={href} role="tab" aria-selected={active(href)}
-                className={active(href) ? 'dash-submit-btn' : 'dash-cancel-btn'}>
-                {label}
-              </Link>
-            ))}
-          </div>
+          {notice && <p className="dash-info-banner">{t('franceOnly')}</p>}
+          {showTabs && (
+            <>
+              <p style={{ marginBottom: 12 }}>{t('intro')}</p>
+              <div className="inv-tabs" role="tablist">
+                {tabs.map(([href, label]) => (
+                  <Link key={href} href={href} role="tab" aria-selected={active(href)}
+                    className="inv-tab">
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
           {children}
         </>
       )}

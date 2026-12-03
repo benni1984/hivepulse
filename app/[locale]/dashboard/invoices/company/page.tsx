@@ -25,6 +25,8 @@ export default function CompanyPage() {
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState(false);
 
   useEffect(() => {
     getInvoicingStatus().then(on => {
@@ -52,12 +54,21 @@ export default function CompanyPage() {
     if (file.current) file.current.value = '';
   }
 
-  async function preview() {
-    try {
-      const blob = await getInvoicingPreview(company?.color, company?.accent);
-      window.open(URL.createObjectURL(blob), '_blank');
-    } catch (err) { fail(err); }
-  }
+  // The live preview: the sample invoice, drawn from the form as it is typed. A short pause after the
+  // last keystroke, and only the newest answer is shown.
+  useEffect(() => {
+    if (!company) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      try {
+        const blob = await getInvoicingPreview(company);
+        if (stale) return;
+        setPreviewUrl(old => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(blob); });
+        setPreviewError(false);
+      } catch { if (!stale) setPreviewError(true); }
+    }, 700);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [company]);
 
   const set = <K extends keyof InvoicingCompany>(key: K, value: InvoicingCompany[K]) =>
     setCompany(c => (c ? { ...c, [key]: value } : c));
@@ -68,6 +79,7 @@ export default function CompanyPage() {
       {message && <div className={message.type === 'ok' ? 'dash-success-banner' : 'dash-error-banner'}>{message.text}</div>}
       {!company && <div className="spinner" />}
       {company && (
+        <div className="inv-split">
         <form className="dash-inline-form" onSubmit={save}>
           {FIELDS.map(([key, label]) => (
             <div className="dash-form-group" key={key}>
@@ -109,9 +121,17 @@ export default function CompanyPage() {
           </div>
           <div className="dash-form-actions">
             <button className="dash-submit-btn" type="submit" disabled={saving}>{saving ? '…' : t('save')}</button>
-            <button className="dash-cancel-btn" type="button" onClick={preview}>{t('preview')}</button>
           </div>
         </form>
+        <aside className="inv-preview" aria-label={t('preview')}>
+          <h3>{t('preview')}</h3>
+          <p><small>{t('previewHelp')}</small></p>
+          {previewError && <div className="dash-error-banner">{t('errorGeneric')}</div>}
+          {previewUrl
+            ? <iframe src={`${previewUrl}#toolbar=0&navpanes=0`} title={t('preview')} />
+            : <div className="spinner" />}
+        </aside>
+        </div>
       )}
     </InvoicingFrame>
   );

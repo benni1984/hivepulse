@@ -79,7 +79,7 @@ export default function NewInvoicePage() {
   }
 
   return (
-    <InvoicingFrame title={t('formTitle')}>
+    <InvoicingFrame title={t('formTitle')} notice>
       {error && <div className="dash-error-banner">{error}</div>}
       <p>{t('immutable')}</p>
       <form className="dash-inline-form" onSubmit={submit}>

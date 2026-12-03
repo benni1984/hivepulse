@@ -1674,11 +1674,9 @@ export async function uploadInvoicingLogo(file: File): Promise<InvoicingCompany>
   return res.json();
 }
 
-export async function getInvoicingPreview(color?: string | null, accent?: string | null): Promise<Blob> {
-  const q = new URLSearchParams();
-  if (color) q.set('color', color);
-  if (accent) q.set('accent', accent);
-  const res = await apiFetch(`/invoicing/company/preview.pdf?${q}`);
+/** The sample invoice drawn from the form as it stands (not yet saved), for the live preview. */
+export async function getInvoicingPreview(company: Partial<InvoicingCompany>): Promise<Blob> {
+  const res = await apiFetch('/invoicing/company/preview.pdf', { method: 'POST', body: JSON.stringify(company) });
   if (!res.ok) await failure(res, 'Preview failed');
   return res.blob();
 }

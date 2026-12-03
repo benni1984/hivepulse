@@ -156,11 +156,23 @@ def delete_logo(user: InvoiceUser, db: DB):
 
 @router.get("/company/preview.pdf")
 def company_preview(user: InvoiceUser, db: DB, color: Optional[str] = None, accent: Optional[str] = None):
-    """A sample invoice in the seller's own colours and logo. Nothing is saved, and the colours
-    from the form are used before they are stored, so the page can show a live preview."""
-    from app.invoicing.pdf import hex_or
+    """A sample invoice in the seller's own colours and logo. Nothing is saved."""
     company = _company(db, user) or InvoiceCompany(user_id=user.id, prefix="FA", payment_days=30)
-    seller = _seller_snapshot(company)
+    return _sample_pdf(db, user, _seller_snapshot(company), company, color, accent)
+
+
+@router.post("/company/preview.pdf")
+def company_preview_live(body: CompanyIn, user: InvoiceUser, db: DB):
+    """The same sample, drawn from the form as it is being typed, before anything is stored: the
+    page shows it next to the fields. The logo is the one already uploaded."""
+    stored = _company(db, user)
+    draft = InvoiceCompany(user_id=user.id, logo=stored.logo if stored else None, **body.model_dump())
+    return _sample_pdf(db, user, _seller_snapshot(draft), draft, body.color, body.accent)
+
+
+def _sample_pdf(db: DB, user: User, seller: dict, company: InvoiceCompany,
+                color: Optional[str], accent: Optional[str]) -> Response:
+    from app.invoicing.pdf import hex_or
     seller["color"] = hex_or(color or "", seller.get("color"))
     seller["accent"] = hex_or(accent or "", seller.get("accent"))
     today = today_utc()

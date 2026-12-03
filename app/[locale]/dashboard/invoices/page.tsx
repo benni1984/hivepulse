@@ -21,13 +21,13 @@ export default function InvoicesPage() {
   }, []);
 
   return (
-    <InvoicingFrame>
+    <InvoicingFrame notice>
       {!complete && (
         <div className="dash-error-banner">
           {t('companyIncomplete')} <Link href="/dashboard/invoices/company">{t('tabCompany')}</Link>
         </div>
       )}
-      <div className="dash-form-actions" style={{ marginBottom: 12 }}>
+      <div className="inv-actions">
         <Link href="/dashboard/invoices/new" className="dash-new-btn">{t('newInvoice')}</Link>
       </div>
       {rows === null && <div className="spinner" />}

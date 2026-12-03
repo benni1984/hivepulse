@@ -1242,6 +1242,7 @@ tr:last-child td { border-bottom: none; }
   border-radius: 9px; color: var(--text); cursor: pointer;
 }
 .dash-mobile-toggle:hover { background: #f7f6f4; }
+.dash-mobile-toggle-label { display: none; }
 .dash-user {
   margin: 14px 18px; padding: 12px;
   border-radius: 12px; background: var(--page); border: 1px solid var(--border);
@@ -1365,8 +1366,11 @@ tr:last-child td { border-bottom: none; }
     flex-direction: row; flex-wrap: wrap; align-items: center;
     padding: 10px 16px; gap: 8px;
   }
-  .dash-sidebar .dash-logo { padding: 0; border-bottom: none; flex: 1; min-width: 0; }
-  .dash-mobile-toggle { display: flex; }
+  /* The site header above already carries the logo and its own menu, so the dashboard keeps no second
+     logo here: one clearly labelled bar opens the dashboard's pages. */
+  .dash-sidebar .dash-logo { display: none; }
+  .dash-mobile-toggle-label { display: inline; }
+  .dash-mobile-toggle { display: flex; width: 100%; height: 44px; justify-content: flex-start; gap: 10px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 500; }
   .dash-sidebar .dash-nav,
   .dash-sidebar .dash-user,
   .dash-sidebar .dash-logout { display: none; }
@@ -2381,3 +2385,28 @@ button.hornets-action-card { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .tour-shade, .tour-ring, .tour-card { transition: none; }
 }
+
+/* Invoicing: the tab row and the action rows (buttons side by side, not full width) */
+.inv-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.inv-tab { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 9px;
+  border: 1px solid var(--border); background: #fff; color: var(--body-text); font-size: 15px; font-weight: 500;
+  text-decoration: none; }
+.inv-tab:hover { background: #f7f6f4; }
+.inv-tab[aria-selected="true"] { background: #166534; border-color: #166534; color: #fff; }
+.inv-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 16px; }
+.inv-actions .dash-submit-btn, .inv-actions .dash-cancel-btn { width: auto; text-decoration: none; display: inline-flex; align-items: center; }
+.inv-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.inv-preview { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.inv-preview iframe, .inv-pdf { width: 100%; height: 70vh; min-height: 420px; border: 1px solid var(--border); border-radius: 8px; background: #f7f6f4; }
+.inv-pdf { height: 80vh; margin-top: 12px; }
+@media (min-width: 1100px) {
+  .inv-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .inv-preview { position: sticky; top: 16px; }
+  .inv-preview iframe { height: 78vh; }
+}
+.inv-guide h2 { font-size: 20px; margin: 28px 0 8px; }
+.inv-guide h2:first-child { margin-top: 0; }
+.inv-guide ul, .inv-guide ol { padding-left: 22px; margin: 8px 0 12px; }
+.inv-guide li { margin-bottom: 6px; }
+.inv-actions a { text-decoration: none; }
+.dash-info-banner { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 10px; padding: 11px 14px; font-size: 14px; margin: 0 0 16px; }

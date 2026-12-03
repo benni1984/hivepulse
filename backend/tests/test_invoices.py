@@ -149,6 +149,19 @@ def test_the_preview_is_a_pdf_with_the_colours_from_the_form(seller):
     assert r.status_code == 200 and r.content.startswith(b"%PDF")
 
 
+def test_the_live_preview_draws_the_form_before_it_is_saved(seller):
+    # Unsaved values go in, nothing is stored: the stored company stays as it was.
+    before = seller.get(f"{API}/company").json()["name"]
+    r = seller.post(f"{API}/company/preview.pdf", json={"name": "Nur ein Entwurf SARL", "color": "#ff0000"})
+    assert r.status_code == 200 and r.content.startswith(b"%PDF")
+    assert seller.get(f"{API}/company").json()["name"] == before
+
+
+def test_the_live_preview_needs_the_switch_like_everything_else(auth_client):
+    r = auth_client.post(f"{API}/company/preview.pdf", json={"name": "x"})
+    assert r.status_code == 404
+
+
 # ---------------------------------------------------------------------------
 # Products and customers
 # ---------------------------------------------------------------------------
