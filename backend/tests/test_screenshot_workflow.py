@@ -342,3 +342,48 @@ def test_the_upload_sends_both_sets_to_the_console():
     # And it must notice a run from before the iPad was supported instead of uploading half a
     # listing and leaving the 13" slot empty.
     assert "no iPad screenshots for $lang" in text
+
+
+def test_no_matrix_value_with_a_quote_in_it_is_pasted_into_a_shell_script():
+    """A `${{ }}` expression inside a `run:` is pasted in before bash ever sees the script.
+
+    The slot names carry a double quote -- `6.9" iPhone`, `13" iPad` -- and substituted into a
+    double-quoted shell string that quote ended the string. All ten legs of the first real run
+    died on `syntax error near unexpected token '}'`, pointing at the step summary's block three
+    lines further down, and the capture itself had already succeeded: the pictures were taken and
+    then thrown away. Such a value belongs in `env:`, where the shell reads it as data.
+
+    This is a rule about every matrix key, not about `slot`, because the next one will be a
+    simulator name or a store slot too.
+    """
+    job = _workflow("ios-store-screenshots")["jobs"]["capture"]
+    matrix = job["strategy"]["matrix"]
+
+    values: dict[str, list[str]] = {}
+    for key, entry in matrix.items():
+        if key == "include":
+            continue
+        values.setdefault(key, []).extend(str(v) for v in entry)
+    for leg in matrix["include"]:
+        for key, value in leg.items():
+            values.setdefault(key, []).append(str(value))
+
+    risky = sorted(key for key, seen in values.items()
+                   if any('"' in v or "'" in v for v in seen))
+    assert "slot" in risky, (
+        "the slot names no longer carry a quote, so this test has stopped testing anything: "
+        f"{values.get('slot')}"
+    )
+
+    for step in job["steps"]:
+        script = step.get("run")
+        if not script:
+            continue
+        name = step.get("name", "an unnamed step")
+        for key in risky:
+            for spelling in (f"${{{{ matrix.{key} }}}}", f"${{{{matrix.{key}}}}}"):
+                assert spelling not in script, (
+                    f"{name!r} pastes matrix.{key} into its shell script, and that value holds a "
+                    f"quote. Pass it through the step's env: and read it as $"
+                    f"{key.upper()} instead."
+                )
