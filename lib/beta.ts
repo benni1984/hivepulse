@@ -15,6 +15,12 @@ export interface BetaLinks {
   android: string;
   /** TestFlight public link. */
   ios: string;
+  /**
+   * Google Group that is set as the tester list of the closed test. Anybody may join it
+   * without approval, so signing up is two clicks and nobody has to add addresses by hand.
+   * Empty until the group exists; the page then falls back to the request form.
+   */
+  group: string;
   /** Where testers write; no account needed. */
   email: string;
 }
@@ -22,6 +28,7 @@ export interface BetaLinks {
 export const BETA: BetaLinks = {
   android: 'https://play.google.com/apps/testing/com.hivepulse.app',
   ios: 'https://testflight.apple.com/join/zpTayMSE',
+  group: 'https://groups.google.com/g/hivepulse-testeurs',
   email: 'hivepulse@multihead.de',
 };
 

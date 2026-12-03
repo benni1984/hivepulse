@@ -95,6 +95,8 @@ describe('the beta texts', () => {
     'formTitle', 'formLead', 'formEmail', 'formEmailHint', 'formPlatform',
     'formPlatformAndroid', 'formPlatformIos', 'formName', 'formDevice', 'formNote',
     'formSubmit', 'formSending', 'formSent', 'formOrMail', 'formError',
+    // The tester group that replaces the request form once it exists.
+    'groupStep1', 'groupJoin', 'groupStep2', 'groupNote',
   ];
 
   it('exist in all five languages', () => {
@@ -110,6 +112,60 @@ describe('the beta texts', () => {
     expect(de.beta.expect3).toMatch(/zwei wochen|14/i);
     expect(fr.beta.expect3).toMatch(/deux semaines|14/i);
     expect(es.beta.expect3).toMatch(/dos semanas|14/i);
+  });
+
+  // The reset above belongs to the other describe; without this the group set by one test
+  // leaks into the next.
+  beforeEach(() => {
+    links.current = { android: '', ios: '', email: 'hivepulse@multihead.de' };
+  });
+
+  describe('the tester group', () => {
+    const withGroup = {
+      android: 'https://play.google.com/apps/testing/x',
+      ios: '',
+      group: 'https://groups.google.com/g/hivepulse-testers',
+      email: 'hivepulse@multihead.de',
+    };
+
+    it('replaces the request form with two steps: join the group, then open the link', async () => {
+      links.current = withGroup;
+
+      const { container } = await render_();
+
+      const steps = container.querySelectorAll('[data-testid="beta-group-steps"] li a');
+      expect(steps).toHaveLength(2);
+      expect(steps[0].getAttribute('href')).toBe(withGroup.group);
+      expect(steps[1].getAttribute('href')).toBe(withGroup.android);
+      expect(container.querySelector('[data-testid="beta-signup-form"]')).toBeNull();
+      expect(screen.getByText('groupNote')).toBeTruthy();
+    });
+
+    it('still offers the iPhone test next to the group steps', async () => {
+      links.current = { ...withGroup, ios: 'https://testflight.apple.com/join/y' };
+
+      const { container } = await render_();
+
+      const ios = container.querySelector('.beta-actions a');
+      expect(ios?.getAttribute('href')).toContain('testflight.apple.com');
+    });
+
+    it('keeps the request form while there is no group yet', async () => {
+      links.current = { ...withGroup, group: '' };
+
+      const { container } = await render_();
+
+      expect(container.querySelector('[data-testid="beta-group-steps"]')).toBeNull();
+      expect(container.querySelector('[data-testid="beta-signup-form"]')).not.toBeNull();
+    });
+
+    it('needs the Android link too, since the group is only the way in', async () => {
+      links.current = { ...withGroup, android: '' };
+
+      const { container } = await render_();
+
+      expect(container.querySelector('[data-testid="beta-group-steps"]')).toBeNull();
+    });
   });
 
   describe('the Android invitation note', () => {

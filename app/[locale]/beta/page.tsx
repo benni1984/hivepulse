@@ -31,6 +31,8 @@ export default async function BetaPage({
   const t = await getTranslations({ locale, namespace: 'beta' });
   const links = hasAnyBetaLink();
 
+  const viaGroup = Boolean(BETA.group && BETA.android);
+
   const expectations = [t('expect1'), t('expect2'), t('expect3'), t('expect4')];
 
   return (
@@ -41,7 +43,33 @@ export default async function BetaPage({
 
         <section>
           <h2>{t('joinTitle')}</h2>
-          {links ? (
+          {viaGroup ? (
+            // Two steps instead of a request form: joining the group puts the account on the
+            // tester list, and only then does the opt-in link let it in.
+            <>
+            <ol className="beta-steps" data-testid="beta-group-steps">
+              <li>
+                <p>{t('groupStep1')}</p>
+                <a className="btn-primary" href={BETA.group} target="_blank" rel="noopener">
+                  {t('groupJoin')}
+                </a>
+              </li>
+              <li>
+                <p>{t('groupStep2')}</p>
+                <a className="btn-primary" href={BETA.android} target="_blank" rel="noopener">
+                  {t('joinAndroid')}
+                </a>
+              </li>
+            </ol>
+            {BETA.ios && (
+              <div className="beta-actions">
+                <a className="btn-outline" href={BETA.ios} target="_blank" rel="noopener">
+                  {t('joinIos')}
+                </a>
+              </div>
+            )}
+            </>
+          ) : links ? (
             <div className="beta-actions">
               {BETA.android && (
                 <a className="btn-primary" href={BETA.android} target="_blank" rel="noopener">
@@ -62,7 +90,7 @@ export default async function BetaPage({
             // and meets "App not available". Saying so here is kinder than letting visitors find
             // out, and it is what actually works — the first testers were all added by hand.
             <p className="beta-note" data-testid="android-invitation-note">
-              {t('androidNote')}
+              {t(viaGroup ? 'groupNote' : 'androidNote')}
             </p>
           )}
           <p className="beta-note">{t('joinNote')}</p>
@@ -71,11 +99,13 @@ export default async function BetaPage({
         {/* The address used to be asked for with a `mailto:`, which from a phone is three apps
             deep and nothing at all without a mail account on the device (#568). The link is
             still under the form, for anybody who would rather write themselves. */}
-        <section>
-          <h2>{t('formTitle')}</h2>
-          <p>{t('formLead')}</p>
-          <BetaSignupForm />
-        </section>
+        {!viaGroup && (
+          <section>
+            <h2>{t('formTitle')}</h2>
+            <p>{t('formLead')}</p>
+            <BetaSignupForm />
+          </section>
+        )}
 
         <section>
           <h2>{t('expectTitle')}</h2>
