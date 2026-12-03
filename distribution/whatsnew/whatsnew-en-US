@@ -4,6 +4,7 @@ New:
 • Treatment record: every treatment of a year as a PDF to print and keep
 • Treatments now take the amount and the withdrawal period
 • Up to 10 colonies are free
+• Now runs on the iPad too
 
 Fixed:
 • After about a month the app got stuck behind a message about credentials. An expired session now returns you to the sign-in screen.
