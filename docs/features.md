@@ -330,9 +330,11 @@ moves, beekeeping year. Every create action is the amber labelled button at the 
 Settings: custom fields, profile, change password, reminders, region, export, admin, help and tour, release
 notes, diagnostics, log out, danger zone. See `CLAUDE.md`.
 
-**On an iPad it is the same navigation again** (#581): the tabs along the bottom, the amber create
-button at the bottom right, every screen where it is on the phone. No sidebar, no list and detail
-side by side, nothing that appears when the iPad is turned. A split view would be a layout of its
+**On an iPad it is the same navigation again** (#581): the same five tabs in the same order, the
+amber create button at the bottom right, every screen where it is on the phone. iPadOS puts the
+tabs along the top of the window rather than the bottom, which is Apple's placement and not a
+layout of ours. No sidebar, no list and detail side by side, nothing that appears when the iPad
+is turned. A split view would be a layout of its
 own and is a decision nobody has taken yet; what this is is the iPhone app on a screen big enough
 to do the paperwork on.
 

@@ -94,8 +94,8 @@ the other in the same PR.
 ### The iPad is the same app, not a second one (#581)
 
 **The iPhone app runs on the iPad, and runs the iPhone layout there.** `TARGETED_DEVICE_FAMILY`
-is `1,2`, and that one number is the whole of it: the five tabs along the bottom, the amber create
-button at the bottom right, every screen where it is on the phone, the same words. Nothing in the
+is `1,2`, and that one number is the whole of it: the same five tabs in the same order, the amber
+create button at the bottom right, every screen where it is on the phone, the same words. Nothing in the
 app branches on size class, measures a `UIScreen` or fixes a width in points, which is why this was
 a day's work and not a rebuild — keep it that way.
 
@@ -103,6 +103,16 @@ a day's work and not a rebuild — keep it that way.
 places, same order, same wording on both apps, whatever the screen measures. What *would* break it
 is a sidebar, a list and detail side by side, or a column that appears when the iPad is turned:
 that is a layout of its own, and nobody has decided to have one. Do not add it without asking.
+
+**iPadOS puts the tabs along the top, and that is not ours to move.** From iPadOS 18 a `TabView`'s
+tabs float at the top of the window; Apple offers no supported way to ask for the bottom, and the
+undocumented ways are not worth a release. Two things follow, and the iPad CI leg cost a round to
+learn both: XCUITest reports **no `TabBar` element** on an iPad, so `app.tabBars` is empty and a
+tab is `app.buttons["Apiaries"]` (the iPhone suite keeps its `tabBars` queries, because there the
+bar is real); and `TabBarLocator` finds no `UITabBar` either, so the tour's spotlight falls back to
+recognising the row by its shape — `looksLikeATabRow`, which is a pure function so it can be
+tested against the simulator's real measurements without a window. Any text that says the tabs
+are along the bottom is about the phone only.
 
 **Android tablets are a separate decision, and not this one.** Compose would need the same
 treatment on its own terms, and the parity rule does not force it: the two phones are what must

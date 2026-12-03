@@ -32,8 +32,8 @@ export default function GettingStartedContent({ Screenshot }: { Screenshot: type
             <div className="help-stat-card-desc">
               Aplicación iPhone nativa optimizada para uso en campo. Escanee un código QR en una colmena para abrirla instantáneamente,
               registrar una revisión y ver estadísticas — todo sin abrir un navegador. En el iPad es la misma
-              aplicación, desde la App Store, con las pestañas abajo y la página de la colmena en una pantalla
-              lo bastante grande para leerla en la mesa de la cocina.
+              aplicación, desde la App Store, con las pestañas arriba — ahí las coloca iPadOS — y la página de
+              la colmena en una pantalla lo bastante grande para leerla en la mesa de la cocina.
             </div>
           </div>
           <div className="help-stat-card">

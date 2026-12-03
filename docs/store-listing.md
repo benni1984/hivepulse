@@ -386,15 +386,15 @@ with or without a subscription; you simply cannot add an eleventh colony until t
 And after a few days the app asks, once, how it is going. Whichever button you press it does not
 come back. The answers are read — the last round of reports became ten fixes in two days.
 
-And it runs on the iPad. The same app, not a second one: the tabs along the bottom, the amber
-button at the bottom right, every screen where it is on the phone. What changes is the room — a
-colony and its visits on a screen you can read at the kitchen table while the record for the
-year gets written.
+And it runs on the iPad. The same app, not a second one: the same five tabs in the same order
+(iPadOS puts them along the top), the amber button at the bottom right, every screen where it is
+on the phone. What changes is the room — a colony and its visits on a screen you can read at the
+kitchen table while the record for the year gets written.
 
 Fixed: after about a month the app could get stuck behind a message about sign-in details. The
 session had simply run out; it now signs you back in instead of talking about tokens.
 ```
-(2055)
+(2099)
 
 **de**
 ```
@@ -423,16 +423,17 @@ Und nach ein paar Tagen fragt die App einmal, wie es läuft. Welchen Knopf du au
 kommt nicht wieder. Die Antworten werden gelesen — aus der letzten Runde wurden in zwei Tagen
 zehn Korrekturen.
 
-Und sie läuft auf dem iPad. Dieselbe App, keine zweite: die Reiter unten, der
-bernsteinfarbene Knopf unten rechts, jeder Bildschirm da, wo er auf dem Telefon ist. Anders
-ist der Platz — ein Volk und seine Kontrollen auf einem Bildschirm, den man am Küchentisch
-lesen kann, während das Bestandsbuch fürs Jahr geschrieben wird.
+Und sie läuft auf dem iPad. Dieselbe App, keine zweite: dieselben fünf Reiter in derselben
+Reihenfolge (iPadOS setzt sie oben an den Fensterrand), der bernsteinfarbene Knopf unten
+rechts, jeder Bildschirm da, wo er auf dem Telefon ist. Anders ist der Platz — ein Volk und
+seine Kontrollen auf einem Bildschirm, den man am Küchentisch lesen kann, während das
+Bestandsbuch fürs Jahr geschrieben wird.
 
 Behoben: Nach etwa einem Monat konnte die App hinter einer Meldung über Anmeldedaten
 hängenbleiben. Die Sitzung war schlicht abgelaufen; jetzt meldet sie dich wieder an, statt von
 Tokens zu reden.
 ```
-(2217)
+(2290)
 
 **fr**
 ```
@@ -461,16 +462,16 @@ Et après quelques jours, l'application demande une fois comment ça se passe. Q
 bouton, elle ne revient pas. Les réponses sont lues — la dernière série a donné dix corrections
 en deux jours.
 
-Et elle fonctionne sur iPad. La même application, pas une seconde : les onglets en bas, le
-bouton ambre en bas à droite, chaque écran là où il est sur le téléphone. Ce qui change, c'est
-la place — une ruche et ses visites sur un écran lisible à la table de la cuisine, pendant que
-le registre de l'année s'écrit.
+Et elle fonctionne sur iPad. La même application, pas une seconde : les mêmes cinq onglets dans
+le même ordre (iPadOS les place en haut), le bouton ambre en bas à droite, chaque écran là où il
+est sur le téléphone. Ce qui change, c'est la place — une ruche et ses visites sur un écran
+lisible à la table de la cuisine, pendant que le registre de l'année s'écrit.
 
 Corrigé : au bout d'un mois environ, l'application pouvait rester bloquée derrière un message sur
 les identifiants. La session avait simplement expiré ; elle vous reconnecte désormais au lieu de
 parler de jetons.
 ```
-(2281)
+(2331)
 
 **es**
 ```
@@ -498,16 +499,16 @@ suscripción; simplemente no puedes añadir una undécima colmena hasta que la h
 Y al cabo de unos días la app pregunta, una vez, cómo va. Pulses el botón que pulses, no vuelve.
 Las respuestas se leen: de la última ronda salieron diez correcciones en dos días.
 
-Y funciona en el iPad. La misma aplicación, no una segunda: las pestañas abajo, el botón ámbar
-abajo a la derecha, cada pantalla donde está en el teléfono. Lo que cambia es el espacio — una
-colmena y sus revisiones en una pantalla que se lee en la mesa de la cocina mientras se
-escribe el libro del año.
+Y funciona en el iPad. La misma aplicación, no una segunda: las mismas cinco pestañas en el
+mismo orden (iPadOS las coloca arriba), el botón ámbar abajo a la derecha, cada pantalla donde
+está en el teléfono. Lo que cambia es el espacio — una colmena y sus revisiones en una pantalla
+que se lee en la mesa de la cocina mientras se escribe el libro del año.
 
 Corregido: al cabo de un mes aproximadamente la app podía quedarse detrás de un mensaje sobre
 las credenciales. La sesión simplemente había caducado; ahora vuelve a iniciarla en lugar de
 hablar de tokens.
 ```
-(2143)
+(2195)
 
 **pl**
 ```
@@ -534,15 +535,15 @@ usuwane, z abonamentem czy bez; po prostu nie dodasz jedenastej rodziny, dopóki
 A po kilku dniach aplikacja pyta raz, jak idzie. Którykolwiek przycisk naciśniesz, nie wraca.
 Odpowiedzi są czytane — z ostatniej rundy powstało w dwa dni dziesięć poprawek.
 
-I działa na iPadzie. Ta sama aplikacja, nie druga: zakładki u dołu, bursztynowy przycisk w
-prawym dolnym rogu, każdy ekran tam, gdzie w telefonie. Zmienia się miejsce — rodzina i jej
-przeglądy na ekranie, który da się czytać przy kuchennym stole, kiedy pisze się księgę na
-rok.
+I działa na iPadzie. Ta sama aplikacja, nie druga: te same pięć zakładek w tej samej kolejności
+(iPadOS umieszcza je u góry), bursztynowy przycisk w prawym dolnym rogu, każdy ekran tam, gdzie
+w telefonie. Zmienia się miejsce — rodzina i jej przeglądy na ekranie, który da się czytać przy
+kuchennym stole, kiedy pisze się księgę na rok.
 
 Poprawione: po około miesiącu aplikacja potrafiła utknąć za komunikatem o danych logowania.
 Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokenach.
 ```
-(1969)
+(2027)
 
 ## In-app purchase — what the stores show in the purchase sheet
 

@@ -32,8 +32,8 @@ export default function GettingStartedContent({ Screenshot }: { Screenshot: type
             <div className="help-stat-card-desc">
               Native iPhone app optimised for field use. Scan a QR code on a hive box to open it instantly,
               log an inspection, and view hive stats — all without opening a browser. It is the same app on
-              an iPad, from the App Store, with the tabs along the bottom and the hive page on a screen
-              large enough to read at the kitchen table.
+              an iPad, from the App Store, with the tabs along the top where iPadOS puts them, and the
+              hive page on a screen large enough to read at the kitchen table.
             </div>
           </div>
           <div className="help-stat-card">

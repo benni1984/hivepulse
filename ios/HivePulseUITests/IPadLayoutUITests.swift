@@ -6,12 +6,21 @@ import UIKit
 /// device family change actually breaks: the app not coming up at all, and anything that was
 /// measured against an iPhone's geometry.
 ///
-/// Skipped on an iPhone, so the normal suite is unaffected and CI can point this class at an iPad
-/// with `-only-testing:` without the rest of the run paying for it.
+/// **There is no tab bar on an iPad, and that is not a bug of ours.** From iPadOS 18 the system
+/// draws a `TabView`'s tabs as a row of its own floating at the top of the window; it is not a
+/// `UITabBar`, and XCUITest reports no `TabBar` element for it at all — `app.tabBars` is empty.
+/// The first version of this class went through `app.tabBars`, which is why all of it failed at
+/// once with "no tab bar on an iPad" while the five tabs were plainly on screen. Apple offers no
+/// supported way to put them back at the bottom, so the tabs are asked for as what they are:
+/// buttons carrying the five labels. The iPhone suite keeps its own `tabBars` queries, because
+/// there the bar is real.
 ///
 /// Queries go by identifier and by element class, never by guesswork, and `app.debugDescription`
 /// goes into every failure message — a failure here arrives forty minutes after the push.
 final class IPadLayoutUITests: XCTestCase {
+
+    /// Same order as Android's bottom bar; CLAUDE.md pins it.
+    private let tabLabels = ["Apiaries", "Scan", "Hornets", "Members", "Settings"]
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -26,6 +35,13 @@ final class IPadLayoutUITests: XCTestCase {
         return app
     }
 
+    /// A tab, on an iPad: a button with the tab's label. `firstMatch` because the row nests each
+    /// button inside another one of the same label, and because the tab row comes before the
+    /// screen's own content in the hierarchy.
+    private func tab(_ label: String, of app: XCUIApplication) -> XCUIElement {
+        app.buttons[label].firstMatch
+    }
+
     // MARK: - It comes up
 
     func test_theAppLaunchesOnAnIPadAndLandsOnTheApiaryList() {
@@ -38,17 +54,16 @@ final class IPadLayoutUITests: XCTestCase {
     // MARK: - The five tabs, in the order the house rule fixes
 
     func test_allFiveTabsExistAndEachOpensItsOwnScreen() {
-        let app = launch("-mockAuthenticated")
-        let bar = app.tabBars.firstMatch
-        XCTAssertTrue(bar.waitForExistence(timeout: 30),
-                      "no tab bar on an iPad\n\(app.debugDescription)")
-
-        // Same order as Android's bottom bar; CLAUDE.md pins it.
-        XCTAssertEqual(bar.buttons.count, 5,
-                       "the five tabs did not all arrive\n\(app.debugDescription)")
+        // The camera is replaced, as everywhere else: `DataScannerViewController` is unsupported
+        // in a simulator, and a tab that puts something unexpected on screen would take the taps
+        // meant for the three tabs after it.
+        let app = launch("-mockAuthenticated", "-mockCameraPreview")
+        XCTAssertTrue(tab("Apiaries", of: app).waitForExistence(timeout: 30),
+                      "no Apiaries tab on an iPad\n\(app.debugDescription)")
 
         // Scan opens the camera straight away and has no navigation bar of its own to wait for,
-        // so it is checked by its tab staying selected rather than by a title.
+        // so it is checked by its tab staying selected rather than by a title. Hornets is one
+        // screen without a stack of its own, so the same goes for it.
         let screens: [(tab: String, navigationBar: String?)] = [
             ("Apiaries", "Apiaries"),
             ("Scan", nil),
@@ -58,16 +73,16 @@ final class IPadLayoutUITests: XCTestCase {
         ]
 
         for screen in screens {
-            let tab = bar.buttons[screen.tab]
-            XCTAssertTrue(tab.waitForExistence(timeout: 10),
+            let button = tab(screen.tab, of: app)
+            XCTAssertTrue(button.waitForExistence(timeout: 10),
                           "no \(screen.tab) tab\n\(app.debugDescription)")
-            tab.tap()
+            button.tap()
 
             if let title = screen.navigationBar {
                 XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 15),
                               "\(screen.tab) did not open its screen\n\(app.debugDescription)")
             } else {
-                XCTAssertTrue(tab.isSelected,
+                XCTAssertTrue(button.isSelected,
                               "\(screen.tab) did not become the selected tab\n\(app.debugDescription)")
             }
         }
@@ -75,40 +90,60 @@ final class IPadLayoutUITests: XCTestCase {
 
     // MARK: - The geometry the tour was getting wrong
 
-    func test_theTabButtonsAreAGroupInTheMiddleOfABarAsWideAsTheWindow() {
-        // This is the premise `TabBarLocator` was rewritten for: on an iPhone the five buttons
-        // fill the bar, so splitting its width by five lands on them; on an iPad they sit in the
-        // middle of a screen-wide bar and every fifth of that width points at empty chrome.
-        //
-        // The locator copes either way — it reads the real button frames and only falls back to
-        // the split. So if this fails, nothing is broken for the beekeeper; it means UIKit
-        // changed the layout and the comment in `TourHost.swift` has stopped being true.
+    func test_theFiveTabsAreACentredGroupAtTheTopOfTheWindow() {
+        // This is the premise `TabBarLocator` was rewritten for, and it is the reason the rewrite
+        // was needed at all: the row is as wide as the window while the buttons are a group in
+        // the middle of it, so a fifth of its width points at empty chrome. The locator reads the
+        // real button frames and keeps the even split only as the answer of last resort, so if
+        // this fails nothing is broken for the beekeeper — it means iPadOS changed the layout and
+        // the comment in `TourHost.swift` has stopped being true.
         let app = launch("-mockAuthenticated")
-        let bar = app.tabBars.firstMatch
-        XCTAssertTrue(bar.waitForExistence(timeout: 30),
-                      "no tab bar on an iPad\n\(app.debugDescription)")
+        XCTAssertTrue(tab("Apiaries", of: app).waitForExistence(timeout: 30),
+                      "no Apiaries tab on an iPad\n\(app.debugDescription)")
 
-        let first = bar.buttons.element(boundBy: 0)
-        XCTAssertTrue(first.waitForExistence(timeout: 10),
-                      "no first tab button\n\(app.debugDescription)")
+        let frames = tabLabels.map { tab($0, of: app).frame }
+        for (label, frame) in zip(tabLabels, frames) {
+            XCTAssertGreaterThan(frame.width, 0,
+                                 "the \(label) tab has no width\n\(app.debugDescription)")
+        }
 
-        XCTAssertGreaterThan(bar.frame.width, 700,
-                             "an iPad tab bar should be as wide as the window\n\(app.debugDescription)")
-        XCTAssertGreaterThan(first.frame.minX, bar.frame.minX + bar.frame.width / 5,
-                             "the first tab no longer sits past the first fifth of the bar — "
-                             + "check the fallback in TabBarLocator\n\(app.debugDescription)")
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(window.width, 700,
+                             "this is not an iPad-sized window\n\(app.debugDescription)")
+
+        // At the top, where iPadOS puts them — not along the bottom as on a phone.
+        XCTAssertLessThan(frames[0].minY, window.height / 5,
+                          "the tabs are no longer at the top of an iPad window\n\(app.debugDescription)")
+
+        // Left to right in the declared order.
+        for (earlier, later) in zip(frames, frames.dropFirst()) {
+            XCTAssertLessThan(earlier.minX, later.minX,
+                              "the tabs are not left to right in the declared order\n\(app.debugDescription)")
+        }
+
+        // A group in the middle: the margins left and right of it are alike, and it is far from
+        // filling the window. Both are what the even split got wrong.
+        let span = frames[4].maxX - frames[0].minX
+        let leftMargin = frames[0].minX - window.minX
+        let rightMargin = window.maxX - frames[4].maxX
+        XCTAssertLessThan(span, window.width * 0.75,
+                          "the tabs now fill the window, so the even split would be right again — "
+                          + "check the fallback in TabBarLocator\n\(app.debugDescription)")
+        XCTAssertLessThan(abs(leftMargin - rightMargin), 40,
+                          "the tab group is no longer centred (left \(leftMargin), "
+                          + "right \(rightMargin))\n\(app.debugDescription)")
     }
 
     func test_aTourStepPointingAtATabFindsItOnAnIPad() {
         // The hornets tour opens on its own tab, so its first step is the one that goes through
-        // `TabBarLocator`. With the old even split that step lit the left edge of the bar; where
-        // no bar can be found at all it says "not on this screen" instead. Either way the
-        // beekeeper is looking at nothing, and neither shows up in a screenshot as a failure.
+        // `TabBarLocator`. With the even split that step lit the left edge of the row; where no
+        // row can be found at all it says "not on this screen" instead. Either way the beekeeper
+        // is looking at nothing, and neither shows up in a screenshot as a failure.
         let app = launch("-mockApiaryWithHive", "-guidedTourSeen", "YES")
 
-        let settings = app.tabBars.firstMatch.buttons.element(boundBy: 4)
+        let settings = tab("Settings", of: app)
         XCTAssertTrue(settings.waitForExistence(timeout: 30),
-                      "no settings tab\n\(app.debugDescription)")
+                      "no Settings tab\n\(app.debugDescription)")
         settings.tap()
 
         let link = app.buttons["guidedToursLink"]
