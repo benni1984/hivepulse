@@ -61,6 +61,9 @@ export default async function BetaPage({
                 </a>
               </li>
             </ol>
+            {!BETA.testOpen && (
+              <p className="beta-note" data-testid="beta-test-soon">{t('groupSoon')}</p>
+            )}
             {BETA.ios && (
               <div className="beta-actions">
                 <a className="btn-outline" href={BETA.ios} target="_blank" rel="noopener">

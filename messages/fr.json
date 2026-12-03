@@ -1474,6 +1474,7 @@
     "groupJoin": "Rejoindre le groupe de testeurs",
     "groupStep2": "Ouvrez ensuite le lien du test sur votre téléphone, touchez « Devenir testeur », puis installez l’application depuis Google Play.",
     "groupNote": "Sur Android, Google n’accepte que les comptes de la liste de testeurs. Cette liste est le groupe ci-dessus : une fois inscrit, le lien ci-dessous fonctionne, après quelques minutes.",
+    "groupSoon": "Le test commence la semaine prochaine. Vous pouvez rejoindre le groupe dès maintenant ; le deuxième lien ne fonctionne qu’à partir de là et affiche « Application non disponible » d’ici là. C’est normal. Nous écrirons dans le groupe dès qu’il sera ouvert.",
     "formTitle": "Demander à être inscrit",
     "formLead": "Un champ suffit. Cela nous envoie un message et n’enregistre rien — pas de compte, et pas de liste dont il faudra vous retirer ensuite.",
     "formEmail": "Votre compte de boutique",

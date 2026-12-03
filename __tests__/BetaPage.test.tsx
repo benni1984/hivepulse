@@ -11,7 +11,7 @@ vi.mock('next-intl', () => ({
 }));
 
 const links = vi.hoisted(() => ({
-  current: { android: '', ios: '', email: 'hivepulse@multihead.de' },
+  current: { android: '', ios: '', email: 'hivepulse@multihead.de' } as import('@/lib/beta').BetaLinks,
 }));
 vi.mock('@/lib/beta', async () => {
   const actual = await vi.importActual<typeof import('@/lib/beta')>('@/lib/beta');
@@ -19,7 +19,7 @@ vi.mock('@/lib/beta', async () => {
     ...actual,
     get BETA() { return links.current; },
     hasAnyBetaLink: (l?: Parameters<typeof actual.hasAnyBetaLink>[0]) =>
-      actual.hasAnyBetaLink(l ?? links.current),
+      actual.hasAnyBetaLink(l ?? (links.current as Parameters<typeof actual.hasAnyBetaLink>[0])),
   };
 });
 
@@ -96,7 +96,7 @@ describe('the beta texts', () => {
     'formPlatformAndroid', 'formPlatformIos', 'formName', 'formDevice', 'formNote',
     'formSubmit', 'formSending', 'formSent', 'formOrMail', 'formError',
     // The tester group that replaces the request form once it exists.
-    'groupStep1', 'groupJoin', 'groupStep2', 'groupNote',
+    'groupStep1', 'groupJoin', 'groupStep2', 'groupNote', 'groupSoon',
   ];
 
   it('exist in all five languages', () => {
@@ -139,6 +139,17 @@ describe('the beta texts', () => {
       expect(steps[1].getAttribute('href')).toBe(withGroup.android);
       expect(container.querySelector('[data-testid="beta-signup-form"]')).toBeNull();
       expect(screen.getByText('groupNote')).toBeTruthy();
+    });
+
+    it('says the test has not started while testOpen is off, and stops once it is on', async () => {
+      links.current = { ...withGroup, testOpen: false };
+      let r = await render_();
+      expect(r.container.querySelector('[data-testid="beta-test-soon"]')).not.toBeNull();
+      r.unmount();
+
+      links.current = { ...withGroup, testOpen: true };
+      r = await render_();
+      expect(r.container.querySelector('[data-testid="beta-test-soon"]')).toBeNull();
     });
 
     it('still offers the iPhone test next to the group steps', async () => {

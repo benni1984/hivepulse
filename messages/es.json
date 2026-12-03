@@ -1474,6 +1474,7 @@
     "groupJoin": "Unirme al grupo de probadores",
     "groupStep2": "Después abre el enlace de la prueba en tu teléfono, toca «Convertirse en probador» e instala la aplicación desde Google Play.",
     "groupNote": "En Android, Google solo admite cuentas de la lista de probadores. Esa lista es el grupo de arriba: cuando te hayas unido, el enlace de abajo funciona, en unos minutos.",
+    "groupSoon": "La prueba empieza la semana que viene. Puedes unirte al grupo ya; el segundo enlace solo funciona a partir de entonces y hasta entonces muestra «App no disponible». Es lo esperado. Escribiremos en el grupo en cuanto esté abierto.",
     "formTitle": "Pedir el acceso",
     "formLead": "Basta con un campo. Nos envía un mensaje y no guarda nada: ni cuenta, ni una lista de la que luego haya que darse de baja.",
     "formEmail": "Tu cuenta de la tienda",
