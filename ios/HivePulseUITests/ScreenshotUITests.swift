@@ -40,24 +40,24 @@ final class ScreenshotUITests: XCTestCase {
         snap("06-apiaries-empty", app)
 
         // QR batches now live in the apiary list toolbar
-        app.buttons["qrBatchesButton"].tap()
+        app.barButton("qrBatchesButton").tap()
         XCTAssertTrue(app.navigationBars[label("screen.qrBatches")].waitForExistence(timeout: 10))
         snap("08-qr-batches", app)
         app.navigationBars[label("screen.qrBatches")].buttons.firstMatch.tap()
 
-        app.tabBars.buttons[label("tab.settings")].tap()
+        app.tabButton(label("tab.settings")).tap()
         XCTAssertTrue(app.buttons[label("action.saveProfile")].waitForExistence(timeout: 10))
         snap("07-settings", app)
 
-        app.tabBars.buttons[label("tab.members")].tap()
+        app.tabButton(label("tab.members")).tap()
         XCTAssertTrue(app.staticTexts[label("members.gate.title")].waitForExistence(timeout: 10))
         snap("09-members-gate", app)
     }
 
     func test_capture_members_supporter() {
         let app = launch(["-resetKeychain", "-mockAuthenticatedSupporter"])
-        XCTAssertTrue(app.tabBars.buttons[label("tab.members")].waitForExistence(timeout: 10))
-        app.tabBars.buttons[label("tab.members")].tap()
+        XCTAssertTrue(app.tabButton(label("tab.members")).waitForExistence(timeout: 10))
+        app.tabButton(label("tab.members")).tap()
         sleep(2)
         snap("10-members-supporter", app)
     }
@@ -65,7 +65,7 @@ final class ScreenshotUITests: XCTestCase {
     func test_capture_qr_batch_pdf() {
         let app = launch(["-resetKeychain", "-mockQrBatch"])
         XCTAssertTrue(app.navigationBars[label("tab.apiaries")].waitForExistence(timeout: 10))
-        app.buttons["qrBatchesButton"].tap()
+        app.barButton("qrBatchesButton").tap()
         XCTAssertTrue(app.navigationBars[label("screen.qrBatches")].waitForExistence(timeout: 10))
         let row = app.collectionViews.cells.firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10))
@@ -83,8 +83,8 @@ final class ScreenshotUITests: XCTestCase {
     /// list, pointing at the amber button.
     func test_capture_guided_tour() {
         let app = launch(["-resetKeychain", "-mockAuthenticated", "-guidedTourSeen", "YES"])
-        XCTAssertTrue(app.tabBars.buttons[label("tab.settings")].waitForExistence(timeout: 10))
-        app.tabBars.buttons[label("tab.settings")].tap()
+        XCTAssertTrue(app.tabButton(label("tab.settings")).waitForExistence(timeout: 10))
+        app.tabButton(label("tab.settings")).tap()
         let link = app.buttons["guidedToursLink"]
         for _ in 0..<8 where !link.exists { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(link.waitForExistence(timeout: 10),
@@ -122,7 +122,7 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
 
         // Apiary edit sheet — holds the public-map toggle
-        app.buttons["editApiaryButton"].tap()
+        app.barButton("editApiaryButton").tap()
         XCTAssertTrue(app.switches["apiaryPublicToggle"].waitForExistence(timeout: 10))
         snap("16-apiary-edit", app)
         app.buttons[label("action.cancel")].tap()
@@ -131,7 +131,7 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Hive Alpha"].waitForExistence(timeout: 10))
 
         // Hive edit sheet
-        app.buttons["editHiveButton"].tap()
+        app.barButton("editHiveButton").tap()
         XCTAssertTrue(app.textFields["hiveEditName"].waitForExistence(timeout: 10))
         snap("17-hive-edit", app)
         app.buttons[label("action.cancel")].tap()
@@ -179,7 +179,7 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
         app.staticTexts["Hive Alpha"].tap()
 
-        let stats = app.buttons["hiveStatsButton"]
+        let stats = app.barButton("hiveStatsButton")
         XCTAssertTrue(stats.waitForExistence(timeout: 10))
         stats.tap()
         // The sheet needs a moment to draw its chart before it is worth photographing.
@@ -190,7 +190,7 @@ final class ScreenshotUITests: XCTestCase {
     /// The hornet tracker, which is the reason many beekeepers hear about this at all.
     func test_capture_hornet_tracker() {
         let app = launch(["-resetKeychain", "-mockAuthenticated"])
-        let hornets = app.tabBars.buttons[label("tab.hornets")]
+        let hornets = app.tabButton(label("tab.hornets"))
         XCTAssertTrue(hornets.waitForExistence(timeout: 10))
         hornets.tap()
         Thread.sleep(forTimeInterval: 1.5)
@@ -227,7 +227,7 @@ final class ScreenshotUITests: XCTestCase {
         snap("25-moves", app)
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        let share = app.buttons["shareHiveButton"]
+        let share = app.barButton("shareHiveButton")
         XCTAssertTrue(share.waitForExistence(timeout: 10))
         share.tap()
         Thread.sleep(forTimeInterval: 1.5)
@@ -237,7 +237,7 @@ final class ScreenshotUITests: XCTestCase {
     /// The beekeeper's year: what to do when, moved to the beekeeper's place.
     func test_capture_beekeeping_year() {
         let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockNewTools"])
-        let button = app.buttons["beekeepingYearButton"]
+        let button = app.barButton("beekeepingYearButton")
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
         // The list loads, lays itself out and scrolls itself to today a moment after it opens.
@@ -253,7 +253,7 @@ final class ScreenshotUITests: XCTestCase {
         let app = launch(["-resetKeychain", "-mockApiaryWithHive",
                           "-guidedTourSeen", "YES", "-mockCameraPreview"])
         XCTAssertTrue(app.navigationBars.element.waitForExistence(timeout: 10))
-        app.tabBars.buttons.element(boundBy: 1).tap()
+        app.tabButton(label("tab.scan")).tap()
         XCTAssertTrue(app.staticTexts["scanInstruction"].waitForExistence(timeout: 5))
         snap("28-qr-scan", app)
     }
@@ -266,7 +266,7 @@ final class ScreenshotUITests: XCTestCase {
     /// Where the hives went: the map of moves with three journeys.
     func test_capture_store_moves_map() {
         let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockNewTools", "-mockStoreData"])
-        let button = app.buttons["movesOverviewButton"]
+        let button = app.barButton("movesOverviewButton")
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
         // The map tiles come from Apple's servers and draw after the screen does.
@@ -292,8 +292,8 @@ final class ScreenshotUITests: XCTestCase {
     /// How the region is doing: the health map with its soft patches, brought into view.
     func test_capture_store_health_map() {
         let app = launch(["-resetKeychain", "-mockAuthenticatedSupporter"])
-        XCTAssertTrue(app.tabBars.buttons[label("tab.members")].waitForExistence(timeout: 10))
-        app.tabBars.buttons[label("tab.members")].tap()
+        XCTAssertTrue(app.tabButton(label("tab.members")).waitForExistence(timeout: 10))
+        app.tabButton(label("tab.members")).tap()
         let map = app.descendants(matching: .any)["communityHeatmapMap"]
         XCTAssertTrue(map.waitForExistence(timeout: 10))
         // The map sits under the community figures.
@@ -315,9 +315,9 @@ final class ScreenshotUITests: XCTestCase {
     /// it as "the purchase does not work".
     func test_capture_supporter_paywall() {
         let app = launch(["-resetKeychain", "-mockAuthenticated", "-mockStoreOffers"])
-        XCTAssertTrue(app.tabBars.buttons[label("tab.settings")].waitForExistence(timeout: 10),
+        XCTAssertTrue(app.tabButton(label("tab.settings")).waitForExistence(timeout: 10),
                       app.debugDescription)
-        app.tabBars.buttons[label("tab.settings")].tap()
+        app.tabButton(label("tab.settings")).tap()
 
         // Settings is a long screen and the supporter row sits high in it on purpose: a reviewer
         // who cannot find the purchase rejects the build.

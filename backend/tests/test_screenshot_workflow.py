@@ -387,3 +387,36 @@ def test_no_matrix_value_with_a_quote_in_it_is_pasted_into_a_shell_script():
                     f"quote. Pass it through the step's env: and read it as $"
                     f"{key.upper()} instead."
                 )
+
+
+def test_the_suites_an_ipad_runs_do_not_go_through_tab_bars():
+    """`app.tabBars` is empty on an iPad, so a query through it can only fail there.
+
+    Two suites run on an iPad simulator: `IPadLayoutUITests` (the iPad leg of CI) and
+    `ScreenshotUITests` (every leg of the store-screenshot workflow). Both did go through
+    `app.tabBars`, and it cost two full runs to find out -- the first killed three of four iPad
+    layout tests, the second nine of nineteen captures, each roughly forty minutes after the push
+    and none of it visible in a screenshot. They use `XCUIApplication.tabButton(_:)` instead,
+    which prefers the real bar where there is one.
+
+    The other UI suites are not listed on purpose: they only ever run on an iPhone, where the bar
+    is real and the query is the more precise of the two.
+    """
+    tests = ROOT / "ios" / "HivePulseUITests"
+    shared = (tests / "TabAndBarQueries.swift").read_text(encoding="utf-8")
+    assert "func tabButton(" in shared and "func barButton(" in shared, (
+        "the shared queries have moved or been renamed; this test and the suites below need to "
+        "follow them"
+    )
+
+    for name in ("IPadLayoutUITests.swift", "ScreenshotUITests.swift"):
+        source = (tests / name).read_text(encoding="utf-8")
+        # Code only: both files explain in prose why `app.tabBars` is the wrong query here, and
+        # that explanation is the reason the next person does not repeat it.
+        code = [line for line in source.splitlines()
+                if not line.lstrip().startswith("//")]
+        offenders = [line.strip() for line in code if ".tabBars" in line]
+        assert not offenders, (
+            f"{name} runs on an iPad, where app.tabBars finds nothing. Use app.tabButton(label) "
+            f"from TabAndBarQueries.swift. Found: {offenders}"
+        )
