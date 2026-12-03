@@ -20,12 +20,12 @@ export interface BetaLinks {
    * without approval, so signing up is two clicks and nobody has to add addresses by hand.
    * Empty until the group exists; the page then falls back to the request form.
    */
-  group: string;
+  group?: string;
   /**
    * False while the closed test has not started: the group can already be joined, but the
    * opt-in link still says "App not available" and the page says so. Set to true when it opens.
    */
-  testOpen: boolean;
+  testOpen?: boolean;
   /** Where testers write; no account needed. */
   email: string;
 }
