@@ -11,7 +11,7 @@ vi.mock('next-intl', () => ({
 }));
 
 const links = vi.hoisted(() => ({
-  current: { android: '', ios: '', email: 'hivepulse@multihead.de' },
+  current: { android: '', ios: '', email: 'hivepulse@multihead.de' } as import('@/lib/beta').BetaLinks,
 }));
 vi.mock('@/lib/beta', async () => {
   const actual = await vi.importActual<typeof import('@/lib/beta')>('@/lib/beta');
