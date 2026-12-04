@@ -167,4 +167,64 @@ final class IPadLayoutUITests: XCTestCase {
         XCTAssertNotEqual(caption.label, lost,
                           "the step could not find the hornets tab\n\(app.debugDescription)")
     }
+
+    // MARK: - The toolbars fit, because what does not fit is unreachable
+
+    /// iPadOS folds a toolbar that does not fit beside the floating tab bar into a "More" menu —
+    /// and that menu is **not in the app's element tree**: tapping it and then looking for the
+    /// item finds nothing, by identifier or by label, with no menu in a snapshot taken ten
+    /// seconds later. Four of the eight store screenshots are taken through buttons that were
+    /// ending up there, which is how this was found.
+    ///
+    /// So the icons are split across both sides of the navigation bar on an iPad
+    /// (`ToolbarSplit`), and this is the test that says they all stayed reachable.
+    func test_theApiaryListToolbarIsNotFoldedAway() {
+        let app = launch("-mockApiaryWithHive")
+        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+                      "the apiary list did not come up" + "\n" + app.debugDescription)
+
+        assertAllReachable(["qrBatchesButton", "movesOverviewButton", "beekeepingYearButton"],
+                           in: app, on: "the apiary list")
+    }
+
+    func test_theApiaryToolbarIsNotFoldedAway() {
+        let app = launch("-mockApiaryWithHive")
+        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+                      "the apiary list did not come up" + "\n" + app.debugDescription)
+        app.staticTexts["Meadow"].tap()
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 20),
+                      "the apiary did not open" + "\n" + app.debugDescription)
+
+        assertAllReachable(["moveHivesButton", "shareApiaryButton", "apiaryTreatmentsButton",
+                            "apiaryFieldsButton", "editApiaryButton"],
+                           in: app, on: "the apiary page")
+    }
+
+    func test_theHiveToolbarIsNotFoldedAway() {
+        let app = launch("-mockApiaryWithHive")
+        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+                      "the apiary list did not come up" + "\n" + app.debugDescription)
+        app.staticTexts["Meadow"].tap()
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 20),
+                      "the apiary did not open" + "\n" + app.debugDescription)
+        app.staticTexts["Hive Alpha"].tap()
+
+        assertAllReachable(["shareHiveButton", "editHiveButton", "hiveQRButton",
+                            "hiveStatsButton"],
+                           in: app, on: "the hive page")
+    }
+
+    /// Every icon is there by its own identifier, and there is no "More" button at all — the
+    /// second half is the point: a fold leaves the first icons in place, so only the absence of
+    /// the overflow proves that nothing was moved out of reach.
+    private func assertAllReachable(_ identifiers: [String], in app: XCUIApplication,
+                                    on screen: String) {
+        for identifier in identifiers {
+            XCTAssertTrue(app.buttons[identifier].waitForExistence(timeout: 10),
+                          "\(identifier) is not on \(screen) — iPadOS folded it away" + "\n" + app.debugDescription)
+        }
+        XCTAssertFalse(app.buttons["OverflowBarButtonItem"].exists,
+                       "\(screen) has a \"More\" button, so something was folded into a menu "
+                       + "no test can open" + "\n" + app.debugDescription)
+    }
 }

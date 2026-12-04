@@ -446,20 +446,55 @@ def test_every_toolbar_lookup_on_an_ipad_carries_a_label():
     )
 
 
-def test_the_hive_toolbar_icons_are_named():
-    """An icon with no accessibility label is a nameless entry in the overflow menu.
+# The three screens whose toolbars the store screenshots are taken through, and the icons that
+# must stay reachable on each. iPadOS folds what does not fit beside its floating tab bar into a
+# menu that is not in the app's element tree at all -- tapping "More" and then looking for the
+# item finds nothing, by identifier or by label. Four of the eight store pictures are taken
+# through buttons that were landing there.
+TOOLBAR_SCREENS = {
+    "Views/Apiaries/ApiaryListView.swift": ["qrBatchesButton", "movesOverviewButton",
+                                            "beekeepingYearButton"],
+    "Views/Apiaries/ApiaryDetailView.swift": ["moveHivesButton", "shareApiaryButton",
+                                              "apiaryTreatmentsButton", "apiaryFieldsButton",
+                                              "editApiaryButton"],
+    "Views/Hives/HiveDetailView.swift": ["shareHiveButton", "editHiveButton", "hiveQRButton",
+                                         "hiveStatsButton"],
+}
 
-    The hive page's QR and statistics buttons had none, so neither a screen reader nor
-    `barButton`'s label fallback could name them once iPadOS folded them away.
+
+@pytest.mark.parametrize("view", sorted(TOOLBAR_SCREENS))
+def test_the_toolbars_the_store_pictures_go_through_split_on_an_ipad(view: str):
+    """Each of them puts its first icons on the leading side when `splitsToolbar` says so.
+
+    Without the split the last icons are folded away and the 13" listing is four pictures
+    instead of eight.
     """
-    view = (ROOT / "ios" / "HivePulse" / "Views" / "Hives" / "HiveDetailView.swift").read_text(
-        encoding="utf-8")
-    toolbar = view.split(".toolbar {", 1)[1].split("\n        }", 1)[0]
+    source = (ROOT / "ios" / "HivePulse" / view).read_text(encoding="utf-8")
 
-    buttons = [line for line in toolbar.splitlines() if "Image(systemName:" in line]
-    assert len(buttons) >= 4, f"the hive toolbar has changed shape: {buttons}"
-    assert toolbar.count(".accessibilityLabel(") >= len(buttons), (
-        "every button of the hive toolbar needs an accessibilityLabel -- iPadOS may fold it into "
-        f"a menu, where the label is its only name. Buttons: {len(buttons)}, labels: "
-        f"{toolbar.count('.accessibilityLabel(')}"
+    assert "ToolbarItemGroup(placement: .topBarLeading)" in source, (
+        f"{view} puts its whole toolbar on the trailing side, where an iPad folds the end of it "
+        "into a menu no test can open"
     )
+    assert "if splitsToolbar {" in source and "if !splitsToolbar {" in source, (
+        f"{view} must place the same icons on one side or the other, not on both: see "
+        "ToolbarSplit"
+    )
+
+
+@pytest.mark.parametrize("view,identifiers", sorted(TOOLBAR_SCREENS.items()))
+def test_every_toolbar_icon_is_named(view: str, identifiers: list):
+    """An icon with no accessibility label is a nameless entry wherever it ends up.
+
+    The hive page's QR and statistics buttons had none. That is a screen reader's problem first
+    and a test's second, and both are the same fix.
+    """
+    lines = (ROOT / "ios" / "HivePulse" / view).read_text(encoding="utf-8").splitlines()
+
+    for identifier in identifiers:
+        where = [i for i, line in enumerate(lines)
+                 if f'accessibilityIdentifier("{identifier}")' in line]
+        assert where, f"{identifier} is gone from {view}"
+        around = "\n".join(lines[max(0, where[0] - 8):where[0] + 3])
+        assert ".accessibilityLabel(" in around, (
+            f"{identifier} in {view} has no accessibilityLabel"
+        )

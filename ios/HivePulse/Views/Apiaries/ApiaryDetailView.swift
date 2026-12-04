@@ -8,9 +8,71 @@ struct ApiaryDetailView: View {
     @State private var showAddHive = false
     @State private var showMove = false
     @State private var tourOpensHive = false
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     init(apiary: ApiaryOut) {
         _apiary = State(initialValue: apiary)
+    }
+
+    private var splitsToolbar: Bool {
+        ToolbarSplit.splits(idiom: UIDevice.current.userInterfaceIdiom,
+                            horizontalSizeClass: horizontalSizeClass)
+    }
+
+    /// Taking hives to where something is in bloom is the owner's to do.
+    @ViewBuilder private var moveHivesButton: some View {
+        if apiary.isOwner && !hiveVM.hives.isEmpty {
+            Button { showMove = true } label: {
+                Image(systemName: "arrow.left.arrow.right")
+            }
+            .accessibilityLabel(NSLocalizedString("moves.title", comment: ""))
+            .accessibilityIdentifier("moveHivesButton")
+            .tourAnchor(TourAnchors.moveHives)
+        }
+    }
+
+    @ViewBuilder private var shareApiaryLink: some View {
+        if apiary.isOwner {
+            NavigationLink(destination: SharingView(target: .apiary(apiary.id), isHive: false)) {
+                Image(systemName: "person.2")
+            }
+            .accessibilityLabel(NSLocalizedString("sharing.title", comment: ""))
+            .accessibilityIdentifier("shareApiaryButton")
+            .tourAnchor(TourAnchors.shareApiary, observesTap: false)
+        }
+    }
+
+    // Somebody who has single hives of it cannot edit the apiary around them.
+    @ViewBuilder private var treatmentsLink: some View {
+        if apiary.canEdit {
+            NavigationLink(destination: TreatmentsView(target: .apiary(apiary.id))) {
+                Image(systemName: "cross.case")
+            }
+            .accessibilityLabel(NSLocalizedString("treatments.title", comment: ""))
+            .accessibilityIdentifier("apiaryTreatmentsButton")
+            .tourAnchor(TourAnchors.treatments, observesTap: false)
+        }
+    }
+
+    @ViewBuilder private var customFieldsLink: some View {
+        if apiary.canEdit {
+            NavigationLink(destination: FieldDefinitionsView(apiaryId: apiary.id)) {
+                Image(systemName: "slider.horizontal.3")
+            }
+            .accessibilityLabel(NSLocalizedString("fielddefs.apiaryTitle", comment: ""))
+            .accessibilityIdentifier("apiaryFieldsButton")
+            .tourAnchor(TourAnchors.customFields, observesTap: false)
+        }
+    }
+
+    @ViewBuilder private var editApiaryButton: some View {
+        if apiary.canEdit {
+            Button { showEdit = true } label: {
+                Image(systemName: "pencil")
+            }
+            .accessibilityLabel(NSLocalizedString("action.editApiary", comment: ""))
+            .accessibilityIdentifier("editApiaryButton")
+        }
     }
 
     var body: some View {
@@ -75,44 +137,23 @@ struct ApiaryDetailView: View {
             showAddHive = true
         }
         .toolbar {
+            // Five icons do not fit beside the tab bar iPadOS floats in the middle of this row, and
+            // what does not fit is folded into a menu no UI test can see (ToolbarSplit). On an iPad
+            // the first two move to the leading side; left to right the order is unchanged.
+            ToolbarItemGroup(placement: .topBarLeading) {
+                if splitsToolbar {
+                    moveHivesButton
+                    shareApiaryLink
+                }
+            }
             ToolbarItemGroup(placement: .primaryAction) {
-                // Taking hives to where something is in bloom is the owner's to do.
-                if apiary.isOwner && !hiveVM.hives.isEmpty {
-                    Button { showMove = true } label: {
-                        Image(systemName: "arrow.left.arrow.right")
-                    }
-                    .accessibilityLabel(NSLocalizedString("moves.title", comment: ""))
-                    .accessibilityIdentifier("moveHivesButton")
-                    .tourAnchor(TourAnchors.moveHives)
+                if !splitsToolbar {
+                    moveHivesButton
+                    shareApiaryLink
                 }
-                if apiary.isOwner {
-                    NavigationLink(destination: SharingView(target: .apiary(apiary.id), isHive: false)) {
-                        Image(systemName: "person.2")
-                    }
-                    .accessibilityLabel(NSLocalizedString("sharing.title", comment: ""))
-                    .accessibilityIdentifier("shareApiaryButton")
-                    .tourAnchor(TourAnchors.shareApiary, observesTap: false)
-                }
-                // Somebody who has single hives of it cannot edit the apiary around them.
-                if apiary.canEdit {
-                    NavigationLink(destination: TreatmentsView(target: .apiary(apiary.id))) {
-                        Image(systemName: "cross.case")
-                    }
-                    .accessibilityLabel(NSLocalizedString("treatments.title", comment: ""))
-                    .accessibilityIdentifier("apiaryTreatmentsButton")
-                    .tourAnchor(TourAnchors.treatments, observesTap: false)
-                    NavigationLink(destination: FieldDefinitionsView(apiaryId: apiary.id)) {
-                        Image(systemName: "slider.horizontal.3")
-                    }
-                    .accessibilityLabel(NSLocalizedString("fielddefs.apiaryTitle", comment: ""))
-                    .accessibilityIdentifier("apiaryFieldsButton")
-                    .tourAnchor(TourAnchors.customFields, observesTap: false)
-                    Button { showEdit = true } label: {
-                        Image(systemName: "pencil")
-                    }
-                    .accessibilityLabel(NSLocalizedString("action.editApiary", comment: ""))
-                    .accessibilityIdentifier("editApiaryButton")
-                }
+                treatmentsLink
+                customFieldsLink
+                editApiaryButton
             }
         }
         .task { await hiveVM.load(apiaryId: apiary.id) }

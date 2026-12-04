@@ -10,6 +10,7 @@ struct HiveDetailView: View {
     @State private var showMove = false
     /// The hives of this apiary, so the form can offer them with this one ticked.
     @State private var siblings: [HiveOut] = []
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     init(hive: HiveOut, apiaryId: String) {
         _hive = State(initialValue: hive)
@@ -17,6 +18,42 @@ struct HiveDetailView: View {
     }
     @State private var showStats = false
     @State private var showQR = false
+
+    private var splitsToolbar: Bool {
+        ToolbarSplit.splits(idiom: UIDevice.current.userInterfaceIdiom,
+                            horizontalSizeClass: horizontalSizeClass)
+    }
+
+    @ViewBuilder private var shareHiveLink: some View {
+        if hive.isOwner {
+            NavigationLink(destination: SharingView(target: .hive(hive.id), isHive: true)) {
+                Image(systemName: "person.2")
+            }
+            .accessibilityLabel(NSLocalizedString("sharing.title", comment: ""))
+            .accessibilityIdentifier("shareHiveButton")
+        }
+    }
+
+    private var editHiveButton: some View {
+        Button { showEdit = true } label: { Image(systemName: "pencil") }
+            .accessibilityLabel(NSLocalizedString("screen.editHive", comment: ""))
+            .accessibilityIdentifier("editHiveButton")
+    }
+
+    // Both carry a label because iPadOS can fold what does not fit into a menu, and an icon
+    // without a label becomes a nameless entry there — for a screen reader as much as for the
+    // screenshot tests (#581).
+    private var qrButton: some View {
+        Button { showQR = true } label: { Image(systemName: "qrcode") }
+            .accessibilityLabel(NSLocalizedString("screen.qrCode", comment: ""))
+            .accessibilityIdentifier("hiveQRButton")
+    }
+
+    private var statsButton: some View {
+        Button { showStats = true } label: { Image(systemName: "chart.xyaxis.line") }
+            .accessibilityLabel(NSLocalizedString("screen.hiveStats", comment: ""))
+            .accessibilityIdentifier("hiveStatsButton")
+    }
 
     var body: some View {
         List {
@@ -100,26 +137,22 @@ struct HiveDetailView: View {
         .hpScreenBackground()
         .tourDepth(2, busy: showAddInspection || showEdit || showMove || showStats || showQR)
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
-                if hive.isOwner {
-                    NavigationLink(destination: SharingView(target: .hive(hive.id), isHive: true)) {
-                        Image(systemName: "person.2")
-                    }
-                    .accessibilityLabel(NSLocalizedString("sharing.title", comment: ""))
-                    .accessibilityIdentifier("shareHiveButton")
+            // On an iPad the first two go to the leading side, so that none of the four is folded
+            // into a menu beside the floating tab bar (ToolbarSplit). Order stays share, edit, QR,
+            // statistics, read from left to right.
+            ToolbarItemGroup(placement: .topBarLeading) {
+                if splitsToolbar {
+                    shareHiveLink
+                    editHiveButton
                 }
-                Button { showEdit = true } label: { Image(systemName: "pencil") }
-                    .accessibilityLabel(NSLocalizedString("screen.editHive", comment: ""))
-                    .accessibilityIdentifier("editHiveButton")
-                // Both carry a label because iPadOS folds what does not fit into a menu, and an
-                // icon without a label becomes a nameless entry there — for a screen reader as
-                // much as for the screenshot tests (#581).
-                Button { showQR = true } label: { Image(systemName: "qrcode") }
-                    .accessibilityLabel(NSLocalizedString("screen.qrCode", comment: ""))
-                    .accessibilityIdentifier("hiveQRButton")
-                Button { showStats = true } label: { Image(systemName: "chart.xyaxis.line") }
-                    .accessibilityLabel(NSLocalizedString("screen.hiveStats", comment: ""))
-                    .accessibilityIdentifier("hiveStatsButton")
+            }
+            ToolbarItemGroup(placement: .primaryAction) {
+                if !splitsToolbar {
+                    shareHiveLink
+                    editHiveButton
+                }
+                qrButton
+                statsButton
             }
         }
         .hpFloatingButton(NSLocalizedString("action.newInspection", comment: ""), identifier: "newInspectionButton",
