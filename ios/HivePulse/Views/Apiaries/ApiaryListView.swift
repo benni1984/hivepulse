@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ApiaryListView: View {
     @EnvironmentObject var apiaryVM: ApiaryViewModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @StateObject private var invitationsVM = InvitationsViewModel()
     @StateObject private var homeVM = HomeSummaryViewModel()
     @State private var showCreate = false
@@ -17,6 +18,7 @@ struct ApiaryListView: View {
 
     /// Invitations to an existing account just show up above the list. A link is only needed for one made to an
     /// address that had no account and who signed up with a password; the website takes the link by itself.
+
     private var redeemInvitationButton: some View {
         Button { showRedeem = true } label: {
             Text(NSLocalizedString("invitation.redeemTitle", comment: ""))
@@ -35,6 +37,56 @@ struct ApiaryListView: View {
     private func answeredFeedback() {
         onboarding.hasAskedForFeedback = true
         askForFeedback = false
+    }
+
+    private var splitsToolbar: Bool {
+        ToolbarSplit.splits(idiom: UIDevice.current.userInterfaceIdiom,
+                            horizontalSizeClass: horizontalSizeClass)
+    }
+
+    private var statsLink: some View {
+        NavigationLink {
+            OverviewStatsView()
+                .environmentObject(apiaryVM)
+        } label: {
+            Image(systemName: "chart.bar")
+        }
+        .accessibilityLabel(NSLocalizedString("screen.statsOverview", comment: ""))
+    }
+
+    // Same place as Android's apiary list top bar — printing QR codes is a field task,
+    // not a settings chore, so it must not hide in Settings.
+    private var qrBatchesLink: some View {
+        NavigationLink {
+            QRBatchListView()
+        } label: {
+            Image(systemName: "printer")
+        }
+        .accessibilityLabel(NSLocalizedString("screen.qrBatches", comment: ""))
+        .accessibilityIdentifier("qrBatchesButton")
+        .tourAnchor(TourAnchors.qrBatches, observesTap: false)
+    }
+
+    private var movesLink: some View {
+        NavigationLink {
+            MovesOverviewView()
+        } label: {
+            Image(systemName: "map")
+        }
+        .accessibilityLabel(NSLocalizedString("moves.overviewTitle", comment: ""))
+        .accessibilityIdentifier("movesOverviewButton")
+        .tourAnchor(TourAnchors.movesOverview, observesTap: false)
+    }
+
+    private var beekeepingYearLink: some View {
+        NavigationLink {
+            BeekeepingYearView()
+        } label: {
+            Image(systemName: "calendar")
+        }
+        .accessibilityLabel(NSLocalizedString("calendar.title", comment: ""))
+        .accessibilityIdentifier("beekeepingYearButton")
+        .tourAnchor(TourAnchors.beekeepingYear, observesTap: false)
     }
 
     var body: some View {
@@ -129,43 +181,24 @@ struct ApiaryListView: View {
             redeemInvitationButton.padding(.horizontal, 8).padding(.vertical, 12)
         }
         .toolbar {
+            // Same order as Android's top bar: statistics, QR batches, moves map, beekeeping year.
+            // Creating an apiary is the amber button at the bottom right, as on Android. On an iPad
+            // the first two sit on the leading side so that nothing is folded away (ToolbarSplit);
+            // read left to right the order is the same one.
+            ToolbarItemGroup(placement: .topBarLeading) {
+                if splitsToolbar {
+                    statsLink
+                    qrBatchesLink
+                }
+            }
             ToolbarItemGroup(placement: .primaryAction) {
                 if apiaryVM.isLoading { ProgressView() }
-                // Same order as Android's top bar: statistics, QR batches, moves map, beekeeping year.
-                // Creating an apiary is the amber button at the bottom right, as on Android.
-                NavigationLink {
-                    OverviewStatsView()
-                        .environmentObject(apiaryVM)
-                } label: {
-                    Image(systemName: "chart.bar")
+                if !splitsToolbar {
+                    statsLink
+                    qrBatchesLink
                 }
-                .accessibilityLabel(NSLocalizedString("screen.statsOverview", comment: ""))
-                // Same place as Android's apiary list top bar — printing QR codes is a field task,
-                // not a settings chore, so it must not hide in Settings.
-                NavigationLink {
-                    QRBatchListView()
-                } label: {
-                    Image(systemName: "printer")
-                }
-                .accessibilityLabel(NSLocalizedString("screen.qrBatches", comment: ""))
-                .accessibilityIdentifier("qrBatchesButton")
-                .tourAnchor(TourAnchors.qrBatches, observesTap: false)
-                NavigationLink {
-                    MovesOverviewView()
-                } label: {
-                    Image(systemName: "map")
-                }
-                .accessibilityLabel(NSLocalizedString("moves.overviewTitle", comment: ""))
-                .accessibilityIdentifier("movesOverviewButton")
-                .tourAnchor(TourAnchors.movesOverview, observesTap: false)
-                NavigationLink {
-                    BeekeepingYearView()
-                } label: {
-                    Image(systemName: "calendar")
-                }
-                .accessibilityLabel(NSLocalizedString("calendar.title", comment: ""))
-                .accessibilityIdentifier("beekeepingYearButton")
-                .tourAnchor(TourAnchors.beekeepingYear, observesTap: false)
+                movesLink
+                beekeepingYearLink
             }
         }
         .task {

@@ -5,6 +5,7 @@ it plans are the ones the freshness script knows, every capture is gated on its 
 workflows can be called, and what is committed is recorded in the manifest.
 """
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -419,4 +420,81 @@ def test_the_suites_an_ipad_runs_do_not_go_through_tab_bars():
         assert not offenders, (
             f"{name} runs on an iPad, where app.tabBars finds nothing. Use app.tabButton(label) "
             f"from TabAndBarQueries.swift. Found: {offenders}"
+        )
+
+
+def test_every_toolbar_lookup_on_an_ipad_carries_a_label():
+    """A folded toolbar item keeps its label, not its identifier.
+
+    `barButton` taps the "More" button iPadOS folds the overflow into -- and the first run with
+    that handling still failed, because the menu it opens holds no `editApiaryButton`: UIKit
+    rebuilds the folded items as menu entries and does not carry the accessibility identifier
+    over. The label is all that is left, so every call site passes the localized one.
+
+    Without it a leg fails ten minutes in, on a macOS runner, once per language.
+    """
+    tests = ROOT / "ios" / "HivePulseUITests"
+    source = (tests / "ScreenshotUITests.swift").read_text(encoding="utf-8")
+
+    calls = re.findall(r"barButton\((.*?)\)\s*(?:\.|$)", source, re.MULTILINE)
+    assert calls, "no barButton call sites found -- has the helper been renamed?"
+
+    without_label = [call for call in calls if "label:" not in call]
+    assert not without_label, (
+        "these toolbar lookups would fail on an iPad as soon as iPadOS folds them into the "
+        f"overflow menu, where only the label is left: {without_label}"
+    )
+
+
+# The three screens whose toolbars the store screenshots are taken through, and the icons that
+# must stay reachable on each. iPadOS folds what does not fit beside its floating tab bar into a
+# menu that is not in the app's element tree at all -- tapping "More" and then looking for the
+# item finds nothing, by identifier or by label. Four of the eight store pictures are taken
+# through buttons that were landing there.
+TOOLBAR_SCREENS = {
+    "Views/Apiaries/ApiaryListView.swift": ["qrBatchesButton", "movesOverviewButton",
+                                            "beekeepingYearButton"],
+    "Views/Apiaries/ApiaryDetailView.swift": ["moveHivesButton", "shareApiaryButton",
+                                              "apiaryTreatmentsButton", "apiaryFieldsButton",
+                                              "editApiaryButton"],
+    "Views/Hives/HiveDetailView.swift": ["shareHiveButton", "editHiveButton", "hiveQRButton",
+                                         "hiveStatsButton"],
+}
+
+
+@pytest.mark.parametrize("view", sorted(TOOLBAR_SCREENS))
+def test_the_toolbars_the_store_pictures_go_through_split_on_an_ipad(view: str):
+    """Each of them puts its first icons on the leading side when `splitsToolbar` says so.
+
+    Without the split the last icons are folded away and the 13" listing is four pictures
+    instead of eight.
+    """
+    source = (ROOT / "ios" / "HivePulse" / view).read_text(encoding="utf-8")
+
+    assert "ToolbarItemGroup(placement: .topBarLeading)" in source, (
+        f"{view} puts its whole toolbar on the trailing side, where an iPad folds the end of it "
+        "into a menu no test can open"
+    )
+    assert "if splitsToolbar {" in source and "if !splitsToolbar {" in source, (
+        f"{view} must place the same icons on one side or the other, not on both: see "
+        "ToolbarSplit"
+    )
+
+
+@pytest.mark.parametrize("view,identifiers", sorted(TOOLBAR_SCREENS.items()))
+def test_every_toolbar_icon_is_named(view: str, identifiers: list):
+    """An icon with no accessibility label is a nameless entry wherever it ends up.
+
+    The hive page's QR and statistics buttons had none. That is a screen reader's problem first
+    and a test's second, and both are the same fix.
+    """
+    lines = (ROOT / "ios" / "HivePulse" / view).read_text(encoding="utf-8").splitlines()
+
+    for identifier in identifiers:
+        where = [i for i, line in enumerate(lines)
+                 if f'accessibilityIdentifier("{identifier}")' in line]
+        assert where, f"{identifier} is gone from {view}"
+        around = "\n".join(lines[max(0, where[0] - 8):where[0] + 3])
+        assert ".accessibilityLabel(" in around, (
+            f"{identifier} in {view} has no accessibilityLabel"
         )

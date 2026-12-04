@@ -114,6 +114,18 @@ recognising the row by its shape — `looksLikeATabRow`, which is a pure functio
 tested against the simulator's real measurements without a window. Any text that says the tabs
 are along the bottom is about the phone only.
 
+**The centred tab row takes the navigation bar's middle, so toolbar icons go on both sides.**
+What does not fit beside it, iPadOS folds behind a "More" button — and the menu it opens **is not
+in the app's element tree**: a test taps it and then finds nothing, by identifier or by label,
+with no menu in a snapshot ten seconds later. That is not only a test's problem: four of the eight
+store screenshots are taken through buttons that were ending up there, so a 13" listing would have
+been half a listing. `ToolbarSplit.splits(idiom:horizontalSizeClass:)` says when a screen puts its
+first icons on `.topBarLeading` — a wide iPad only, never an iPhone in landscape, which reports a
+regular width and keeps its bar at the bottom. Left to right the order is the one the house rule
+fixes. Three screens do it (apiary list, apiary, hive), and
+`test_the_toolbars_the_store_pictures_go_through_split_on_an_ipad` keeps a fourth from being added
+without it.
+
 **Android tablets are a separate decision, and not this one.** Compose would need the same
 treatment on its own terms, and the parity rule does not force it: the two phones are what must
 look alike. Until somebody takes that decision, an iPad-only release is not an asymmetry to level
