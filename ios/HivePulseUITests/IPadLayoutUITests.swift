@@ -35,11 +35,11 @@ final class IPadLayoutUITests: XCTestCase {
         return app
     }
 
-    /// A tab, on an iPad: a button with the tab's label. `firstMatch` because the row nests each
-    /// button inside another one of the same label, and because the tab row comes before the
-    /// screen's own content in the hierarchy.
+    /// A tab, on either idiom — the shared query in `TabAndBarQueries`, which the screenshot
+    /// suite needs too. `firstMatch` inside it matters here: the row nests each button inside
+    /// another one of the same label, and it comes before the screen's own content.
     private func tab(_ label: String, of app: XCUIApplication) -> XCUIElement {
-        app.buttons[label].firstMatch
+        app.tabButton(label)
     }
 
     // MARK: - It comes up
