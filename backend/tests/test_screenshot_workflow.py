@@ -5,6 +5,7 @@ it plans are the ones the freshness script knows, every capture is gated on its 
 workflows can be called, and what is committed is recorded in the manifest.
 """
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -420,3 +421,45 @@ def test_the_suites_an_ipad_runs_do_not_go_through_tab_bars():
             f"{name} runs on an iPad, where app.tabBars finds nothing. Use app.tabButton(label) "
             f"from TabAndBarQueries.swift. Found: {offenders}"
         )
+
+
+def test_every_toolbar_lookup_on_an_ipad_carries_a_label():
+    """A folded toolbar item keeps its label, not its identifier.
+
+    `barButton` taps the "More" button iPadOS folds the overflow into -- and the first run with
+    that handling still failed, because the menu it opens holds no `editApiaryButton`: UIKit
+    rebuilds the folded items as menu entries and does not carry the accessibility identifier
+    over. The label is all that is left, so every call site passes the localized one.
+
+    Without it a leg fails ten minutes in, on a macOS runner, once per language.
+    """
+    tests = ROOT / "ios" / "HivePulseUITests"
+    source = (tests / "ScreenshotUITests.swift").read_text(encoding="utf-8")
+
+    calls = re.findall(r"barButton\((.*?)\)\s*(?:\.|$)", source, re.MULTILINE)
+    assert calls, "no barButton call sites found -- has the helper been renamed?"
+
+    without_label = [call for call in calls if "label:" not in call]
+    assert not without_label, (
+        "these toolbar lookups would fail on an iPad as soon as iPadOS folds them into the "
+        f"overflow menu, where only the label is left: {without_label}"
+    )
+
+
+def test_the_hive_toolbar_icons_are_named():
+    """An icon with no accessibility label is a nameless entry in the overflow menu.
+
+    The hive page's QR and statistics buttons had none, so neither a screen reader nor
+    `barButton`'s label fallback could name them once iPadOS folded them away.
+    """
+    view = (ROOT / "ios" / "HivePulse" / "Views" / "Hives" / "HiveDetailView.swift").read_text(
+        encoding="utf-8")
+    toolbar = view.split(".toolbar {", 1)[1].split("\n        }", 1)[0]
+
+    buttons = [line for line in toolbar.splitlines() if "Image(systemName:" in line]
+    assert len(buttons) >= 4, f"the hive toolbar has changed shape: {buttons}"
+    assert toolbar.count(".accessibilityLabel(") >= len(buttons), (
+        "every button of the hive toolbar needs an accessibilityLabel -- iPadOS may fold it into "
+        f"a menu, where the label is its only name. Buttons: {len(buttons)}, labels: "
+        f"{toolbar.count('.accessibilityLabel(')}"
+    )

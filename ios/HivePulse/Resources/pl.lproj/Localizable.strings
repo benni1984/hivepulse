@@ -404,6 +404,7 @@
 "strength.2" = "Średnia";
 "strength.3" = "Silna";
 "screen.editHive" = "Edytuj rodzinę";
+"screen.hiveStats" = "Statystyki rodziny";
 "offline.pendingUpload" = "Czeka na przesłanie";
 "offline.savedLocally" = "Zapisano bez połączenia. Prześle się samo, gdy tylko będziesz online.";
 

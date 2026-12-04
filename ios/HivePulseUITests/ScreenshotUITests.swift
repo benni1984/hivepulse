@@ -40,7 +40,7 @@ final class ScreenshotUITests: XCTestCase {
         snap("06-apiaries-empty", app)
 
         // QR batches now live in the apiary list toolbar
-        app.barButton("qrBatchesButton").tap()
+        app.barButton("qrBatchesButton", label: label("screen.qrBatches")).tap()
         XCTAssertTrue(app.navigationBars[label("screen.qrBatches")].waitForExistence(timeout: 10))
         snap("08-qr-batches", app)
         app.navigationBars[label("screen.qrBatches")].buttons.firstMatch.tap()
@@ -65,7 +65,7 @@ final class ScreenshotUITests: XCTestCase {
     func test_capture_qr_batch_pdf() {
         let app = launch(["-resetKeychain", "-mockQrBatch"])
         XCTAssertTrue(app.navigationBars[label("tab.apiaries")].waitForExistence(timeout: 10))
-        app.barButton("qrBatchesButton").tap()
+        app.barButton("qrBatchesButton", label: label("screen.qrBatches")).tap()
         XCTAssertTrue(app.navigationBars[label("screen.qrBatches")].waitForExistence(timeout: 10))
         let row = app.collectionViews.cells.firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10))
@@ -122,7 +122,7 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
 
         // Apiary edit sheet — holds the public-map toggle
-        app.barButton("editApiaryButton").tap()
+        app.barButton("editApiaryButton", label: label("action.editApiary")).tap()
         XCTAssertTrue(app.switches["apiaryPublicToggle"].waitForExistence(timeout: 10))
         snap("16-apiary-edit", app)
         app.buttons[label("action.cancel")].tap()
@@ -131,7 +131,7 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Hive Alpha"].waitForExistence(timeout: 10))
 
         // Hive edit sheet
-        app.barButton("editHiveButton").tap()
+        app.barButton("editHiveButton", label: label("screen.editHive")).tap()
         XCTAssertTrue(app.textFields["hiveEditName"].waitForExistence(timeout: 10))
         snap("17-hive-edit", app)
         app.buttons[label("action.cancel")].tap()
@@ -179,7 +179,7 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
         app.staticTexts["Hive Alpha"].tap()
 
-        let stats = app.barButton("hiveStatsButton")
+        let stats = app.barButton("hiveStatsButton", label: label("screen.hiveStats"))
         XCTAssertTrue(stats.waitForExistence(timeout: 10))
         stats.tap()
         // The sheet needs a moment to draw its chart before it is worth photographing.
@@ -227,7 +227,7 @@ final class ScreenshotUITests: XCTestCase {
         snap("25-moves", app)
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        let share = app.barButton("shareHiveButton")
+        let share = app.barButton("shareHiveButton", label: label("sharing.title"))
         XCTAssertTrue(share.waitForExistence(timeout: 10))
         share.tap()
         Thread.sleep(forTimeInterval: 1.5)
@@ -237,7 +237,7 @@ final class ScreenshotUITests: XCTestCase {
     /// The beekeeper's year: what to do when, moved to the beekeeper's place.
     func test_capture_beekeeping_year() {
         let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockNewTools"])
-        let button = app.barButton("beekeepingYearButton")
+        let button = app.barButton("beekeepingYearButton", label: label("calendar.title"))
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
         // The list loads, lays itself out and scrolls itself to today a moment after it opens.
@@ -266,7 +266,7 @@ final class ScreenshotUITests: XCTestCase {
     /// Where the hives went: the map of moves with three journeys.
     func test_capture_store_moves_map() {
         let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockNewTools", "-mockStoreData"])
-        let button = app.barButton("movesOverviewButton")
+        let button = app.barButton("movesOverviewButton", label: label("moves.overviewTitle"))
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
         // The map tiles come from Apple's servers and draw after the screen does.

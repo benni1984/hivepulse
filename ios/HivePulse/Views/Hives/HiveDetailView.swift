@@ -111,8 +111,14 @@ struct HiveDetailView: View {
                 Button { showEdit = true } label: { Image(systemName: "pencil") }
                     .accessibilityLabel(NSLocalizedString("screen.editHive", comment: ""))
                     .accessibilityIdentifier("editHiveButton")
+                // Both carry a label because iPadOS folds what does not fit into a menu, and an
+                // icon without a label becomes a nameless entry there — for a screen reader as
+                // much as for the screenshot tests (#581).
                 Button { showQR = true } label: { Image(systemName: "qrcode") }
+                    .accessibilityLabel(NSLocalizedString("screen.qrCode", comment: ""))
+                    .accessibilityIdentifier("hiveQRButton")
                 Button { showStats = true } label: { Image(systemName: "chart.xyaxis.line") }
+                    .accessibilityLabel(NSLocalizedString("screen.hiveStats", comment: ""))
                     .accessibilityIdentifier("hiveStatsButton")
             }
         }
