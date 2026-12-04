@@ -179,6 +179,13 @@ MESSAGES = {
         "es": "Este abono no es posible: un abono no puede abonarse de nuevo, hace falta un motivo y ninguna línea puede abonarse por más de lo que queda.",
         "pl": "Ta korekta nie jest możliwa: korekty nie można skorygować ponownie, potrzebny jest powód, a żadnej pozycji nie można skorygować ponad pozostałą ilość.",
     },
+    "INVOICE_BACKUP_INVALID": {
+        "en": "This backup could not be read. Please use a ZIP file that HivePulse made.",
+        "fr": "Cette sauvegarde n’a pas pu être lue. Utilisez un fichier ZIP créé par HivePulse.",
+        "de": "Diese Sicherung konnte nicht gelesen werden. Bitte eine ZIP-Datei verwenden, die HivePulse erstellt hat.",
+        "es": "No se ha podido leer esta copia de seguridad. Usa un archivo ZIP creado por HivePulse.",
+        "pl": "Nie udało się odczytać tej kopii. Użyj pliku ZIP utworzonego przez HivePulse.",
+    },
     "INVOICE_LIMIT_REACHED": {
         "en": "You have reached the limit for this list.",
         "fr": "Vous avez atteint la limite de cette liste.",

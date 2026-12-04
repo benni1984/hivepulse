@@ -1681,6 +1681,35 @@ export async function getInvoicingPreview(company: Partial<InvoicingCompany>): P
   return res.blob();
 }
 
+/** Every invoice and credit note as Factur-X PDF and XML, plus the file the import reads. */
+export async function downloadInvoicingBackup(year?: number): Promise<Blob> {
+  const res = await apiFetch(`/invoicing/backup.zip${year ? `?year=${year}` : ''}`);
+  if (!res.ok) await failure(res, 'Download failed');
+  return res.blob();
+}
+
+export interface InvoicingRestoreResult {
+  invoices: number; skipped: number; customers: number; products: number; company: boolean;
+}
+
+/** Reads a backup ZIP back in: adds what is missing, changes nothing that exists. */
+export async function importInvoicingBackup(file: File, overwriteCompany: boolean): Promise<InvoicingRestoreResult> {
+  const send = () => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('overwrite_company', overwriteCompany ? 'true' : 'false');
+    const token = getToken();
+    return fetch(`${BASE}/invoicing/backup/import`, {
+      method: 'POST', body: form,
+      headers: { 'Accept-Language': acceptLanguage(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+  };
+  let res = await send();
+  if (res.status === 401 && (await tryRefresh())) res = await send();
+  if (!res.ok) await failure(res, 'Import failed');
+  return res.json();
+}
+
 export const getInvoicingCustomers = () => invoicingJson<InvoicingCustomer[]>('/customers');
 export const createInvoicingCustomer = (data: InvoicingCustomerInput) =>
   invoicingJson<InvoicingCustomer>('/customers', { method: 'POST', body: data });

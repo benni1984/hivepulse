@@ -19,7 +19,7 @@ from datetime import date, timedelta
 from io import BytesIO
 from typing import Annotated, Optional
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Response, UploadFile
 from PIL import Image
 from sqlalchemy.exc import IntegrityError
 
@@ -28,6 +28,9 @@ from app.config import settings
 from app.deps import DB, CurrentUser
 from app.i18n import error
 from app.invoicing import calc
+from app.invoicing.backup import (
+    MAX_UPLOAD, BackupError, build_backup, invoice_dict, read_backup, restore_backup,
+)
 from app.invoicing.facturx_xml import build_facturx, build_xml
 from app.invoicing.pdf import DEFAULT_ACCENT, DEFAULT_COLOR, build_pdf
 from app.invoicing.schemas import (
@@ -422,14 +425,7 @@ def get_invoice(invoice_id: str, user: InvoiceUser, db: DB, accept_language: Opt
     return _out(db, user, _invoice_or_404(db, user, invoice_id, accept_language))
 
 
-def _as_inv(row: Invoice) -> dict:
-    return {
-        "kind": row.kind, "number": row.number, "issue_date": row.issue_date, "delivery_date": row.delivery_date,
-        "due_date": row.due_date, "operation": row.operation, "payment_method": row.payment_method,
-        "notes": row.notes, "seller": row.seller, "customer": row.customer, "lines": row.lines,
-        "total_ht": row.total_ht, "total_tva": row.total_tva, "total_ttc": row.total_ttc,
-        "ref_number": row.ref_number, "ref_date": row.ref_date, "reason": row.reason,
-    }
+_as_inv = invoice_dict
 
 
 @router.get("/invoices/{invoice_id}/pdf")
@@ -475,3 +471,32 @@ def create_credit(invoice_id: str, body: CreditIn, user: InvoiceUser, db: DB,
 
     row = _insert_numbered(db, user, day.year, "AV", make)
     return _out(db, user, row)
+
+
+# ---------------------------------------------------------------------------
+# Backup: everything as one ZIP, and the way back
+# ---------------------------------------------------------------------------
+
+@router.get("/backup.zip")
+def backup_zip(user: InvoiceUser, db: DB, year: Optional[int] = None):
+    """Every invoice and credit note as a Factur-X PDF and an XML, plus one file the import reads.
+    `year` limits the invoices to one year."""
+    data = build_backup(db, user, year)
+    name = f"hivepulse-invoices-{year if year is not None else 'all'}.zip"
+    return Response(data, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@router.post("/backup/import")
+async def backup_import(
+    user: InvoiceUser, db: DB, file: UploadFile = File(...), overwrite_company: bool = Form(False),
+    accept_language: Optional[str] = Header(default=None),
+):
+    """Adds what the backup has and the account does not; nothing that exists is changed. An
+    invoice number that is already taken is skipped. Returns what was added and what was skipped."""
+    raw = await file.read(MAX_UPLOAD + 1)
+    try:
+        backup = read_backup(raw)
+        return restore_backup(db, user, backup, overwrite_company)
+    except BackupError:
+        raise HTTPException(422, detail=error("INVOICE_BACKUP_INVALID", accept_language))

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import InvoiceDeleteWarning from '@/components/invoicing/InvoiceDeleteWarning';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import TourList from '@/components/TourList';
 import { useRouter } from '@/i18n/navigation';
@@ -463,6 +464,7 @@ export default function ProfilePage() {
               : 'deleteSubWeb')}
           </p>
         )}
+        <InvoiceDeleteWarning />
         {!deleteConfirm ? (
           <button className="dash-admin-btn dash-admin-btn-danger" onClick={() => setDeleteConfirm(true)}>
             {t('deleteAccount')}

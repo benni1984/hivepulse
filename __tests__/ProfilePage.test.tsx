@@ -22,8 +22,15 @@ const mockGetSubscription = vi.hoisted(() =>
   vi.fn(async (): Promise<Record<string, unknown>> =>
     ({ status: 'none', source: null, hives_used: 0, hive_limit: 10 })));
 const mockUpdateRegion = vi.hoisted(() => vi.fn());
+// The danger zone asks the invoicing module whether there is anything the account would take with it.
+const mockInvoicingStatus = vi.hoisted(() => vi.fn(async () => false));
+const mockInvoicingInvoices = vi.hoisted(() => vi.fn(async (): Promise<unknown[]> => []));
+const mockInvoicingBackup = vi.hoisted(() => vi.fn(async () => new Blob(['zip'])));
 
 vi.mock('@/lib/api', () => ({
+  getInvoicingStatus: mockInvoicingStatus,
+  getInvoicingInvoices: mockInvoicingInvoices,
+  downloadInvoicingBackup: mockInvoicingBackup,
   updateMe: mockUpdateMe,
   deleteMe: mockDeleteMe,
   getReminderSettings: mockGetReminderSettings,
@@ -72,6 +79,8 @@ vi.mock('next-intl', () => ({
       'deleteConfirm': 'Are you sure?',
       'deleteConfirmBtn': 'Yes, delete',
       'deleteCancel': 'Cancel',
+      'deleteInvoices': 'You have invoices: back them up.',
+      'deleteInvoicesBtn': 'Back up invoices',
       'reminderTitle': 'Inspection Reminders',
       'reminderEnabled': 'Send inspection reminders',
       'reminderInterval': 'Remind me every',
@@ -440,5 +449,53 @@ describe('ProfilePage and the subscription nobody can cancel for you', () => {
 
     expect(await screen.findByText('Edit Profile')).toBeDefined();
     expect(screen.queryByTestId('delete-subscription-warning')).toBeNull();
+  });
+
+  describe('invoices in the danger zone', () => {
+    beforeEach(() => {
+      mockInvoicingStatus.mockResolvedValue(false);
+      mockInvoicingInvoices.mockResolvedValue([]);
+      mockInvoicingBackup.mockClear();
+      mockInvoicingInvoices.mockClear();
+    });
+
+    it('offers the backup before the delete button when the account has invoices', async () => {
+      // Invoices go with the account and the law makes the seller keep them.
+      mockInvoicingStatus.mockResolvedValue(true);
+      mockInvoicingInvoices.mockResolvedValue([{ id: 'a' }, { id: 'b' }]);
+      render(<ProfilePage />);
+
+      const warning = await screen.findByTestId('delete-invoices-warning');
+      expect(warning.textContent).toContain('back them up');
+      fireEvent.click(screen.getByRole('button', { name: 'Back up invoices' }));
+      await waitFor(() => expect(mockInvoicingBackup).toHaveBeenCalledTimes(1));
+    });
+
+    it('says nothing to an account without invoices', async () => {
+      mockInvoicingStatus.mockResolvedValue(true);
+      mockInvoicingInvoices.mockResolvedValue([]);
+      render(<ProfilePage />);
+      await screen.findByText('Edit Profile');
+      // The list has been asked for and came back empty: only then is "nothing shown" a result.
+      await waitFor(() => expect(mockInvoicingInvoices).toHaveBeenCalled());
+      expect(screen.queryByTestId('delete-invoices-warning')).toBeNull();
+    });
+
+    it('says nothing where the module is switched off, and does not even ask for the list', async () => {
+      mockInvoicingStatus.mockResolvedValue(false);
+      render(<ProfilePage />);
+      await screen.findByText('Edit Profile');
+      expect(screen.queryByTestId('delete-invoices-warning')).toBeNull();
+      expect(mockInvoicingInvoices).not.toHaveBeenCalled();
+    });
+
+    it('does not spoil the page when the invoices cannot be loaded', async () => {
+      mockInvoicingStatus.mockResolvedValue(true);
+      mockInvoicingInvoices.mockRejectedValue(new Error('offline'));
+      render(<ProfilePage />);
+      expect(await screen.findByText('Edit Profile')).toBeDefined();
+      await waitFor(() => expect(mockInvoicingInvoices).toHaveBeenCalled());
+      expect(screen.queryByTestId('delete-invoices-warning')).toBeNull();
+    });
   });
 });

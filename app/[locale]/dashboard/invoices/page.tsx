@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import InvoicingFrame from '@/components/invoicing/InvoicingFrame';
+import BackupCard from '@/components/invoicing/BackupCard';
 import { getInvoicingCompany, getInvoicingInvoices, getInvoicingStatus, type InvoicingSummary } from '@/lib/api';
 
 export default function InvoicesPage() {
@@ -12,13 +13,15 @@ export default function InvoicesPage() {
   const [rows, setRows] = useState<InvoicingSummary[] | null>(null);
   const [complete, setComplete] = useState(true);
 
-  useEffect(() => {
+  const load = () => {
     getInvoicingStatus().then(on => {
       if (!on) return;
       getInvoicingInvoices().then(setRows).catch(() => setRows([]));
       getInvoicingCompany().then(c => setComplete(c.complete)).catch(() => {});
     });
-  }, []);
+  };
+  useEffect(load, []);
+  const years = Array.from(new Set((rows ?? []).map(r => r.year))).sort((a, b) => b - a);
 
   return (
     <InvoicingFrame notice>
@@ -55,6 +58,7 @@ export default function InvoicesPage() {
           </table>
         </div>
       )}
+      {rows && <BackupCard years={years} onRestored={load} />}
     </InvoicingFrame>
   );
 }
