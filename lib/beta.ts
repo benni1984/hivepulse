@@ -23,7 +23,9 @@ export interface BetaLinks {
   group?: string;
   /**
    * False while the closed test has not started: the group can already be joined, but the
-   * opt-in link still says "App not available" and the page says so. Set to true when it opens.
+   * opt-in link still says "App not available" and the page says so. True since 5 December
+   * 2026 -- the test runs, and the tester source is the group rather than a hand-kept list
+   * of addresses, so joining the group is the whole of signing up.
    */
   testOpen?: boolean;
   /** Where testers write; no account needed. */
@@ -34,7 +36,7 @@ export const BETA: BetaLinks = {
   android: 'https://play.google.com/apps/testing/com.hivepulse.app',
   ios: 'https://testflight.apple.com/join/zpTayMSE',
   group: 'https://groups.google.com/g/hivepulse-testeurs',
-  testOpen: false,
+  testOpen: true,
   email: 'hivepulse@multihead.de',
 };
 
