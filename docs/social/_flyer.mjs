@@ -1,0 +1,16 @@
+import { chromium } from '../../node_modules/playwright/index.mjs';
+import { fileURLToPath, pathToFileURL } from 'url';
+import path from 'path';
+const dir = path.dirname(fileURLToPath(import.meta.url));
+const arg = process.argv[2] || 'hornets';
+const a4 = arg.endsWith('-a4');
+const variant = a4 ? arg.slice(0, -3) : arg;
+const stem = (variant === 'hornets' ? 'flyer-testphase-fr' : `flyer-testphase-fr-${variant}`) + (a4 ? '-a4' : '');
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: a4 ? 1122 : 560, height: 794 }, deviceScaleFactor: 2 });
+await p.goto(pathToFileURL(path.join(dir, stem + '.html')).href);
+await p.evaluate(() => document.fonts.ready);
+await p.waitForTimeout(800);
+await p.pdf({ path: path.join(dir, stem + '.pdf'), width: a4 ? '297mm' : '148mm', height: '210mm', printBackground: true, pageRanges: '1' });
+await p.screenshot({ path: path.join(dir, stem + '.png') });
+await b.close();
