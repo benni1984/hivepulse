@@ -1,0 +1,8 @@
+# Everything here is generated: run _shot-map.mjs for the picture, then _flyer.py and
+# _flyer.mjs for the flyer. The renders are tens of megabytes (the HTML carries its
+# pictures base64-inlined), they change on every run, and this repository is public --
+# so the scripts are versioned and their output is not.
+_shot-*.png
+*.pdf
+flyer-*.html
+flyer-*.png
