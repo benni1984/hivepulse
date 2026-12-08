@@ -337,6 +337,40 @@ RevenueCat pointing at it, and put its public key on the production Vercel proje
 2. Set **`WEB_CHECKOUT_ENABLED=true`** on the production project and deploy. This one is last on
    purpose: it is the moment the buy button appears, and everything above has to be true first.
 
+### What the two Vercel projects actually held — read 2026-12-08
+
+Paddle was finished: the domain approved, the product priced at €19.99 inclusive, the four
+consoles agreeing. And nothing could be bought anywhere, because the variables of section 3 were
+never set. The listing is written down because "done in Paddle" and "in effect in the deployment"
+read the same from the outside, and it took reading `vercel env ls` on both projects to tell them
+apart.
+
+| | `hivepulse` (production) | `hivepulse-staging` |
+|---|---|---|
+| `REVENUECAT_API_KEY` | set | set |
+| `REVENUECAT_WEBHOOK_SECRET` | set | set |
+| `NEXT_PUBLIC_REVENUECAT_WEB_KEY` | **missing** | **missing** |
+| `WEB_CHECKOUT_ENABLED` | **missing** (→ off) | set |
+| `REVENUECAT_ENVIRONMENT` | — (correct: production needs none) | **missing** (→ defaults to PRODUCTION) |
+| `PADDLE_API_KEY_EXPIRES_AT` | **missing** | **missing** |
+| `REVENUECAT_WEB_PURCHASE_TOKEN` | present, **dead since #541** | present as `_SANDBOX`, dead |
+
+Three things follow, and the middle one is the trap this document already warns about:
+
+1. **No public SDK key on either project.** `webCheckoutKey()` returns an empty string, so the
+   page says the subscription cannot be bought here yet — the same sentence as a switched-off
+   deployment. It also means the sandbox purchase of section 4 cannot ever have been completed.
+2. **Staging has no `REVENUECAT_ENVIRONMENT`,** so it expects production events and answers
+   `handled: false` to every sandbox purchase. Nothing unlocks and nothing looks broken.
+3. **Production's `WEB_CHECKOUT_ENABLED` is unset,** which is the correct closed state — but it
+   means the admin page's new warning stays silent there. On staging, where the flag is on and
+   the key is missing, it appears immediately. That is the one to look at.
+
+The order to fix it is the order of section 3 and then 5: public key on both projects and
+`REVENUECAT_ENVIRONMENT=SANDBOX` on staging first, then a sandbox purchase that actually
+completes, and `WEB_CHECKOUT_ENABLED=true` on production last. The two purchase tokens can go;
+no code has read them since #541.
+
 Deploying before step 3 is safe and expected — the page simply keeps saying "cannot be bought
 here yet", which is the truth until Paddle has approved the domain.
 
