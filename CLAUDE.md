@@ -254,6 +254,31 @@ Push branch → open PR immediately → merge once all CI checks are green (no c
 
 **Bug reports.** A bug reported on one platform is checked on web, Android **and** iOS before it is fixed, and the fix says what was found on each. Every reported bug gets a GitHub issue in English with the label `closed-test` (the list can be shown to Google as the closed-test feedback), plus `bug` and `ios` / `android` / `web` / `backend`; the fix closes it (`Fixes #n`).
 
+### A "fertig" names its evidence — IMPORTANT
+
+**The expensive mistake in this project is not a bug. It is a false "done".** A wrong claim that
+sounds right gets merged, and the cost is a CI round (40 minutes for iOS), two Vercel
+deployments against the daily cap, or a store review round. Finding the mistake afterwards costs
+more than the work did.
+
+So every claim that something works carries the observation that proves it, in the PR and in the
+report:
+
+- **A fix:** the test that fails without it, and the words "I saw it fail". A test that passes
+  either way proves nothing. `git stash push <the file>`, run, `git stash pop` takes a minute.
+- **A pipeline change:** the run id or job name that went green *with the change on it* — not
+  the one before, and not "it should work now".
+- **Anything deployed:** the URL read back, or the endpoint's actual answer.
+- **Anything in a console** (Paddle, Play, App Store, Vercel, RevenueCat): "done in the console"
+  and "wirksam im Deployment" are two different claims. Say which one you checked.
+
+Three claims from other sessions have been wrong in exactly this way, each plausible, each one
+merge away from costing a round: #512 said it fixed the Playwright failure (the run on its own
+commit was identically red), #513 said `Web build & test` already installed from the lockfile
+(the deletion was in four places), and a session reported the screenshot workflow repaired while
+all five iPad legs were still failing. **Read the log, not the summary of the log.** A green
+check can also mean a path-gated job reported success without running anything.
+
 ## CI/CD Pipeline
 
 **Pull request:** tests only. There is no preview deployment — it cost a Vercel deployment
