@@ -914,6 +914,16 @@ export interface ConfigurationHealth {
   paddle_key_days_left: number | null;
   paddle_key_expiring_soon: boolean;
   paddle_key_expired: boolean;
+  /**
+   * Whether this deployment was told to sell, on the website and in the apps.
+   *
+   * Neither is a secret — they say only whether a buy button exists. They are here because
+   * selling on the website needs two things in two places and the server can see one of them:
+   * this flag, and `NEXT_PUBLIC_REVENUECAT_WEB_KEY` in the build. Either one missing shows a
+   * visitor the same sentence, so only the pair tells you which half is missing.
+   */
+  web_checkout_enabled: boolean;
+  store_checkout_enabled: boolean;
 }
 
 export async function adminGetConfigurationHealth(): Promise<ConfigurationHealth> {

@@ -651,7 +651,8 @@
         "pushIosMissing": "Push dla iPhone'a nie jest skonfigurowany: przypomnienia nigdy nie dotrą do iPhone'a. Wymaga APNS_KEY_ID, APNS_TEAM_ID i APNS_PRIVATE_KEY_P8 w środowisku hostingu.",
         "paddleKeyExpiring": "Klucz API Paddle wygaśnie za {days} dni. Wtedy RevenueCat nie połączy się już z Paddle i zakupy w serwisie zaczną się nie udawać, a ten serwer będzie odpowiadał dalej, jakby nic się nie stało. Odnów go w Paddle, wklej do RevenueCat i przesuń razem z nim PADDLE_API_KEY_EXPIRES_AT.",
         "paddleKeyExpired": "Klucz API Paddle wygasł {days} dni temu. RevenueCat nie łączy się z Paddle, więc każdy zakup w serwisie się nie udaje — nic innego tutaj by tego nie powiedziało.",
-        "paddleKeyUnknown": "Nikt nie zapisał, kiedy wygasa klucz API Paddle. Konto produkcyjne nie dopuszcza klucza bez daty, więc jakaś jest; wpisz ją w PADDLE_API_KEY_EXPIRES_AT (RRRR-MM-DD)."
+        "paddleKeyUnknown": "Nikt nie zapisał, kiedy wygasa klucz API Paddle. Konto produkcyjne nie dopuszcza klucza bez daty, więc jakaś jest; wpisz ją w PADDLE_API_KEY_EXPIRES_AT (RRRR-MM-DD).",
+        "webCheckoutKeyMissing": "Sprzedaż w witrynie jest włączona, ale ta kompilacja nie zawiera klucza SDK RevenueCat, więc nikt nie może kupić: strona informuje, że subskrypcji nie można tu jeszcze kupić — dokładnie tak samo jak przy wyłączonej sprzedaży. Ustaw NEXT_PUBLIC_REVENUECAT_WEB_KEY w projekcie hostingowym i wdróż ponownie."
       },
       "yearProposals": {
         "title": "Propozycje do roku pasiecznego",

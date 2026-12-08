@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { paddleKeyNotice } from '@/lib/adminHealthNotices';
+import { paddleKeyNotice, webCheckoutNotice } from '@/lib/adminHealthNotices';
 import type { ConfigurationHealth } from '@/lib/api';
 
 /**
@@ -20,6 +20,8 @@ const healthy: ConfigurationHealth = {
   paddle_key_days_left: 999,
   paddle_key_expiring_soon: false,
   paddle_key_expired: false,
+  web_checkout_enabled: false,
+  store_checkout_enabled: false,
 };
 
 describe('paddleKeyNotice', () => {
@@ -77,5 +79,43 @@ describe('paddleKeyNotice', () => {
     });
 
     expect(notice).toEqual({ key: 'admin.health.paddleKeyExpiring', values: { days: 0 } });
+  });
+});
+
+describe('webCheckoutNotice', () => {
+  /**
+   * The gap this exists for, from the day it was found: production had an approved Paddle
+   * domain, a product with a price, and a site that could not take a franc — because
+   * `WEB_CHECKOUT_ENABLED` and `NEXT_PUBLIC_REVENUECAT_WEB_KEY` live in different places and
+   * nothing compared them. A visitor is shown the same sentence whichever half is missing, so
+   * the symptom could not tell them apart.
+   */
+  it('warns when selling is on and the build carries no key', () => {
+    const notice = webCheckoutNotice({ ...healthy, web_checkout_enabled: true }, false);
+
+    expect(notice).toEqual({ key: 'admin.health.webCheckoutKeyMissing' });
+  });
+
+  it('stays silent when a key is shipped while selling is off', () => {
+    // The normal state before launch, and the reason the key is a build value and the switch a
+    // server value: deploying the key is meant to change nothing on its own, so the morning
+    // Paddle approves a domain is a flag to flip and not a release to ship (#530).
+    expect(webCheckoutNotice({ ...healthy, web_checkout_enabled: false }, true)).toBeNull();
+  });
+
+  it('stays silent when both are in place', () => {
+    expect(webCheckoutNotice({ ...healthy, web_checkout_enabled: true }, true)).toBeNull();
+  });
+
+  it('stays silent on a deployment that was never told to sell', () => {
+    // Neither flag nor key: not a misconfiguration, just a deployment that does not sell.
+    // Warning here would put a red line on every staging page and teach people to ignore it.
+    expect(webCheckoutNotice(healthy, false)).toBeNull();
+  });
+
+  it('does not look at the apps’ switch', () => {
+    // `STORE_CHECKOUT_ENABLED` is the apps' side and goes live on Apple's and Google's
+    // schedule, not Paddle's. A store selling says nothing about the website's build.
+    expect(webCheckoutNotice({ ...healthy, store_checkout_enabled: true }, false)).toBeNull();
   });
 });
