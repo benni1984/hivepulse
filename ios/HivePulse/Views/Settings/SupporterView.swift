@@ -109,11 +109,16 @@ struct SupporterView: View {
                         Text(offer.title)
                         Spacer()
                         if vm.buying == offer {
-                            ProgressView().tint(.white)
+                            // Stone-900, not white: the text beside it is dark because the
+                            // button is amber, and a white spinner on amber is a button that
+                            // looks like it did nothing. Android reads `onPrimary` here, which
+                            // is the same Stone900.
+                            ProgressView().tint(Color.hpStone900)
                         } else {
                             Text(offer.price).bold()
                         }
                     }
+                    .padding(.horizontal, HPPrimaryButtonStyle.spacedLabelInset)
                 }
                 .buttonStyle(HPPrimaryButtonStyle())
                 .disabled(vm.buying != nil)
