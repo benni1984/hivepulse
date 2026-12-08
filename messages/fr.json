@@ -651,7 +651,8 @@
         "pushIosMissing": "Le push iPhone n'est pas configuré : les rappels n'atteignent aucun iPhone. Il faut APNS_KEY_ID, APNS_TEAM_ID et APNS_PRIVATE_KEY_P8 dans l'environnement d'hébergement.",
         "paddleKeyExpiring": "La clé d’API Paddle expire dans {days} jour(s). À ce moment-là, RevenueCat ne pourra plus joindre Paddle et les achats sur le site échoueront, alors que ce serveur continuera de répondre comme si de rien n’était. Renouvelez-la dans Paddle, saisissez-la dans RevenueCat et déplacez PADDLE_API_KEY_EXPIRES_AT avec elle.",
         "paddleKeyExpired": "La clé d’API Paddle a expiré il y a {days} jour(s). RevenueCat ne joint plus Paddle, donc tous les achats sur le site échouent — rien d’autre ici ne le dirait.",
-        "paddleKeyUnknown": "Personne n’a noté la date d’expiration de la clé d’API Paddle. Le compte en production n’autorise pas de clé sans date, il y en a donc une ; indiquez-la dans PADDLE_API_KEY_EXPIRES_AT (AAAA-MM-JJ)."
+        "paddleKeyUnknown": "Personne n’a noté la date d’expiration de la clé d’API Paddle. Le compte en production n’autorise pas de clé sans date, il y en a donc une ; indiquez-la dans PADDLE_API_KEY_EXPIRES_AT (AAAA-MM-JJ).",
+        "webCheckoutKeyMissing": "La vente sur le site est activée, mais cette version ne contient aucune clé SDK RevenueCat : personne ne peut donc acheter. La page indique que l’abonnement n’est pas encore disponible ici, exactement la même phrase que si la vente était désactivée. Renseignez NEXT_PUBLIC_REVENUECAT_WEB_KEY dans le projet d’hébergement et redéployez."
       },
       "yearProposals": {
         "title": "Propositions pour l’année apicole",

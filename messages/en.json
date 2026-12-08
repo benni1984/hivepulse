@@ -651,7 +651,8 @@
         "pushIosMissing": "iPhone push is not configured: reminders never reach an iPhone. Needs APNS_KEY_ID, APNS_TEAM_ID and APNS_PRIVATE_KEY_P8 in the hosting environment.",
         "paddleKeyExpiring": "The Paddle API key expires in {days} day(s). When it does, RevenueCat can no longer reach Paddle and web purchases fail, while this server keeps answering as if nothing were wrong. Rotate it in Paddle, paste it into RevenueCat, and move PADDLE_API_KEY_EXPIRES_AT with it.",
         "paddleKeyExpired": "The Paddle API key expired {days} day(s) ago. RevenueCat cannot reach Paddle, so every web purchase is failing — nothing else here would say so.",
-        "paddleKeyUnknown": "Nobody wrote down when the Paddle API key expires. The live account does not allow a key without an expiry date, so there is one; set PADDLE_API_KEY_EXPIRES_AT to it (YYYY-MM-DD)."
+        "paddleKeyUnknown": "Nobody wrote down when the Paddle API key expires. The live account does not allow a key without an expiry date, so there is one; set PADDLE_API_KEY_EXPIRES_AT to it (YYYY-MM-DD).",
+        "webCheckoutKeyMissing": "Web checkout is switched on, but this build carries no RevenueCat SDK key, so nobody can buy anything: the page says the subscription cannot be bought here yet — the same sentence as with selling switched off. Set NEXT_PUBLIC_REVENUECAT_WEB_KEY on the hosting project and deploy again."
       },
       "yearProposals": {
         "title": "Proposals for the beekeeping year",

@@ -10,7 +10,8 @@ import {
   type HealthSummary, type InactiveUser, type NoVarroaApiary, type ZeroInspectionHive, type Paginated,
   type CrashReportSelfTest, type ConfigurationHealth,
 } from '@/lib/api';
-import { paddleKeyNotice } from '@/lib/adminHealthNotices';
+import { paddleKeyNotice, webCheckoutNotice } from '@/lib/adminHealthNotices';
+import { webCheckoutKey } from '@/lib/revenuecatWeb';
 
 type Section = 'inactive' | 'zeroHives' | 'noVarroa';
 
@@ -197,6 +198,11 @@ function ConfigurationWarnings() {
   // page only warns somebody who opens it.
   const paddle = paddleKeyNotice(config);
   if (paddle) notices.push(t(paddle.key, paddle.values));
+  // The server knows whether it was told to sell; only the browser knows whether this build
+  // carries the SDK key. Neither half can see the gap alone, and a visitor is shown the same
+  // sentence either way — so the pair is checked here, where both are in reach.
+  const webCheckout = webCheckoutNotice(config, webCheckoutKey() !== '');
+  if (webCheckout) notices.push(t(webCheckout.key));
 
   if (notices.length === 0) return null;
 

@@ -30,3 +30,30 @@ export function paddleKeyNotice(config: ConfigurationHealth): Notice | null {
   }
   return null;
 }
+
+/**
+ * The one checkout combination nobody intends: selling is on and nothing can be sold.
+ *
+ * Selling on the website needs two things that live in two places. `WEB_CHECKOUT_ENABLED` is a
+ * **server** value, so it arrives on this page with the rest of the configuration health. The
+ * public SDK key is a **build** value the server never sees, read in the browser out of
+ * `NEXT_PUBLIC_REVENUECAT_WEB_KEY` — which is why it is an argument here rather than a field.
+ *
+ * To a visitor the two are the same fact: either one missing shows "cannot be bought here yet".
+ * That is correct for them and useless for us, because it does not say which half is missing.
+ * It is how production came to have an approved Paddle domain, a product with a price, and a
+ * site that could not take a franc, with nothing anywhere pointing at the gap.
+ *
+ * **The reverse is deliberately silent.** A key in the build while the flag is off is the
+ * normal state before launch: the key is meant to change nothing on its own, so that the
+ * morning Paddle approves a domain is a flag to flip rather than a release to ship (#530).
+ */
+export function webCheckoutNotice(
+  config: ConfigurationHealth,
+  hasPublicKey: boolean,
+): Notice | null {
+  if (config.web_checkout_enabled && !hasPublicKey) {
+    return { key: 'admin.health.webCheckoutKeyMissing' };
+  }
+  return null;
+}
