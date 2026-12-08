@@ -118,12 +118,12 @@
       "ios/HivePulse/Views/QR/QRBatchListView.swift": "c3121f2e53b92fdb22feacf747c79e6cc4841d85f33dce00cd7ff5f47ed381dc",
       "ios/HivePulse/Views/QR/QRScannerView.swift": "ffcd381360710ce209a2e7b8808ff768b7734b200abffaf1831ee0f59472e326",
       "ios/HivePulse/Views/Settings/SettingsView.swift": "6b7ee288f752c785860a92cc83894e7379e1ef40a8edbfded302fe9165b39da9",
-      "ios/HivePulse/Views/Settings/SupporterView.swift": "031384f55daf0a1cb234310ec270d041386596a2ec448ff34bdcf78c81672215",
+      "ios/HivePulse/Views/Settings/SupporterView.swift": "9f284172ecdd5fd234453a712646ff17487c1299bdb51970a041b38ff304ba2c",
       "ios/HivePulse/Views/Sharing/SharingView.swift": "827c504e5cf244dc81211f9e3f9c6e98eb4e21322fb15f359a476a02a1df3c7b",
       "ios/HivePulse/Views/Stats/HiveStatsView.swift": "5992643276aa9f75a56014ad72fdebae33ca1ae7788b51f1f6ebbed5a42c81fe",
       "ios/HivePulse/Views/Stats/OverviewStatsView.swift": "5dacab8cc3558c6f9c4eb9a94c048936cd97eb9bed4eb593f0ee8dc853b92aab"
     },
-    "fingerprint": "f84caf9b699d0b0151bd15c1afd1fccd8b011b8ce4ab79f18f3092b0162bae27"
+    "fingerprint": "b607cb963b159a21b81323851a58a62878fc9d1f69fb401821a878999f1a3181"
   },
   "web": {
     "captured": "2026-12-08",
