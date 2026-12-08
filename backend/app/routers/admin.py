@@ -56,6 +56,13 @@ def configuration_health(admin: CurrentAdmin) -> dict:
             and settings.apns_team_id.strip()
             and settings.apns_private_key_p8.strip()
         ),
+        # Selling on the website needs two things in two places: this flag on the server, and
+        # the public SDK key in the website's build. Only one of them is visible from here, and
+        # either one missing shows a visitor the same sentence — so the flag is reported and the
+        # admin page pairs it with the key it can see. The flag on with no key is the one
+        # combination nobody intends: selling is switched on and nothing can be sold.
+        "web_checkout_enabled": settings.web_checkout_enabled,
+        "store_checkout_enabled": settings.store_checkout_enabled,
         # The Paddle key must expire, and when it does RevenueCat stops reaching Paddle while
         # everything here keeps answering (#528). Nothing else on this server would notice.
         **paddle_key.status(),

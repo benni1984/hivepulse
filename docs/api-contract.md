@@ -2334,7 +2334,14 @@ because the application keeps working with its default.
   "signing_key_is_the_public_default": false,
   "crash_reporting_configured": true,
   "push_android_configured": true,
-  "push_ios_configured": false
+  "push_ios_configured": false,
+  "web_checkout_enabled": false,
+  "store_checkout_enabled": false,
+  "paddle_key_expiry_known": false,
+  "paddle_key_expires_at": null,
+  "paddle_key_days_left": null,
+  "paddle_key_expiring_soon": false,
+  "paddle_key_expired": false
 }
 ```
 
@@ -2347,6 +2354,25 @@ reminders never leave the building.
 `signing_key_is_the_public_default: true` is a security problem, not a note: the default
 lives in this repository, so anyone could forge an access token for any account. The
 dashboard shows a warning for it. Values are never echoed, only answers about them.
+
+The `paddle_key_*` fields are `app/utils/paddle_key.py` verbatim; `paddle_key_days_left` is
+**negative** once the date has passed, and `paddle_key_expiring_soon` stays `true` then as
+well, so a page that warns cannot fall silent the moment the thing it warned about happens.
+
+**The two checkout flags are here so a half-configured deployment can be seen rather than
+guessed.** `web_checkout_enabled` is `WEB_CHECKOUT_ENABLED` as the running process received it
+— the same value `GET /subscriptions/me` reports — and `store_checkout_enabled` is the apps'
+switch beside it. Neither is a secret: both say only whether a buy button exists.
+
+They are reported because selling on the website needs **two** things that live in different
+places, and only one of them is visible from the server: this flag, and the public SDK key in
+the *build* (`NEXT_PUBLIC_REVENUECAT_WEB_KEY`). Either one missing produces the same sentence
+for a visitor — "cannot be bought here yet" — which is correct for them and useless for us,
+because it does not say which half is missing. The flag on with no key in the build is the one
+combination that is nobody's intention: selling is switched on and nothing can be sold. The
+admin health page pairs the two and says so (`webCheckoutNotice` in `lib/adminHealthNotices.ts`);
+the reverse — a key shipped while the flag is off — is the normal state before launch and
+deliberately silent, because deploying the key is meant to change nothing on its own.
 
 ---
 
