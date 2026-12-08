@@ -1,0 +1,23 @@
+import { chromium } from '../../node_modules/playwright/index.mjs';
+const BASE = 'https://apiscan-staging.vercel.app';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'fr-FR' });
+const p = await ctx.newPage();
+await p.goto(`${BASE}/fr/dashboard/login`); await p.waitForLoadState('networkidle');
+const t = p.getByTestId('email-signin-toggle');
+await t.or(p.locator('input[type=email]')).first().waitFor({ timeout: 15000 });
+if (await t.isVisible()) await t.click();
+await p.fill('input[type=email]', 'demo@apiscan.app');
+await p.fill('input[type=password]', 'demo1234');
+await Promise.all([p.waitForURL('**/dashboard', { timeout: 20000 }), p.click('button[type=submit]')]);
+await p.waitForTimeout(1500);
+await p.locator('a[href*="/apiary/"]').first().click(); await p.waitForLoadState('networkidle'); await p.waitForTimeout(800);
+await p.locator('a[href*="/hive/"]').first().click(); await p.waitForLoadState('networkidle'); await p.waitForTimeout(800);
+await p.waitForTimeout(4000);
+console.log(await p.locator('button').allInnerTexts());
+await p.screenshot({ path: '_hive-fr.png' });
+const btn = p.locator('button').filter({ hasText: /nouvelle (visite|inspection|contr)/i }).first();
+console.log('btn', await btn.count());
+if (await btn.count()) { await btn.click(); await p.waitForTimeout(900); await p.screenshot({ path: '_insp-fr.png' }); }
+console.log(p.url());
+await b.close();
