@@ -27,6 +27,16 @@ final class ThemeTests: XCTestCase {
         XCTAssertEqual(font.pointSize, 17)
     }
 
+    /// The number cannot be measured from here -- a `ButtonStyle` only becomes a layout once it
+    /// is in a window -- so what is pinned is the number itself and the claim made about it:
+    /// Material gives Android's offer button 24dp of content padding without being asked, the
+    /// iPhone's had none, and that difference was the whole of what looked wrong on the paywall.
+    func test_aSpacedLabelIsInsetTheSameAsOnAndroid() {
+        XCTAssertEqual(HPPrimaryButtonStyle.spacedLabelInset, 24,
+                       "Material's ButtonDefaults.ContentPadding is 24dp; a different number here "
+                       + "means the two paywalls no longer read alike")
+    }
+
     private func rgb(_ color: Color) -> UInt32 {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)

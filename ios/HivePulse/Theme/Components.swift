@@ -77,6 +77,21 @@ struct HivePulseWordmark: View {
 
 /// Amber call-to-action, 52pt tall (glove-friendly), dark text for contrast on amber.
 struct HPPrimaryButtonStyle: ButtonStyle {
+    /// What a label that is pushed apart by a `Spacer` has to be inset by, so that it does not
+    /// stand on the edge of the amber rectangle.
+    ///
+    /// The style itself does not apply it, and that is deliberate: every other primary button in
+    /// the app centres a single label, where the full-width frame below is inset enough by
+    /// itself, and two of them share one row in `FeedbackPromptCard`, where 24 points on each
+    /// side would start wrapping translations. Only the paywall's offer button has a title on
+    /// one side and a price on the other, so it is the one that reaches for this -- and the next
+    /// button built that way should reach for it too rather than invent a number.
+    ///
+    /// 24 is Material's `ButtonDefaults.ContentPadding`, which is what Android's offer button
+    /// gets without asking. That is the whole reason the two paywalls looked different: the
+    /// iPhone was the only one with nothing.
+    static let spacedLabelInset: CGFloat = 24
+
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
