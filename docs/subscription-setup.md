@@ -379,6 +379,37 @@ no code has read them since #541.
 Deploying before step 3 is safe and expected — the page simply keeps saying "cannot be bought
 here yet", which is the truth until Paddle has approved the domain.
 
+### What changed by 2026-12-09, and the sandbox purchase that completed
+
+The table above is the state of 2026-12-08 and stays as a record. Read again on 2026-12-09
+(`vercel env ls`, both projects): `NEXT_PUBLIC_REVENUECAT_WEB_KEY` is now set on both,
+`REVENUECAT_ENVIRONMENT` is set on staging, `WEB_CHECKOUT_ENABLED` is set on staging and still
+absent on production (correct), and the two purchase-token variables are gone. **Still missing on
+both: `PADDLE_API_KEY_EXPIRES_AT`.**
+
+**A sandbox purchase on staging completed on 2026-12-09.** Observed, not assumed: after the
+checkout said "Zahlung abgeschlossen", `GET /subscriptions/me` for the test account answered
+`status: active`, `source: web`, `product_id: pri_01m7sjcgvy1j99f8k2dvgavy8c` (the sandbox
+offering's price), `will_renew: true`, `hive_limit: null`, three reads in a row. Which path
+delivered it, the RevenueCat webhook or the page's own sync, was not established.
+
+Three things that cost the afternoon, so nobody pays for them twice:
+
+1. **The default payment link was `https://pay.rev.cat`** in the Paddle *sandbox*, and the sandbox
+   showed a green tick beside it. A tick there means the field was accepted, not that the value
+   is right: 1.3 explains why `pay.rev.cat` can never be approved for the live account. It was set
+   to `https://hivepulse.multihead.de/en/dashboard/subscription`, as 1.4 says. Read the **live**
+   account's value before switching production on; it is the same field and it is not read yet.
+2. **Paddle refuses an address on a domain it cannot verify.** The test account
+   `…@apiscan.app` got "Email is not valid" in the checkout, although our own registration form
+   accepted it. A test account that is meant to buy needs an address on a domain with working
+   mail. Use `…@multihead.de`; the first checkout attempt then reached the card form.
+3. **Error 7834 ("Etwas ist schief gelaufen") on the first click** appeared on every first
+   attempt with the `apiscan.app` account, and the retry showed the address error instead. Whether
+   it also appeared with the `multihead.de` account was not recorded. Its cause was **not found**; neither Paddle's nor
+   RevenueCat's documentation lists the code. Do not read the purchase above as proof that a
+   first-time visitor never sees it: watch for it on the first purchase after production is on.
+
 **Two webhooks, not one.** Each environment gets its own, with its own secret, and with
 RevenueCat's *Environment* set explicitly — Sandbox for the one pointing at
 `apiscan-staging.vercel.app`, Production for the one pointing at `hivepulse.multihead.de`. The
