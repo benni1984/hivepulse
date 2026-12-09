@@ -64,6 +64,16 @@ export const RELEASES: Release[] = [
           'Ustawienia — i każdy inny ekran — mogły stać na kółku wczytywania bez końca, przy działającym połączeniu, bez błędu i bez żadnego komunikatu. Jeśli zapisany token dostępu wygasł przez noc, aplikacja odnawiała go z wewnątrz żądania, które wciąż trwało — a takich może prowadzić tylko pięć naraz; gdy pytało pięć ekranów jednocześnie, wszystkie pięć czekało na odnowienia, które nigdy nie mogły się rozpocząć. Nic też nie wygasało, bo nic nie miało terminu. Odnowienie dzieje się teraz poza tym limitem, żądanie jest powtarzane raz, a nie do dwudziestu razy, i żadne wywołanie nie może trwać dłużej niż minutę — po czym pokazują się zapisane pasieki i rodziny, a nie pusty ekran.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'At the bottom left of the apiary list, “redeem invitation link” was a text link, and a text link is as wide as its language makes it — in German it ran into the amber “new apiary” button beside it. It is now a round amber button with an invitation icon, the same width in every language; the words live on as the label a screen reader reads. On the iPhone and on Android, as those two always change together.',
+          'Unten links in der Bienenstandsliste stand „Einladungslink einlösen“ als Textlink, und ein Textlink ist so breit, wie seine Sprache ihn macht — auf Deutsch lief er in den bernsteinfarbenen Knopf „Neuer Bienenstand“ daneben hinein. Jetzt ist es ein runder bernsteinfarbener Knopf mit Einladungssymbol, in jeder Sprache gleich breit; die Worte leben als Beschriftung für die Vorlesefunktion weiter. Auf iPhone und Android, wie sich die beiden immer zusammen ändern.',
+          'En bas à gauche de la liste des ruchers, « utiliser un lien d’invitation » était un lien texte, et un lien texte est aussi large que sa langue le fait — en allemand il empiétait sur le bouton ambre « nouveau rucher » à côté. C’est désormais un bouton ambre rond avec une icône d’invitation, de même largeur dans toutes les langues ; les mots subsistent comme libellé lu par un lecteur d’écran. Sur iPhone et sur Android, comme ces deux-là changent toujours ensemble.',
+          'Abajo a la izquierda de la lista de colmenares, «canjear enlace de invitación» era un enlace de texto, y un enlace de texto es tan ancho como lo haga su idioma — en alemán se metía en el botón ámbar «nuevo colmenar» de al lado. Ahora es un botón ámbar redondo con un icono de invitación, del mismo ancho en todos los idiomas; las palabras siguen como la etiqueta que lee un lector de pantalla. En el iPhone y en Android, como esos dos cambian siempre juntos.',
+          'W lewym dolnym narożniku listy pasiek „wykorzystaj link zaproszenia” było linkiem tekstowym, a link tekstowy jest tak szeroki, jak zrobi go jego język — po niemiecku wchodził w bursztynowy przycisk „nowa pasieka” obok. Teraz jest to okrągły bursztynowy przycisk z ikoną zaproszenia, o tej samej szerokości w każdym języku; słowa zostają jako etykieta, którą czyta czytnik ekranu. Na iPhone’ie i na Androidzie, jak te dwa zmieniają się zawsze razem.',
+        ),
+      },
     ],
   },
   {
