@@ -180,6 +180,11 @@ It is inert, and that is deliberate rather than lucky: nothing in this repositor
 `pay.rev.cat` anywhere are comments saying why it is not used. **The one rule, then: never paste
 that URL anywhere.** It is reachable only by somebody who was handed it.
 
+The `Hivepulse Sandbox` project carries the same thing: its `default` offering (created
+2026-11-19) has the link "HivePulse Supporter – jährlich (Sandbox)". Read on 2026-12-09, together
+with the production one above, which was still there too; both are equally inert and the same rule
+applies. What was not read is the link's token or whether the URLs still resolve.
+
 Two things the hosted flow could not do, and the SDK does:
 
 * **The checkout speaks the buyer's language.** Of the hosted flow RevenueCat says flatly that
