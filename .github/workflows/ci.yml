@@ -4,7 +4,18 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
+    # `main` and the collecting branches. A round of bug fixes is gathered on
+    # `bugfixes/<name>` and merged to main in one go, because Vercel's free tier caps deploys
+    # at a hundred a day and every merge to main deploys twice. Until #605 a pull request into
+    # such a branch ran no CI at all -- not red, not green, none; #601 was merged that way and
+    # #602 could not be reported green because there was nothing to report.
+    #
+    # Widening this cannot deploy anything: `deploy-staging`, `e2e-staging` and
+    # `deploy-production` each require workflow_dispatch or a push to main, so a pull_request
+    # event cannot reach them whatever its base. That is the property that makes this safe, and
+    # `backend/tests/test_ci_collecting_branches.py` holds all three to it rather than trusting
+    # this comment. `push` is deliberately not widened for the same reason.
+    branches: [ main, 'bugfixes/**' ]
   # Deploying has to be possible without touching a file. The deploy jobs are gated on the
   # changed paths, so a fix that unblocks a deploy — a corrected e2e expectation, say — does
   # not itself trigger one, and Vercel's own Redeploy is rate limited on this plan.
