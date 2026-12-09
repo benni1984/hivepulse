@@ -1,14 +1,10 @@
-HivePulse 1.1.0
-
-Nouveau :
-• Registre des traitements : tous les traitements d'une année en PDF à imprimer et conserver
-• Les traitements acceptent la quantité et le temps d'attente
-• Jusqu'à 10 ruches gratuites
-• Fonctionne aussi sur iPad
+HivePulse 1.1.1
 
 Corrigé :
-• Au bout d'un mois, l'application restait bloquée sur un message d'identifiants. Une session expirée ramène désormais à l'écran de connexion.
+• Les onglets du bas étaient coupés en allemand
+• Les réglages et d'autres écrans pouvaient rester sur le cercle de chargement
+• Utiliser un lien d'invitation se fait maintenant avec un bouton rond jaune à icône
 
-Merci de rester dans le test.
+Merci de tester !
 
 hivepulse@multihead.de
