@@ -66,6 +66,17 @@ export function clearTokens() {
 // independently calling /auth/refresh — otherwise a future backend change to
 // rotate/invalidate refresh tokens on use would cause spurious logouts for
 // whichever concurrent request "loses" the race.
+/**
+ * No request waits forever (#599).
+ *
+ * The Android app had no limit on a call at all, and a dashboard spinner that never resolves is
+ * the same thing seen from a browser: `fetch` has no timeout of its own, so a connection that
+ * goes quiet without closing leaves the page loading with nothing to report. Sixty seconds is
+ * longer than anything here asks for -- the largest download is a QR batch of fifty codes -- and
+ * it ends as an `AbortError`, which every caller already handles as a failed request.
+ */
+const REQUEST_TIMEOUT_MS = 60_000;
+
 let refreshPromise: Promise<boolean> | null = null;
 
 async function tryRefresh(): Promise<boolean> {
@@ -80,6 +91,7 @@ async function doRefresh(): Promise<boolean> {
   try {
     const res = await fetch(`${BASE}/auth/refresh`, {
       method: 'POST',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: jsonHeaders(),
       body: JSON.stringify({ refresh_token: rt }),
     });
@@ -135,6 +147,7 @@ async function apiFetch(
   const res = await fetch(`${BASE}${path}`, {
     method: init.method ?? 'GET',
     body: init.body,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     headers: {
       'Content-Type': 'application/json',
       'Accept-Language': acceptLanguage(),

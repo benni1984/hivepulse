@@ -28,6 +28,15 @@ object NetworkModule {
         sessionAuthenticator: SessionAuthenticator,
     ): OkHttpClient =
         OkHttpClient.Builder()
+            // A limit on the whole call, which okhttp does not set by default (#599). The
+            // per-socket timeouts are ten seconds each, but a call that is retried, followed up
+            // or sent through the authenticator starts them again every time, so one tap could
+            // keep trying for minutes and never throw. Sixty seconds is far longer than anything
+            // this app asks for -- the largest download is a QR batch of fifty codes -- and short
+            // enough that it reads as a failure rather than as a hang. It ends in an
+            // InterruptedIOException, which `Throwable.isOffline()` counts as being offline, so
+            // the cached apiaries and hives are shown instead of an empty screen.
+            .callTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 // The server words its error messages in the language it is asked for, and a
                 // message such as "this address was already invited" is shown to the user as it is.

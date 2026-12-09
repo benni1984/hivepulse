@@ -1,6 +1,7 @@
 package com.hivepulse.app.data.api
 
 import okhttp3.ResponseBody
+import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -23,6 +24,20 @@ interface ApiService {
 
     @POST("auth/refresh")
     suspend fun refresh(@Body body: RefreshRequest): AccessTokenResponse
+
+    /**
+     * The same call, synchronous, and only for [com.hivepulse.app.data.session.SessionAuthenticator]
+     * (#599).
+     *
+     * A suspending Retrofit call is *enqueued*, and okhttp runs at most five enqueued calls per
+     * host. The authenticator starts the refresh from a thread that is already holding one of
+     * those five — its own call is still in flight, that is why it is being asked for a new
+     * token — so with five screens asking at once, five slots are held by threads waiting for
+     * refreshes that can never start. Synchronous calls okhttp counts but does not cap, which
+     * is why its own documentation writes authenticators this way.
+     */
+    @POST("auth/refresh")
+    fun refreshBlocking(@Body body: RefreshRequest): Call<AccessTokenResponse>
 
     @POST("auth/logout")
     suspend fun logout(@Body body: LogoutRequest): Response<Unit>

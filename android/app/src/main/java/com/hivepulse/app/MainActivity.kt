@@ -3,6 +3,7 @@ package com.hivepulse.app
 import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.hivepulse.app.data.local.AppLanguage
@@ -37,6 +39,27 @@ import com.hivepulse.app.ui.onboarding.tourAnchor
 import com.hivepulse.app.ui.onboarding.TourHost
 import com.hivepulse.app.ui.onboarding.TourAnchors
 import com.hivepulse.app.data.local.OnboardingStore
+
+/**
+ * A bottom tab label, on one line (#598).
+ *
+ * German is the case that was reported from the closed test: `Bienenstände` and
+ * `Einstellungen` wrapped after the second-to-last letter and the first line was then cut off
+ * at the screen edge, so the bar showed two broken words next to three intact ones. The
+ * wording cannot give way -- `CLAUDE.md` ("Same navigation on Android and iOS") and
+ * `check_tab_labels` in `scripts/check_i18n.py` require both apps to read alike -- so the
+ * layout does: one line, and an ellipsis where a word is longer than its tab.
+ *
+ * It is a composable of its own so a sixth tab cannot be added without it.
+ * `BottomTabLabelsTest` renders the bar in German, Polish and Spanish and reads the line count
+ * back out of Compose's own text layout.
+ */
+@Composable
+private fun TabLabel(@StringRes id: Int) = Text(
+    text     = stringResource(id),
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -109,7 +132,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 icon   = { Icon(Icons.Default.Hive, contentDescription = null) },
-                                label  = { Text(stringResource(R.string.tab_apiaries)) },
+                                label  = { TabLabel(R.string.tab_apiaries) },
                                 colors = itemColors,
                             )
                             // Same order as the iPhone's tab bar: apiaries, scan, hornets, members, settings.
@@ -122,7 +145,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 icon   = { Icon(Icons.Default.QrCodeScanner, contentDescription = null) },
-                                label  = { Text(stringResource(R.string.tab_scan_short)) },
+                                label  = { TabLabel(R.string.tab_scan_short) },
                                 colors = itemColors,
                                 modifier = Modifier.testTag("scanTab").tourAnchor(TourAnchors.SCAN_TAB),
                             )
@@ -135,7 +158,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 icon   = { Icon(painterResource(R.drawable.ic_hornet), contentDescription = null) },
-                                label  = { Text(stringResource(R.string.tab_hornets)) },
+                                label  = { TabLabel(R.string.tab_hornets) },
                                 colors = itemColors,
                                 modifier = Modifier.tourAnchor(TourAnchors.HORNETS_TAB),
                             )
@@ -148,7 +171,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 icon   = { Icon(Icons.Default.Groups, contentDescription = null) },
-                                label  = { Text(stringResource(R.string.tab_members)) },
+                                label  = { TabLabel(R.string.tab_members) },
                                 colors = itemColors,
                             )
                             // Settings lives here, not in the apiary list top bar — that row had four
@@ -162,7 +185,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 icon   = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                label  = { Text(stringResource(R.string.tab_settings)) },
+                                label  = { TabLabel(R.string.tab_settings) },
                                 colors = itemColors,
                             )
                         }
