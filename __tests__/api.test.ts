@@ -944,3 +944,34 @@ describe('Accept-Language', () => {
     expect(headers['Accept-Language']).toBe('en');
   });
 });
+
+describe('request timeouts (#599)', () => {
+  // `fetch` has no deadline of its own. A connection that goes quiet without closing leaves
+  // the dashboard loading with nothing to report — the same symptom the Android app had, where
+  // a call had no limit at all and the Settings screen kept its spinner.
+  it('gives a dashboard call a deadline', async () => {
+    localStorage.setItem('access_token', 'access-123');
+    vi.mocked(fetch).mockResolvedValueOnce(ok(mockUser));
+
+    await getMe();
+
+    const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(init.signal!.aborted).toBe(false);
+  });
+
+  it('gives the token renewal behind it one too', async () => {
+    localStorage.setItem('access_token', 'a-stale-token');
+    localStorage.setItem('refresh_token', 'refresh-456');
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(ok({ detail: 'expired' }, 401))
+      .mockResolvedValueOnce(ok({ access_token: 'a-fresh-token' }))
+      .mockResolvedValueOnce(ok(mockUser));
+
+    await getMe();
+
+    const refresh = vi.mocked(fetch).mock.calls[1];
+    expect(refresh[0]).toContain('/auth/refresh');
+    expect((refresh[1] as RequestInit).signal).toBeInstanceOf(AbortSignal);
+  });
+});

@@ -14,12 +14,12 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
-import retrofit2.HttpException
+import retrofit2.Call
 import java.io.IOException
 
 /**
  * What happens when the access token has expired, and what happens when there is nothing left to
- * renew it with (#467).
+ * renew it with (#467), and how often it is willing to try (#599).
  *
  * This could not be tested before: the authenticator was an anonymous object inside
  * `NetworkModule`, and the instrumented tests uninstall that module outright. It swallowed every
@@ -29,6 +29,10 @@ import java.io.IOException
  * The distinction these tests pin: **a 401 from the refresh call is the end of the session, and
  * nothing else is.** At an apiary there is usually no signal, and being offline must never sign a
  * beekeeper out.
+ *
+ * What they cannot see is the starvation of #599, because the `ApiService` here is a mock and so
+ * no second call is ever really made. `AuthenticatorUnderLoadTest` runs the real client against a
+ * real server for that.
  */
 class SessionAuthenticatorTest {
 
@@ -48,25 +52,52 @@ class SessionAuthenticatorTest {
     @After
     fun tearDown() = clearAllMocks()
 
-    private fun unauthorized(): Response = Response.Builder()
-        .request(Request.Builder().url("https://hivepulse.multihead.de/api/v1/apiaries").build())
-        .protocol(Protocol.HTTP_1_1)
-        .code(401)
-        .message("Unauthorized")
-        .build()
+    private fun request(path: String = "apiaries"): Request =
+        Request.Builder().url("https://hivepulse.multihead.de/api/v1/$path").build()
 
-    private fun refused() = HttpException(
-        retrofit2.Response.error<AccessTokenResponse>(
-            401,
-            """{"detail":{"code":"TOKEN_INVALID","message":"Could not validate credentials."}}"""
-                .toResponseBody("application/json".toMediaTypeOrNull()),
-        )
+    private fun unauthorized(
+        path: String = "apiaries",
+        afterARetry: Boolean = false,
+    ): Response {
+        val builder = Response.Builder()
+            .request(request(path))
+            .protocol(Protocol.HTTP_1_1)
+            .code(401)
+            .message("Unauthorized")
+        if (afterARetry) {
+            builder.priorResponse(
+                Response.Builder()
+                    .request(request(path))
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(401)
+                    .message("Unauthorized")
+                    .build()
+            )
+        }
+        return builder.build()
+    }
+
+    /** The refresh call is synchronous now (#599), so what is stubbed is its `execute()`. */
+    private fun answers(response: retrofit2.Response<AccessTokenResponse>) {
+        every { api.refreshBlocking(any()) } returns
+            mockk<Call<AccessTokenResponse>> { every { execute() } returns response }
+    }
+
+    private fun fails(e: Exception) {
+        every { api.refreshBlocking(any()) } returns
+            mockk<Call<AccessTokenResponse>> { every { execute() } throws e }
+    }
+
+    private fun refused() = retrofit2.Response.error<AccessTokenResponse>(
+        401,
+        """{"detail":{"code":"TOKEN_INVALID","message":"Could not validate credentials."}}"""
+            .toResponseBody("application/json".toMediaTypeOrNull()),
     )
 
     @Test
     fun `a refresh token the server refuses ends the session`() {
         // Thirty days, and that is simply what happens.
-        coEvery { api.refresh(any()) } throws refused()
+        answers(refused())
 
         val retry = authenticator.authenticate(null, unauthorized())
 
@@ -90,7 +121,7 @@ class SessionAuthenticatorTest {
     fun `being offline does not sign anybody out`() {
         // The one that matters at the apiary: no signal is not a refusal, and the beekeeper has
         // to still be signed in when they get back into coverage.
-        coEvery { api.refresh(any()) } throws IOException("no connection")
+        fails(IOException("no connection"))
 
         val retry = authenticator.authenticate(null, unauthorized())
 
@@ -101,9 +132,7 @@ class SessionAuthenticatorTest {
 
     @Test
     fun `a server fault does not sign anybody out either`() {
-        coEvery { api.refresh(any()) } throws HttpException(
-            retrofit2.Response.error<AccessTokenResponse>(500, "".toResponseBody())
-        )
+        answers(retrofit2.Response.error(500, "".toResponseBody()))
 
         authenticator.authenticate(null, unauthorized())
 
@@ -113,7 +142,7 @@ class SessionAuthenticatorTest {
 
     @Test
     fun `a renewed token retries the request and keeps the session`() {
-        coEvery { api.refresh(any()) } returns AccessTokenResponse("a-fresh-access-token")
+        answers(retrofit2.Response.success(AccessTokenResponse("a-fresh-access-token")))
 
         val retry = authenticator.authenticate(null, unauthorized())
 
@@ -126,7 +155,7 @@ class SessionAuthenticatorTest {
     @Test
     fun `anything that is not a 401 is none of its business`() {
         val notFound = Response.Builder()
-            .request(Request.Builder().url("https://hivepulse.multihead.de/api/v1/apiaries").build())
+            .request(request())
             .protocol(Protocol.HTTP_1_1)
             .code(404)
             .message("Not Found")
@@ -134,5 +163,30 @@ class SessionAuthenticatorTest {
 
         assertNull(authenticator.authenticate(null, notFound))
         verify(exactly = 0) { tokenStore.clear() }
+    }
+
+    /**
+     * The refresh call goes through the same client as everything else, so its own 401 is handed
+     * here as well. Answering it with another refresh is a loop (#599) — and `decode` has
+     * already read that 401 as the end of the session.
+     */
+    @Test
+    fun `a 401 on the refresh call itself is not refreshed again`() {
+        assertNull(authenticator.authenticate(null, unauthorized(path = "auth/refresh")))
+        verify(exactly = 0) { api.refreshBlocking(any()) }
+    }
+
+    /**
+     * One retry is a recovery. Okhttp would allow twenty, which on a weak connection is forty
+     * round trips and, from the outside, an app that has stopped responding (#599).
+     */
+    @Test
+    fun `a request that was already retried once is given up on`() {
+        answers(retrofit2.Response.success(AccessTokenResponse("a-fresh-access-token")))
+
+        val retry = authenticator.authenticate(null, unauthorized(afterARetry = true))
+
+        assertNull("the fresh token did not help, so trying again cannot either", retry)
+        verify(exactly = 0) { api.refreshBlocking(any()) }
     }
 }

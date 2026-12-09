@@ -35,6 +35,38 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-09',
+    title: t(
+      'Two things the Android app got wrong',
+      'Zwei Dinge, die die Android-App falsch gemacht hat',
+      'Deux choses que l’application Android faisait mal',
+      'Dos cosas que la app de Android hacía mal',
+      'Dwie rzeczy, które aplikacja na Androida robiła źle',
+    ),
+    items: [
+      {
+        kind: 'fixed',
+        text: t(
+          'In German, the two outer labels of the bottom bar broke across two lines and the first line was cut off at the screen edge: “Bienenstände” lost its last letter to a second line on the left, “Einstellungen” did the same on the right. Every label now stays on one line, shortened with an ellipsis where a word is longer than its tab. The words themselves are unchanged — both apps are held to the same wording on purpose.',
+          'Auf Deutsch brachen die beiden äußeren Beschriftungen der unteren Leiste auf zwei Zeilen um, und die erste Zeile war am Bildschirmrand abgeschnitten: „Bienenstände“ verlor links seinen letzten Buchstaben an eine zweite Zeile, „Einstellungen“ rechts genauso. Jede Beschriftung bleibt jetzt auf einer Zeile und wird mit Auslassungspunkten gekürzt, wo ein Wort länger ist als sein Reiter. An den Worten selbst ändert sich nichts — beide Apps sind mit Vorsatz auf denselben Wortlaut festgelegt.',
+          'En allemand, les deux libellés extêmes de la barre du bas se coupaient sur deux lignes et la première était tronquée au bord de l’écran : « Bienenstände » perdait sa dernière lettre à gauche, « Einstellungen » de même à droite. Chaque libellé tient désormais sur une ligne, abrégé par des points de suspension là où un mot dépasse son onglet. Les mots eux-mêmes ne changent pas — les deux applications sont tenues au même vocabulaire à dessein.',
+          'En alemán, las dos etiquetas exteriores de la barra inferior se partían en dos líneas y la primera quedaba cortada en el borde de la pantalla: «Bienenstände» perdía su última letra a la izquierda y «Einstellungen» lo mismo a la derecha. Ahora cada etiqueta se queda en una línea y se acorta con puntos suspensivos donde una palabra es más larga que su pestaña. Las palabras no cambian — las dos apps se mantienen con el mismo texto a propósito.',
+          'W niemieckim dwie skrajne etykiety dolnego paska łamały się na dwie linie, a pierwsza była ucinana przy krawędzi ekranu: „Bienenstände” traciło po lewej ostatnią literę, „Einstellungen” po prawej tak samo. Każda etykieta zostaje teraz w jednej linii i jest skracana wielokropkiem tam, gdzie słowo jest dłuższe niż jego zakładka. Same słowa się nie zmieniają — obie aplikacje są celowo trzymane przy tym samym brzmieniu.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Settings, and any other screen, could sit on its loading spinner for good — on a working connection, with nothing failing and nothing to report. When the stored access token had expired overnight, the app renewed it from inside a request that was still running, and it can only run five of those at once; with five screens asking at the same time, all five were waiting for renewals that could never start. Nothing timed out, because nothing had been given a deadline. The renewal now runs outside that limit, a request is retried once rather than up to twenty times, and no call may take longer than a minute — after which the cached apiaries and hives are shown rather than an empty screen.',
+          'Die Einstellungen — und jeder andere Bildschirm — konnten endlos auf dem Ladekreis stehen, bei funktionierender Verbindung, ohne Fehler und ohne Meldung. War das gespeicherte Zugangstoken über Nacht abgelaufen, erneuerte die App es aus einer Anfrage heraus, die noch lief — und davon kann sie nur fünf gleichzeitig laufen lassen; fragten fünf Bildschirme zur selben Zeit, warteten alle fünf auf Erneuerungen, die nie starten konnten. Es lief auch nichts ab, weil nichts eine Frist hatte. Die Erneuerung läuft jetzt außerhalb dieser Grenze, eine Anfrage wird einmal wiederholt statt bis zu zwanzigmal, und keine Anfrage darf länger als eine Minute dauern — danach erscheinen die gespeicherten Bienenstände und Völker statt eines leeren Bildschirms.',
+          'Les réglages — et n’importe quel autre écran — pouvaient rester indéfiniment sur l’indicateur de chargement, avec une connexion qui marchait, sans échec et sans message. Quand le jeton d’accès stocké avait expiré pendant la nuit, l’application le renouvelait depuis une requête encore en cours — et elle n’en exécute que cinq à la fois ; avec cinq écrans qui demandaient en même temps, les cinq attendaient des renouvellements qui ne pouvaient jamais démarrer. Rien n’expirait non plus, puisque rien n’avait de délai. Le renouvellement se fait désormais hors de cette limite, une requête est retentée une fois et non jusqu’à vingt, et aucun appel ne peut dépasser une minute — après quoi les ruchers et ruches en cache s’affichent au lieu d’un écran vide.',
+          'Los ajustes — y cualquier otra pantalla — podían quedarse para siempre en el indicador de carga, con una conexión que funcionaba, sin fallos y sin nada que informar. Si el token de acceso guardado había caducado durante la noche, la app lo renovaba desde dentro de una petición que aún estaba en curso — y solo puede tener cinco a la vez; con cinco pantallas preguntando al mismo tiempo, las cinco esperaban renovaciones que nunca podían empezar. Tampoco expiraba nada, porque nada tenía plazo. La renovación ocurre ahora fuera de ese límite, una petición se reintenta una vez y no hasta veinte, y ninguna llamada puede durar más de un minuto — después se muestran los colmenares y colmenas guardados en lugar de una pantalla vacía.',
+          'Ustawienia — i każdy inny ekran — mogły stać na kółku wczytywania bez końca, przy działającym połączeniu, bez błędu i bez żadnego komunikatu. Jeśli zapisany token dostępu wygasł przez noc, aplikacja odnawiała go z wewnątrz żądania, które wciąż trwało — a takich może prowadzić tylko pięć naraz; gdy pytało pięć ekranów jednocześnie, wszystkie pięć czekało na odnowienia, które nigdy nie mogły się rozpocząć. Nic też nie wygasało, bo nic nie miało terminu. Odnowienie dzieje się teraz poza tym limitem, żądanie jest powtarzane raz, a nie do dwudziestu razy, i żadne wywołanie nie może trwać dłużej niż minutę — po czym pokazują się zapisane pasieki i rodziny, a nie pusty ekran.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-03',
     title: t(
       'The iPhone app runs on the iPad',

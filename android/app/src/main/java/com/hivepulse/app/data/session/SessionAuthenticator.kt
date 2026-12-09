@@ -4,12 +4,10 @@ import com.hivepulse.app.data.api.ApiService
 import com.hivepulse.app.data.api.RefreshRequest
 import com.hivepulse.app.data.local.TokenStore
 import dagger.Lazy
-import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
-import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -35,20 +33,35 @@ class SessionAuthenticator @Inject constructor(
 
     override fun authenticate(route: Route?, response: Response): Request? {
         if (response.code != 401) return null
+
+        // The refresh call travels through this same client, so its own 401 arrives here too.
+        // Renewing a token with the token that was just refused is a loop, not a recovery.
+        if (response.request.url.encodedPath.endsWith("/auth/refresh")) return null
+
+        // Okhttp follows one request up to twenty times. A single retry with a fresh token is a
+        // recovery; a second says the token was never the problem, and forty round trips on a
+        // weak connection are indistinguishable from an app that is stuck (#599).
+        if (response.priorResponse != null) return null
+
         val refresh = tokenStore.refreshToken ?: return endSession()
 
-        val newToken = runBlocking {
-            try {
-                api.get().refresh(RefreshRequest(refresh)).accessToken
-            } catch (e: HttpException) {
+        val newToken = try {
+            // Synchronous on purpose, and this is the whole of #599: this method runs on the
+            // thread of a call that is still in flight, and okhttp caps *enqueued* calls at five
+            // per host. An enqueued refresh therefore waits for a slot that the waiting itself is
+            // holding. Five screens whose token expired overnight were enough, and the result was
+            // not an error but a spinner that never went away, because nothing failed.
+            val result = api.get().refreshBlocking(RefreshRequest(refresh)).execute()
+            when {
+                result.isSuccessful -> result.body()?.accessToken
                 // The server refused the refresh token itself. After thirty days that is simply
                 // what happens, and it is the end of the session.
-                if (e.code() == 401) endSession()
-                null
-            } catch (e: Exception) {
-                // No connection, a 500, a proxy: the session is not over, this request is.
-                null
+                result.code() == 401 -> endSession()
+                else -> null
             }
+        } catch (e: Exception) {
+            // No connection, a 500, a proxy: the session is not over, this request is.
+            null
         } ?: return null
 
         tokenStore.accessToken = newToken
