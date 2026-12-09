@@ -302,12 +302,12 @@ jobs:
           path: android/app/build/reports/androidTests/
 
   # ── iOS build & test ─────────────────────────────────────────────────────────
-  # Runs on macos-latest whenever ios/ changes (both PRs and pushes to main).
+  # Runs on xcode-27 whenever ios/ changes (both PRs and pushes to main).
   # Uses a path filter so unchanged runs report success without spending macOS minutes.
   ios:
     name: iOS build & test
     needs: changes
-    runs-on: ${{ needs.changes.outputs.ios == 'true' && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ needs.changes.outputs.ios == 'true' && 'xcode-27' || 'ubuntu-latest' }}
     # A test that deadlocks does not fail, it waits -- and GitHub waits six hours with it. That
     # happened twice before anybody worked out it was one test and not the runners (#558).
     #
@@ -476,7 +476,7 @@ jobs:
   ios-hornets:
     name: iOS Hornet Tracker build & test
     needs: changes
-    runs-on: ${{ needs.changes.outputs.ios_hornets == 'true' && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ needs.changes.outputs.ios_hornets == 'true' && 'xcode-27' || 'ubuntu-latest' }}
     # A test that deadlocks does not fail, it waits -- and GitHub waits six hours with it. That
     # happened twice before anybody worked out it was one test and not the runners (#558). The
     # suite needs about ten minutes, twenty when the retry of a failing test runs.
