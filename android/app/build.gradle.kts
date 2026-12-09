@@ -287,6 +287,9 @@ dependencies {
     testImplementation("io.mockk:mockk:1.13.9")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     testImplementation("androidx.arch.core:core-testing:2.2.0")
+    // A real HTTP server for the real OkHttp client: the authenticator deadlock in #599
+    // cannot be seen with a mocked ApiService, because what starves is okhttp's own dispatcher.
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 
     // Instrumented / screen tests
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.04.01"))

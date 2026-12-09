@@ -2,6 +2,7 @@ package com.hivepulse.app.ui.apiaries
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -157,7 +158,7 @@ fun ApiaryListScreen(
             // the two controls divide the bottom line instead of stacking in it.
             RedeemInvitationLink(
                 onClick = { showRedeem = true },
-                modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 8.dp, vertical = 12.dp),
+                modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
             )
         }
     }
@@ -208,12 +209,17 @@ fun ApiaryListScreen(
  */
 @Composable
 private fun RedeemInvitationLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    TextButton(onClick = onClick, modifier = modifier.testTag("redeemInvitationButton")) {
-        Text(
-            stringResource(R.string.invitation_redeem_title),
-            color = Amber600,
-            style = MaterialTheme.typography.labelLarge,
-        )
+    // A round amber button with an icon, the same in every language; the words live on as the
+    // content description, which is what a screen reader and the tests read.
+    val label = stringResource(R.string.invitation_redeem_title)
+    FloatingActionButton(
+        onClick = onClick,
+        shape = CircleShape,
+        containerColor = Amber500,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        modifier = modifier.testTag("redeemInvitationButton"),
+    ) {
+        Icon(Icons.Default.PersonAdd, contentDescription = label)
     }
 }
 

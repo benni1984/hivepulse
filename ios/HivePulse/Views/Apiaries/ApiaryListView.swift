@@ -21,15 +21,18 @@ struct ApiaryListView: View {
 
     private var redeemInvitationButton: some View {
         Button { showRedeem = true } label: {
-            Text(NSLocalizedString("invitation.redeemTitle", comment: ""))
-                .font(.dmSans(15, weight: .medium, relativeTo: .subheadline))
-                .foregroundColor(.hpAmberDark)
-                // A tap target, not a line of prose: this used to be a footnote wedged into a
-                // few points between the floating button and the tab bar (#553).
-                .padding(.horizontal, 16).padding(.vertical, 14)
-                .contentShape(Rectangle())
+            // A round amber button with an icon, the same in every language: the words were a
+            // line of prose that ran into the create button in German (#553 and after).
+            Image(systemName: "person.badge.plus")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundColor(.hpStone900)
+                .frame(width: 56, height: 56)
+                .background(Color.hpAmber)
+                .clipShape(Circle())
+                .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(NSLocalizedString("invitation.redeemTitle", comment: ""))
         .accessibilityIdentifier("redeemInvitationButton")
     }
 
@@ -178,7 +181,7 @@ struct ApiaryListView: View {
         // the tab bar. Here it is reachable without scrolling at all, and the two controls divide
         // the bottom line instead of stacking in it.
         .overlay(alignment: .bottomLeading) {
-            redeemInvitationButton.padding(.horizontal, 8).padding(.vertical, 12)
+            redeemInvitationButton.padding(16)
         }
         .toolbar {
             // Same order as Android's top bar: statistics, QR batches, moves map, beekeeping year.
