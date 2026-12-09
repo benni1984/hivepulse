@@ -302,8 +302,9 @@ failures rather than relying on them to stop something.
 
 **A cancelled iOS job with no recorded steps is a runner problem, not a test result.** `iOS build &
 test` sometimes never gets a macOS runner: zero steps, no log (`BlobNotFound`), cancelled after
-about 15 minutes. Seen twice, both on `main`: run `47365464080` (2026-12-04, 902 s) and
-`48123615321` (2026-12-08, 920 s). `timeout-minutes: 75` and the concurrency groups do not explain
+about 15 minutes. Seen three times, all on `main`: run `47365464080` (2026-12-04, 902 s),
+`48123615321` (2026-12-08, 920 s) and `48332873157` (2026-12-09, 902 s, the batch merge `26cb9a2`,
+which carried iOS changes). `timeout-minutes: 75` and the concurrency groups do not explain
 it; the cause is unknown (a guess would be missing macOS capacity — not confirmed). Re-run the
 job. Do not read it as a red suite, and do not read the green checks around it as proof that iOS
 was tested: the last time the real suite ran on `main` for `ios/` code is the one to quote
