@@ -404,11 +404,12 @@ Three things that cost the afternoon, so nobody pays for them twice:
    `…@apiscan.app` got "Email is not valid" in the checkout, although our own registration form
    accepted it. A test account that is meant to buy needs an address on a domain with working
    mail. Use `…@multihead.de`; the first checkout attempt then reached the card form.
-3. **Error 7834 ("Etwas ist schief gelaufen") on the first click** appeared on every first
-   attempt with the `apiscan.app` account, and the retry showed the address error instead. Whether
-   it also appeared with the `multihead.de` account was not recorded. Its cause was **not found**; neither Paddle's nor
-   RevenueCat's documentation lists the code. Do not read the purchase above as proof that a
-   first-time visitor never sees it: watch for it on the first purchase after production is on.
+3. **Error 7834 ("Etwas ist schief gelaufen") was the address too.** It showed on the first
+   click with the `apiscan.app` account, and the retry showed "Email is not valid" instead. With
+   the `multihead.de` account it did not come back (reported by the person who bought, not read
+   from a log). Neither Paddle's nor RevenueCat's documentation lists the code, so the link
+   between the two is inferred from that before and after, not documented. If 7834 shows on a
+   real customer's first purchase, it is a new problem and the address is not the explanation.
 
 **Two webhooks, not one.** Each environment gets its own, with its own secret, and with
 RevenueCat's *Environment* set explicitly — Sandbox for the one pointing at
