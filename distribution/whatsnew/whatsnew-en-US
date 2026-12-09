@@ -1,14 +1,10 @@
-HivePulse 1.1.0
-
-New:
-• Treatment record: every treatment of a year as a PDF to print and keep
-• Treatments now take the amount and the withdrawal period
-• Up to 10 colonies are free
-• Now runs on the iPad too
+HivePulse 1.1.1
 
 Fixed:
-• After about a month the app got stuck behind a message about credentials. An expired session now returns you to the sign-in screen.
+• The tabs at the bottom were clipped in German
+• Settings and other screens could stay on the loading spinner
+• Redeeming an invitation link is now a round amber button with an icon
 
-Please stay in the test and keep using the app now and then.
+Thank you for testing!
 
 hivepulse@multihead.de
