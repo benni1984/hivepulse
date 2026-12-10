@@ -295,15 +295,27 @@ def tap_first_apiary(scrolls=4):
     tap_first_content_item()
 
 
-def tap_first_content_item(min_y=220, max_y_offset=220):
+def tap_first_content_item(min_y=220, max_y_offset=220, attempts=20):
     """
     Tap the first clickable list-item node in the main content area.
 
     Excludes FABs and navigation elements by content-desc, and skips nodes
     whose height is very small (icon buttons) or whose width spans the full
     screen (likely a nav bar).
+
+    Looks again once a second while there is none: the lists come from the server, and a
+    screen that is still loading shows a spinner and the create button, nothing to tap.
     """
-    dump = get_ui_dump()
+    for attempt in range(attempts):
+        if _tap_content_item(get_ui_dump(), min_y, max_y_offset):
+            return
+        if attempt < attempts - 1:
+            time.sleep(1)
+    raise RuntimeError("No content-area list item found (all clickables matched exclusions)")
+
+
+def _tap_content_item(dump, min_y, max_y_offset):
+    """Tap the first list item in this dump; False when none is on screen."""
     root = ET.fromstring(dump)
 
     screen_h = 2400
@@ -337,8 +349,8 @@ def tap_first_content_item(min_y=220, max_y_offset=220):
             continue
         if min_y < cy < max_y:
             swipe_tap(cx, cy)
-            return
-    raise RuntimeError("No content-area list item found (all clickables matched exclusions)")
+            return True
+    return False
 
 # ── Screenshot helper ─────────────────────────────────────────────────────────
 
