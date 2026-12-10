@@ -19,8 +19,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 import httpx
-from jose import jwt
-from jose.exceptions import JWTError
+import jwt
 
 from app.config import settings
 
@@ -71,22 +70,32 @@ def _signing_keys(url: str) -> dict:
     return keys
 
 
+def _signing_key(token: str, keys: dict):
+    """The published key the token says it was signed with, picked by its "kid"."""
+    kid = jwt.get_unverified_header(token).get("kid")
+    for key in keys.get("keys", []):
+        if kid is not None and key.get("kid") == kid:
+            return jwt.PyJWK(key, algorithm="RS256").key
+    raise IdentityError(f"no published key with id {kid!r}")
+
+
 def _claims(token: str, url: str, audiences: list[str], issuer) -> dict:
     try:
         claims = jwt.decode(
             token,
-            _signing_keys(url),
+            _signing_key(token, _signing_keys(url)),
             algorithms=["RS256"],
             issuer=issuer,
             options={
-                # python-jose accepts a single audience string, and we have one client ID per
-                # platform. The claim is checked below instead — the check is the point, not
-                # which library performs it.
+                # We have one client ID per platform and need to know which one matched, so
+                # the claim is checked below.
                 "verify_aud": False,
-                "verify_at_hash": False,  # no access token alongside; nothing to bind to
+                # PyJWT would refuse a token issued a second "in the future" by a provider
+                # whose clock runs ahead of ours. "exp" is still enforced.
+                "verify_iat": False,
             },
         )
-    except JWTError as error:
+    except jwt.PyJWTError as error:
         raise IdentityError(str(error)) from error
     except httpx.HTTPError as error:
         # Provider unreachable is not the caller's fault and must not read like a bad token.

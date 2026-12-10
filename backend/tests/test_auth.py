@@ -163,7 +163,7 @@ def test_forgot_password_rate_limited_after_threshold(client):
 
 def test_expired_access_token_returns_token_expired_code(client):
     from datetime import datetime, timedelta, timezone
-    from jose import jwt
+    import jwt
 
     data = _register(client)
     user_id = data["user"]["id"]
@@ -175,6 +175,34 @@ def test_expired_access_token_returns_token_expired_code(client):
     r = client.get("/api/v1/users/me", headers={"Authorization": f"Bearer {expired_token}"})
     assert r.status_code == 401
     assert r.json()["detail"]["code"] == "TOKEN_EXPIRED"
+
+
+# Signed by python-jose 3.5.0, which this backend used before PyJWT: {"sub": ..., "type":
+# "access", "exp": 2100-01-01} with the development secret.
+_JOSE_TOKEN = (
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
+    "eyJzdWIiOiIxMTExMTExMS0yMjIyLTMzMzMtNDQ0NC01NTU1NTU1NTU1NTUiLCJ0eXBlIjoiYWNjZXNzIiwiZXhwIjo0MTAyNDQ0ODAwfQ."
+    "r2PSRCIG58NtzTU0FPHm6hTtBMRLAQxOM7QIEMLF-Zk"
+)
+
+
+def test_a_token_issued_before_the_library_change_still_verifies(client):
+    # Nobody should be signed out by a dependency swap. The user it names does not exist, so
+    # getting as far as "no such user" proves signature and claims were accepted.
+    r = client.get("/api/v1/users/me", headers={"Authorization": f"Bearer {_JOSE_TOKEN}"})
+
+    assert r.status_code == 404
+    assert r.json()["detail"]["code"] == "USER_NOT_FOUND"
+
+
+def test_an_unsigned_token_is_refused(client):
+    import jwt
+
+    unsigned = jwt.encode({"sub": _register(client)["user"]["id"], "type": "access"}, None, algorithm="none")
+    r = client.get("/api/v1/users/me", headers={"Authorization": f"Bearer {unsigned}"})
+
+    assert r.status_code == 401
+    assert r.json()["detail"]["code"] == "TOKEN_INVALID"
 
 
 def test_logout(client):
