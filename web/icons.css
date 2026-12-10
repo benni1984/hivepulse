@@ -8,7 +8,7 @@
  *
  * Only the icons this site draws are in here. The vendor's three files are about 300 KB
  * together; what is shipped below is a fraction of that, because a site that draws
- * 34 icons has no use for 2465.
+ * 35 icons has no use for 2465.
  *
  * Font Awesome Free 6.5.0
  * Icons: CC BY 4.0 -- https://creativecommons.org/licenses/by/4.0/
@@ -77,6 +77,7 @@
 .fa-egg::before { content: '\f7fb'; }
 .fa-expand-alt::before { content: '\f424'; }
 .fa-face-smile::before { content: '\f118'; }
+.fa-facebook::before { content: '\f09a'; }
 .fa-github::before { content: '\f09b'; }
 .fa-globe::before { content: '\f0ac'; }
 .fa-google-play::before { content: '\f3ab'; }

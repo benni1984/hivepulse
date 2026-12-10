@@ -67,6 +67,11 @@ async function goto(page, url) {
 
 const browser = await chromium.launch({ headless: true });
 const ctx  = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+// The pictures are taken on staging, which is violet and wears a STAGING label (web/staging.css).
+// The help pages show what a user sees, so take that off again on every page load.
+await ctx.addInitScript(() => {
+  document.addEventListener('DOMContentLoaded', () => document.documentElement.removeAttribute('data-env'));
+});
 const page = await ctx.newPage();
 
 // The registration form, before signing in -- a help page has shown it since the beginning and

@@ -1,0 +1,38 @@
+/*
+ * How staging differs from production (#626): violet where production is white, and a label that
+ * stays on screen. Everything hangs off <html data-env="staging">, which only a staging build
+ * carries -- remove the attribute and the page looks like production again, which is what the
+ * help-page screenshot script does.
+ */
+html[data-env='staging'] {
+  --page: #f3e8ff;
+  --surface: #f3e8ff;
+  --head-line: repeating-linear-gradient(135deg, #7c3aed 0 14px, #c4b5fd 14px 28px);
+}
+
+html[data-env='staging'] .site-nav,
+html[data-env='staging'] .site-footer,
+html[data-env='staging'] .dash-sidebar {
+  background: #ddd6fe;
+}
+
+html[data-env='staging'] .site-nav::before { height: 6px; }
+
+.env-ribbon { display: none; }
+
+html[data-env='staging'] .env-ribbon {
+  display: block;
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 10000;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #6d28d9;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  /* A label, not a control: it must never swallow a click on what lies under it. */
+  pointer-events: none;
+}
