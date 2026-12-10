@@ -693,6 +693,9 @@ jobs:
           (cd backend && alembic upgrade head)
 
       - name: Build
+        env:
+          # Violet instead of white, its own tab icon and a STAGING label (lib/appEnv.ts, #626).
+          NEXT_PUBLIC_APP_ENV: staging
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy

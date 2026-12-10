@@ -4,6 +4,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
 import { routing } from '@/i18n/routing';
+import { isStaging, tabIcon } from '@/lib/appEnv';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import AosInit from '@/components/AosInit';
@@ -14,6 +15,7 @@ import '@/web/icons.css';
 import '@/web/style.css';
 import '@/web/landing.css';
 import '@/web/help.css';
+import '@/web/staging.css';
 
 // A single static title left every locale with the English one in the browser tab,
 // in search results and in link previews.
@@ -27,6 +29,7 @@ export async function generateMetadata({
   return {
     title: t('siteTitle'),
     description: t('siteDescription'),
+    icons: { icon: { url: tabIcon(), type: 'image/svg+xml' } },
   };
 }
 
@@ -48,8 +51,9 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} data-env={isStaging() ? 'staging' : undefined}>
       <body>
+        {isStaging() && <div className="env-ribbon">STAGING</div>}
         <NextIntlClientProvider messages={messages}>
           {/*
             The tour provider sits above the nav and the footer, not inside the dashboard, so a

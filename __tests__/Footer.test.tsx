@@ -51,6 +51,16 @@ describe('Footer', () => {
     expect(socialLinks.length).toBe(2);
   });
 
+  it('links the Facebook page from the social icons and the community column (#626)', () => {
+    render(<Footer />);
+    const links = screen.getAllByRole('link', { name: 'Facebook' });
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+      expect(link).toHaveAttribute('href', 'https://www.facebook.com/profile.php?id=61597237070391');
+      expect(link).toHaveAttribute('target', '_blank');
+    }
+  });
+
   it('has no donation column at all', () => {
     // It held a Ko-fi link and a PayPal donate link on every page of the site, which is what
     // had Paddle classify the domain as "Other/Donations" and refuse the application to take
@@ -92,7 +102,7 @@ describe('Footer', () => {
   it('writes no visible English into the component itself', () => {
     // Everything a reader sees comes from the catalogue. The exceptions are names that are the
     // same in every language, and they are listed here so adding one is a decision.
-    const BRAND_NAMES = ['GitHub', 'Hive', 'Pulse'];
+    const BRAND_NAMES = ['GitHub', 'Facebook', 'Hive', 'Pulse'];
     const source = readFileSync(join(process.cwd(), 'components', 'Footer.tsx'), 'utf8');
     const visible = [...source.matchAll(/>([A-Za-z][A-Za-z0-9 &;'.,!?/-]{2,40})</g)]
       .map(m => m[1].trim())
