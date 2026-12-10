@@ -702,7 +702,13 @@ jobs:
           # which is exactly what happened once.
           git fetch --quiet origin main
           tip=$(git rev-parse origin/main)
+          # Step aside only if the newer commits are going to deploy themselves. A docs-only
+          # commit does not, and leaving it the deploy meant nothing went out at all (#622).
+          newer=no
           if [ "$tip" != "$GITHUB_SHA" ]; then
+            newer=$(python3 scripts/newer_run_will_deploy.py "$GITHUB_SHA" "$tip")
+          fi
+          if [ "$newer" = "yes" ]; then
             echo "::notice::main is at ${tip:0:7}, this run is for ${GITHUB_SHA:0:7} — leaving the deploy to that run."
             exit 0
           fi
@@ -853,7 +859,13 @@ jobs:
           # which is exactly what happened once.
           git fetch --quiet origin main
           tip=$(git rev-parse origin/main)
+          # Step aside only if the newer commits are going to deploy themselves. A docs-only
+          # commit does not, and leaving it the deploy meant nothing went out at all (#622).
+          newer=no
           if [ "$tip" != "$GITHUB_SHA" ]; then
+            newer=$(python3 scripts/newer_run_will_deploy.py "$GITHUB_SHA" "$tip")
+          fi
+          if [ "$newer" = "yes" ]; then
             echo "::notice::main is at ${tip:0:7}, this run is for ${GITHUB_SHA:0:7} — leaving the deploy to that run."
             exit 0
           fi
