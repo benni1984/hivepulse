@@ -576,7 +576,8 @@
         "users": "Users",
         "map": "Map",
         "health": "Health",
-        "yearProposals": "Year proposals"
+        "yearProposals": "Year proposals",
+        "news": "News"
       },
       "stats": {
         "title": "Platform Statistics",
@@ -686,6 +687,33 @@
         "reject": "Reject",
         "wasApproved": "Approved — in effect for this region.",
         "wasRejected": "Rejected — this group is not offered again."
+      },
+      "news": {
+        "title": "News",
+        "lead": "Write an entry in all five languages and publish it. It appears on the news page at once.",
+        "date": "Date",
+        "tag": "Category",
+        "headline": "Headline",
+        "body": "Text (a blank line starts a new paragraph)",
+        "publish": "Publish",
+        "saveChanges": "Save changes",
+        "saveDraft": "Save draft",
+        "unpublish": "Take offline",
+        "new": "New entry",
+        "entries": "All entries",
+        "empty": "No entries yet.",
+        "published": "Published",
+        "draft": "Draft",
+        "untitled": "Untitled",
+        "edit": "Edit",
+        "delete": "Delete",
+        "confirmDelete": "Delete this entry for good?",
+        "publishedOk": "Published. It is on the news page now.",
+        "draftOk": "Draft saved. Only admins can see it.",
+        "incomplete": "To publish, every language needs a headline and a text.",
+        "loadFailed": "The news could not be loaded.",
+        "saveFailed": "The entry could not be saved.",
+        "deleteFailed": "The entry could not be deleted."
       }
     },
     "apiaries": {

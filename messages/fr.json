@@ -576,7 +576,8 @@
         "users": "Utilisateurs",
         "map": "Carte",
         "health": "Qualité données",
-        "yearProposals": "Propositions sur l’année"
+        "yearProposals": "Propositions sur l’année",
+        "news": "Actualités"
       },
       "stats": {
         "title": "Statistiques de la plateforme",
@@ -686,6 +687,33 @@
         "reject": "Refuser",
         "wasApproved": "Validée — en vigueur pour cette région.",
         "wasRejected": "Refusée — ce groupe n’est plus proposé."
+      },
+      "news": {
+        "title": "Actualités",
+        "lead": "Rédigez une actualité dans les cinq langues et publiez-la. Elle apparaît aussitôt sur la page des actualités.",
+        "date": "Date",
+        "tag": "Catégorie",
+        "headline": "Titre",
+        "body": "Texte (une ligne vide commence un nouveau paragraphe)",
+        "publish": "Publier",
+        "saveChanges": "Enregistrer les modifications",
+        "saveDraft": "Enregistrer le brouillon",
+        "unpublish": "Retirer de la page",
+        "new": "Nouvelle actualité",
+        "entries": "Toutes les actualités",
+        "empty": "Aucune actualité pour l’instant.",
+        "published": "Publiée",
+        "draft": "Brouillon",
+        "untitled": "Sans titre",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "confirmDelete": "Supprimer définitivement cette actualité ?",
+        "publishedOk": "Publiée. Elle est sur la page des actualités.",
+        "draftOk": "Brouillon enregistré. Seuls les administrateurs le voient.",
+        "incomplete": "Pour publier, chaque langue a besoin d’un titre et d’un texte.",
+        "loadFailed": "Impossible de charger les actualités.",
+        "saveFailed": "Impossible d’enregistrer l’actualité.",
+        "deleteFailed": "Impossible de supprimer l’actualité."
       }
     },
     "apiaries": {

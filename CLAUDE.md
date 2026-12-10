@@ -390,7 +390,8 @@ are retaken **automatically** when the interface changes. Nobody has to remember
 Besides the code and its tests, every user-visible feature gets: a line in `lib/releaseNotes.ts`
 (`RELEASES`, and `FEATURES` when it is new — the page `/release-notes` and the apps' Settings → Release
 notes show it), a help page or a new section in `app/[locale]/help/[slug]/content/` (5 languages), a News
-entry in `lib/news.ts`, and a row in `docs/features.md`. German is Bienenstand / Volk / Kontrolle /
+entry (written in the editor under Dashboard → Admin → News, which needs no deployment, #614;
+`lib/news.ts` only holds the older ones), and a row in `docs/features.md`. German is Bienenstand / Volk / Kontrolle /
 QR-Batch, French rucher / ruche / visite, Spanish colmenar / colmena / revisión, Polish pasieka / rodzina pszczela / przegląd
 (hive type: typ ula).
 

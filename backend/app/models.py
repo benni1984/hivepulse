@@ -694,3 +694,22 @@ class Invoice(Base):
     ref_date = Column(String(10), nullable=True)
     reason = Column(Text, nullable=True)
     created_at = Column(DateTime, default=now_utc, nullable=False)
+
+
+class NewsEntry(Base):
+    """One entry of the public news page, written in the admin editor (#614).
+
+    Entries published before the editor existed stay in `lib/news.ts` in the website;
+    the page shows both.
+    """
+
+    __tablename__ = "news_entries"
+
+    id = Column(String, primary_key=True, default=_uuid)
+    date = Column(Date, nullable=False)
+    tag = Column(String(10), nullable=False)
+    # {"en": {"title": ..., "body": ...}, ...} for all five locales; a draft may leave some empty.
+    text = Column(JSON, nullable=False)
+    published = Column(Boolean, nullable=False, default=False, index=True)
+    created_at = Column(DateTime, default=now_utc, nullable=False)
+    updated_at = Column(DateTime, default=now_utc, onupdate=now_utc, nullable=False)

@@ -4,7 +4,7 @@ The full list of what HivePulse does today, where to find it, and which document
 The same list is shown to users at `/release-notes` on the website (source: `lib/releaseNotes.ts`), and
 the apps open that page from **Settings → Release notes**. Keep the three in step: when a feature ships,
 add it to `lib/releaseNotes.ts` (a line in `RELEASES`, and in `FEATURES` if it is new), write or extend its
-help page in `app/[locale]/help/[slug]/content/`, add a News entry in `lib/news.ts`, and update this file.
+help page in `app/[locale]/help/[slug]/content/`, publish a News entry in the editor (Dashboard → Admin → News), and update this file.
 
 Platforms: **W** website, **I** iPhone app, **A** Android app. The iPhone app installs on an
 iPad as well (#581) and shows the same screens there, so an **I** means both.
@@ -54,6 +54,7 @@ The announcement card is text the server sends (`announcement_*` settings); ther
 | A photograph of the job -- the plant in flower, a capped queen cell, the mite on a bee -- in both views, with its author and licence | Beekeeping year | ✔ | ✔ | ✔ | — |
 | Questionnaire: rate all 38 entries for your own place, without an account -- it fits, later here, earlier here, not done here, with a size in days and a note. Unrated entries are not sent | `/year-feedback`; both apps link to it from the year screen | ✔ | | | Beekeeping Year |
 | Ratings grouped per entry and region (150 km, at least 5 beekeepers, the median correction), offered to an admin with the spread, the verdict split and the notes; only an approval moves a date | Dashboard → Admin → Year proposals | ✔ | | | Admin |
+| News editor: write an entry in all five languages, save a draft, publish without a deployment (#614) | Dashboard → Admin → News | ✔ | | | News |
 
 The content is `backend/app/beekeeping_year.py` (dates for central Germany), the arithmetic `backend/app/season.py`.
 The ribbon's arithmetic is `lib/yearRibbon.ts`, ported to `YearRibbon.kt` and `YearRibbon.swift`; the three

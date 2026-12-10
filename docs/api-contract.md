@@ -34,10 +34,11 @@ validation answered before the dependency ran; a client refreshing on 401 sailed
 17. [Public Dashboard](#public-dashboard)
 18. [Hornet Tracker](#hornet-tracker)
 19. [Admin](#admin)
-20. [Subscriptions](#subscriptions)
-21. [Beta Programme](#beta-programme)
-22. [Object Reference](#object-reference)
-23. [Error Codes](#error-codes)
+20. [News](#news)
+21. [Subscriptions](#subscriptions)
+22. [Beta Programme](#beta-programme)
+23. [Object Reference](#object-reference)
+24. [Error Codes](#error-codes)
 
 ---
 
@@ -2565,6 +2566,55 @@ from. Positive moves the entry later. Returns the proposal.
 An approved proposal takes effect immediately for every caller of `GET /calendar` whose position is
 inside its radius. Rejecting is not deleting: the proposal stays, so the same group is not offered
 again at the next recompute.
+
+## News
+
+The public news page of the website shows the entries written in the admin editor together with
+the older ones that are part of the website's source (`lib/news.ts`). Web only.
+
+An entry:
+
+```json
+{
+  "id": "uuid",
+  "date": "2026-12-10",
+  "tag": "fix",
+  "text": {
+    "en": { "title": "...", "body": "..." },
+    "de": { "title": "...", "body": "..." },
+    "fr": { "title": "...", "body": "..." },
+    "es": { "title": "...", "body": "..." },
+    "pl": { "title": "...", "body": "..." }
+  }
+}
+```
+
+`tag` is one of `feature`, `fix`, `design`, `release`, `privacy`. `body` is plain text; blank
+lines separate paragraphs. `title` is at most 200 characters, `body` at most 20000.
+
+### GET `/public/news` — **public**
+
+The published entries, newest `date` first.
+
+### GET `/admin/news`
+
+All entries including drafts, newest first. Each also has `published` and `updated_at`.
+
+### POST `/admin/news`
+
+Body: `date`, `tag`, `text`, `published` (default `false`). Returns 201 and the entry.
+
+A draft may leave languages empty. With `published: true`, every one of the five languages needs
+a title and a body, otherwise 422 `NEWS_INCOMPLETE`.
+
+### PUT `/admin/news/{id}`
+
+Replaces the entry; same body and rules as POST. `published: false` takes it off the page.
+404 `NEWS_NOT_FOUND`.
+
+### DELETE `/admin/news/{id}`
+
+204. 404 `NEWS_NOT_FOUND`.
 
 ## Subscriptions
 

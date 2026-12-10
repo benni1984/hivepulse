@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { useLocale, useTranslations } from 'next-intl';
-import { NEWS, newsText } from '@/lib/news';
+import { useTranslations } from 'next-intl';
+import NewsList from '@/components/NewsList';
 import { getTranslations } from 'next-intl/server';
 
 export async function generateMetadata({
@@ -18,8 +18,6 @@ export async function generateMetadata({
 
 export default function NewsPage() {
   const t = useTranslations('news');
-  const locale = useLocale();
-  const monthYear = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
   return (
     <>
       <section className="page-hero news-page-hero">
@@ -32,25 +30,7 @@ export default function NewsPage() {
 
       <section className="news-section">
         <div className="container">
-          <div className="news-list">
-            {NEWS.map((entry, i) => {
-              const { title, body } = newsText(entry, locale);
-              const date = new Date(`${entry.date}T00:00:00Z`);
-              return (
-                <article key={`${entry.date}-${i}`} className="news-card" data-aos="fade-up">
-                  <div className="news-date">
-                    <div className="day">{String(date.getUTCDate()).padStart(2, '0')}</div>
-                    <div className="month">{monthYear.format(date)}</div>
-                  </div>
-                  <div className="news-body">
-                    <span className="news-tag">{t(`tags.${entry.tag}`)}</span>
-                    <h3>{title}</h3>
-                    <p>{body}</p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <NewsList />
         </div>
       </section>
     </>
