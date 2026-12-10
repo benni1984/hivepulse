@@ -1,12 +1,12 @@
 {
   "android": {
-    "captured": "2026-11-24",
+    "captured": "2026-12-10",
     "files": {
       "android/app/src/main/java/com/hivepulse/app/ui/admin/AdminScreen.kt": "b205815830470d2780c3902552ec94aaf236328747eab642334102d84930d9f5",
       "android/app/src/main/java/com/hivepulse/app/ui/admin/AdminViewModel.kt": "8282c27ffce90c2466e6d6377edc0fcc22887fb9432ba38e53be0fbcb9373da0",
       "android/app/src/main/java/com/hivepulse/app/ui/apiaries/ApiaryDetailScreen.kt": "e08e5149df0a34dce2fb1abb38a37f0bb8e60f0001fedcdc2501fcac4d9c8e4e",
       "android/app/src/main/java/com/hivepulse/app/ui/apiaries/ApiaryFormDialog.kt": "1aa2384e2d91ada5237e773c6cdd7e068fa0757bd127473d6ce90fc33e3af36d",
-      "android/app/src/main/java/com/hivepulse/app/ui/apiaries/ApiaryListScreen.kt": "1f42aa2ffa697b0a9b678129d08fc82a786f8d82c6788342397ad5b24363aff3",
+      "android/app/src/main/java/com/hivepulse/app/ui/apiaries/ApiaryListScreen.kt": "fad5b209b19e3af1fc294306239e027572bb8a4a78c236741fa8141eb2b25695",
       "android/app/src/main/java/com/hivepulse/app/ui/apiaries/ApiaryViewModel.kt": "dc0168bcdebb0ebe54eed5f731c5b411a3dbad4a164045bf455d444343172ec3",
       "android/app/src/main/java/com/hivepulse/app/ui/auth/AuthViewModel.kt": "ffcbda1b42981e263a6ec8f39882bd4da89e2a08d619c55b68adbff386b8ca30",
       "android/app/src/main/java/com/hivepulse/app/ui/auth/ForgotPasswordScreen.kt": "bab92551df570893fadaab7773627d61b10325428ce7cbcd4e99c1c7493be5dd",
@@ -70,10 +70,10 @@
       "android/app/src/main/res/values-fr/strings.xml": "561c5e6eb1f907a5f1119af362f6e9ce7af978009969b6a59ddbae5b6e59e1f0",
       "android/app/src/main/res/values/strings.xml": "071d9f748aea8ffd729da179d888ececefec0886e5ba3656a44e2391f949f50e"
     },
-    "fingerprint": "3d1ad9fffaf9fdcd571c03fefb02b6ac6ce2f55433d016c1f6c68755e2938b33"
+    "fingerprint": "b1e33849fd226613a23f2e91a057306a88b4d920d9f24c67ca471a89216055a2"
   },
   "ios": {
-    "captured": "2026-12-08",
+    "captured": "2026-12-10",
     "files": {
       "ios/HivePulse/Resources/de.lproj/Localizable.strings": "fb49bd3e128554aad9cceb4b10a8acf867ab06d904d6570c9b6e4a0a72615452",
       "ios/HivePulse/Resources/en.lproj/Localizable.strings": "005200a24796ca2c6b521c118d0a9d5e50fc1342f3cfd072c67c1438ec147837",
@@ -82,7 +82,7 @@
       "ios/HivePulse/Views/Admin/AdminView.swift": "c6bda4092a2169736649eecb39bc2cdf9d17c5c37442451de4c41954b1117745",
       "ios/HivePulse/Views/Apiaries/ApiaryDetailView.swift": "30f56ef149d19dfaa0b62e1f0cd34c143779365be671298ec511e3d478876198",
       "ios/HivePulse/Views/Apiaries/ApiaryFormView.swift": "61ba7e1370f6bbc68a05f46d71b12ebd87eb7b9ced059755b4c49cc801b27a59",
-      "ios/HivePulse/Views/Apiaries/ApiaryListView.swift": "05d590f74fcd1994d14492fd71ff93610c17e04c8cd3354f30cf23040e26d228",
+      "ios/HivePulse/Views/Apiaries/ApiaryListView.swift": "b63476929b4d22dd13bbaf504e74dbd6007401bcf6d8fd719517a60f5f21788d",
       "ios/HivePulse/Views/Auth/AppleSignInButton.swift": "1bc6c61cd96407a849e4d35c0f9c40cbbfb4fcf360565edcc06b32656383de98",
       "ios/HivePulse/Views/Auth/ForgotPasswordView.swift": "c1f28e8aaa4e2fd079445a66e2fd2ea38e97174311c597af860ed6e734ed1332",
       "ios/HivePulse/Views/Auth/GoogleSignInButton.swift": "dafbacfbdbec986d90c18c5b292d0aa8c44fa447ef0bb2ce1cb11c243d053d0c",
@@ -123,17 +123,18 @@
       "ios/HivePulse/Views/Stats/HiveStatsView.swift": "5992643276aa9f75a56014ad72fdebae33ca1ae7788b51f1f6ebbed5a42c81fe",
       "ios/HivePulse/Views/Stats/OverviewStatsView.swift": "5dacab8cc3558c6f9c4eb9a94c048936cd97eb9bed4eb593f0ee8dc853b92aab"
     },
-    "fingerprint": "b607cb963b159a21b81323851a58a62878fc9d1f69fb401821a878999f1a3181"
+    "fingerprint": "3a30ffbf6d8188d3b04edcb6d0e626fc31d39e346a2bfab9759516aaa16136e4"
   },
   "web": {
-    "captured": "2026-12-08",
+    "captured": "2026-12-10",
     "files": {
       "app/CLAUDE.md": "709195bac9e7b142a5e02ada5a00b76cb3d8c332cb45694d4c54798cd894dfe4",
       "app/[locale]/apiary/page.tsx": "576850ea1ca11f28f2a4c8a940634d57970bb44cf2230acacc9718f8639e5803",
       "app/[locale]/beta/page.tsx": "34334a4218a6de4b0ef488df567e86891a24dfd9ff52dd8558d6d74b05409372",
       "app/[locale]/contribute/page.tsx": "375917a710102e64cce1a8cd5f547199861c112a1477e40f3b4b3948e137f727",
-      "app/[locale]/dashboard/admin/health/page.tsx": "04c78e93cf9651c55e6698f23272a19c7941726b2d55939eacb502b53d19e24c",
+      "app/[locale]/dashboard/admin/health/page.tsx": "ad06503fa60ab69151b7b0e227b1dbe36d7f81f4115b32323df375999c44f6d2",
       "app/[locale]/dashboard/admin/map/page.tsx": "adcfb2fcc130614dc742961205519d53e4df5abbf43977ad7771a0528fddd22f",
+      "app/[locale]/dashboard/admin/news/page.tsx": "44a0cc7001ba0e32bcb4eac6210ce093c1c13b418fbcefcbee0c7fd7c5c87956",
       "app/[locale]/dashboard/admin/page.tsx": "f2252b6781b1c5f6f7aa0865f5919d348bee54679d0136b9e7fb2bb4bd8c9dd6",
       "app/[locale]/dashboard/admin/users/page.tsx": "e0712e6eed2e5148f204dd187bc9c570ac3cd04ae6700b56da8af7376d4db633",
       "app/[locale]/dashboard/admin/year-proposals/page.tsx": "0e6df9bda3d6d62256e1238688a2d9007fb313701f08ba27f04a23391c4f022f",
@@ -274,7 +275,7 @@
       "app/[locale]/map/layout.tsx": "62dfbd748fc1cef1c43978dbde9110de1a8eb80fb1f592b8daf00c9690b00535",
       "app/[locale]/map/page.tsx": "fc2b81606b5b473b022734936bf70c124514d14fdd9fdde207a6d6f015bd2152",
       "app/[locale]/members/page.tsx": "b16e3fcd924ebb08683d00d52b7c8e2a45fba25011993f2393cf6885b7c9785c",
-      "app/[locale]/news/page.tsx": "6847a105b009e49ac9e4497e829195b1ab54f455736e11189162431de449fb44",
+      "app/[locale]/news/page.tsx": "c53914f41318738eb05fe6a1a76f896db92edabe0534bc4a4f34c064aee18109",
       "app/[locale]/page.tsx": "ab70bcfc29e21dfaddead1bf1d6f08dbdc2aacd96487d1763c572e8ebeb99432",
       "app/[locale]/pricing/page.tsx": "81c81b5c6c158d613f66426f9fb232c21fdb664ca311b61009295cf78e1e5aec",
       "app/[locale]/privacy/page.tsx": "4309ab0c5e6a9d915c231678dfb93b0ad36caac574e2e9d2b567b22ff5c43db2",
@@ -290,7 +291,7 @@
       "components/BetaSignupForm.tsx": "8a3bbec6d9a00d8faa3f6a0d465cd433c6e247dd018e1e463fe14711865890ca",
       "components/CityChart.tsx": "8439b4fc597314fb002761b199cb85f0bcca583a38c4556740417ef6a54dc8e9",
       "components/CommunityMap.tsx": "b4e292f8d4412ee4e182e9719a73fc3f83f81e2b6f189e191634ade0fdeb2909",
-      "components/DashboardShell.tsx": "95c03ccea3909e75f133b96ff091d744ff849b7e4c7f5ce17fbc7a55caaa0c76",
+      "components/DashboardShell.tsx": "84c9892f84f337040ab8444727c65b2a65c6ca34a62740312b48558a77aa0e05",
       "components/FeatureForm.tsx": "976902e2bb81d09c5d22f9ce680249dc4eef6448ebd5a0d9b62d4ba9dc2a29a5",
       "components/FeedbackPrompt.tsx": "f42a7336ffc4ecf2127c7eecdc13120b6edc3623aa9c2a859f7c1eee6a73a73d",
       "components/Footer.tsx": "c403b803bbb2776694caab73c5e6ce1a9246120d43b0db7c913ca281960f1492",
@@ -310,6 +311,7 @@
       "components/MoveHivesPanel.tsx": "7ff213bcc300bb7b10706cd0ecfd158a9fd72f9754eacaeb8f2fff89f941a413",
       "components/MovesMap.tsx": "ed3137c8ace67434a2b325f6e4a8f9a937bf8eb06687f95277970a738732ec41",
       "components/Nav.tsx": "200d71153ef81f7ec1a8d59ab4c743a076bec03867596a61fe140bfc436c0d33",
+      "components/NewsList.tsx": "b8e992bf4caf066b50da03d1a1822c991768f040db1560a8c06a8d716b58ff3e",
       "components/SharingPanel.tsx": "9748b6862fa602af425b745b346d2084b9f0bfb48cabec6e639a40f5ff609f66",
       "components/SocialSignIn.tsx": "9f61678741690b40fa610f2e1ac1c49f6de2a986c3fc4a8d129b57f68c35206f",
       "components/TourContext.tsx": "c91cb0578aecbe97bb1ecf6da4d3b4516a52689753ba6e1fadd64ad2b9395eb9",
@@ -323,14 +325,14 @@
       "components/invoicing/InvoicingFrame.tsx": "b10cb2d8ed562913455a9de66165f28bd1acf00a27a5dc484f6685ddb427786f",
       "components/year/EntryIcon.tsx": "7e17a999327766f0e2856a82172d09acc0b8a7be846cf17e97a8f12d9a24e718",
       "components/year/YearRibbon.tsx": "8cfe689c9ee82eeaef0a3876d598597aa3a64b7ea1063dbeab1f50b485dc7584",
-      "messages/de.json": "4be30966f33223bb33f5f301309f0e97014e7c74126d4aeb1eba829f5ba731c6",
-      "messages/en.json": "9354a9aff33d0835ebbd60040156aec151d4ce3d667d103b78d403d98b974858",
-      "messages/es.json": "55cdcc985350c2f1cfdaad07b4a6436588798c8193d98a7199517b50e980106a",
-      "messages/fr.json": "bdfc84bf1ba094ea9298d6ac86313afd8930637b7ecb4e6c97e86c264f8e6d5e",
-      "messages/pl.json": "d400fb9f88ce443de019dd9d9b7cc0512184b767e5fe2cc30321dc13fe1af433",
+      "messages/de.json": "b5b8f0e25129d85592ec868834f042a3f9d40c821bc61a73d4516fb51de464aa",
+      "messages/en.json": "0f3395b9ba749008913adad4401c151d71f91bec96ce040b7edd4facf4d8543f",
+      "messages/es.json": "0ab2ba231e886dadeabdd89725ad8d4931dae4cd18aff0f6556d505d062de6c4",
+      "messages/fr.json": "6dfe403fbe56b92808658cf7618ba5fba767c34b5a4af96be02f21eacfa1bfd7",
+      "messages/pl.json": "954d2a7b695dd8b4753fc9e0b23573663e724184960d12760bd2e9befd922013",
       "web/landing.css": "751f5693db853b2497788e9ea09d0adce75d94165d1880f93e67f05cb616223d",
-      "web/style.css": "0df9e36cde61e02aa89725b7b902b7ba0ae9ef00ddde4dc170a15a5bb78a852f"
+      "web/style.css": "842329014d98f277f8d67e44910eefe87cf41816d4695642c499755b15cd6548"
     },
-    "fingerprint": "a57aad37fbf733f59fdfbc9f03af4519766430fbaf3e037155302eae810a9d37"
+    "fingerprint": "dc9919bc8fba2c64d769393dfed2d669fa07058b82e6a4cbcd8013d8422cf463"
   }
 }
