@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 
 const mockChartInstance = vi.hoisted(() => ({ destroy: vi.fn() }));
-const MockChart = vi.hoisted(() => vi.fn(() => mockChartInstance));
+const MockChart = vi.hoisted(() => vi.fn(function () { return mockChartInstance; }));
 
 vi.mock('chart.js/auto', () => ({
   Chart: MockChart,
