@@ -214,7 +214,21 @@ jobs:
             echo "::error::release notes missing for:$missing" >&2
             exit 1
           fi
-          echo "Release notes present and within the limit for all five languages"
+          # And that they are the notes for *this* version. The files come from the commit
+          # this run checked out, which is not necessarily the commit that carries the notes:
+          # on 9 December a run started five minutes before the pull request with the 1.1.1
+          # notes merged, and Play got a bundle called 1.1.1 carrying the whole 1.1.0 feature
+          # text. Nothing failed, nothing warned, and it cost a version code to correct.
+          # ReleaseNotes.test.ts already holds the five files and Info.plist to one version,
+          # so comparing against en-US is comparing against all of them.
+          head="$(head -n 1 distribution/whatsnew/whatsnew-en-US | tr -d '\r')"
+          if [ "$head" != "HivePulse $VERSION_NAME" ]; then
+            echo "::error::uploading $VERSION_NAME, but the release notes say '$head' -- merge the notes first, then run this from a commit that has them" >&2
+            exit 1
+          fi
+          echo "Release notes present, within the limit, and describing $VERSION_NAME"
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
 
       - name: Upload to Play
         if: inputs.track != 'none'
