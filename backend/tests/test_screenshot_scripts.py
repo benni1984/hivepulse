@@ -9,6 +9,8 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 STRINGS = ROOT / "android/app/src/main/res/values/strings.xml"
 
@@ -385,6 +387,100 @@ def test_dismissing_gives_the_time_back_instead_of_spending_an_attempt():
 
     assert "deadline = max(deadline" in launch, "the deadline has to move when a dialog is gone"
     assert "continue" in launch, "and the poll resumes rather than falling through to a sleep"
+
+
+# ── And the dialog that would not stay dismissed (#608) ───────────────────────
+
+
+def test_a_dialog_that_keeps_coming_back_gives_up_instead_of_holding_the_runner(monkeypatch):
+    """The failure this is named after: run 48287871119 printed the same dismissal line every
+    seven seconds for 47 minutes, walked into `timeout-minutes: 60`, and GitHub reported that as
+    `cancelled` -- indistinguishable at a glance from somebody pressing a button. The release
+    build itself had succeeded in five minutes."""
+    taps, keys = [], []
+    module = _screenshot_module(monkeypatch, taps, keys)
+
+    # A launcher hanging again every seven seconds, exactly as the log showed it.
+    clock = [1000.0]
+    monkeypatch.setattr(module.time, "time", lambda: clock[0])
+
+    dismissals = 0
+    with pytest.raises(module.SystemDialogStorm) as caught:
+        for _ in range(500):
+            module.dismiss_blocking_system_dialog(ANR)
+            dismissals += 1
+            clock[0] += 7
+
+    assert dismissals == module.SYSTEM_DIALOG_MAX_DISMISSALS, (
+        f"gave up after {dismissals} dismissals, not {module.SYSTEM_DIALOG_MAX_DISMISSALS}")
+    # Ninety seconds instead of fifty-five minutes.
+    assert clock[0] - 1000.0 <= module.SYSTEM_DIALOG_BUDGET_SECONDS
+    # And it says which dialog, so the diagnosis is a glance and not a log read.
+    assert "responding" in str(caught.value)
+    assert "#608" in str(caught.value)
+
+
+def test_the_budget_is_wall_clock_too_not_only_a_count(monkeypatch):
+    """A launcher that hangs every half minute would never reach twelve inside a sane run, and
+    waiting ten minutes for it is the same held runner by a slower route."""
+    taps, keys = [], []
+    module = _screenshot_module(monkeypatch, taps, keys)
+
+    clock = [1000.0]
+    monkeypatch.setattr(module.time, "time", lambda: clock[0])
+
+    with pytest.raises(module.SystemDialogStorm):
+        for _ in range(500):
+            module.dismiss_blocking_system_dialog(ANR)
+            clock[0] += 40
+
+    assert clock[0] - 1000.0 <= module.SYSTEM_DIALOG_BUDGET_SECONDS + 40
+
+
+def test_one_hang_per_language_is_not_a_storm(monkeypatch):
+    """The store captures relaunch the app once per listing language and each cold start may
+    legitimately hang the launcher once. Five of those, minutes apart, must still photograph
+    five listings -- a budget that counted them together would turn the fix into a new failure."""
+    taps, keys = [], []
+    module = _screenshot_module(monkeypatch, taps, keys)
+
+    clock = [1000.0]
+    monkeypatch.setattr(module.time, "time", lambda: clock[0])
+
+    for _ in range(5):
+        assert module.dismiss_blocking_system_dialog(ANR) is not None
+        clock[0] += module.SYSTEM_DIALOG_FORGET_SECONDS + 1
+
+
+def test_an_ordinary_screen_never_counts_against_the_budget(monkeypatch):
+    """Polling a healthy screen runs through the same helper hundreds of times per run."""
+    taps, keys = [], []
+    module = _screenshot_module(monkeypatch, taps, keys)
+
+    ordinary = _dump(_node("My Apiaries"), _node("Sign In", clickable=True))
+    for _ in range(200):
+        assert module.dismiss_blocking_system_dialog(ordinary) is None
+    assert module._system_dialog_bursts == {}
+
+
+def test_the_bound_sits_in_the_helper_so_a_fourth_waiting_loop_inherits_it():
+    """Three loops hand the time back when a dialog is dismissed, and a fourth will be written
+    one day. The budget is in `dismiss_blocking_system_dialog`, which all of them go through, so
+    none of them carries a count of its own and none of them can forget to."""
+    helper = (ROOT / "scripts/android-screenshots.py").read_text(encoding="utf-8")
+    store = (ROOT / "scripts/android-store-screenshots.py").read_text(encoding="utf-8")
+
+    body = helper[helper.index("def dismiss_blocking_system_dialog("):]
+    body = body[:body.index(chr(10) * 3)]
+    assert "note_system_dialog(message)" in body, (
+        "the budget has to be spent inside the helper every loop calls")
+
+    # Every place that hands time back for a dismissal, and nothing else, so this test fails if
+    # a loop grows its own private counter instead.
+    assert helper.count("deadline = max(deadline") == 2
+    assert store.count("deadline = max(deadline") == 1
+    assert "SYSTEM_DIALOG_MAX_DISMISSALS" not in store, (
+        "the store script reads the budget through the shared helper, not a copy of it")
 
 
 def test_the_email_form_link_is_tapped_until_the_form_is_actually_open():
