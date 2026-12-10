@@ -37,11 +37,11 @@ export const RELEASES: Release[] = [
   {
     date: '2026-12-09',
     title: t(
-      'Two things the Android app got wrong',
-      'Zwei Dinge, die die Android-App falsch gemacht hat',
-      'Deux choses que l’application Android faisait mal',
-      'Dos cosas que la app de Android hacía mal',
-      'Dwie rzeczy, które aplikacja na Androida robiła źle',
+      'Three things the apps got wrong',
+      'Drei Dinge, die die Apps falsch gemacht haben',
+      'Trois choses que les applications faisaient mal',
+      'Tres cosas que las apps hacían mal',
+      'Trzy rzeczy, które aplikacje robiły źle',
     ),
     items: [
       {
