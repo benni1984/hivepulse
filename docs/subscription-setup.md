@@ -92,6 +92,17 @@ is saved in RevenueCat, because Paddle shows it once.
 > live account requires a date. Put that date in `PADDLE_API_KEY_EXPIRES_AT` (`YYYY-MM-DD`, see
 > section 3) the moment you create the key.
 >
+> **The sandbox really does allow a key with no expiry, and that is why staging looks odd.**
+> `PADDLE_API_KEY_EXPIRES_AT` takes an ISO date and nothing else: `paddle_key.expires_on()`
+> parses `YYYY-MM-DD` and logs a warning for anything it cannot read, so a value of `never` is
+> *worse* than an empty one — it produces the same `paddle_key_expiry_known: false` and a log
+> line on top. Staging therefore carries a placeholder far in the future (`2099-12-31`), which
+> says what is true of a key that does not expire: the warning will not fire. Leaving it empty
+> would have worked too, but `known: false` is meant to mean "nobody wrote the date down", and
+> on the sandbox there is no date to write. **Do not copy production's date onto staging** — the
+> two keys are different keys, and a borrowed date is a confident wrong answer on the health
+> page.
+>
 > Not bookkeeping — this is the quietest failure the whole arrangement has. **This server never
 > talks to Paddle**; RevenueCat does. So on the day the key stops working, RevenueCat loses
 > Paddle and everything here keeps answering as though nothing were wrong: no endpoint errors,
@@ -423,6 +434,28 @@ Setting the webhooks correctly remains the first line of defence — the check i
 second, for the day somebody clicks "Both" without knowing what it means. It used to be
 neither: what kept a sandbox event from granting a real entitlement was the mismatch between
 the two databases' account ids, which is luck rather than design.
+
+### What changed by 2026-12-10 — both expiry dates now recorded
+
+`PADDLE_API_KEY_EXPIRES_AT` was the last line of the 2026-12-08 table still reading **missing on
+both**. Both projects now carry it (`vercel env ls`, read back after saving):
+
+| | `hivepulse` (production) | `hivepulse-staging` |
+|---|---|---|
+| `PADDLE_API_KEY_EXPIRES_AT` | `2027-11-20` — the real date on the live key | `2099-12-31` — placeholder, the sandbox key has no expiry |
+
+Both are stored as **Config**, not Secret. Vercel's own form objects to that (`_KEY_` in the name
+trips its "this looks like a secret" heuristic, offering "Change to Secret") and the objection is
+wrong here: a Secret is write-only, and a date nobody can read back is a date that lives only in
+Paddle, which is the exact failure #528 exists to prevent.
+
+**Also settled on this date, and it retires three rows of the table above:** a real web purchase
+ran through on **production** — 19.99 EUR on 2026-12-09, `status: active`, `source: web`,
+`current_period_end: 2027-12-09` — and was then refunded *and* cancelled, both halves, per
+section 6. So web checkout on production is not merely configured but demonstrably effective, and
+the RevenueCat web link is alive. The purchase was made on `review@multihead.de`, whose supporter
+access was afterwards restored through the admin area, which writes a `manual` row with no end
+date rather than poking the flag — see section 6 and `backend/app/routers/admin.py`.
 
 ---
 
