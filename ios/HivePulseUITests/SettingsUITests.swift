@@ -35,13 +35,15 @@ final class SettingsUITests: XCTestCase {
     // MARK: - Lower-form elements (scroll required)
 
     func test_settings_hasReleaseNotesLinkNextToHelp() {
-        XCTAssertTrue(scrollDownUntilVisible(app.buttons["releaseNotesLink"]))
+        let link = app.buttons["releaseNotesLink"]
+        XCTAssertTrue(scrollDownUntilVisible(link), diagnosis(for: link))
     }
 
     /// A closed test with no way of answering is what Google refused the app over; the
     /// iPhone carries the same entry so the two apps stay the same app.
     func test_settings_hasFeedbackLinkNextToHelp() {
-        XCTAssertTrue(scrollDownUntilVisible(app.buttons["feedbackLink"]))
+        let link = app.buttons["feedbackLink"]
+        XCTAssertTrue(scrollDownUntilVisible(link), diagnosis(for: link))
     }
 
     func test_settings_showsChangePasswordSection() {
@@ -133,11 +135,34 @@ final class SettingsUITests: XCTestCase {
             form.swipeUp(velocity: .slow)
             if isOnScreen() { return true }
         }
+        stateAtBottom = describe(element)
         for _ in 0..<maxSteps {
             form.swipeDown(velocity: .slow)
             if isOnScreen() { return true }
         }
         return element.waitForExistence(timeout: 5) && element.isHittable
+    }
+
+    /// What the helper saw at the far end of its downward pass. By the time an assertion fails
+    /// the form has been walked back up, so a tree taken only then would not show the rows the
+    /// test was looking for.
+    private var stateAtBottom = ""
+
+    private func describe(_ element: XCUIElement) -> String {
+        let found = element.exists
+            ? "exists, hittable=\(element.isHittable), frame=\(element.frame)"
+            : "does not exist"
+        return "element \(found)\n\(app.debugDescription)"
+    }
+
+    private func diagnosis(for element: XCUIElement) -> String {
+        """
+
+        === after scrolling down ===
+        \(stateAtBottom)
+        === at the end ===
+        \(describe(element))
+        """
     }
 
     private func scrollContainer() -> XCUIElement {
