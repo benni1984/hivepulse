@@ -51,7 +51,14 @@ jobs:
   plan:
     name: What needs new screenshots
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # Only our own pushes and manual runs, never a pull request (#628). `branches: [main]` above matches the *name*, and a
+    # fork's pull request can come from a branch called main; this job and everything after it
+    # checks out that commit and runs it with our token and secrets.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     outputs:
       web: ${{ steps.pick.outputs.web }}
       android: ${{ steps.pick.outputs.android }}
@@ -159,7 +166,7 @@ jobs:
           java-version: '17'
           distribution: temurin
 
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3
 
       - name: Enable KVM (speeds up emulator ~10x)
         run: |
@@ -176,7 +183,7 @@ jobs:
             -PBASE_URL="https://apiscan-staging.vercel.app/api/v1/"
 
       - name: Run Android screenshot capture in emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           target: google_apis
@@ -311,7 +318,7 @@ jobs:
       - name: Commit and open PR for updated screenshots
         # No "[skip ci]" in the commit message: the branch protection waits for the CI checks, and a
         # skipped run leaves them pending forever (PR #402). The PAT makes the push start them.
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c # v6
         with:
           token: ${{ secrets.SCREENSHOT_PAT }}
           base: main
