@@ -316,7 +316,9 @@ jobs:
     # 38 to 47 minutes, and twice the job was killed at 45 with every test already green and the
     # screenshots already uploaded -- a cancelled check that says nothing about the code. Raised
     # so the guard still catches a six-hour hang and no longer catches a slow afternoon.
-    timeout-minutes: 75
+    # Raised again for the xcode-27 runner (#509): run 48510267702 was killed at 75 in the
+    # last UI suite, before the iPad tests had started.
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
 
