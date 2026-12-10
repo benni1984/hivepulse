@@ -1,0 +1,68 @@
+name: iOS runner retry
+
+# Starts an iOS job again when GitHub never gave it a machine (#603).
+#
+# The failure it answers has one exact signature, and our own runs show it eight times:
+# `conclusion: cancelled`, **zero recorded steps**, and an **empty `runner_name`**. In run
+# 48332873157 one of the two iOS jobs got a runner (`GitHub Actions 1000012573`, 12 steps) while
+# the other got none, in the same run, in the same minute -- which rules out anything in
+# `ci.yml`. It is GitHub's hosted macOS pool: a queued request that finds no machine is
+# terminated after about fifteen minutes. Every one of ours lasted 15 minutes, one 20.
+#
+# GitHub's documentation names no such limit, so this is observed behaviour and not a promise.
+# That is also why the fix is a retry and not a workaround: there is nothing on our side to
+# configure, and a person re-running the job by hand is what has unstuck it every time so far.
+#
+# **What it must never do is re-run a job that actually ran.** A failing iOS suite has to stay
+# red. The filter therefore demands all three marks of a job that never started -- cancelled,
+# no steps, no runner name. Run 46994530588 is the case this protects: cancelled *with* 16 steps
+# after 28 minutes, which is a job that ran into a limit and has something to say.
+#
+# `run_attempt == 1` is the loop guard: if the second attempt is stranded too, the run stays red
+# and a person looks at it.
+
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    name: Re-run iOS jobs that never got a runner
+    if: github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find and re-run the stranded jobs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          if [ "$ATTEMPT" != "1" ]; then
+            echo "Attempt $ATTEMPT -- already retried once; leaving it red for a person (#603)."
+            exit 0
+          fi
+
+          # All three marks together. Anything that ran, however badly, is not touched.
+          stranded=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --paginate \
+            --jq '.jobs[]
+                  | select(.conclusion == "cancelled")
+                  | select(.steps | length == 0)
+                  | select((.runner_name // "") == "")
+                  | "\(.id)\t\(.name)"')
+
+          if [ -z "$stranded" ]; then
+            echo "No job was stranded without a runner in run $RUN_ID. Nothing to do."
+            exit 0
+          fi
+
+          echo "$stranded" | while IFS=$'\t' read -r job_id job_name; do
+            echo "::warning::'$job_name' never got a runner (GitHub's macOS pool, #603) -- starting it again."
+            gh api -X POST "repos/$REPO/actions/jobs/$job_id/rerun"
+          done
