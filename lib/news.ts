@@ -22,6 +22,32 @@ export function newsText(entry: NewsEntry, locale: string): NewsText {
 
 export const NEWS: NewsEntry[] = [
   {
+    date: '2026-12-10',
+    tag: 'fix',
+    text: {
+      en: {
+        title: 'Trouble Signing In? Update to 1.1.1',
+        body: 'On Android, signing in could fail, or the app could stay on its loading spinner although the connection was fine. Version 1.1.1 fixes this.\n\nHow to get it: in the Play Store, tap your profile picture, choose “Manage apps and device” and update HivePulse. If no update is offered, clear the cache of the Play Store (Settings → Apps → Google Play Store → Storage) and open it again.\n\nAlso in 1.1.1: the labels of the bottom bar are no longer cut off in German, and redeeming an invitation link in the apiary list is now a round amber button with an icon.\n\nThe iPhone app and the website did not have the spinner fault.\n\nStill cannot sign in? Write to us at hivepulse@multihead.de.',
+      },
+      de: {
+        title: 'Probleme beim Anmelden? Bitte auf 1.1.1 aktualisieren',
+        body: 'Auf Android konnte es passieren, dass die Anmeldung nicht klappte oder die App auf dem Ladekreis stehen blieb, obwohl die Verbindung in Ordnung war. Mit Version 1.1.1 ist das behoben.\n\nSo bekommst du sie: im Play Store auf dein Profilbild tippen, „Apps und Gerät verwalten“ wählen und HivePulse aktualisieren. Wird kein Update angeboten, leere den Cache des Play Store (Einstellungen → Apps → Google Play Store → Speicher) und öffne ihn neu.\n\nAußerdem neu in 1.1.1: Die Beschriftungen der unteren Leiste sind auf Deutsch nicht mehr abgeschnitten, und zum Einlösen eines Einladungslinks gibt es in der Bienenstandsliste jetzt einen runden gelben Knopf mit Symbol.\n\nDie iPhone-App und die Webseite hatten den Fehler mit dem Ladekreis nicht.\n\nDie Anmeldung klappt immer noch nicht? Schreib uns an hivepulse@multihead.de.',
+      },
+      fr: {
+        title: 'Un problème de connexion ? Passez à la version 1.1.1',
+        body: 'Sur Android, la connexion pouvait échouer, ou l’application rester sur son indicateur de chargement alors que le réseau fonctionnait. La version 1.1.1 corrige cela.\n\nPour l’obtenir : dans le Play Store, touchez votre photo de profil, choisissez « Gérer les applications et l’appareil » et mettez HivePulse à jour. Si aucune mise à jour n’est proposée, videz le cache du Play Store (Paramètres → Applications → Google Play Store → Stockage) puis rouvrez-le.\n\nAussi dans la 1.1.1 : les libellés de la barre du bas ne sont plus tronqués en allemand, et un bouton ambre rond avec une icône permet désormais d’utiliser un lien d’invitation depuis la liste des ruchers.\n\nL’application iPhone et le site web n’avaient pas ce défaut de chargement.\n\nLa connexion ne fonctionne toujours pas ? Écrivez-nous à hivepulse@multihead.de.',
+      },
+      es: {
+        title: '¿Problemas para iniciar sesión? Actualiza a la 1.1.1',
+        body: 'En Android, el inicio de sesión podía fallar, o la app quedarse en el indicador de carga aunque la conexión funcionara. La versión 1.1.1 lo corrige.\n\nCómo conseguirla: en Play Store, toca tu foto de perfil, elige «Gestionar apps y dispositivo» y actualiza HivePulse. Si no aparece ninguna actualización, borra la caché de Play Store (Ajustes → Aplicaciones → Google Play Store → Almacenamiento) y vuelve a abrirlo.\n\nTambién en la 1.1.1: las etiquetas de la barra inferior ya no se cortan en alemán, y en la lista de colmenares hay ahora un botón ámbar redondo con un icono para canjear un enlace de invitación.\n\nLa app para iPhone y la web no tenían el fallo de la carga.\n\n¿Sigues sin poder entrar? Escríbenos a hivepulse@multihead.de.',
+      },
+      pl: {
+        title: 'Kłopot z logowaniem? Zaktualizuj do wersji 1.1.1',
+        body: 'Na Androidzie logowanie mogło się nie udać albo aplikacja zostawała na kółku wczytywania, mimo że połączenie działało. Wersja 1.1.1 to naprawia.\n\nJak ją pobrać: w Sklepie Play dotknij swojego zdjęcia profilowego, wybierz „Zarządzaj aplikacjami i urządzeniem” i zaktualizuj HivePulse. Jeśli aktualizacja się nie pojawia, wyczyść pamięć podręczną Sklepu Play (Ustawienia → Aplikacje → Sklep Google Play → Pamięć) i otwórz go ponownie.\n\nW wersji 1.1.1 także: etykiety dolnego paska nie są już ucinane w języku niemieckim, a na liście pasiek link zaproszenia wykorzystuje się teraz okrągłym bursztynowym przyciskiem z ikoną.\n\nAplikacja na iPhone’a i strona internetowa nie miały błędu z wczytywaniem.\n\nNadal nie możesz się zalogować? Napisz do nas: hivepulse@multihead.de.',
+      },
+    },
+  },
+  {
     date: '2026-12-09',
     tag: 'fix',
     text: {
