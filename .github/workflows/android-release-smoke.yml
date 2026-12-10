@@ -39,7 +39,7 @@ jobs:
           java-version: '17'
           distribution: temurin
 
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3
 
       # The walk below needs something to walk through. Without apiaries the run would stop at the
       # first list and look like a broken release, which is what R8 problems look like too.
@@ -86,7 +86,7 @@ jobs:
           ls -l app/build/outputs/apk/release/
 
       - name: Walk the screens with the release APK on an emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         env:
           APK_PATH: android/app/build/outputs/apk/release/app-release.apk
         with:
