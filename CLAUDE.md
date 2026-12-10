@@ -302,12 +302,23 @@ failures rather than relying on them to stop something.
 
 **A cancelled iOS job with no recorded steps is a runner problem, not a test result.** `iOS build &
 test` sometimes never gets a macOS runner: zero steps, no log (`BlobNotFound`), cancelled after
-about 15 minutes. Seen three times, all on `main`: run `47365464080` (2026-12-04, 902 s),
-`48123615321` (2026-12-08, 920 s) and `48332873157` (2026-12-09, 902 s, the batch merge `26cb9a2`,
-which carried iOS changes). `timeout-minutes: 75` and the concurrency groups do not explain
-it; the cause is unknown (a guess would be missing macOS capacity — not confirmed). Re-run the
-job. Do not read it as a red suite, and do not read the green checks around it as proof that iOS
-was tested: the last time the real suite ran on `main` for `ios/` code is the one to quote
+about 15 minutes. **Eight times** across the last hundred CI runs, on `main` and on branches.
+
+**It is GitHub's, and it is now retried automatically (#603).** The signature is exact and ours
+matches it every time: `cancelled`, **zero steps**, **empty `runner_name`**. In run `48332873157`
+one of the two iOS jobs got a runner (`GitHub Actions 1000012573`, 12 steps) and the other got
+none, in the same run and the same minute — so nothing in `ci.yml` explains it, and
+`timeout-minutes: 75` and the concurrency groups never did. GitHub's hosted macOS pool terminates
+a queued request that finds no machine after about fifteen minutes; its documentation names no
+such limit, so that is observed behaviour and not a promise.
+
+`ios-runner-retry.yml` starts exactly those jobs again, once. It demands all three marks
+together, because a job that *ran* must stay red — run `46994530588` was cancelled **with** 16
+steps after 28 minutes, and restarting that one would have hidden it. A second stranded attempt
+is left red for a person. `backend/tests/test_ci_ios_runner_retry.py` holds both properties.
+
+Do not read such a job as a red suite, and do not read the green checks around it as proof that
+iOS was tested: the last time the real suite ran on `main` for `ios/` code is the one to quote
 (`48035384272`, commit `00a7f57`, 2796 s).
 
 **Actions → CI → Run workflow** deploys whatever main currently is — needed because the
