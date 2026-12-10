@@ -4,7 +4,7 @@ import React from 'react';
 import VarroaChart from '@/components/VarroaChart';
 
 const mockDestroy = vi.fn();
-const MockChart = vi.fn().mockImplementation(() => ({ destroy: mockDestroy }));
+const MockChart = vi.fn().mockImplementation(function () { return { destroy: mockDestroy }; });
 
 vi.mock('chart.js/auto', () => ({ Chart: MockChart }));
 

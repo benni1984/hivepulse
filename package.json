@@ -19,7 +19,7 @@
     "aos": "^2.3.4",
     "chart.js": "^4.5.1",
     "leaflet": "^1.9.4",
-    "next": "16.2.6",
+    "next": "16.5.1",
     "next-intl": "^4.11.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
@@ -48,6 +48,7 @@
     "eslint-config-next": "^16.2.6",
     "jsdom": "^27.0.1",
     "typescript": "^5",
-    "vitest": "^3.2.4"
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
   }
 }

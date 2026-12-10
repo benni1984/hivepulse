@@ -10,6 +10,7 @@ import FeatureForm from '@/components/FeatureForm';
 
 describe('FeatureForm', () => {
   beforeEach(() => {
+    vi.restoreAllMocks(); // Vitest 4: spying twice reuses the spy and keeps its calls
     vi.spyOn(window, 'open').mockImplementation(() => null);
     vi.spyOn(window, 'alert').mockImplementation(() => {});
   });
