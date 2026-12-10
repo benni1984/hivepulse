@@ -90,6 +90,8 @@ def wait_for(text, timeout=25):
         dismissed = dismiss_blocking_system_dialog(dump)
         if dismissed:
             print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            # Giving the time back cannot extend for ever any more: the helper raises
+            # once one dialog has eaten its budget (#608).
             deadline = max(deadline, time.time() + timeout)
         time.sleep(1)
     raise TimeoutError(f"Timed out waiting for: {text!r}")
@@ -128,6 +130,58 @@ SYSTEM_DIALOG_MARKERS = ("isn't responding", "keeps stopping", "has stopped", "N
 # offers when there is no Wait.
 SYSTEM_DIALOG_BUTTONS = ("Wait", "Close app", "Close", "OK", "Got it")
 
+# How much of one run a single system dialog may eat (#608). Dismissing the launcher's ANR is
+# right -- it does hang on a cold hosted emulator and it does not go away by itself -- but the
+# loop that did it had no upper bound at all. In run 48287871119 the launcher hung again every
+# seven seconds, the same line was printed for 47 minutes, the job walked into its
+# `timeout-minutes: 60`, and GitHub then reported that as `cancelled` -- which reads like
+# somebody pressed a button. A fast red carrying the dialog's own words is worth more than an
+# hour of silence.
+SYSTEM_DIALOG_MAX_DISMISSALS = 12
+SYSTEM_DIALOG_BUDGET_SECONDS = 120
+# A dialog that comes back once per language, twenty minutes apart, is not a storm: the store
+# captures relaunch the app once per listing language, and each of those cold starts may
+# legitimately hang the launcher once. A dialog unseen for this long starts a new burst, so the
+# budget above measures a burst and never a whole run.
+SYSTEM_DIALOG_FORGET_SECONDS = 300
+
+
+class SystemDialogStorm(RuntimeError):
+    """A system dialog that will not stay dismissed (#608).
+
+    Raised instead of tapping at it for ever, and deliberately caught nowhere: the point is that
+    the run dies in about ninety seconds naming the dialog, instead of holding a runner until a
+    timeout turns the job into an ambiguous `cancelled`.
+    """
+
+
+# message -> {"count": int, "first": float, "last": float}
+_system_dialog_bursts = {}
+
+
+def note_system_dialog(message, *, now=None):
+    """Count one sighting of `message` against its budget, and raise when that is spent.
+
+    Returns how often this dialog has now been seen in the current burst. Separate from the
+    dismissing so a test can spend a budget without an emulator and without twelve real taps.
+    """
+    now = time.time() if now is None else now
+    burst = _system_dialog_bursts.get(message)
+    if burst is None or now - burst["last"] > SYSTEM_DIALOG_FORGET_SECONDS:
+        burst = {"count": 0, "first": now, "last": now}
+
+    waited = now - burst["first"]
+    if burst["count"] >= SYSTEM_DIALOG_MAX_DISMISSALS or waited > SYSTEM_DIALOG_BUDGET_SECONDS:
+        raise SystemDialogStorm(
+            f"{message!r} was dismissed {burst['count']} times in {waited:.0f}s and keeps "
+            f"coming back -- giving up rather than holding the runner until this job's timeout "
+            f"(#608). The emulator's launcher is hanging, not the app: re-run the job.")
+
+    burst["count"] += 1
+    burst["last"] = now
+    _system_dialog_bursts[message] = burst
+    return burst["count"]
+
 
 def dismiss_blocking_system_dialog(dump):
     """Tap away an ANR or crash dialog sitting over the app. Returns its text, or None.
@@ -143,12 +197,19 @@ def dismiss_blocking_system_dialog(dump):
     Deliberately narrow: it only fires on a dialog that says something is not responding, and it
     only taps a button whose label is one of a handful. A helper that dismissed anything it
     found would quietly tap through a real failure and leave a screenshot of the wrong screen.
+    
+    Raises `SystemDialogStorm` when one dialog has used up its budget -- see the constants
+    above and #608.
     """
     root = ET.fromstring(dump)
     texts = [node.get("text", "") for node in root.iter("node")]
     message = next((t for t in texts if any(m in t for m in SYSTEM_DIALOG_MARKERS)), None)
     if message is None:
         return None
+
+    # Counted here and not at the three waiting loops, so a fourth loop cannot be written
+    # without the bound. Raises SystemDialogStorm once this dialog has had its budget (#608).
+    note_system_dialog(message)
 
     for label in SYSTEM_DIALOG_BUTTONS:
         for node in root.iter("node"):
@@ -368,6 +429,8 @@ def wait_for_the_login_screen(timeout=90):
         dismissed = dismiss_blocking_system_dialog(dump)
         if dismissed:
             print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            # Giving the time back cannot extend for ever any more: the helper raises
+            # once one dialog has eaten its budget (#608).
             deadline = max(deadline, time.time() + 60)
             continue
         time.sleep(1)

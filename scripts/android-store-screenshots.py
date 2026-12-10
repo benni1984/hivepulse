@@ -463,6 +463,8 @@ def install_in_language():
             dismissed = A.dismiss_blocking_system_dialog(dump)
             if dismissed:
                 print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+                # Bounded by A.dismiss_blocking_system_dialog, which raises once one dialog
+                # has eaten its budget -- this loop held a runner for 47 minutes (#608).
                 deadline = max(deadline, time.time() + 60)
                 continue
             time.sleep(2)
