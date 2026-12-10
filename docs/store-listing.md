@@ -352,10 +352,15 @@ paragraph says what the app is rather than greeting the reader.
 
 ### What's New — max 4000
 
-The release this describes is **1.1.0**. It is the App Store's release notes; Play takes its own
+The release this describes is **1.1.1**. It is the App Store's release notes; Play takes its own
 from `distribution/whatsnew/` during the automated upload, and those are Android's four lines, not
 these. Keep the two apart: a fix that only happened on one platform belongs only in that
 platform's notes.
+
+1.1.1 is where that rule earned its keep: of its three fixes only one reached the iPhone. The
+clipped bottom tabs were Android's own layout, and the endless loading spinner was Android's
+request dispatcher and the website's — iOS was never affected and was deliberately left alone.
+So the paragraphs below name the invitation-link button and nothing else.
 
 `__tests__/ReleaseNotes.test.ts` checks that the version named above is the one in
 `CFBundleShortVersionString` — it sat at 1.0.5 here while the iPhone built 1.1.0, which is
@@ -392,9 +397,10 @@ on the phone. What changes is the room — a colony and its visits on a screen y
 kitchen table while the record for the year gets written.
 
 Fixed: after about a month the app could get stuck behind a message about sign-in details. The
-session had simply run out; it now signs you back in instead of talking about tokens.
+session had simply run out; it now signs you back in instead of talking about tokens. And at the bottom left of the apiary list, redeeming an invitation link is a round amber
+button with an icon rather than a text link that grew into the button beside it.
 ```
-(2099)
+(2269)
 
 **de**
 ```
@@ -431,9 +437,11 @@ Bestandsbuch fürs Jahr geschrieben wird.
 
 Behoben: Nach etwa einem Monat konnte die App hinter einer Meldung über Anmeldedaten
 hängenbleiben. Die Sitzung war schlicht abgelaufen; jetzt meldet sie dich wieder an, statt von
-Tokens zu reden.
+Tokens zu reden. Und unten links in der Bienenstandsliste ist das Einlösen eines
+Einladungslinks ein runder bernsteinfarbener Knopf mit Symbol statt eines Textlinks, der in
+den Knopf daneben hineinwuchs.
 ```
-(2290)
+(2477)
 
 **fr**
 ```
@@ -469,9 +477,11 @@ lisible à la table de la cuisine, pendant que le registre de l'année s'écrit.
 
 Corrigé : au bout d'un mois environ, l'application pouvait rester bloquée derrière un message sur
 les identifiants. La session avait simplement expiré ; elle vous reconnecte désormais au lieu de
-parler de jetons.
+parler de jetons. Et en bas à gauche de la liste des ruchers, utiliser un lien
+d'invitation est un bouton ambre rond avec une icône, et non plus un lien texte qui empiétait
+sur le bouton voisin.
 ```
-(2331)
+(2508)
 
 **es**
 ```
@@ -506,9 +516,11 @@ que se lee en la mesa de la cocina mientras se escribe el libro del año.
 
 Corregido: al cabo de un mes aproximadamente la app podía quedarse detrás de un mensaje sobre
 las credenciales. La sesión simplemente había caducado; ahora vuelve a iniciarla en lugar de
-hablar de tokens.
+hablar de tokens. Y abajo a la izquierda de la lista de colmenares, canjear un enlace
+de invitación es un botón ámbar redondo con un icono, en lugar de un enlace de texto que se
+metía en el botón de al lado.
 ```
-(2195)
+(2385)
 
 **pl**
 ```
@@ -541,9 +553,11 @@ w telefonie. Zmienia się miejsce — rodzina i jej przeglądy na ekranie, któr
 kuchennym stole, kiedy pisze się księgę na rok.
 
 Poprawione: po około miesiącu aplikacja potrafiła utknąć za komunikatem o danych logowania.
-Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokenach.
+Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokenach. A w lewym dolnym narożniku listy pasiek
+wykorzystanie linku zaproszenia to okrągły bursztynowy przycisk z ikoną, a nie link tekstowy,
+który wchodził w przycisk obok.
 ```
-(2027)
+(2193)
 
 ## In-app purchase — what the stores show in the purchase sheet
 
