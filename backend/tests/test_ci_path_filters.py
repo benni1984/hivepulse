@@ -133,6 +133,9 @@ def test_the_backend_suite_runs_when_the_ios_project_file_changes():
     ".github/workflows/testflight.yml",
     ".github/workflows/ios-store-screenshots.yml",
     ".github/workflows/update-help-screenshots.yml",
+    # test_release_tagging.py, test_native_debug_symbols.py and
+    # test_release_notes_match_version.py all parse this one.
+    ".github/workflows/android-release.yml",
     "scripts/check_ios_sdk.sh",
     "scripts/check_screenshot_freshness.py",
 ])

@@ -91,6 +91,24 @@ Release notes come from `distribution/whatsnew/whatsnew-<locale>`, one file per 
 language. The workflow refuses to upload when one is missing or over 500 characters, because
 a rejected upload burns the version code: the next attempt needs a higher one.
 
+**They come from the commit the run checks out, and nothing warns you.** The workflow only
+checks that the five files exist and fit in 500 characters — never that they describe the
+version being uploaded. On 9 December a run started five minutes before the pull request
+carrying the 1.1.1 notes was merged, so a bundle calling itself 1.1.1 handed Play the full
+1.1.0 feature text, and the mistake is invisible until somebody opens the store listing. So:
+merge the notes first, then run this, and check the run's commit (`gh run view <id>
+--json headSha`) before believing the upload. `android-release.yml` is also the **only**
+workflow that sends `distribution/whatsnew/` to Play — "Play Metadata" uploads the store
+listing and never touches release notes, so there is no second chance to correct them except
+another upload with a higher version code.
+
+**`alpha` is the closed test.** The track names in the dropdown are Play's API names, not the
+console's labels: `alpha` is "Geschlossener Test", `beta` is the open test, `internal` is the
+internal track. The same 9 December run went to `internal`, where none of the testers are, and
+nobody noticed until the release was looked for on the closed track. The combination that goes
+through for a closed-test release is `track: alpha`, `status: completed`,
+`changes_not_sent_for_review: false`.
+
 The release is shrunk and obfuscated by R8 (Play Console flags a release without it). Before a
 build goes to a track, run **Actions → "Android release smoke test"**: it installs that same
 variant on an emulator and walks the screens against staging. The debug build the tests use
