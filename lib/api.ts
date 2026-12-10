@@ -1,6 +1,8 @@
 import { todayLocal } from './dates';
 import type { MoodDistribution } from './mood';
 
+import type { NewsEntry } from './news';
+
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api/v1';
 
 /**
@@ -1759,4 +1761,43 @@ export async function downloadInvoicingFile(id: string, kind: 'pdf' | 'xml'): Pr
   const res = await apiFetch(`/invoicing/invoices/${id}/${kind}`);
   if (!res.ok) await failure(res, 'Download failed');
   return res.blob();
+}
+
+// ── News (written in the admin editor) ───────────────────────────────────────
+
+export interface RemoteNewsEntry extends NewsEntry { id: string; }
+export interface AdminNewsEntry extends RemoteNewsEntry { published: boolean; updated_at: string; }
+export type NewsInput = NewsEntry & { published: boolean };
+
+export async function getPublicNews(): Promise<RemoteNewsEntry[]> {
+  const res = await fetch(`${BASE}/public/news`, {
+    headers: { 'Accept-Language': acceptLanguage() },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error('Failed to load news');
+  return res.json();
+}
+
+export async function adminGetNews(): Promise<AdminNewsEntry[]> {
+  const res = await apiFetch('/admin/news');
+  if (!res.ok) throw new Error('Failed to load news');
+  return res.json();
+}
+
+/** Creates the entry, or replaces the one with this id. */
+export async function adminSaveNews(input: NewsInput, id?: string): Promise<AdminNewsEntry> {
+  const res = await apiFetch(id ? `/admin/news/${id}` : '/admin/news', {
+    method: id ? 'PUT' : 'POST',
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(extractDetail(err, 'Failed to save news'));
+  }
+  return res.json();
+}
+
+export async function adminDeleteNews(id: string): Promise<void> {
+  const res = await apiFetch(`/admin/news/${id}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error('Failed to delete news');
 }

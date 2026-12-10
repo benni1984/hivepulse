@@ -576,7 +576,8 @@
         "users": "Benutzer",
         "map": "Karte",
         "health": "Datenqualität",
-        "yearProposals": "Vorschläge zum Jahr"
+        "yearProposals": "Vorschläge zum Jahr",
+        "news": "News"
       },
       "stats": {
         "title": "Plattform-Statistiken",
@@ -686,6 +687,33 @@
         "reject": "Ablehnen",
         "wasApproved": "Freigegeben — gilt für diese Region.",
         "wasRejected": "Abgelehnt — diese Gruppe wird nicht erneut vorgelegt."
+      },
+      "news": {
+        "title": "News",
+        "lead": "Eine Meldung in allen fünf Sprachen schreiben und veröffentlichen. Sie erscheint sofort auf der News-Seite.",
+        "date": "Datum",
+        "tag": "Kategorie",
+        "headline": "Überschrift",
+        "body": "Text (eine Leerzeile beginnt einen neuen Absatz)",
+        "publish": "Veröffentlichen",
+        "saveChanges": "Änderungen speichern",
+        "saveDraft": "Als Entwurf speichern",
+        "unpublish": "Offline nehmen",
+        "new": "Neue Meldung",
+        "entries": "Alle Meldungen",
+        "empty": "Noch keine Meldungen.",
+        "published": "Veröffentlicht",
+        "draft": "Entwurf",
+        "untitled": "Ohne Titel",
+        "edit": "Bearbeiten",
+        "delete": "Löschen",
+        "confirmDelete": "Diese Meldung endgültig löschen?",
+        "publishedOk": "Veröffentlicht. Sie steht jetzt auf der News-Seite.",
+        "draftOk": "Entwurf gespeichert. Nur Admins sehen ihn.",
+        "incomplete": "Zum Veröffentlichen braucht jede Sprache eine Überschrift und einen Text.",
+        "loadFailed": "Die Meldungen konnten nicht geladen werden.",
+        "saveFailed": "Die Meldung konnte nicht gespeichert werden.",
+        "deleteFailed": "Die Meldung konnte nicht gelöscht werden."
       }
     },
     "apiaries": {

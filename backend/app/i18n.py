@@ -94,6 +94,20 @@ MESSAGES = {
         "es": "La cronología no tiene ninguna entrada con esa clave.",
         "pl": "Na osi czasu nie ma wpisu o tym kluczu.",
     },
+    "NEWS_NOT_FOUND": {
+        "en": "That news entry does not exist.",
+        "fr": "Cette actualité n'existe pas.",
+        "de": "Diese Meldung existiert nicht.",
+        "es": "Esa noticia no existe.",
+        "pl": "Ta wiadomość nie istnieje.",
+    },
+    "NEWS_INCOMPLETE": {
+        "en": "To publish, every language needs a title and a text.",
+        "fr": "Pour publier, chaque langue a besoin d'un titre et d'un texte.",
+        "de": "Zum Veröffentlichen braucht jede Sprache einen Titel und einen Text.",
+        "es": "Para publicar, cada idioma necesita un título y un texto.",
+        "pl": "Aby opublikować, każdy język musi mieć tytuł i treść.",
+    },
     "YEAR_PROPOSAL_NOT_FOUND": {
         "en": "That proposal does not exist.",
         "fr": "Cette proposition n'existe pas.",

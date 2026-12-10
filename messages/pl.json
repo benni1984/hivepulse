@@ -576,7 +576,8 @@
         "users": "Użytkownicy",
         "map": "Mapa",
         "health": "Kondycja danych",
-        "yearProposals": "Propozycje do roku"
+        "yearProposals": "Propozycje do roku",
+        "news": "Aktualności"
       },
       "stats": {
         "title": "Statystyki platformy",
@@ -686,6 +687,33 @@
         "reject": "Odrzuć",
         "wasApproved": "Zatwierdzona — obowiązuje w tym regionie.",
         "wasRejected": "Odrzucona — ta grupa nie będzie ponownie proponowana."
+      },
+      "news": {
+        "title": "Aktualności",
+        "lead": "Napisz wiadomość w pięciu językach i opublikuj ją. Pojawi się od razu na stronie aktualności.",
+        "date": "Data",
+        "tag": "Kategoria",
+        "headline": "Nagłówek",
+        "body": "Treść (pusty wiersz zaczyna nowy akapit)",
+        "publish": "Opublikuj",
+        "saveChanges": "Zapisz zmiany",
+        "saveDraft": "Zapisz szkic",
+        "unpublish": "Zdejmij ze strony",
+        "new": "Nowa wiadomość",
+        "entries": "Wszystkie wiadomości",
+        "empty": "Nie ma jeszcze wiadomości.",
+        "published": "Opublikowana",
+        "draft": "Szkic",
+        "untitled": "Bez tytułu",
+        "edit": "Edytuj",
+        "delete": "Usuń",
+        "confirmDelete": "Usunąć tę wiadomość na stałe?",
+        "publishedOk": "Opublikowano. Jest już na stronie aktualności.",
+        "draftOk": "Szkic zapisany. Widzą go tylko administratorzy.",
+        "incomplete": "Aby opublikować, każdy język musi mieć nagłówek i treść.",
+        "loadFailed": "Nie udało się wczytać wiadomości.",
+        "saveFailed": "Nie udało się zapisać wiadomości.",
+        "deleteFailed": "Nie udało się usunąć wiadomości."
       }
     },
     "apiaries": {

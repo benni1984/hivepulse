@@ -576,7 +576,8 @@
         "users": "Usuarios",
         "map": "Mapa",
         "health": "Calidad datos",
-        "yearProposals": "Propuestas del año"
+        "yearProposals": "Propuestas del año",
+        "news": "Noticias"
       },
       "stats": {
         "title": "Estadísticas de la plataforma",
@@ -686,6 +687,33 @@
         "reject": "Rechazar",
         "wasApproved": "Aprobada: vigente para esta región.",
         "wasRejected": "Rechazada: este grupo no se vuelve a ofrecer."
+      },
+      "news": {
+        "title": "Noticias",
+        "lead": "Escribe una noticia en los cinco idiomas y publícala. Aparece al momento en la página de noticias.",
+        "date": "Fecha",
+        "tag": "Categoría",
+        "headline": "Titular",
+        "body": "Texto (una línea en blanco empieza un párrafo nuevo)",
+        "publish": "Publicar",
+        "saveChanges": "Guardar cambios",
+        "saveDraft": "Guardar borrador",
+        "unpublish": "Retirar",
+        "new": "Nueva noticia",
+        "entries": "Todas las noticias",
+        "empty": "Todavía no hay noticias.",
+        "published": "Publicada",
+        "draft": "Borrador",
+        "untitled": "Sin título",
+        "edit": "Editar",
+        "delete": "Eliminar",
+        "confirmDelete": "¿Eliminar esta noticia definitivamente?",
+        "publishedOk": "Publicada. Ya está en la página de noticias.",
+        "draftOk": "Borrador guardado. Solo lo ven los administradores.",
+        "incomplete": "Para publicar, cada idioma necesita un titular y un texto.",
+        "loadFailed": "No se han podido cargar las noticias.",
+        "saveFailed": "No se ha podido guardar la noticia.",
+        "deleteFailed": "No se ha podido eliminar la noticia."
       }
     },
     "apiaries": {
