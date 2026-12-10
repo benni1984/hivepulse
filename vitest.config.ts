@@ -2,8 +2,8 @@ import { defineConfig } from 'vitest/config';
 import path from 'path';
 
 export default defineConfig({
-  oxc: {
-    jsx: { runtime: 'automatic' },  // React 17+ automatic JSX runtime; no @vitejs/plugin-react needed
+  esbuild: {
+    jsx: 'automatic',  // React 17+ automatic JSX runtime; no @vitejs/plugin-react needed
   },
   test: {
     environment: 'jsdom',
