@@ -119,7 +119,7 @@ fun ApiaryListScreen(
                     contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    state.error?.let { item { ErrorBanner(it) { vm.clearError() } } }
+                    state.error?.takeIf { !showCreate }?.let { item { ErrorBanner(it) { vm.clearError() } } }
                     invitations.error?.let { item { ErrorBanner(it) { invitationsVm.clearError() } } }
                     if (invitations.linkInvalid) {
                         item { ErrorBanner(stringResource(R.string.invitation_invalid_link)) { invitationsVm.clearError() } }
@@ -198,7 +198,8 @@ fun ApiaryListScreen(
             onConfirm = { name, desc, lat, lon, addr, isPublic ->
                 vm.create(name, desc, lat, lon, addr, isPublic) { showCreate = false }
             },
-            onDismiss = { showCreate = false }
+            onDismiss = { vm.clearError(); showCreate = false },
+            error = state.error,
         )
     }
 }

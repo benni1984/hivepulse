@@ -1,6 +1,9 @@
 package com.hivepulse.app.screen
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -101,6 +104,27 @@ class ApiaryScreenTest {
             composeRule.onAllNodesWithText("Name").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Name").assertIsDisplayed()
+    }
+
+    // #652: a refused save put its reason in the banner of the list, which the dialog covers, so
+    // pressing Save looked like nothing happening.
+    @Test
+    fun apiaryList_aRefusedSaveShowsItsReasonInsideTheDialog() {
+        coEvery { apiService.createApiary(any()) } throws RuntimeException("Could not reach the server")
+        waitForApiaryList()
+        composeRule.onNodeWithContentDescription("New Apiary").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("Name").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Name").performTextInput("soleil 4")
+        composeRule.onNodeWithText("Save").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("dialogError").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("dialogError").assertTextContains("Could not reach the server")
+        // The dialog is still there, so the beekeeper can try again or cancel.
+        composeRule.onNodeWithText("Save").assertIsDisplayed()
     }
 
     @Test

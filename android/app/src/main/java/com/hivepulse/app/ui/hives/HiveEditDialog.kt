@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,6 +48,8 @@ fun HiveEditDialog(
     hive: HiveOut?,
     onDismiss: () -> Unit,
     onSave: (name: String, hiveType: String, acquisitionDate: String?, notes: String?) -> Unit,
+    /** Why the last save was refused, shown inside the dialog that covers the banner (#652). */
+    error: String? = null,
 ) {
     var name by remember { mutableStateOf(hive?.name ?: "") }
     var hiveType by remember { mutableStateOf(hive?.hiveType?.takeIf { it in HIVE_TYPES } ?: if (hive == null) "langstroth" else "other") }
@@ -94,6 +97,10 @@ fun HiveEditDialog(
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                error?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("dialogError"))
+                }
             }
         },
         confirmButton = {
