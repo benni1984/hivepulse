@@ -149,7 +149,7 @@
     "sub": "Somos honestos sobre lo que está listo y lo que está planificado.",
     "launch": {
       "title": "Lanzamiento en App Store y Google Play",
-      "desc": "Publicación de las apps iOS y Android en la App Store y Google Play, para instalar HivePulse sin compilar el código fuente."
+      "desc": "La app para iPhone e iPad está en la App Store. La app de Android está en pruebas y llegará después a Google Play."
     },
     "remind": {
       "title": "Recordatorios de revisión",
@@ -213,9 +213,10 @@
     "tag": "Empieza hoy",
     "title": "Descarga HivePulse — es gratis",
     "sub": "Disponible en iOS y Android. Escanea tu primera colmena en menos de dos minutos.",
+    "subIos": "Ya en la App Store para iPhone e iPad. Android llegará a Google Play; hasta entonces puedes unirte a la prueba o usar HivePulse en el navegador.",
     "subSoon": "Pronto en App Store y Google Play: mientras tanto, HivePulse funciona directamente en tu navegador.",
     "soon": "Próximamente",
-    "beta": "Participar en la prueba beta"
+    "beta": "Unirse a la prueba de Android"
   },
   "map": {
     "hero": {
@@ -1562,7 +1563,7 @@
   "meta": {
     "apiaryDescription": "Un colmenar público en HivePulse: dónde está, cuántas colmenas tiene y cómo están.",
     "apiaryTitle": "Colmenar",
-    "betaDescription": "Prueba HivePulse antes de que llegue a las tiendas y ayuda a que llegue.",
+    "betaDescription": "Prueba HivePulse en Android antes de que llegue a Google Play y ayuda a que llegue.",
     "betaTitle": "Unirse a la prueba",
     "contributeDescription": "HivePulse es gratuito y de código abierto. Así puedes ayudar: informar de un fallo, traducir una pantalla o mantener el servidor en marcha.",
     "contributeTitle": "Colaborar",
@@ -1645,13 +1646,15 @@
     "subWhere": "En la App Store: Ajustes → tu nombre → Suscripciones. En Google Play: Pagos y suscripciones. En la web: el enlace de la página de Suscripción de tu panel."
   },
   "beta": {
-    "title": "Probar HivePulse antes que nadie",
-    "intro": "HivePulse está terminada, pero todavía no está en las tiendas. Antes de que Google deje publicar a un desarrollador nuevo, doce personas tienen que probar la aplicación durante dos semanas: esta fase no es un trámite, es la condición. Si tienes colmenas y un teléfono, puedes ayudar.",
+    "title": "Prueba HivePulse en Android antes que nadie",
+    "intro": "La app de Android está terminada, pero todavía no está en Google Play. Antes de que Google deje publicar a un desarrollador nuevo, doce personas tienen que probarla durante dos semanas: esta fase no es un trámite, es la puerta de entrada. Si tienes abejas y un móvil Android, puedes ayudar.",
+    "iosStore": "¿Tienes un iPhone o un iPad? No hace falta ninguna prueba:",
+    "iosStoreLink": "descarga HivePulse en la App Store",
     "joinTitle": "Participar",
     "joinAndroid": "Unirse a la prueba de Android",
     "joinIos": "Unirse a la prueba de iPhone",
     "notOpenYet": "Las rondas de prueba se están preparando y los enlaces aparecerán aquí. Escríbenos y los recibirás en cuanto existan.",
-    "joinNote": "Para participar necesitas una cuenta de Google para Android o un ID de Apple para el iPhone: el mismo que ya usa tu teléfono. Dentro de la aplicación creas luego una cuenta de HivePulse con tu correo y una contraseña; tarda un minuto y es gratis. Puedes salir cuando quieras.",
+    "joinNote": "Para participar necesitas la cuenta de Google que tu móvil ya usa. Dentro de la app creas después una cuenta de HivePulse con un correo y una contraseña; es un minuto y no cuesta nada. Puedes salir cuando quieras.",
     "expectTitle": "Qué implica",
     "expect1": "Instalar la aplicación y crear un colmenar con unas cuantas colmenas. Un cuarto de hora.",
     "expect2": "Anotar una revisión la próxima vez que vayas a las colmenas: esa es la parte que debe demostrarse en el campo, con guantes incluidos.",

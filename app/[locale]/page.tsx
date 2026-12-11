@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { Link, Link as LocaleLink } from '@/i18n/navigation';
 import { BETA, hasAnyBetaLink } from '@/lib/beta';
 import { formatFreePrice, formatSupporterPrice } from '@/lib/pricing';
+import { APP_STORE_URL } from '@/lib/stores';
 
 const LiveStats = dynamic(() => import('@/components/LiveStats'), { ssr: false });
 
@@ -40,8 +41,8 @@ export default function HomePage() {
   const t = useTranslations();
   // For the price only: Intl writes "19,99 €" or "€19.99" depending on who is reading (#504).
   const locale = useLocale();
-  // Store listings don't exist yet (issues #6/#7) — set these in Vercel once the apps are published.
-  const appStoreUrl = process.env.NEXT_PUBLIC_APP_STORE_URL;
+  const appStoreUrl = process.env.NEXT_PUBLIC_APP_STORE_URL || APP_STORE_URL;
+  // Not on Google Play yet — set this in Vercel once the Android app is published.
   const playStoreUrl = process.env.NEXT_PUBLIC_PLAY_STORE_URL;
   return (
     <>
@@ -56,7 +57,7 @@ export default function HomePage() {
             </h1>
             <p className="hero-sub" data-aos="fade-up" data-aos-delay="160">{t('hero.subtitle')}</p>
             <div className="hero-actions" data-aos="fade-up" data-aos-delay="240">
-              <a href="#download" className="btn-store btn-apple" data-umami-event="hero_store_ios">
+              <a href={appStoreUrl} className="btn-store btn-apple" target="_blank" rel="noopener noreferrer" data-umami-event="hero_store_ios">
                 <i className="fab fa-apple" />
                 <span><small>{t('hero.apple.pre')}</small><span>{t('hero.apple.store')}</span></span>
               </a>
@@ -196,7 +197,7 @@ export default function HomePage() {
             <p>{t('road.sub')}</p>
           </div>
           <div className="roadmap-grid" data-aos="fade-up" data-aos-delay="60">
-            <div className="roadmap-card"><span className="roadmap-status planned">{t('road.label.planned')}</span><h3>{t('road.launch.title')}</h3><p>{t('road.launch.desc')}</p></div>
+            <div className="roadmap-card"><span className="roadmap-status progress">{t('road.label.progress')}</span><h3>{t('road.launch.title')}</h3><p>{t('road.launch.desc')}</p></div>
             <div className="roadmap-card"><span className="roadmap-status shipped">{t('road.label.shipped')}</span><h3>{t('road.remind.title')}</h3><p>{t('road.remind.desc')}</p></div>
             <div className="roadmap-card"><span className="roadmap-status shipped">{t('road.label.shipped')}</span><h3>{t('road.export.title')}</h3><p>{t('road.export.desc')}</p></div>
             <div className="roadmap-card"><span className="roadmap-status shipped">{t('road.label.shipped')}</span><h3>{t('road.fields.title')}</h3><p>{t('road.fields.desc')}</p></div>
@@ -260,11 +261,11 @@ export default function HomePage() {
           <div className="download-content" data-aos="fade-up">
             <div className="section-tag light">{t('dl.tag')}</div>
             <h2>{t('dl.title')}</h2>
-            <p>{appStoreUrl || playStoreUrl ? t('dl.sub') : t('dl.subSoon')}</p>
-            {/* The test round comes first: until the stores list the app, this is the only way
-                to get it, and twelve testers are what stands between HivePulse and the
-                stores. Appears by itself once lib/beta.ts holds a link, and goes when it is
-                emptied again. */}
+            <p>{playStoreUrl ? t('dl.sub') : t('dl.subIos')}</p>
+            {/* The Android test round comes first: until Google Play lists the app, this is
+                the only way to get it there, and testers are what stands between HivePulse
+                and the listing. Appears by itself once lib/beta.ts holds a link, and goes
+                when it is emptied again. */}
             {hasAnyBetaLink(BETA) && (
               <div className="download-beta">
                 <LocaleLink href="/beta" className="btn-primary btn-beta" data-umami-event="download_beta">

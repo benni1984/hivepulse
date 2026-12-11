@@ -149,7 +149,7 @@
     "sub": "Nous sommes transparents sur ce qui est livré et ce qui est prévu.",
     "launch": {
       "title": "Lancement sur l'App Store & Google Play",
-      "desc": "Publication des applications iOS et Android sur l'App Store et Google Play, pour installer HivePulse sans compiler le code source."
+      "desc": "L’application iPhone et iPad est sur l’App Store. L’application Android est en test et suivra sur Google Play."
     },
     "remind": {
       "title": "Rappels de visite",
@@ -213,9 +213,10 @@
     "tag": "Commencer aujourd'hui",
     "title": "Téléchargez HivePulse — c'est gratuit",
     "sub": "Disponible sur iOS et Android. Scannez votre première ruche en moins de deux minutes.",
+    "subIos": "Désormais sur l’App Store pour iPhone et iPad. Android arrive sur Google Play — d’ici là, participez au test ou utilisez HivePulse dans votre navigateur.",
     "subSoon": "Bientôt sur l’App Store et Google Play — en attendant, HivePulse fonctionne directement dans votre navigateur.",
     "soon": "Bientôt disponible",
-    "beta": "Participer au test bêta"
+    "beta": "Participer au test Android"
   },
   "map": {
     "hero": {
@@ -1562,7 +1563,7 @@
   "meta": {
     "apiaryDescription": "Un rucher public sur HivePulse : où il se trouve, combien de ruches il abrite et comment elles vont.",
     "apiaryTitle": "Rucher",
-    "betaDescription": "Essayer HivePulse avant son arrivée dans les boutiques, et aider à l'y amener.",
+    "betaDescription": "Essayez HivePulse sur Android avant son arrivée sur Google Play, et aidez-le à y parvenir.",
     "betaTitle": "Participer au test",
     "contributeDescription": "HivePulse est gratuit et ouvert. Voici comment aider : signaler un défaut, traduire un écran, ou garder le serveur en marche.",
     "contributeTitle": "Contribuer",
@@ -1645,13 +1646,15 @@
     "subWhere": "Sur l’App Store : Réglages → votre nom → Abonnements. Sur Google Play : Paiements et abonnements. Sur le site : le lien de la page Abonnement de votre tableau de bord."
   },
   "beta": {
-    "title": "Essayer HivePulse avant tout le monde",
-    "intro": "HivePulse est terminée, mais pas encore dans les boutiques. Avant que Google autorise un nouveau développeur à publier, douze personnes doivent tester l'application pendant deux semaines : cette phase n'est donc pas une formalité, c'est la condition. Si vous avez des ruches et un téléphone, vous pouvez aider.",
+    "title": "Essayez HivePulse sur Android avant tout le monde",
+    "intro": "L’application Android est terminée, mais pas encore sur Google Play. Avant de laisser un nouveau développeur publier une application, Google exige que douze personnes la testent pendant deux semaines — cette phase n’est donc pas une formalité, c’est la porte d’entrée. Si vous avez des abeilles et un téléphone Android, vous pouvez aider.",
+    "iosStore": "Vous avez un iPhone ou un iPad ? Pas besoin de test :",
+    "iosStoreLink": "téléchargez HivePulse sur l’App Store",
     "joinTitle": "Participer",
     "joinAndroid": "Rejoindre le test Android",
     "joinIos": "Rejoindre le test iPhone",
     "notOpenYet": "Les sessions de test sont en préparation et les liens apparaîtront ici. Écrivez-nous et vous les recevrez dès qu'ils existent.",
-    "joinNote": "Pour participer, il vous faut un compte Google pour Android ou un identifiant Apple pour l'iPhone — celui que votre téléphone utilise déjà. Dans l'application, vous créez ensuite un compte HivePulse avec une adresse e-mail et un mot de passe ; cela prend une minute et c'est gratuit. Vous pouvez arrêter à tout moment.",
+    "joinNote": "Pour participer, il vous faut le compte Google que votre téléphone utilise déjà. Dans l’application, vous créez ensuite un compte HivePulse avec une adresse e-mail et un mot de passe ; cela prend une minute et ne coûte rien. Vous pouvez partir à tout moment.",
     "expectTitle": "Ce que cela implique",
     "expect1": "Installer l'application et créer un rucher avec quelques ruches. Un quart d'heure.",
     "expect2": "Saisir une visite lors de votre prochain passage aux ruches : c'est la partie qui doit faire ses preuves sur le terrain, gants compris.",

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { BETA, hasAnyBetaLink } from '@/lib/beta';
 import BetaSignupForm from '@/components/BetaSignupForm';
+import { APP_STORE_URL } from '@/lib/stores';
 
 export async function generateMetadata({
   params,
@@ -40,6 +41,12 @@ export default async function BetaPage({
       <div className="container">
         <h1>{t('title')}</h1>
         <p className="legal-intro">{t('intro')}</p>
+        {/* This address was passed around for both phones, so an iPhone owner still lands
+            here: send them to the store rather than into an Android test. */}
+        <p data-testid="beta-app-store">
+          {t('iosStore')}{' '}
+          <a href={APP_STORE_URL} target="_blank" rel="noopener">{t('iosStoreLink')}</a>
+        </p>
 
         <section>
           <h2>{t('joinTitle')}</h2>

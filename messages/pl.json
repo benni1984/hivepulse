@@ -149,7 +149,7 @@
     "sub": "Uczciwie mówimy, co już jest, a co planujemy. Oto kierunek, w którym zmierzamy.",
     "launch": {
       "title": "Premiera w App Store i Google Play",
-      "desc": "Publikacja aplikacji na iOS i Androida w App Store i Google Play, aby każdy mógł zainstalować HivePulse bez budowania ze źródeł."
+      "desc": "Aplikacja na iPhone’a i iPada jest w App Store. Aplikacja na Androida jest testowana i trafi potem do Google Play."
     },
     "remind": {
       "title": "Przypomnienia o przeglądach",
@@ -213,9 +213,10 @@
     "tag": "Zacznij już dziś",
     "title": "Pobierz HivePulse, jest za darmo",
     "sub": "Dostępne na iOS i Androida. Zeskanuj pierwszą rodzinę w mniej niż dwie minuty.",
+    "subIos": "Już w App Store na iPhone’a i iPada. Android wkrótce trafi do Google Play — do tego czasu możesz dołączyć do testów albo korzystać z HivePulse w przeglądarce.",
     "subSoon": "Wkrótce w App Store i Google Play. Do tego czasu HivePulse działa prosto w przeglądarce.",
     "soon": "Wkrótce",
-    "beta": "Dołącz do testów beta"
+    "beta": "Dołącz do testów Androida"
   },
   "map": {
     "hero": {
@@ -1562,7 +1563,7 @@
   "meta": {
     "apiaryDescription": "Publiczna pasieka w HivePulse: gdzie stoi, ile ma rodzin i jak się mają.",
     "apiaryTitle": "Pasieka",
-    "betaDescription": "Wypróbuj HivePulse, zanim trafi do sklepów, i pomóż mu tam dotrzeć.",
+    "betaDescription": "Wypróbuj HivePulse na Androidzie, zanim trafi do Google Play, i pomóż mu tam dotrzeć.",
     "betaTitle": "Dołącz do testów",
     "contributeDescription": "HivePulse jest darmowy i otwarty. Oto jak pomóc: zgłosić błąd, przetłumaczyć ekran albo utrzymać serwer.",
     "contributeTitle": "Współtwórz",
@@ -1645,13 +1646,15 @@
     "subWhere": "W App Store: Ustawienia → twoje imię → Subskrypcje. W Google Play: Płatności i subskrypcje. W serwisie: link na stronie Abonament w twoim panelu."
   },
   "beta": {
-    "title": "Wypróbuj HivePulse przed wszystkimi",
-    "intro": "HivePulse jest gotowy, ale jeszcze nie ma go w sklepach. Zanim Google pozwoli nowemu deweloperowi opublikować aplikację, dwanaście osób musi ją testować przez dwa tygodnie, więc ta faza nie jest formalnością, tylko bramą. Jeśli masz pszczoły i telefon, możesz pomóc.",
+    "title": "Wypróbuj HivePulse na Androidzie przed wszystkimi",
+    "intro": "Aplikacja na Androida jest gotowa, ale nie ma jej jeszcze w Google Play. Zanim Google pozwoli nowemu deweloperowi opublikować aplikację, dwanaście osób musi ją testować przez dwa tygodnie — ten etap nie jest więc formalnością, tylko bramką. Jeśli masz pszczoły i telefon z Androidem, możesz pomóc.",
+    "iosStore": "Masz iPhone’a lub iPada? Testy nie są potrzebne:",
+    "iosStoreLink": "pobierz HivePulse z App Store",
     "joinTitle": "Dołączanie",
     "joinAndroid": "Dołącz do testu na Androida",
     "joinIos": "Dołącz do testu na iPhone'a",
     "notOpenYet": "Rundy testowe są w przygotowaniu, a linki pojawią się tutaj. Napisz do nas, a dostaniesz je w chwili, gdy będą gotowe.",
-    "joinNote": "Aby wziąć udział, potrzebujesz konta Google dla Androida lub Apple ID dla iPhone'a, tego samego, którego telefon już używa. W aplikacji zakładasz potem konto HivePulse z adresem e-mail i hasłem; zajmuje to minutę i nic nie kosztuje. Możesz odejść w każdej chwili.",
+    "joinNote": "Do udziału potrzebujesz konta Google, którego twój telefon już używa. W samej aplikacji zakładasz potem konto HivePulse z adresem e-mail i hasłem; to minuta i nic nie kosztuje. Możesz zrezygnować w każdej chwili.",
     "expectTitle": "Na czym to polega",
     "expect1": "Zainstaluj aplikację i załóż jedną pasiekę z kilkoma rodzinami. Piętnaście minut.",
     "expect2": "Zapisz wizytę przy następnej okazji przy ulach: tę część warto sprawdzić w terenie, w rękawicach.",

@@ -149,7 +149,7 @@
     "sub": "Wir sind ehrlich darüber, was bereits fertig ist und was noch geplant wird.",
     "launch": {
       "title": "Launch im App Store & bei Google Play",
-      "desc": "Veröffentlichung der iOS- und Android-App im App Store und bei Google Play, damit HivePulse ohne eigenes Kompilieren installiert werden kann."
+      "desc": "Die App für iPhone und iPad ist im App Store. Die Android-App wird gerade getestet und folgt bei Google Play."
     },
     "remind": {
       "title": "Erinnerungen an Kontrollen",
@@ -213,9 +213,10 @@
     "tag": "Noch heute starten",
     "title": "HivePulse herunterladen – kostenlos",
     "sub": "Für iOS und Android verfügbar. Scan dein erstes Volk in unter zwei Minuten.",
+    "subIos": "Jetzt im App Store für iPhone und iPad. Android kommt bald zu Google Play — bis dahin kannst du mittesten oder HivePulse im Browser nutzen.",
     "subSoon": "Bald im App Store und bei Google Play – bis dahin läuft HivePulse direkt im Browser.",
     "soon": "Bald verfügbar",
-    "beta": "Am Beta-Test teilnehmen"
+    "beta": "Am Android-Test teilnehmen"
   },
   "map": {
     "hero": {
@@ -1562,7 +1563,7 @@
   "meta": {
     "apiaryDescription": "Ein öffentlicher Bienenstand auf HivePulse: wo er steht, wie viele Völker dort leben und wie es ihnen geht.",
     "apiaryTitle": "Bienenstand",
-    "betaDescription": "HivePulse ausprobieren, bevor es in die Stores kommt — und helfen, dass es dort ankommt.",
+    "betaDescription": "HivePulse auf Android ausprobieren, bevor es zu Google Play kommt — und helfen, dass es dort ankommt.",
     "betaTitle": "Am Test teilnehmen",
     "contributeDescription": "HivePulse ist kostenlos und offen. So kannst du helfen: einen Fehler melden, einen Bildschirm übersetzen oder den Server am Laufen halten.",
     "contributeTitle": "Mitmachen",
@@ -1645,13 +1646,15 @@
     "subWhere": "Im App Store: Einstellungen → dein Name → Abos. Bei Google Play: Zahlungen und Abos. Auf der Webseite: der Link auf der Abo-Seite in deinem Dashboard."
   },
   "beta": {
-    "title": "HivePulse vor allen anderen ausprobieren",
-    "intro": "HivePulse ist fertig, aber noch nicht in den Stores. Bevor Google einen neuen Entwickler veröffentlichen lässt, müssen zwölf Leute die App zwei Wochen lang testen — diese Phase ist also keine Formsache, sondern die Hürde. Wer Bienen hält und ein Telefon hat, kann helfen.",
+    "title": "HivePulse auf Android vor allen anderen ausprobieren",
+    "intro": "Die Android-App ist fertig, aber noch nicht bei Google Play. Bevor Google einen neuen Entwickler veröffentlichen lässt, müssen zwölf Leute die App zwei Wochen lang testen — diese Phase ist also keine Formsache, sondern die Hürde. Wer Bienen hält und ein Android-Telefon hat, kann helfen.",
+    "iosStore": "Du hast ein iPhone oder iPad? Dann brauchst du keinen Test:",
+    "iosStoreLink": "HivePulse im App Store laden",
     "joinTitle": "Mitmachen",
     "joinAndroid": "Am Android-Test teilnehmen",
     "joinIos": "Am iPhone-Test teilnehmen",
     "notOpenYet": "Die Testrunden werden gerade eingerichtet, die Links erscheinen hier. Schreib uns, dann bekommst du sie, sobald es sie gibt.",
-    "joinNote": "Zum Mitmachen brauchst du ein Google-Konto für Android oder eine Apple-ID für das iPhone — dasselbe, das dein Telefon schon benutzt. In der App selbst legst du dann ein HivePulse-Konto mit E-Mail und Passwort an; das dauert eine Minute und ist kostenlos. Aussteigen kannst du jederzeit.",
+    "joinNote": "Zum Mitmachen brauchst du das Google-Konto, das dein Telefon schon benutzt. In der App selbst legst du dann ein HivePulse-Konto mit E-Mail und Passwort an; das dauert eine Minute und ist kostenlos. Aussteigen kannst du jederzeit.",
     "expectTitle": "Was dazugehört",
     "expect1": "App installieren und einen Bienenstand mit ein paar Völkern anlegen. Eine Viertelstunde.",
     "expect2": "Beim nächsten Gang zu den Völkern eine Durchsicht erfassen — das ist der Teil, der sich am Stand beweisen muss, mit Handschuhen und allem.",

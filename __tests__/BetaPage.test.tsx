@@ -68,6 +68,13 @@ describe('BetaPage', () => {
     expect(container.querySelectorAll('.beta-actions a')).toHaveLength(2);
   });
 
+  it('sends iPhone owners to the App Store, whatever the test links say', async () => {
+    const { container } = await render_();
+
+    expect(container.querySelector('[data-testid="beta-app-store"] a')?.getAttribute('href'))
+      .toBe('https://apps.apple.com/app/id6812500923');
+  });
+
   it('gives a route for feedback that needs no account', async () => {
     const { container } = await render_();
 
@@ -87,7 +94,7 @@ describe('BetaPage', () => {
 describe('the beta texts', () => {
   const locales = { en, de, fr, es, pl } as Record<string, { beta: Record<string, string> }>;
   const required = [
-    'title', 'intro', 'joinTitle', 'joinAndroid', 'joinIos', 'notOpenYet', 'joinNote',
+    'title', 'intro', 'iosStore', 'iosStoreLink', 'joinTitle', 'joinAndroid', 'joinIos', 'notOpenYet', 'joinNote',
     'expectTitle', 'expect1', 'expect2', 'expect3', 'expect4',
     'feedbackTitle', 'feedbackBody', 'feedbackSubject', 'feedbackHint',
     'dataTitle', 'dataBody',
