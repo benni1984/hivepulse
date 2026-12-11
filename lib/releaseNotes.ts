@@ -35,6 +35,28 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-11',
+    title: t(
+      'HivePulse is in the App Store',
+      'HivePulse ist im App Store',
+      'HivePulse est sur l’App Store',
+      'HivePulse está en la App Store',
+      'HivePulse jest w App Store',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'The iPhone and iPad app is now in the App Store, free to download. No TestFlight and no invitation: search for HivePulse or use the button on our home page. Sign in with the account you already have and your apiaries are there. The Android app is still being tested and follows on Google Play.',
+          'Die App für iPhone und iPad ist jetzt im App Store und kostenlos. Ohne TestFlight und ohne Einladung: such nach HivePulse oder nimm den Knopf auf unserer Startseite. Melde dich mit deinem bisherigen Konto an, und deine Bienenstände sind da. Die Android-App wird noch getestet und folgt bei Google Play.',
+          'L’application iPhone et iPad est désormais sur l’App Store, en téléchargement gratuit. Sans TestFlight ni invitation : cherchez HivePulse ou utilisez le bouton de notre page d’accueil. Connectez-vous avec votre compte actuel et vos ruchers sont là. L’application Android est encore en test et suivra sur Google Play.',
+          'La app para iPhone e iPad ya está en la App Store y es gratuita. Sin TestFlight ni invitación: busca HivePulse o usa el botón de nuestra página de inicio. Entra con tu cuenta de siempre y ahí están tus colmenares. La app de Android sigue en pruebas y llegará después a Google Play.',
+          'Aplikacja na iPhone’a i iPada jest już w App Store i można ją pobrać za darmo. Bez TestFlight i bez zaproszenia: wyszukaj HivePulse albo użyj przycisku na naszej stronie głównej. Zaloguj się na swoje dotychczasowe konto, a pasieki już tam są. Aplikacja na Androida jest jeszcze testowana i trafi potem do Google Play.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-09',
     title: t(
       'Three things the apps got wrong',

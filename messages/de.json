@@ -56,11 +56,11 @@
     "q2title": "Was kostet es, und ist die Steuer enthalten?",
     "q2body": "{price} im Jahr für ein Konto, inklusive Mehrwertsteuer, wo sie anfällt. Es gibt kein Monatsabo: Imkerei läuft in Jahreszeiten, und ein Monatsabo würde vor allem den Winter in Rechnung stellen.",
     "q3title": "Wie kündige ich?",
-    "q3body": "Auf der Abo-Seite deines Kontos, ohne Frist. Das Abo läuft dann bis zum Ende des bezahlten Jahres und verlängert sich einfach nicht. Deine Völker bleiben; es endet nur wieder das Anlegen von mehr als zehn.",
+    "q3body": "Dort, wo du gekauft hast. Auf der Website gekauft: auf der Abo-Seite deines Kontos. In der App gekauft: im App Store beziehungsweise bei Google Play. Eine Frist gibt es nicht. Das Abo läuft bis zum Ende des bezahlten Jahres und verlängert sich einfach nicht. Deine Völker bleiben; es endet nur wieder das Anlegen von mehr als zehn.",
     "q4title": "Bekomme ich mein Geld zurück?",
     "q4body": "Ja. Als Verbraucher in der Europäischen Union hast du vierzehn Tage, um einen Kauf im Internet ohne Angabe von Gründen zu widerrufen. Wer erstattet und wie, steht in der Erstattungsrichtlinie.",
     "q5title": "Wo kaufe ich es?",
-    "q5body": "Auf dieser Website, angemeldet in deinem Konto — das Abo gehört zum Konto und nicht zu einem Gerät, es gilt also im Web, auf Android und auf dem iPhone gleichzeitig. Die Apps verkaufen es nicht.",
+    "q5body": "Auf dieser Website, angemeldet in deinem Konto, oder in der App unter Einstellungen → Unterstützer. Das Abo gehört zum Konto und nicht zu einem Gerät: Egal wo du es kaufst, es gilt im Web, auf Android und auf dem iPhone gleichzeitig.",
     "q6title": "Was bleibt in jedem Fall kostenlos?",
     "q6body": "Der Hornissen-Tracker, das Imkerjahr, die QR-Codes, Kontrollen ohne Empfang, die Gemeinschaftskarte und der Export deiner eigenen Daten. Sie sind absichtlich kostenlos und nicht als Testphase.",
     "legal": "Für jeden Kauf gelten die Nutzungsbedingungen, die Erstattungsrichtlinie und die Datenschutzerklärung.",
@@ -149,7 +149,7 @@
     "sub": "Wir sind ehrlich darüber, was bereits fertig ist und was noch geplant wird.",
     "launch": {
       "title": "Launch im App Store & bei Google Play",
-      "desc": "Veröffentlichung der iOS- und Android-App im App Store und bei Google Play, damit HivePulse ohne eigenes Kompilieren installiert werden kann."
+      "desc": "Die App für iPhone und iPad ist im App Store. Die Android-App wird gerade getestet und folgt bei Google Play."
     },
     "remind": {
       "title": "Erinnerungen an Kontrollen",
@@ -213,9 +213,10 @@
     "tag": "Noch heute starten",
     "title": "HivePulse herunterladen – kostenlos",
     "sub": "Für iOS und Android verfügbar. Scan dein erstes Volk in unter zwei Minuten.",
+    "subIos": "Jetzt im App Store für iPhone und iPad. Android kommt bald zu Google Play — bis dahin kannst du mittesten oder HivePulse im Browser nutzen.",
     "subSoon": "Bald im App Store und bei Google Play – bis dahin läuft HivePulse direkt im Browser.",
     "soon": "Bald verfügbar",
-    "beta": "Am Beta-Test teilnehmen"
+    "beta": "Am Android-Test teilnehmen"
   },
   "map": {
     "hero": {
@@ -1562,7 +1563,7 @@
   "meta": {
     "apiaryDescription": "Ein öffentlicher Bienenstand auf HivePulse: wo er steht, wie viele Völker dort leben und wie es ihnen geht.",
     "apiaryTitle": "Bienenstand",
-    "betaDescription": "HivePulse ausprobieren, bevor es in die Stores kommt — und helfen, dass es dort ankommt.",
+    "betaDescription": "HivePulse auf Android ausprobieren, bevor es zu Google Play kommt — und helfen, dass es dort ankommt.",
     "betaTitle": "Am Test teilnehmen",
     "contributeDescription": "HivePulse ist kostenlos und offen. So kannst du helfen: einen Fehler melden, einen Bildschirm übersetzen oder den Server am Laufen halten.",
     "contributeTitle": "Mitmachen",
@@ -1645,13 +1646,15 @@
     "subWhere": "Im App Store: Einstellungen → dein Name → Abos. Bei Google Play: Zahlungen und Abos. Auf der Webseite: der Link auf der Abo-Seite in deinem Dashboard."
   },
   "beta": {
-    "title": "HivePulse vor allen anderen ausprobieren",
-    "intro": "HivePulse ist fertig, aber noch nicht in den Stores. Bevor Google einen neuen Entwickler veröffentlichen lässt, müssen zwölf Leute die App zwei Wochen lang testen — diese Phase ist also keine Formsache, sondern die Hürde. Wer Bienen hält und ein Telefon hat, kann helfen.",
+    "title": "HivePulse auf Android vor allen anderen ausprobieren",
+    "intro": "Die Android-App ist fertig, aber noch nicht bei Google Play. Bevor Google einen neuen Entwickler veröffentlichen lässt, müssen zwölf Leute die App zwei Wochen lang testen — diese Phase ist also keine Formsache, sondern die Hürde. Wer Bienen hält und ein Android-Telefon hat, kann helfen.",
+    "iosStore": "Du hast ein iPhone oder iPad? Dann brauchst du keinen Test:",
+    "iosStoreLink": "HivePulse im App Store laden",
     "joinTitle": "Mitmachen",
     "joinAndroid": "Am Android-Test teilnehmen",
     "joinIos": "Am iPhone-Test teilnehmen",
     "notOpenYet": "Die Testrunden werden gerade eingerichtet, die Links erscheinen hier. Schreib uns, dann bekommst du sie, sobald es sie gibt.",
-    "joinNote": "Zum Mitmachen brauchst du ein Google-Konto für Android oder eine Apple-ID für das iPhone — dasselbe, das dein Telefon schon benutzt. In der App selbst legst du dann ein HivePulse-Konto mit E-Mail und Passwort an; das dauert eine Minute und ist kostenlos. Aussteigen kannst du jederzeit.",
+    "joinNote": "Zum Mitmachen brauchst du das Google-Konto, das dein Telefon schon benutzt. In der App selbst legst du dann ein HivePulse-Konto mit E-Mail und Passwort an; das dauert eine Minute und ist kostenlos. Aussteigen kannst du jederzeit.",
     "expectTitle": "Was dazugehört",
     "expect1": "App installieren und einen Bienenstand mit ein paar Völkern anlegen. Eine Viertelstunde.",
     "expect2": "Beim nächsten Gang zu den Völkern eine Durchsicht erfassen — das ist der Teil, der sich am Stand beweisen muss, mit Handschuhen und allem.",

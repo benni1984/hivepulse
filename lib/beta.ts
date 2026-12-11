@@ -34,7 +34,8 @@ export interface BetaLinks {
 
 export const BETA: BetaLinks = {
   android: 'https://play.google.com/apps/testing/com.hivepulse.app',
-  ios: 'https://testflight.apple.com/join/zpTayMSE',
+  // Empty since the iPhone app is in the App Store (lib/stores.ts): there is no test to join.
+  ios: '',
   group: 'https://groups.google.com/g/hivepulse-testeurs',
   testOpen: true,
   email: 'hivepulse@multihead.de',
