@@ -119,6 +119,38 @@ class HiveDetailScreenTest {
         }
     }
 
+    // #647: the acquisition date used to be typed, in one spelling only (2025-03-01). A beekeeper
+    // who wrote 01/03/2025 or 2025/03/01 got a red field and a disabled Save with no explanation.
+    // It is chosen from a calendar now, so there is nothing to mistype.
+    @Test
+    fun hiveDetail_acquisitionDateIsChosenFromACalendarNotTyped() {
+        navigateToHiveDetail()
+        composeRule.onNodeWithContentDescription("Edit hive").performClick()
+
+        composeRule.onNodeWithTag("hiveEditDate").assertHasClickAction()
+        composeRule.onNodeWithTag("hiveEditDate").performClick()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("OK").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun hiveDetail_aStoredAcquisitionDateSurvivesSaving() {
+        val dated = hive.copy(acquisitionDate = "2025-03-01")
+        coEvery { apiService.getHive(any()) } returns dated
+        coEvery { apiService.listHives(any(), any(), any()) } returns PaginatedResponse(listOf(dated), 1, 1, 1)
+        val sent = slot<HiveUpdateRequest>()
+        coEvery { apiService.updateHive("hive-1", capture(sent)) } returns dated
+        navigateToHiveDetail()
+
+        composeRule.onNodeWithContentDescription("Edit hive").performClick()
+        composeRule.onNodeWithTag("hiveEditDate").assertTextContains("2025-03-01", substring = true)
+        composeRule.onNodeWithTag("hiveEditSave").performClick()
+
+        coVerify(timeout = 3_000) { apiService.updateHive("hive-1", any()) }
+        Assert.assertEquals("2025-03-01", sent.captured.acquisitionDate)
+    }
+
     @Test
     fun hiveDetail_qrButtonNavigatesToQrScreen() {
         navigateToHiveDetail()
