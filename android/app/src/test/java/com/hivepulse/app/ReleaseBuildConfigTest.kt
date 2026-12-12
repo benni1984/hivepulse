@@ -33,6 +33,14 @@ class ReleaseBuildConfigTest {
     }
 
     @Test
+    fun `every language is installed, not only the one the phone is set to`() {
+        // Without this Play leaves the other languages out of the install, and the in-app language
+        // picker then shows English whatever is chosen (#651).
+        val bundleBlock = Regex("""bundle\s*\{\s*language\s*\{\s*enableSplit\s*=\s*false""")
+        assertTrue("the bundle must not split by language", bundleBlock.containsMatchIn(buildScript))
+    }
+
+    @Test
     fun `the release build is shrunk and obfuscated by R8`() {
         // Play Console flags a release with 0 % obfuscation ("DEX code optimization below our
         // threshold") and warns that visibility and publishing can suffer.

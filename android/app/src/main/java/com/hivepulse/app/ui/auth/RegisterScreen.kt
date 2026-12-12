@@ -9,14 +9,20 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hivepulse.app.R
+import com.hivepulse.app.data.local.AppLanguage
 import com.hivepulse.app.ui.common.ErrorBanner
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Every language the app has texts for, in the order of [AppLanguage.supported]. It offered three of five (#651). */
+internal val REGISTER_LANGUAGES: List<Pair<String, String>> =
+    AppLanguage.supported.map { it to (AppLanguage.nativeNames[it] ?: it) }
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun RegisterScreen(
     onSuccess: () -> Unit,
@@ -27,8 +33,10 @@ fun RegisterScreen(
     var name     by remember { mutableStateOf("") }
     var email    by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var locale   by remember { mutableStateOf("en") }
-    val locales  = listOf("en" to "English", "fr" to "Français", "de" to "Deutsch")
+    // The language the app is shown in is the one a new account most likely wants its e-mails in.
+    val context  = LocalContext.current
+    var locale   by remember { mutableStateOf(AppLanguage.current(context) ?: "en") }
+    val locales  = REGISTER_LANGUAGES
 
     LaunchedEffect(state.success) { if (state.success) onSuccess() }
 
@@ -58,7 +66,7 @@ fun RegisterScreen(
                 singleLine = true, modifier = Modifier.fillMaxWidth())
 
             Text(stringResource(R.string.field_language), style = MaterialTheme.typography.labelLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 locales.forEach { (code, label) ->
                     FilterChip(
                         selected = locale == code,
