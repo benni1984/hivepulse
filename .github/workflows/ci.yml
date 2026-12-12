@@ -83,7 +83,14 @@ jobs:
               - '.github/workflows/ci.yml'
               - 'scripts/check_ios_sdk.sh'
             android_hornets:
-              - 'android-hornets/**'
+              # The Hornet Tracker is built from the :hornetkit library and its own module, both
+              # inside android/. The job reports success without running when nothing here
+              # matched, so the list has to be everything the app is made of.
+              - 'android/hornetkit/**'
+              - 'android/hornets/**'
+              - 'android/build.gradle.kts'
+              - 'android/settings.gradle.kts'
+              - 'android/gradle/**'
               - '.github/workflows/ci.yml'
             # This job reports SUCCESS without running anything when nothing here matched,
             # so the list has to cover everything its tests read — otherwise a green check
@@ -467,18 +474,23 @@ jobs:
 
       - name: Grant execute permission for gradlew
         if: needs.changes.outputs.android_hornets == 'true'
-        run: chmod +x android-hornets/gradlew
+        run: chmod +x android/gradlew
 
       - name: Run unit tests
         if: needs.changes.outputs.android_hornets == 'true'
-        run: cd android-hornets && ./gradlew test --no-daemon
+        run: |
+          # The library's tests (the hornet screens' logic) and a release build of the app, which
+          # runs R8 over it: a keep rule that is wrong breaks only that build.
+          cd android && ./gradlew :hornetkit:testDebugUnitTest :hornets:assembleRelease --no-daemon
 
       - name: Upload test results
         if: always() && needs.changes.outputs.android_hornets == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: android-hornets-test-results
-          path: android-hornets/app/build/reports/tests/
+          path: |
+            android/hornetkit/build/reports/tests/
+            android/hornets/build/outputs/apk/release/
 
   # ── iOS Hornet Tracker (standalone app) ──────────────────────────────────────
   ios-hornets:

@@ -55,6 +55,8 @@ WATCHED: dict[str, list[str]] = {
         "android/app/src/main/res/values-de/strings.xml",
         "android/app/src/main/res/values-fr/strings.xml",
         "android/app/src/main/res/values-es/strings.xml",
+        # The hornet screens and their words live in the :hornetkit library.
+        "android/hornetkit/src/main",
     ],
     "web": [
         "app",

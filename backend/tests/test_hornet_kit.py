@@ -54,3 +54,58 @@ def test_the_standalone_app_reads_the_servers_error_shape():
     """The first copy read error.message; the backend sends detail (see APIErrorEnvelope)."""
     client = (PACKAGE / "HornetPublicClient.swift").read_text(encoding="utf-8")
     assert 'case detail' in client and "error.message" not in client.replace("`error.message`", "")
+
+
+# ── Android: the :hornetkit library, shared by the HivePulse app and the Hornet Tracker app ──
+
+ANDROID = ROOT / "android"
+API = "app/src/main/java/com/hivepulse/app/data/api"
+
+
+def _endpoints(source: str) -> set[tuple[str, str, str]]:
+    """(verb, path, function) of every Retrofit call in a source that mentions hornets/."""
+    found = set()
+    pattern = re.compile(r'@(GET|POST)\("(hornets/[^"]*)"\)\s*suspend fun (\w+)')
+    for verb, path, name in pattern.findall(source):
+        found.add((verb, path, name))
+    return found
+
+
+def test_the_hornet_api_of_the_library_matches_the_apps_api_service():
+    """HivePulse reads the tracker through `ApiService` (its tests mock that), the standalone app
+    through `HornetApi`. Two lists of the same thirteen endpoints; a path changed in one and not
+    the other would break only one of the apps."""
+    library = _endpoints((ANDROID / "hornetkit/src/main/java/com/hivepulse/app/data/api/HornetApi.kt")
+                         .read_text(encoding="utf-8"))
+    app = _endpoints((ANDROID / API / "ApiService.kt").read_text(encoding="utf-8"))
+    assert len(library) == 13, f"HornetApi lost an endpoint: {sorted(library)}"
+    assert library == app, f"only in the library: {sorted(library - app)}; only in the app: {sorted(app - library)}"
+
+
+def test_the_android_colours_match_the_apps_theme():
+    theme = (ANDROID / "app/src/main/java/com/hivepulse/app/ui/theme/Color.kt").read_text(encoding="utf-8")
+    kit = (ANDROID / "hornetkit/src/main/java/com/hivepulse/hornetkit/HornetKit.kt").read_text(encoding="utf-8")
+
+    def value(source: str, name: str) -> str:
+        match = re.search(rf"val {name}\s*=\s*Color\(0x([0-9A-Fa-f]{{8}})\)", source)
+        assert match, f"{name} not found"
+        return match.group(1).upper()
+
+    assert value(kit, "HornetAmber") == value(theme, "Amber500")
+    assert value(kit, "HornetStone200") == value(theme, "Stone200")
+
+
+def test_no_hornet_screen_is_left_in_the_android_app():
+    left = [p.name for p in (ANDROID / "app/src/main/java").rglob("Hornet*.kt")
+            if p.name != "HornetModule.kt"]
+    assert left == [], f"hornet code left outside the library: {left}"
+
+
+def test_the_standalone_android_app_has_its_own_id_and_no_account_code():
+    gradle = (ANDROID / "hornets/build.gradle.kts").read_text(encoding="utf-8")
+    assert 'applicationId = "com.hivepulse.hornets"' in gradle
+    # It must stay small and without an account: nothing of the paying/signing-in app may leak in.
+    for forbidden in ("revenuecat", "sentry", "credentials", "firebase", "room-runtime", "mlkit"):
+        assert forbidden not in gradle.lower(), f"{forbidden} has no place in the Hornet Tracker app"
+    manifest = (ANDROID / "hornets/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+    assert "CAMERA" not in manifest and "POST_NOTIFICATIONS" not in manifest

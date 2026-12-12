@@ -303,17 +303,46 @@ def load_xml(path: pathlib.Path) -> dict[str, str]:
     return {node.get("name"): (node.text or "") for node in root.iter("string")}
 
 
+# The hornet tracker is a library (:hornetkit) shared by the HivePulse app and the standalone
+# Hornet Tracker app (:hornets). Its strings count as the app's own: every check below that reads
+# "the Android strings" has to see them, or it passes by not looking.
+ANDROID_STRING_MODULES = ("android/app", "android/hornetkit")
+ANDROID_FOLDERS = {"en": "values", "de": "values-de", "fr": "values-fr", "es": "values-es", "pl": "values-pl"}
+
+
+def load_android_table(area: str, locale: str) -> dict[str, str] | None:
+    """One locale's strings from every module that ships in the HivePulse app, merged."""
+    table: dict[str, str] = {}
+    for module in ANDROID_STRING_MODULES:
+        path = ROOT / module / "src/main/res" / ANDROID_FOLDERS[locale] / "strings.xml"
+        if not path.exists():
+            fail(area, f"{module}/{ANDROID_FOLDERS[locale]}/strings.xml is missing — {locale} falls back to English")
+            return None
+        table.update(load_xml(path))
+    return table
+
+
+def check_standalone_android_name(area: str, tables: dict) -> None:
+    """The Hornet Tracker app's launcher name is the short label of the bottom tab, per language."""
+    for locale, folder in ANDROID_FOLDERS.items():
+        path = ROOT / "android/hornets/src/main/res" / folder / "strings.xml"
+        if not path.exists():
+            fail(area, f"hornets/{folder}/strings.xml is missing — {locale} would show the English name")
+            continue
+        name = load_xml(path).get("app_name")
+        expected = tables.get(locale, {}).get("tab_hornets")
+        if name != expected:
+            fail(area, f"hornets app_name {name!r} ({locale}) is not the tab label {expected!r}")
+
+
 def check_android() -> None:
     area = "android"
-    res = ROOT / "android/app/src/main/res"
-    folders = {"en": "values", "de": "values-de", "fr": "values-fr", "es": "values-es", "pl": "values-pl"}
     tables = {}
-    for locale, folder in folders.items():
-        path = res / folder / "strings.xml"
-        if not path.exists():
-            fail(area, f"{folder}/strings.xml is missing — {locale} falls back to English")
-            continue
-        tables[locale] = load_xml(path)
+    for locale in ANDROID_FOLDERS:
+        table = load_android_table(area, locale)
+        if table is not None:
+            tables[locale] = table
+    check_standalone_android_name(area, tables)
     if "en" not in tables:
         return
     placeholder = re.compile(r"%\d+\$[sd]")
@@ -326,7 +355,11 @@ def check_android() -> None:
             check_grammar(area, locale, tables[locale])
 
     literal = re.compile(r'(?:contentDescription\s*=\s*|Text\(\s*)"([A-Z][A-Za-z ]{3,})"')
-    for kotlin in sorted((ROOT / "android/app/src/main/java/com/hivepulse/app/ui").rglob("*.kt")):
+    ui_sources = sorted(
+        list((ROOT / "android/app/src/main/java/com/hivepulse/app/ui").rglob("*.kt"))
+        + list((ROOT / "android/hornetkit/src/main/java").rglob("*.kt"))
+    )
+    for kotlin in ui_sources:
         for number, line in enumerate(kotlin.read_text(encoding="utf-8").splitlines(), 1):
             if "stringResource" in line:
                 continue
@@ -335,8 +368,7 @@ def check_android() -> None:
                 if text != "HivePulse" and not text.isupper():
                     fail(area, f"hardcoded English {text!r} in {kotlin.name}:{number}")
 
-    check_runtime_labels(area, sorted((ROOT / "android/app/src/main/java/com/hivepulse/app/ui")
-                                      .rglob("*.kt")))
+    check_runtime_labels(area, ui_sources)
 
 
 # ── The two apps must read alike ─────────────────────────────
@@ -505,11 +537,7 @@ def main() -> int:
         check()
 
     # These need more than one client at once, so they cannot live inside any one check.
-    android_tables = {
-        loc: load_xml(ROOT / "android/app/src/main/res" /
-                      ("values" if loc == "en" else f"values-{loc}") / "strings.xml")
-        for loc in LOCALES
-    }
+    android_tables = {loc: load_android_table("android", loc) or {} for loc in LOCALES}
     ios_tables = {
         loc: load_strings(ROOT / "ios/HivePulse/Resources" / f"{loc}.lproj/Localizable.strings")
         for loc in LOCALES
