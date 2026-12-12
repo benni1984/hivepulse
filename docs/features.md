@@ -31,6 +31,7 @@ iPad as well (#581) and shows the same screens there, so an **I** means both.
 |---------|-------|:-:|:-:|:-:|----------|
 | Record varroa, temper, queen, brood and honey frames, weight, treatments applied, notes | Hive page → new inspection | ✔ | ✔ | ✔ | Inspections |
 | Glove-friendly input: large buttons, words instead of numbers | Inspection form | | ✔ | ✔ | |
+| Last visit card on the hive page; swipe or tap between the form and an "Earlier visits" page while recording (state kept) | Hive page; new inspection | | ✔ | ✔ | Inspections |
 | Works without a connection; uploaded later (`client_id` makes a repeat harmless) | Both apps | | ✔ | ✔ | Inspections |
 
 ## Home screen, treatments and reminders

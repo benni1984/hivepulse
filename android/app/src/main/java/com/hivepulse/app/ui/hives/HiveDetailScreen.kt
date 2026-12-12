@@ -37,6 +37,7 @@ import com.hivepulse.app.ui.common.ErrorBanner
 import com.hivepulse.app.ui.common.InfoRow
 import com.hivepulse.app.ui.common.LoadingScreen
 import com.hivepulse.app.ui.common.SectionHeader
+import com.hivepulse.app.ui.inspections.InspectionSummary
 import com.hivepulse.app.ui.inspections.moodLabelRes
 import com.hivepulse.app.ui.inspections.varroaLabelRes
 import com.hivepulse.app.ui.theme.Amber500
@@ -180,6 +181,23 @@ fun HiveDetailScreen(
                 contentPadding = PaddingValues(bottom = 88.dp),
             ) {
                 state.error?.let { item { ErrorBanner(it) { vm.clearError() } } }
+
+                // What the scan is for: where did I leave this hive last time. The list is newest
+                // first, so a visit still waiting to upload, recorded a minute ago, is the one.
+                state.inspections.firstOrNull()?.let { last ->
+                    item { SectionHeader(stringResource(R.string.last_visit_title)) }
+                    item {
+                        Card(
+                            modifier  = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("lastVisitCard"),
+                            shape     = MaterialTheme.shapes.large,
+                            colors    = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border    = BorderStroke(1.dp, Stone200),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        ) {
+                            InspectionSummary(last, Modifier.padding(16.dp))
+                        }
+                    }
+                }
 
                 state.hive?.let { hive ->
                     item { SectionHeader(stringResource(R.string.section_details)) }

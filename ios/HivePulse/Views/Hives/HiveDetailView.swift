@@ -57,6 +57,16 @@ struct HiveDetailView: View {
 
     var body: some View {
         List {
+            // What the scan is for: where did I leave this hive last time. The list is newest
+            // first, so a visit still waiting to upload, recorded here a minute ago, is the one.
+            if let last = inspectionVM.inspections.first {
+                Section(NSLocalizedString("lastVisit.title", comment: "")) {
+                    InspectionSummaryView(inspection: last)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("lastVisitCard")
+                }
+            }
+
             Section {
                 HiveInfoRow(icon: "hexagon", label: NSLocalizedString("field.hiveType", comment: ""), value: NSLocalizedString("hiveType.\(hive.hiveType)", comment: ""))
                 if let date = hive.acquisitionDate {
@@ -162,7 +172,8 @@ struct HiveDetailView: View {
         .task { await inspectionVM.load(hiveId: hive.id) }
         .refreshable { await inspectionVM.load(hiveId: hive.id) }
         .sheet(isPresented: $showAddInspection) {
-            InspectionFormView(hiveId: hive.id, apiaryId: apiaryId, mode: .create) { req in
+            InspectionFormView(hiveId: hive.id, apiaryId: apiaryId, mode: .create,
+                               history: inspectionVM.inspections) { req in
                 _ = try await inspectionVM.create(hiveId: hive.id, request: req)
                 showAddInspection = false
             }

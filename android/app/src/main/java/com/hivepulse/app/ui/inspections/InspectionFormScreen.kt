@@ -48,6 +48,8 @@ data class InspectionFormState(
     val saved: Boolean = false,
     /** True when the visit went into the upload queue instead of reaching the server. */
     val queuedOffline: Boolean = false,
+    /** The visits before this one, newest first: the form's "Earlier visits" page. Empty when editing. */
+    val history: List<InspectionOut> = emptyList(),
 )
 
 @HiltViewModel
@@ -63,7 +65,16 @@ class InspectionFormViewModel @Inject constructor(
     private val _state = MutableStateFlow(InspectionFormState())
     val state = _state.asStateFlow()
 
-    init { loadFieldDefs() }
+    init {
+        loadFieldDefs()
+        if (inspectionId == null) loadHistory()
+    }
+
+    /** Best effort: without it the form is just the form. Offline it comes from the cache. */
+    private fun loadHistory() = viewModelScope.launch {
+        runCatching { repo.list(hiveId).items }
+            .onSuccess { items -> _state.update { it.copy(history = items) } }
+    }
 
     private fun loadFieldDefs() = viewModelScope.launch {
         runCatching {
@@ -226,9 +237,9 @@ fun InspectionFormScreen(
             )
         }
     ) { padding ->
+        InspectionHistoryPager(history = state.history, modifier = Modifier.padding(padding)) {
         Column(
             Modifier
-                .padding(padding)
                 .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -470,6 +481,7 @@ fun InspectionFormScreen(
                 else Text(stringResource(R.string.action_save), style = MaterialTheme.typography.titleMedium)
             }
             Spacer(Modifier.height(16.dp))
+        }
         }
     }
 }

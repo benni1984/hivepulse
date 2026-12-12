@@ -667,3 +667,8 @@
 "tour.moves.summary" = "Mehrere Völker auf einmal auf einen anderen Bienenstand bringen — und behalten, wo sie gewesen sind.";
 "tour.moves.step1" = "Völker wandern — in den Raps, in die Heide, von einem Standplatz weg, der keiner mehr ist. Bring sie hier um, statt jedes Volk einzeln zu bearbeiten.";
 "tour.moves.step2" = "Und die Wanderkarte, in der Leiste der Bienenstandsliste, zeichnet danach die Linien: wo ein Volk stand und wann, bleibt erhalten — damit du ein Jahr später noch weißt, ob die Heidewanderung etwas gebracht hat.";
+
+/* Last visit card and the inspection form's second page */
+"lastVisit.title" = "Letzte Kontrolle";
+"inspectionForm.pageNow" = "Diese Kontrolle";
+"inspectionForm.pageHistory" = "Frühere Kontrollen";
