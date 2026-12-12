@@ -297,7 +297,6 @@
     <string name="title_edit_hive">Modifier la ruche</string>
     <string name="field_hive_name_edit">Nom de la ruche</string>
     <string name="action_save_hive">Enregistrer</string>
-    <string name="hint_acquisition_date">AAAA-MM-JJ</string>
 
     <!-- Filled in: these keys existed only in values/strings.xml -->
     <string name="action_admin_dashboard">Espace administration</string>

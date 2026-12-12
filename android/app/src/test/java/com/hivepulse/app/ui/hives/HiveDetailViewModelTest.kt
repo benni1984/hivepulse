@@ -136,14 +136,6 @@ class HiveDetailViewModelTest {
         assertEquals("offline", vm.state.value.error)
     }
 
-    @Test
-    fun `acquisition date must be empty or YYYY-MM-DD`() {
-        assertTrue(isValidAcquisitionDate(""))
-        assertTrue(isValidAcquisitionDate("2025-04-09"))
-        assertFalse(isValidAcquisitionDate("9.4.2025"))
-        assertFalse(isValidAcquisitionDate("2025-4-9"))
-    }
-
     private fun hive() = HiveOut(
         id = "h1", qrToken = "tok", apiaryId = "a1", name = "Hive 1",
         hiveType = "langstroth", latitude = null, longitude = null,

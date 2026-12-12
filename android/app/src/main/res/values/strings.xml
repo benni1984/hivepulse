@@ -399,7 +399,6 @@
     <string name="title_edit_hive">Edit hive</string>
     <string name="field_hive_name_edit">Hive name</string>
     <string name="action_save_hive">Save</string>
-    <string name="hint_acquisition_date">YYYY-MM-DD</string>
     <string name="action_decrease">Decrease</string>
     <string name="action_increase">Increase</string>
     <string name="field_latitude_short">Lat</string>

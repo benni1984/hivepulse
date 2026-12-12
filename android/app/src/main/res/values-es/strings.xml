@@ -364,7 +364,6 @@
     <string name="title_edit_hive">Editar colmena</string>
     <string name="field_hive_name_edit">Nombre de la colmena</string>
     <string name="action_save_hive">Guardar</string>
-    <string name="hint_acquisition_date">AAAA-MM-DD</string>
     <string name="action_decrease">Disminuir</string>
     <string name="action_increase">Aumentar</string>
     <string name="field_latitude_short">Lat.</string>

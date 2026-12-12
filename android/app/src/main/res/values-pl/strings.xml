@@ -399,7 +399,6 @@
     <string name="title_edit_hive">Edytuj rodzinę</string>
     <string name="field_hive_name_edit">Nazwa rodziny</string>
     <string name="action_save_hive">Zapisz</string>
-    <string name="hint_acquisition_date">RRRR-MM-DD</string>
     <string name="action_decrease">Zmniejsz</string>
     <string name="action_increase">Zwiększ</string>
     <string name="field_latitude_short">Szer.</string>
