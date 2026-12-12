@@ -9,8 +9,12 @@ struct InspectionFormView: View {
     let hiveId: String
     let apiaryId: String
     let mode: InspectionFormMode
+    /// The visits before this one, newest first. Gives a new inspection its "Earlier visits" page;
+    /// empty (and for an edit) means the form stands alone.
+    var history: [InspectionOut] = []
     let onSave: (InspectionCreateRequest) async throws -> Void
 
+    @State private var page: InspectionFormPage = .now
     @Environment(\.dismiss) var dismiss
     @State private var date = Date()
     @State private var queenSeen: Bool? = nil
@@ -41,6 +45,7 @@ struct InspectionFormView: View {
 
     var body: some View {
         NavigationStack {
+            InspectionHistoryPager(history: history, page: $page) {
             Form {
                 Section(NSLocalizedString("section.date", comment: "")) {
                     // A visit cannot have happened tomorrow. The same bound MoveScreens already
@@ -138,6 +143,7 @@ struct InspectionFormView: View {
                     }
                     .listRowBackground(Color.clear).listRowInsets(.init())
                 }
+            }
             }
             .navigationTitle(isEdit ? NSLocalizedString("action.editInspection", comment: "") : NSLocalizedString("action.newInspection", comment: ""))
             .toolbar {

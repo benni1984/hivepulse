@@ -658,4 +658,7 @@
     <string name="tour_moves_summary">Move several colonies to another apiary at once, and keep where they have been.</string>
     <string name="tour_moves_step1">Colonies travel — to the rape, to the heather, to a hive stand that stopped being the right one. Move them here rather than editing each colony in turn.</string>
     <string name="tour_moves_step2">And the map of moves, in the apiary list’s toolbar, draws the lines afterwards: where a colony stood and when is kept, so a year later you can still tell whether that heather trip was worth it.</string>
+    <string name="last_visit_title">Last visit</string>
+    <string name="inspection_form_page_now">This visit</string>
+    <string name="inspection_form_page_history">Earlier visits</string>
 </resources>

@@ -668,3 +668,8 @@
 "tour.moves.summary" = "Move several colonies to another apiary at once, and keep where they have been.";
 "tour.moves.step1" = "Colonies travel — to the rape, to the heather, to a hive stand that stopped being the right one. Move them here rather than editing each colony in turn.";
 "tour.moves.step2" = "And the map of moves, in the apiary list’s toolbar, draws the lines afterwards: where a colony stood and when is kept, so a year later you can still tell whether that heather trip was worth it.";
+
+/* Last visit card and the inspection form's second page */
+"lastVisit.title" = "Last visit";
+"inspectionForm.pageNow" = "This visit";
+"inspectionForm.pageHistory" = "Earlier visits";
