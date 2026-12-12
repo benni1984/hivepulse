@@ -15,6 +15,19 @@ final class InspectionScaleTests: XCTestCase {
         XCTAssertEqual(InspectionScale.strengthLevels, [1, 2, 3])
     }
 
+    func test_aFeedingTypeIsReadInTheBeekeepersLanguageAndStoredInEnglish() throws {
+        XCTAssertEqual(FeedingType.all, ["sugar syrup", "fondant", "pollen substitute", "other"])
+        for locale in ["en", "de", "fr", "es", "pl"] {
+            let b = try bundle(locale)
+            for key in ["feedingType.sugarSyrup", "feedingType.fondant", "feedingType.pollenSubstitute", "feedingType.other"] {
+                XCTAssertNotEqual(b.localizedString(forKey: key, value: "@@missing@@", table: nil), "@@missing@@",
+                                  "\(key) is not translated in \(locale)")
+            }
+        }
+        XCTAssertEqual(FeedingType.label("Fondant "), NSLocalizedString("feedingType.fondant", comment: ""))
+        XCTAssertEqual(FeedingType.label("honey water"), "honey water", "free text from an older build is shown as written")
+    }
+
     func test_everyScaleWordIsTranslatedInEveryLocale() throws {
         let keys = InspectionScale.varroaLevels.map { "varroaLevel.\($0)" }
             + InspectionScale.strengthLevels.map { "strength.\($0)" }

@@ -40,7 +40,7 @@ struct InspectionDetailView: View {
             Section(NSLocalizedString("section.treatment", comment: "")) {
                 if let v = inspection.treatmentApplied, !v.isEmpty { InfoRow(label: NSLocalizedString("field.treatmentApplied", comment: ""), value: v) }
                 if let v = inspection.feedingDone  { InfoRow(label: NSLocalizedString("field.feedingDone", comment: ""), value: v ? NSLocalizedString("label.yes", comment: "") : NSLocalizedString("label.no", comment: "")) }
-                if let v = inspection.feedingType, !v.isEmpty { InfoRow(label: NSLocalizedString("field.feedingType", comment: ""), value: v) }
+                if let v = inspection.feedingType, !v.isEmpty { InfoRow(label: NSLocalizedString("field.feedingType", comment: ""), value: FeedingType.label(v)) }
             }
 
             if let w = inspection.weightKg {
