@@ -330,6 +330,12 @@ final class DayFormatTests: XCTestCase {
         XCTAssertEqual(DayFormat.string(from: "soon"), "soon")
     }
 
+    func test_aDayIsShownInTheReadersFormatNotAsTheWireSpelling() {
+        let shown = DayFormat.string(from: "2026-03-01")
+        XCTAssertFalse(shown.contains("2026-03-01"), shown)
+        XCTAssertTrue(shown.contains("2026"), shown)
+    }
+
     func test_aDayIsParsedAsThatDayAtNoonOnThePhone() throws {
         let date = try XCTUnwrap(DayFormat.date(from: "2026-05-12"))
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour], from: date)

@@ -126,6 +126,16 @@ class FormatDayTest {
         assertTrue(shown, shown.contains("12") && shown.contains("2026"))
     }
 
+    @Test fun `a day is written the way each language writes it, never as 2026-05-12`() {
+        val fr = formatDay("2026-03-01", java.util.Locale.FRENCH)
+        val de = formatDay("2026-03-01", java.util.Locale.GERMAN)
+        val pl = formatDay("2026-03-01", java.util.Locale("pl"))
+        assertEquals("1 mars 2026", fr)
+        assertEquals("01.03.2026", de)
+        assertTrue(pl, pl.contains("mar") && pl.contains("2026"))
+        listOf(fr, de, pl).forEach { assertTrue(it, !it.contains("2026-03-01")) }
+    }
+
     @Test fun `a time after the day is ignored`() {
         assertEquals(formatDay("2026-05-12"), formatDay("2026-05-12T23:30:00"))
     }
