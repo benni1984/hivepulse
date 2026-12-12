@@ -58,7 +58,6 @@ Nothing here is done by a workflow yet.
    `hornets-v*`, so one app can ship without the other): upload secrets for the new Play app, the
    provisioning profile for the iPhone bundle id.
 4. **Texts and pictures:** store listing for five languages, screenshots (the tracker's tabs, per
-   language, iPhone and iPad), What's New. `docs/store-listing.md` is written for HivePulse; add a
-   second section rather than reusing it.
+   language, iPhone and iPad), What's New. the texts are in `docs/store-listing-hornets.md` (five languages, limits pinned by a test); no upload script reads them yet, so paste them by hand.
 5. **Privacy page:** name the new apps and what they send (a catch, a nest or a photo with the position
    the person chose, nothing that identifies them).
