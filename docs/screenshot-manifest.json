@@ -1,6 +1,6 @@
 {
   "android": {
-    "captured": "2026-12-10",
+    "captured": "2026-12-12",
     "files": {
       "android/app/src/main/java/com/hivepulse/app/ui/admin/AdminScreen.kt": "b205815830470d2780c3902552ec94aaf236328747eab642334102d84930d9f5",
       "android/app/src/main/java/com/hivepulse/app/ui/admin/AdminViewModel.kt": "8282c27ffce90c2466e6d6377edc0fcc22887fb9432ba38e53be0fbcb9373da0",
@@ -25,7 +25,7 @@
       "android/app/src/main/java/com/hivepulse/app/ui/feedback/FeedbackPromptViewModel.kt": "366556d2e3302b91c78c01c3dd1e768a4d856d9b1f678db25b6d56a8d6a04e24",
       "android/app/src/main/java/com/hivepulse/app/ui/fields/FieldDefinitionsScreen.kt": "dd127db9095e76bae151837ca7e3bea01750cb2b74759006596c53efe367cab9",
       "android/app/src/main/java/com/hivepulse/app/ui/hives/HiveDetailScreen.kt": "ac261a0c1c7b2cf546edd07216f3cfbb840a6bdaaeae000a71169c8f5aa27cdb",
-      "android/app/src/main/java/com/hivepulse/app/ui/hives/HiveEditDialog.kt": "cedbfb048c56f43347fb3aa78e3efc5f4525616e77480e60d07197ac67f86772",
+      "android/app/src/main/java/com/hivepulse/app/ui/hives/HiveEditDialog.kt": "73bf44238c5054fc48b02cb8e8fa52a32c56429cefa6fc8b964778f05efca5e4",
       "android/app/src/main/java/com/hivepulse/app/ui/hives/HiveInitializeScreen.kt": "ad9554205c28c3294644c004818c6a2774a3dca3949dfbcee22623882ea06ac8",
       "android/app/src/main/java/com/hivepulse/app/ui/hives/HiveQRViewScreen.kt": "59bbdc7cab8438486b03b34b47089bc15878160e71e5ed49363aa9b6ea498097",
       "android/app/src/main/java/com/hivepulse/app/ui/home/HomeScreens.kt": "f3ce88c88bd12df11f79113f50bea991f53b63414e10b3bdb2d93c59d51369a3",
@@ -65,12 +65,12 @@
       "android/app/src/main/java/com/hivepulse/app/ui/theme/Color.kt": "c4d3a1598fd6b313adc9debfa67c4f90d6973ec5457051c224ed5ddc0d690383",
       "android/app/src/main/java/com/hivepulse/app/ui/theme/Theme.kt": "9fe29380419548a57237af0b2e99f09226b1fbfa9a23b940bcdcb70506aa8cda",
       "android/app/src/main/java/com/hivepulse/app/ui/theme/Type.kt": "d42cf5d4f17cc4bba5e5dd9ac6c87446438a46e24f896c36b8cc35b333408128",
-      "android/app/src/main/res/values-de/strings.xml": "339fe26442c73a27ff19439f1ded40f8f188bb7da9c821c4551461c503f073e8",
-      "android/app/src/main/res/values-es/strings.xml": "1f03af44c127037a8852bab04016f496f6f10b20e0edd36b99257c6515ca9679",
-      "android/app/src/main/res/values-fr/strings.xml": "561c5e6eb1f907a5f1119af362f6e9ce7af978009969b6a59ddbae5b6e59e1f0",
-      "android/app/src/main/res/values/strings.xml": "071d9f748aea8ffd729da179d888ececefec0886e5ba3656a44e2391f949f50e"
+      "android/app/src/main/res/values-de/strings.xml": "f2eb7f57eb0adf5555aaa23c9f0dbb848d518c2653bd63199bb13d23677d7240",
+      "android/app/src/main/res/values-es/strings.xml": "dd5b0eb1646cd0dbcf9c68d3fa719e3dfaf89833315a7d320a4970048d95815b",
+      "android/app/src/main/res/values-fr/strings.xml": "8f928aa9b7a768483a8adfae04783afbc5eac92746d38e480dd4b09ad253fb50",
+      "android/app/src/main/res/values/strings.xml": "0108641834a740d79b4e6b211b47c117c4ec1bd16f6df9c391658f758d39a8c4"
     },
-    "fingerprint": "b1e33849fd226613a23f2e91a057306a88b4d920d9f24c67ca471a89216055a2"
+    "fingerprint": "a6e948742829b45872e0e2b29b2864fa8373ca63d32628fb72625e31b6fafa1e"
   },
   "ios": {
     "captured": "2026-12-10",
@@ -126,11 +126,11 @@
     "fingerprint": "3a30ffbf6d8188d3b04edcb6d0e626fc31d39e346a2bfab9759516aaa16136e4"
   },
   "web": {
-    "captured": "2026-12-10",
+    "captured": "2026-12-12",
     "files": {
       "app/CLAUDE.md": "709195bac9e7b142a5e02ada5a00b76cb3d8c332cb45694d4c54798cd894dfe4",
       "app/[locale]/apiary/page.tsx": "576850ea1ca11f28f2a4c8a940634d57970bb44cf2230acacc9718f8639e5803",
-      "app/[locale]/beta/page.tsx": "34334a4218a6de4b0ef488df567e86891a24dfd9ff52dd8558d6d74b05409372",
+      "app/[locale]/beta/page.tsx": "f8bc5cc719dc66cea3f32a7849d31654df9082b36b3fb41031a0bf07f47fc423",
       "app/[locale]/contribute/page.tsx": "375917a710102e64cce1a8cd5f547199861c112a1477e40f3b4b3948e137f727",
       "app/[locale]/dashboard/admin/health/page.tsx": "ad06503fa60ab69151b7b0e227b1dbe36d7f81f4115b32323df375999c44f6d2",
       "app/[locale]/dashboard/admin/map/page.tsx": "adcfb2fcc130614dc742961205519d53e4df5abbf43977ad7771a0528fddd22f",
@@ -271,12 +271,12 @@
       "app/[locale]/hornets/traps/layout.tsx": "9b5f79c215101d143ada636a84e4dccd410b0df3d4d54aad4f3e9adaa2f34da8",
       "app/[locale]/hornets/traps/page.tsx": "a846417f9df18e40b8f89966cd980a608aa5de32a717b8d5080175d6a0e87f53",
       "app/[locale]/impressum/page.tsx": "bd8bbe4a30144cf092749516058b1ed9c11e7d808d3be46cd4734de4eba70052",
-      "app/[locale]/layout.tsx": "63fad48f0d8ca36e3e838257c0df1a7057f41b162114361d6504445600a303db",
+      "app/[locale]/layout.tsx": "fb418298fc31cf326cc820cb25fb9d86bde65188c1be7700de28c3201e3bc600",
       "app/[locale]/map/layout.tsx": "62dfbd748fc1cef1c43978dbde9110de1a8eb80fb1f592b8daf00c9690b00535",
       "app/[locale]/map/page.tsx": "fc2b81606b5b473b022734936bf70c124514d14fdd9fdde207a6d6f015bd2152",
       "app/[locale]/members/page.tsx": "b16e3fcd924ebb08683d00d52b7c8e2a45fba25011993f2393cf6885b7c9785c",
       "app/[locale]/news/page.tsx": "c53914f41318738eb05fe6a1a76f896db92edabe0534bc4a4f34c064aee18109",
-      "app/[locale]/page.tsx": "ab70bcfc29e21dfaddead1bf1d6f08dbdc2aacd96487d1763c572e8ebeb99432",
+      "app/[locale]/page.tsx": "709ae97d316e0a1754116c170134e70066d389590b799814789a6de15f533d9c",
       "app/[locale]/pricing/page.tsx": "81c81b5c6c158d613f66426f9fb232c21fdb664ca311b61009295cf78e1e5aec",
       "app/[locale]/privacy/page.tsx": "4309ab0c5e6a9d915c231678dfb93b0ad36caac574e2e9d2b567b22ff5c43db2",
       "app/[locale]/refunds/page.tsx": "fdeae845dffc1c8a73f72ef50e4ccf54c9d5bdcbac007e8ec8733c0c0a0efdec",
@@ -284,7 +284,6 @@
       "app/[locale]/terms/page.tsx": "c2cab4eec4e4b61854ae2a67e938ff53aeb270ad6d5a83c8dee3da78e1763b1e",
       "app/[locale]/year-feedback/page.tsx": "24b5b43327dc4c7f2b89265cfe5349345ff470bea3c40fd9d92fa691b243177b",
       "app/api/hornets/upload/route.ts": "ec4f60746aa4049511328f42d7e32d58c196a6aed90e3c3c322cc201ecece1b5",
-      "app/icon.svg": "d7bf9d09518611561279f97fe32965a25ad40937c59ef3846fedd6e0beb02284",
       "components/AosInit.tsx": "60eac30be701bd7c53980565eabfde68fbd7311e443fe96c7e58341583c333d8",
       "components/ApiaryDetailClient.tsx": "c7e29cc14a80052e72f0812e41e8a9ed557b7a0cc90e3aa661cc79157e58c096",
       "components/BeekeepingYear.tsx": "5a4539ed0c8df73e23ae310f46ec4d21b01aad8e8b13873a13915acc35467803",
@@ -294,7 +293,7 @@
       "components/DashboardShell.tsx": "84c9892f84f337040ab8444727c65b2a65c6ca34a62740312b48558a77aa0e05",
       "components/FeatureForm.tsx": "976902e2bb81d09c5d22f9ce680249dc4eef6448ebd5a0d9b62d4ba9dc2a29a5",
       "components/FeedbackPrompt.tsx": "f42a7336ffc4ecf2127c7eecdc13120b6edc3623aa9c2a859f7c1eee6a73a73d",
-      "components/Footer.tsx": "c403b803bbb2776694caab73c5e6ce1a9246120d43b0db7c913ca281960f1492",
+      "components/Footer.tsx": "05feb7a7991ceac22dd885fc3d45120a62377b7ea1badd9a917e739684f808f2",
       "components/GuidedTour.tsx": "224832aed11c1249cda6ddfa3d6212ba8ca9f962589644d6d713cdb557cebcfa",
       "components/HelpScreenshot.tsx": "16fdc156fac9393c6d8b788a0059f228333f7084138c93615c1a0fb215241f51",
       "components/HelpScreenshotTabs.tsx": "b6816e52ed7eaa4a53cd630b0039bf39a427c863e03042ab10e17842ce38f73e",
@@ -325,14 +324,14 @@
       "components/invoicing/InvoicingFrame.tsx": "b10cb2d8ed562913455a9de66165f28bd1acf00a27a5dc484f6685ddb427786f",
       "components/year/EntryIcon.tsx": "7e17a999327766f0e2856a82172d09acc0b8a7be846cf17e97a8f12d9a24e718",
       "components/year/YearRibbon.tsx": "8cfe689c9ee82eeaef0a3876d598597aa3a64b7ea1063dbeab1f50b485dc7584",
-      "messages/de.json": "b5b8f0e25129d85592ec868834f042a3f9d40c821bc61a73d4516fb51de464aa",
-      "messages/en.json": "0f3395b9ba749008913adad4401c151d71f91bec96ce040b7edd4facf4d8543f",
-      "messages/es.json": "0ab2ba231e886dadeabdd89725ad8d4931dae4cd18aff0f6556d505d062de6c4",
-      "messages/fr.json": "6dfe403fbe56b92808658cf7618ba5fba767c34b5a4af96be02f21eacfa1bfd7",
-      "messages/pl.json": "954d2a7b695dd8b4753fc9e0b23573663e724184960d12760bd2e9befd922013",
+      "messages/de.json": "206ab87ed2311b1aeec15a24c51e442215186cbe605b072f66ce3471587bd428",
+      "messages/en.json": "ff821b305521895cd3cd068e749929c897d8a5c9b7b5fa2ce05e2cdff86f8af8",
+      "messages/es.json": "d652bb809d248053ec57b542b7682deac043914c7d4d1f112d8d2f0fd601a2f7",
+      "messages/fr.json": "b2f667750ce90c529fa8f27517e8b2b1b64329e6cae13b9611c1e9cfd4cde5b1",
+      "messages/pl.json": "009b519ba282493649902464d0aa115094616a7d17ac768abcf7ca5718bea9ab",
       "web/landing.css": "751f5693db853b2497788e9ea09d0adce75d94165d1880f93e67f05cb616223d",
       "web/style.css": "842329014d98f277f8d67e44910eefe87cf41816d4695642c499755b15cd6548"
     },
-    "fingerprint": "dc9919bc8fba2c64d769393dfed2d669fa07058b82e6a4cbcd8013d8422cf463"
+    "fingerprint": "6da22a2ea2281cab2a26542cca463853befd20ba368c82b9543d99cfaccd51cd"
   }
 }
