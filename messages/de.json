@@ -1523,6 +1523,9 @@
       "confirmed": "Bestätigt",
       "rejected": "Abgelehnt",
       "pending": "Ausstehend",
+      "reportPhoto": "Foto beanstanden",
+      "reportThanks": "Danke. Wir sehen uns das Foto an.",
+      "reportAgain": "Du hast dieses Foto schon beanstandet.",
       "noSightings": "Noch keine Foto-Sichtungen. Sei die Erste!"
     },
     "traps": {

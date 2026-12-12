@@ -37,6 +37,38 @@ export const RELEASES: Release[] = [
   {
     date: '2026-12-12',
     title: t(
+      'Hornet photos can be reported',
+      'Hornissenfotos lassen sich beanstanden',
+      'Les photos de frelons peuvent être signalées',
+      'Las fotos de avispones se pueden denunciar',
+      'Zdjęcia szerszeni można zgłaszać',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'Every photo in the hornet community now has a “Report photo” link, on the website, iPhone and Android. A photo that three different people report disappears from the list until an admin has looked at it.',
+          'Unter jedem Foto der Hornissen-Community gibt es jetzt „Foto beanstanden“, auf der Webseite, dem iPhone und Android. Ein Foto, das drei verschiedene Personen beanstanden, verschwindet aus der Liste, bis ein Admin es geprüft hat.',
+          'Chaque photo de la communauté des frelons a désormais un lien « Signaler la photo », sur le site, l’iPhone et Android. Une photo signalée par trois personnes différentes disparaît de la liste jusqu’à ce qu’un administrateur l’ait examinée.',
+          'Cada foto de la comunidad de avispones tiene ahora un enlace «Denunciar la foto», en la web, el iPhone y Android. Una foto denunciada por tres personas distintas desaparece de la lista hasta que un administrador la revise.',
+          'Każde zdjęcie we wspólnocie szerszeni ma teraz link „Zgłoś zdjęcie”, na stronie, iPhonie i Androidzie. Zdjęcie zgłoszone przez trzy różne osoby znika z listy, dopóki nie sprawdzi go administrator.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'iPhone: the “use my location” button on the hornet report form now waits for the position instead of doing nothing.',
+          'iPhone: der Knopf „Meinen Standort verwenden“ im Hornissen-Meldeformular wartet jetzt auf die Position, statt nichts zu tun.',
+          'iPhone : le bouton « Utiliser ma position » du formulaire de signalement attend désormais la position au lieu de ne rien faire.',
+          'iPhone: el botón «Usar mi ubicación» del formulario de aviso espera ahora la posición en lugar de no hacer nada.',
+          'iPhone: przycisk „Użyj mojej lokalizacji” w formularzu zgłoszenia czeka teraz na pozycję, zamiast nic nie robić.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-12',
+    title: t(
       'See the last visit before you start',
       'Die letzte Kontrolle im Blick, bevor du anfängst',
       'La dernière visite sous les yeux avant de commencer',

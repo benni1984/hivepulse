@@ -137,7 +137,7 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew bundleRelease --no-daemon \
+          ./gradlew :app:bundleRelease --no-daemon \
             -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=512m" \
             -PNDK_VERSION="$NDK_VERSION" \
             -PBASE_URL="https://hivepulse.multihead.de/api/v1/" \

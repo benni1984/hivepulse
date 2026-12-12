@@ -22,7 +22,4 @@ val Stone500 = Color(0xFF78716C)
 // Semantic
 val Red500   = Color(0xFFEF4444)
 
-// Hornet tracker status (extracted from HornetMapScreen)
-val HornetFound     = Color(0xFFEF4444)
-val HornetOrdered   = Color(0xFFF59E0B)
-val HornetDestroyed = Color(0xFF22C55E)
+// The hornet tracker's status colours moved with it into :hornetkit (HornetKit.kt).

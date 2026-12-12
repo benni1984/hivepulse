@@ -13,13 +13,15 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 STRINGS = ROOT / "android/app/src/main/res/values/strings.xml"
+# The hornet tracker's screens, and their words, live in the :hornetkit library.
+STRING_FILES = (STRINGS, ROOT / "android/hornetkit/src/main/res/values/strings.xml")
 
 
 def _string(name: str) -> str:
-    tree = ET.parse(STRINGS)
-    for node in tree.getroot().findall("string"):
-        if node.get("name") == name:
-            return "".join(node.itertext())
+    for path in STRING_FILES:
+        for node in ET.parse(path).getroot().findall("string"):
+            if node.get("name") == name:
+                return "".join(node.itertext())
     raise AssertionError(f"{name} is not in values/strings.xml")
 
 

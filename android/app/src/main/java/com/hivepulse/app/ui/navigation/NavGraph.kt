@@ -13,6 +13,8 @@ import com.hivepulse.app.ui.inspections.*
 import com.hivepulse.app.ui.qr.*
 import com.hivepulse.app.ui.admin.*
 import com.hivepulse.app.ui.hornet.HornetHomeScreen
+import com.hivepulse.hornetkit.HornetAnchorHost
+import com.hivepulse.app.ui.onboarding.tourAnchor
 import com.hivepulse.app.ui.fields.FieldDefinitionsScreen
 import com.hivepulse.app.ui.members.MembersScreen
 import com.hivepulse.app.ui.settings.SettingsScreen
@@ -301,7 +303,10 @@ fun HivePulseNavGraph(
             AdminHealthScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.HORNET_HOME) {
-            HornetHomeScreen()
+            // The hornet tracker is a library; the tours reach its trap controls through this hook.
+            HornetAnchorHost(apply = { modifier, id -> modifier.tourAnchor(id) }) {
+                HornetHomeScreen()
+            }
         }
         composable(Routes.MEMBERS) {
             MembersScreen(onBecomeSupporter = { navController.navigate(Routes.SUPPORTER) })

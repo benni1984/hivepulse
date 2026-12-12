@@ -80,7 +80,7 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleRelease --no-daemon \
+          ./gradlew :app:assembleRelease --no-daemon \
             -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=512m" \
             -PBASE_URL="https://apiscan-staging.vercel.app/api/v1/"
           ls -l app/build/outputs/apk/release/

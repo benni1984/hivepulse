@@ -19,6 +19,9 @@ settings:
     DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
 
 packages:
+  # The hornet tracker, shared with the Asian Hornet Tracker app. No dependencies of its own.
+  HornetKit:
+    path: Packages/HornetKit
   Sentry:
     url: https://github.com/getsentry/sentry-cocoa
     from: 8.44.0
@@ -41,6 +44,7 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     dependencies:
+      - package: HornetKit
       - package: Sentry
         product: Sentry
       - package: GoogleSignIn
@@ -86,6 +90,70 @@ targets:
           # provisioning profiles"). GoogleSignIn brought six of them and broke the archive.
           PROVISIONING_PROFILE_SPECIFIER: "$(APP_PROFILE_NAME)"
 
+  # The Asian Hornet Tracker: the hornet tab of HivePulse as an app of its own (no account, no
+  # beekeeping). Its whole interface is the HornetKit package; it shares the app's translations.
+  HornetTracker:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    dependencies:
+      - package: HornetKit
+    sources:
+      - path: HornetTracker
+        excludes:
+          - Resources/Info.plist   # referenced via INFOPLIST_FILE, not compiled
+    # The strings the tracker's screens ask for are the HivePulse files, once, in five languages; a
+    # copy here would be the second place to forget. They are copied into the bundle by a script
+    # and not listed as sources: XcodeGen builds one file reference per path, so naming HivePulse's
+    # .lproj files here changed the references HivePulseUITests already holds to the same folders
+    # (CI: "ios/pl.lproj ... no such file"), and `resources:` is no key it reads (CI showed the
+    # string keys instead of words, twice).
+    postCompileScripts:
+      - name: Copy the shared Localizable.strings
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          for lang in en de fr es pl; do
+            dest="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/${lang}.lproj"
+            mkdir -p "$dest"
+            cp "${SRCROOT}/HivePulse/Resources/${lang}.lproj/Localizable.strings" "$dest/Localizable.strings"
+          done
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hivepulse.hornets
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: HornetTracker/Resources/Info.plist
+        CURRENT_PROJECT_VERSION: "1"       # build number; hornets-testflight.yml overrides it per upload
+        MARKETING_VERSION: "1.0.0"         # the version users see; the workflow's input overrides it
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Automatic
+        # The copy script above reads files outside the target.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        # The iPad runs the iPhone layout, as HivePulse does: it inherits the one device family
+        # declared for every target at the top of this file.
+      configs:
+        Debug:
+          API_BASE_URL: http://localhost:8000/api/v1
+        Release:
+          API_BASE_URL: https://hivepulse.multihead.de/api/v1
+          # The App Store profile of com.hivepulse.hornets, handed in by hornets-testflight.yml as
+          # APP_PROFILE_NAME, for the same reason as on the HivePulse target above: set on the
+          # target, never as a global build setting.
+          PROVISIONING_PROFILE_SPECIFIER: "$(APP_PROFILE_NAME)"
+
+  HornetTrackerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: HornetTrackerUITests
+    dependencies:
+      - target: HornetTracker
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.hivepulse.hornets.uitests
+
   HivePulseTests:
     type: bundle.unit-test
     platform: iOS
@@ -126,6 +194,24 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.hivepulse.uitests
 
 schemes:
+  HornetTracker:
+    build:
+      targets:
+        HornetTracker: all
+        HornetTrackerUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - HornetTrackerUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
   HivePulse:
     build:
       targets:

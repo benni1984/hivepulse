@@ -74,7 +74,7 @@ def test_every_navigation_title_is_a_real_string_or_mock_name():
 
 def test_the_hornet_tracker_title_is_the_canonical_one():
     """The one that started it: iOS, Android and the UI test must say the same thing."""
-    android = (ROOT / "android" / "app" / "src" / "main" / "res" / "values" / "strings.xml").read_text(
+    android = (ROOT / "android" / "hornetkit" / "src" / "main" / "res" / "values" / "strings.xml").read_text(
         encoding="utf-8"
     )
     ios = STRINGS.read_text(encoding="utf-8")
