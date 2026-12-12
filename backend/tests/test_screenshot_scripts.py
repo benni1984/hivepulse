@@ -123,6 +123,34 @@ def test_the_apiary_card_is_looked_for_below_the_fold_before_anything_else_is_ta
     assert taps == [(40 + 1000 // 3, 1000)], "it should tap the card, not the summary row above it"
 
 
+def test_a_list_that_is_still_loading_is_waited_for(monkeypatch):
+    """The hive list comes from the server, and the walk used to tap one second after opening the
+    apiary. On a slow answer there was only the spinner and the whole run failed (#644)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("android_screenshots_loading", ROOT / "scripts/android-screenshots.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    fab = '<node clickable="true" content-desc="New Hive" bounds="[692,1875][1038,2022]"/>'
+    hive = '<node clickable="true" bounds="[40,500][1040,700]"/>'
+    dumps = iter([f"<hierarchy>{fab}</hierarchy>"] * 3 + [f"<hierarchy>{fab}{hive}</hierarchy>"])
+    taps = []
+    monkeypatch.setattr(module, "get_ui_dump", lambda *a, **k: next(dumps))
+    monkeypatch.setattr(module, "swipe_tap", lambda x, y, *r: taps.append((x, y)))
+    monkeypatch.setattr(module.time, "sleep", lambda *a: None)
+
+    module.tap_first_content_item()
+
+    assert taps == [(40 + 1000 // 3, 600)]
+
+
+def test_the_smoke_test_counts_apiaries_not_the_keys_of_the_answer():
+    """GET /apiaries is paginated, so `length` was 5 for an account with no apiary at all."""
+    workflow = (ROOT / ".github/workflows/android-release-smoke.yml").read_text(encoding="utf-8")
+    assert "jq '.total'" in workflow
+
+
 # ── The eight store screenshots ────────────────────────────────────────────────
 
 STORE_LANGUAGES = ("values", "values-de", "values-fr", "values-es", "values-pl")
