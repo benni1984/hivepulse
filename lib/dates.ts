@@ -14,7 +14,7 @@ export function formatDay(
   if (!year || !month || !day) return iso;
   // The language of the site, never the browser's: a German page on an English browser says
   // "12.05.2026", the same as the apps (#654). Without a locale the browser's own is used.
-  return new Date(year, month - 1, day, 12).toLocaleDateString(locale, locale ? { dateStyle } : undefined);
+  return new Date(year, month - 1, day, 12).toLocaleDateString(locale, locale ? { dateStyle: locale.startsWith('fr') ? 'short' : dateStyle } : undefined);
 }
 
 /**

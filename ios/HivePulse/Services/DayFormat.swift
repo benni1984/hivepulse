@@ -36,14 +36,15 @@ enum DayFormat {
     }()
 
     /// The day for the reader, or the text as it came when it cannot be read; empty for nothing.
-    static func string(from day: String?) -> String {
+    static func string(from day: String?, language: String = BeekeepingYear.appLanguage) -> String {
         guard let day, !day.isEmpty else { return "" }
         guard let date = date(from: day) else { return day }
         // The language the app is shown in, not the phone's: a German app on an English phone says "12. Mai".
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: BeekeepingYear.appLanguage)
+        formatter.locale = Locale(identifier: language)
         formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.dateStyle = .medium
+        // French readers write 01/03/2026; the other languages spell the month or use their own dots.
+        formatter.dateStyle = language == "fr" ? .short : .medium
         formatter.timeStyle = .none
         return formatter.string(from: date)
     }

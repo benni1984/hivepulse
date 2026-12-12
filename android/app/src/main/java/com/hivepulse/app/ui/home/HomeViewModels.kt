@@ -27,7 +27,9 @@ import com.hivepulse.app.data.repository.SavedDownload
 fun formatDay(day: String?, locale: java.util.Locale = java.util.Locale.getDefault()): String {
     if (day.isNullOrBlank()) return ""
     return runCatching {
-        LocalDate.parse(day.take(10)).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+        // French readers write 01/03/2026; the other languages spell the month or use their own dots.
+        val style = if (locale.language == "fr") FormatStyle.SHORT else FormatStyle.MEDIUM
+        LocalDate.parse(day.take(10)).format(DateTimeFormatter.ofLocalizedDate(style).withLocale(locale))
     }.getOrDefault(day)
 }
 

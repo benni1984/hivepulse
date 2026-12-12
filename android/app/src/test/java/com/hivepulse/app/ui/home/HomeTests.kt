@@ -130,7 +130,7 @@ class FormatDayTest {
         val fr = formatDay("2026-03-01", java.util.Locale.FRENCH)
         val de = formatDay("2026-03-01", java.util.Locale.GERMAN)
         val pl = formatDay("2026-03-01", java.util.Locale("pl"))
-        assertEquals("1 mars 2026", fr)
+        assertEquals("01/03/2026", fr)
         assertEquals("01.03.2026", de)
         assertTrue(pl, pl.contains("mar") && pl.contains("2026"))
         listOf(fr, de, pl).forEach { assertTrue(it, !it.contains("2026-03-01")) }

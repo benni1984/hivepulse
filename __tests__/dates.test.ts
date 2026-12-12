@@ -77,7 +77,7 @@ describe('todayLocal', () => {
 describe('formatDay follows the language of the site, not the browser', () => {
   it('writes the same day the way each language does', () => {
     expect(formatDay('2026-03-01', 'de')).toBe('01.03.2026');
-    expect(formatDay('2026-03-01', 'fr')).toBe('1 mars 2026');
+    expect(formatDay('2026-03-01', 'fr')).toBe('01/03/2026');
     expect(formatDay('2026-03-01', 'en')).toBe('Mar 1, 2026');
     expect(formatDay('2026-03-01', 'pl')).toContain('mar');
   });
