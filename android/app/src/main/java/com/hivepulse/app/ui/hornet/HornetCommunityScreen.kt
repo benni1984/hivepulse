@@ -17,6 +17,7 @@ import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
 import com.hivepulse.app.R
 import com.hivepulse.app.data.api.HornetSightingOut
+import com.hivepulse.app.data.repository.ReportResult
 import com.hivepulse.app.ui.common.LoadingScreen
 import com.hivepulse.app.ui.common.StatusBadge
 
@@ -106,6 +107,23 @@ private fun SightingCard(sighting: HornetSightingOut, vm: HornetViewModel) {
                 sighting.reporterName?.let {
                     Text(it, style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+
+                // Report as objectionable (#661): both stores want this on public user photos
+                val reportNote = vm.state.collectAsState().value.reportNotes[sighting.id]
+                if (reportNote != null) {
+                    Text(
+                        stringResource(
+                            if (reportNote == ReportResult.Reported) R.string.hornet_community_report_thanks
+                            else R.string.hornet_community_report_again
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    TextButton(onClick = { vm.report(sighting.id) }) {
+                        Text(stringResource(R.string.hornet_community_report_photo))
+                    }
                 }
 
                 // Voting buttons (pending only)

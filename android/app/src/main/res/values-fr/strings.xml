@@ -371,6 +371,9 @@
     <string name="hornet_community_empty">Aucune observation pour l’instant</string>
     <string name="hornet_community_pending">En attente</string>
     <string name="hornet_community_rejected">Rejetée</string>
+    <string name="hornet_community_report_photo">Signaler la photo</string>
+    <string name="hornet_community_report_thanks">Merci. Nous allons examiner cette photo.</string>
+    <string name="hornet_community_report_again">Vous avez déjà signalé cette photo.</string>
     <string name="hornet_community_vote_no">Pas un frelon</string>
     <string name="hornet_community_vote_yes">Frelon ✓</string>
     <string name="hornet_info_problem">Le frelon asiatique</string>

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hivepulse.app.data.api.*
 import com.hivepulse.app.data.repository.HornetRepository
+import com.hivepulse.app.data.repository.ReportResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -17,6 +18,8 @@ data class HornetState(
     val sightingsPages: Int = 1,
     val isLoading: Boolean = false,
     val error: String? = null,
+    /** What to say under a photo this person reported, by sighting id (#661). */
+    val reportNotes: Map<String, ReportResult> = emptyMap(),
     // Traps
     val currentTrap: HornetTrapOut? = null,
     val nearbyTraps: List<HornetTrapNearbyOut> = emptyList(),
@@ -112,6 +115,15 @@ class HornetViewModel @Inject constructor(private val repo: HornetRepository) : 
     fun vote(sightingId: String, vote: String) = viewModelScope.launch {
         runCatching { repo.vote(sightingId, vote) }
             .onSuccess { loadSightings(1) }
+            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+    }
+
+    fun report(sightingId: String) = viewModelScope.launch {
+        runCatching { repo.report(sightingId) }
+            .onSuccess { result ->
+                _state.update { it.copy(reportNotes = it.reportNotes + (sightingId to result)) }
+                if (result == ReportResult.Reported) loadSightings(1)
+            }
             .onFailure { e -> _state.update { it.copy(error = e.message) } }
     }
 

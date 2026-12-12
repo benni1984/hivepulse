@@ -371,6 +371,9 @@
     <string name="hornet_community_empty">Noch keine Sichtungen</string>
     <string name="hornet_community_pending">Offen</string>
     <string name="hornet_community_rejected">Abgelehnt</string>
+    <string name="hornet_community_report_photo">Foto beanstanden</string>
+    <string name="hornet_community_report_thanks">Danke. Wir sehen uns das Foto an.</string>
+    <string name="hornet_community_report_again">Du hast dieses Foto schon beanstandet.</string>
     <string name="hornet_community_vote_no">Keine Hornisse</string>
     <string name="hornet_community_vote_yes">Hornisse ✓</string>
     <string name="hornet_info_problem">Die Asiatische Hornisse</string>

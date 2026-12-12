@@ -47,6 +47,16 @@ class HornetRepository @Inject constructor(private val api: ApiService) {
         api.voteOnSighting(sightingId, HornetVoteRequest(vote))
     }
 
+    /** Reports a photo as objectionable. A 429 means this client already did: not a failure (#661). */
+    suspend fun report(sightingId: String): ReportResult {
+        val response = api.reportHornetSighting(sightingId)
+        return when {
+            response.isSuccessful -> ReportResult.Reported
+            response.code() == 429 -> ReportResult.AlreadyReported
+            else -> throw RuntimeException("Failed to report sighting (${response.code()})")
+        }
+    }
+
     // MARK: - Traps
 
     suspend fun createTrap(
@@ -70,3 +80,5 @@ class HornetRepository @Inject constructor(private val api: ApiService) {
 
     suspend fun getTrapsGeoJSON(): HornetTrapsGeoJSON = api.getTrapsGeoJSON()
 }
+
+enum class ReportResult { Reported, AlreadyReported }

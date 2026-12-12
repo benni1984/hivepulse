@@ -345,6 +345,9 @@
     <string name="hornet_community_confirmed">Confirmed</string>
     <string name="hornet_community_pending">Pending</string>
     <string name="hornet_community_rejected">Rejected</string>
+    <string name="hornet_community_report_photo">Report photo</string>
+    <string name="hornet_community_report_thanks">Thank you. We will look at this photo.</string>
+    <string name="hornet_community_report_again">You have already reported this photo.</string>
     <!-- Traps -->
     <string name="hornet_traps_title">Trap Management</string>
     <string name="hornet_traps_subtitle">Register traps, log daily catches, and find nearby traps.</string>

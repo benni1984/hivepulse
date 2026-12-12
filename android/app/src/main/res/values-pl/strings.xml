@@ -345,6 +345,9 @@
     <string name="hornet_community_confirmed">Potwierdzone</string>
     <string name="hornet_community_pending">Oczekuje</string>
     <string name="hornet_community_rejected">Odrzucone</string>
+    <string name="hornet_community_report_photo">Zgłoś zdjęcie</string>
+    <string name="hornet_community_report_thanks">Dziękujemy. Sprawdzimy to zdjęcie.</string>
+    <string name="hornet_community_report_again">To zdjęcie zostało już przez Ciebie zgłoszone.</string>
     <!-- Traps -->
     <string name="hornet_traps_title">Zarządzanie pułapkami</string>
     <string name="hornet_traps_subtitle">Rejestruj pułapki, zapisuj dzienne odłowy i znajdź pobliskie pułapki.</string>

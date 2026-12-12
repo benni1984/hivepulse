@@ -386,6 +386,9 @@ interface ApiService {
         @Body body: HornetVoteRequest
     ): Response<Unit>
 
+    @POST("hornets/sightings/{id}/report")
+    suspend fun reportHornetSighting(@Path("id") id: String): Response<Unit>
+
     // Hornet Traps (public)
     @POST("hornets/traps")
     suspend fun createHornetTrap(@Body body: HornetTrapCreate): HornetTrapOut

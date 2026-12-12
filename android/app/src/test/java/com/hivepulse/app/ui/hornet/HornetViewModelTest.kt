@@ -2,6 +2,7 @@ package com.hivepulse.app.ui.hornet
 
 import com.hivepulse.app.data.api.*
 import com.hivepulse.app.data.repository.HornetRepository
+import com.hivepulse.app.data.repository.ReportResult
 import io.mockk.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -183,6 +184,35 @@ class HornetViewModelTest {
         coEvery { repo.vote(any(), any()) } throws RuntimeException("Vote failed")
         vm.vote("s-1", "yes")
         assertEquals("Vote failed", vm.state.value.error)
+    }
+
+    // MARK: - report (#661)
+
+    @Test
+    fun `report says thanks and reloads sightings`() = runTest {
+        coEvery { repo.report("s-1") } returns ReportResult.Reported
+        coEvery { repo.getSightings(1) } returns paginated(listOf(sighting()))
+        vm.report("s-1")
+        assertEquals(ReportResult.Reported, vm.state.value.reportNotes["s-1"])
+        assertEquals(1, vm.state.value.sightings.size)
+        assertNull(vm.state.value.error)
+    }
+
+    @Test
+    fun `reporting twice is not an error`() = runTest {
+        coEvery { repo.report("s-1") } returns ReportResult.AlreadyReported
+        vm.report("s-1")
+        assertEquals(ReportResult.AlreadyReported, vm.state.value.reportNotes["s-1"])
+        assertNull(vm.state.value.error)
+        coVerify(exactly = 0) { repo.getSightings(any()) }
+    }
+
+    @Test
+    fun `report failure sets error`() = runTest {
+        coEvery { repo.report(any()) } throws RuntimeException("Report failed")
+        vm.report("s-1")
+        assertEquals("Report failed", vm.state.value.error)
+        assertNull(vm.state.value.reportNotes["s-1"])
     }
 
     // MARK: - clearError

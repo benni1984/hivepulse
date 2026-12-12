@@ -315,6 +315,9 @@
     <string name="hornet_community_confirmed">Confirmado</string>
     <string name="hornet_community_pending">Pendiente</string>
     <string name="hornet_community_rejected">Rechazado</string>
+    <string name="hornet_community_report_photo">Denunciar la foto</string>
+    <string name="hornet_community_report_thanks">Gracias. Revisaremos esta foto.</string>
+    <string name="hornet_community_report_again">Ya has denunciado esta foto.</string>
     <string name="hornet_traps_title">Gestión de trampas</string>
     <string name="hornet_traps_subtitle">Registra trampas, anota las capturas diarias y encuentra trampas cercanas.</string>
     <string name="hornet_traps_hint">No hace falta iniciar sesión</string>

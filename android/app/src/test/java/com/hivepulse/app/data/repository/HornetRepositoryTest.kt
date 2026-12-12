@@ -2,6 +2,8 @@ package com.hivepulse.app.data.repository
 
 import com.hivepulse.app.data.api.*
 import io.mockk.*
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Before
@@ -69,6 +71,20 @@ class HornetRepositoryTest {
         val result = repo.getSightings(2)
         assertEquals(1, result.items.size)
         coVerify { api.hornetSightings(page = 2, perPage = 12) }
+    }
+
+    @Test
+    fun `report maps the three answers`() = runTest {
+        coEvery { api.reportHornetSighting("s-1") } returns Response.success(null)
+        assertEquals(ReportResult.Reported, repo.report("s-1"))
+
+        coEvery { api.reportHornetSighting("s-2") } returns
+            Response.error(429, "{}".toResponseBody("application/json".toMediaType()))
+        assertEquals(ReportResult.AlreadyReported, repo.report("s-2"))
+
+        coEvery { api.reportHornetSighting("s-3") } returns
+            Response.error(404, "{}".toResponseBody("application/json".toMediaType()))
+        try { repo.report("s-3"); fail("a 404 is a failure") } catch (_: RuntimeException) {}
     }
 
     @Test
