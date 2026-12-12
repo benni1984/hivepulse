@@ -7,6 +7,7 @@ const mockGetQrBatch = vi.hoisted(() => vi.fn());
 const mockDownloadQrBatchPdf = vi.hoisted(() => vi.fn());
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

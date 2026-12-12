@@ -1,5 +1,6 @@
 package com.hivepulse.app.screen
 
+import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -90,8 +91,9 @@ class HiveDetailScreenTest {
             listOf(inspection()), 1, 1, 1
         )
         navigateToHiveDetail()
-        // The date is in the "Last visit" card and in the list below it.
-        composeRule.onAllNodesWithText("2024-03-15").onFirst().assertIsDisplayed()
+        // Shown the way the reader writes a date, not as the wire spelling (2024-03-15), and in
+        // the "Last visit" card as well as in the list below it.
+        composeRule.onAllNodesWithText(formatDay("2024-03-15")).onFirst().assertIsDisplayed()
     }
 
     @Test
@@ -160,7 +162,7 @@ class HiveDetailScreenTest {
         navigateToHiveDetail()
 
         composeRule.onNodeWithContentDescription("Edit hive").performClick()
-        composeRule.onNodeWithTag("hiveEditDate").assertTextContains("2025-03-01", substring = true)
+        composeRule.onNodeWithTag("hiveEditDate").assertTextContains(formatDay("2025-03-01"), substring = true)
         composeRule.onNodeWithTag("hiveEditSave").performClick()
 
         coVerify(timeout = 3_000) { apiService.updateHive("hive-1", any()) }

@@ -39,7 +39,7 @@ struct InspectionSummaryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text(inspection.date).font(.dmSans(16, weight: .bold, relativeTo: .headline))
+                Text(DayFormat.string(from: inspection.date)).font(.dmSans(16, weight: .bold, relativeTo: .headline))
                 if let author = inspection.createdByName {
                     Text(String(format: NSLocalizedString("label.recordedBy", comment: ""), author))
                         .font(.caption).foregroundColor(.secondary)

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.hivepulse.app.data.api.InspectionOut
 import com.hivepulse.app.ui.inspections.InspectionHistoryPager
+import com.hivepulse.app.ui.home.formatDay
 import com.hivepulse.app.ui.inspections.InspectionSummary
 import com.hivepulse.app.ui.theme.HivePulseTheme
 import org.junit.Rule
@@ -48,7 +49,7 @@ class InspectionHistoryPagerTest {
         composeRule.setContent {
             HivePulseTheme { InspectionSummary(visit("i1", "2026-05-01", "Queen laying well")) }
         }
-        composeRule.onNodeWithText("2026-05-01").assertIsDisplayed()
+        composeRule.onNodeWithText(formatDay("2026-05-01")).assertIsDisplayed()
         composeRule.onNodeWithText("Queen laying well").assertIsDisplayed()
         composeRule.onNodeWithText("Queen Seen").assertIsDisplayed()
     }

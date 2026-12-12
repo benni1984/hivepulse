@@ -330,6 +330,17 @@ final class DayFormatTests: XCTestCase {
         XCTAssertEqual(DayFormat.string(from: "soon"), "soon")
     }
 
+    func test_aDayIsShownInTheReadersFormatNotAsTheWireSpelling() {
+        let shown = DayFormat.string(from: "2026-03-01")
+        XCTAssertFalse(shown.contains("2026-03-01"), shown)
+        XCTAssertTrue(shown.contains("2026"), shown)
+    }
+
+    /// French readers write a date as 01/03/2026, not with the month spelled out.
+    func test_aFrenchDayIsWrittenInTheShortForm() {
+        XCTAssertEqual(DayFormat.string(from: "2026-03-01", language: "fr"), "01/03/2026")
+    }
+
     func test_aDayIsParsedAsThatDayAtNoonOnThePhone() throws {
         let date = try XCTUnwrap(DayFormat.date(from: "2026-05-12"))
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour], from: date)

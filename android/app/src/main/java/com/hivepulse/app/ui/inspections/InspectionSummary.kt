@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.hivepulse.app.R
 import com.hivepulse.app.data.api.InspectionOut
 import com.hivepulse.app.ui.common.queenColorLabelRes
+import com.hivepulse.app.ui.home.formatDay
 import kotlinx.coroutines.launch
 
 /**
@@ -56,7 +57,7 @@ fun InspectionSummary(insp: InspectionOut, modifier: Modifier = Modifier) {
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(insp.date, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+            Text(formatDay(insp.date), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
             insp.createdByName?.let {
                 Text(stringResource(R.string.label_recorded_by, it),
                     style = MaterialTheme.typography.bodySmall,

@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.moves
 
+import com.hivepulse.app.ui.home.formatDay
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -277,7 +278,7 @@ internal fun DateField(
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { open = true }, modifier = modifier) {
-            Text(label + ": " + (value ?: "—"))
+            Text(label + ": " + (value?.let { formatDay(it) } ?: "—"))
         }
         if (clearable && value != null) {
             TextButton(onClick = { onChange(null) }) { Text(stringResource(R.string.moves_clear)) }

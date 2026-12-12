@@ -24,10 +24,12 @@ import com.hivepulse.app.data.repository.SavedDownload
  * A day as the server sends it ("2026-05-12", no time) shown in the reader's format. Parsed as a plain date, so
  * it cannot slip to the day before in a time zone west of the server's.
  */
-fun formatDay(day: String?): String {
+fun formatDay(day: String?, locale: java.util.Locale = java.util.Locale.getDefault()): String {
     if (day.isNullOrBlank()) return ""
     return runCatching {
-        LocalDate.parse(day.take(10)).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+        // French readers write 01/03/2026; the other languages spell the month or use their own dots.
+        val style = if (locale.language == "fr") FormatStyle.SHORT else FormatStyle.MEDIUM
+        LocalDate.parse(day.take(10)).format(DateTimeFormatter.ofLocalizedDate(style).withLocale(locale))
     }.getOrDefault(day)
 }
 

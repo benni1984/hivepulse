@@ -8,6 +8,7 @@ const mockGetHome = vi.hoisted(() => vi.fn());
 const mockMarkDone = vi.hoisted(() => vi.fn());
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string, params?: Record<string, string | number>) =>
     params ? `${key}|${Object.values(params).join('|')}` : key,
 }));
