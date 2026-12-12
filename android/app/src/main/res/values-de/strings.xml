@@ -297,7 +297,6 @@
     <string name="title_edit_hive">Volk bearbeiten</string>
     <string name="field_hive_name_edit">Name des Volks</string>
     <string name="action_save_hive">Speichern</string>
-    <string name="hint_acquisition_date">JJJJ-MM-TT</string>
 
     <!-- Filled in: these keys existed only in values/strings.xml -->
     <string name="action_admin_dashboard">Admin-Bereich</string>

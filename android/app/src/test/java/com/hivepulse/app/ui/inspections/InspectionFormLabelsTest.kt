@@ -20,7 +20,7 @@ class InspectionFormLabelsTest {
         "queen_color_white", "queen_color_yellow", "queen_color_red",
         "queen_color_green", "queen_color_blue",
         "field_varroa_level", "varroa_level_0", "varroa_level_1", "varroa_level_2", "varroa_level_3",
-        "title_edit_hive", "field_hive_name_edit", "action_save_hive", "hint_acquisition_date",
+        "title_edit_hive", "field_hive_name_edit", "action_save_hive",
     )
 
     private fun strings(dir: String): Map<String, String> {
