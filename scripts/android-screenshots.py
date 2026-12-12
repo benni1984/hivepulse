@@ -137,6 +137,8 @@ SYSTEM_DIALOG_BUTTONS = ("Wait", "Close app", "Close", "OK", "Got it")
 # `timeout-minutes: 60`, and GitHub then reported that as `cancelled` -- which reads like
 # somebody pressed a button. A fast red carrying the dialog's own words is worth more than an
 # hour of silence.
+# How often the same dialog is answered with "Wait" before "Close app" is tried instead.
+SYSTEM_DIALOG_WAITS = 2
 SYSTEM_DIALOG_MAX_DISMISSALS = 12
 SYSTEM_DIALOG_BUDGET_SECONDS = 120
 # A dialog that comes back once per language, twenty minutes apart, is not a storm: the store
@@ -209,9 +211,16 @@ def dismiss_blocking_system_dialog(dump):
 
     # Counted here and not at the three waiting loops, so a fourth loop cannot be written
     # without the bound. Raises SystemDialogStorm once this dialog has had its budget (#608).
-    note_system_dialog(message)
+    seen = note_system_dialog(message)
 
-    for label in SYSTEM_DIALOG_BUTTONS:
+    # "Wait" leaves a hung process alone, which is right the first times. When the same dialog
+    # keeps coming back it only comes back again (run 48997061408: every seven seconds until the
+    # storm limit), so from then on "Close app" restarts the hung launcher -- not our app.
+    buttons = SYSTEM_DIALOG_BUTTONS
+    if seen > SYSTEM_DIALOG_WAITS:
+        buttons = ("Close app",) + tuple(b for b in buttons if b != "Close app")
+
+    for label in buttons:
         for node in root.iter("node"):
             if node.get("text") != label or node.get("clickable") != "true":
                 continue

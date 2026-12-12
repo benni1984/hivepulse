@@ -756,3 +756,17 @@ def test_the_login_screen_gives_up_after_its_attempts_and_says_why(monkeypatch):
 
     with pytest.raises(TimeoutError, match="never showed"):
         module.reach_the_login_form()
+
+
+def test_a_launcher_that_keeps_hanging_is_closed_after_waiting_twice(monkeypatch):
+    """Run 48997061408: "Wait" leaves the hung launcher alone, so it hung again every seven
+    seconds until the storm limit (#608) ended the run. The first sightings wait; if it keeps
+    coming back, "Close app" restarts the launcher, and our app is not the one being closed."""
+    taps, keys = [], []
+    module = _screenshot_module(monkeypatch, taps, keys)
+    module._system_dialog_bursts.clear()
+
+    for _ in range(4):
+        module.dismiss_blocking_system_dialog(ANR)
+
+    assert taps == [(540, 1359), (540, 1359), (540, 1233), (540, 1233)], taps
