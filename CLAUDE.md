@@ -285,6 +285,16 @@ check can also mean a path-gated job reported success without running anything.
 on every push, nobody ever opened it, and staging does the same job better with a stable
 URL and its own database.
 
+**A newer push cancels the older run of the same pull request** (`concurrency` in `ci.yml`). Before
+that, every push left the previous run going, and the iOS job (about 45 minutes on a macOS runner)
+was the one that piled up: three or four at once on 2026-12-12, reporting on code already
+replaced. Only a `pull_request` run can be cancelled, and only by the same pull request; a push to
+`main` and a manual dispatch each have a group of their own, so a deploy is never stopped half
+way and no pending run is dropped. `ios-runner-retry.yml` skips a run whose commit is no longer
+the branch head, because a superseded job that never got a runner looks exactly like the GitHub
+failure below. `backend/tests/test_ci_superseded_runs.py` holds all of it. What it does not do is
+make a push cheap: gather the work and push once.
+
 **Push to main**, in order:
 1. **Quality gates** — TypeScript (through `next build`), ESLint, `npm test`, `pytest`, the
    app suites. The lint step is new as of #466: before it there was none, and the `lint`

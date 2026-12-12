@@ -21,6 +21,25 @@ on:
   # not itself trigger one, and Vercel's own Redeploy is rate limited on this plan.
   workflow_dispatch:
 
+# A new push to a pull request makes the run of the previous push worthless, and until now it
+# kept going anyway: the macOS runner for iOS is the expensive part (about 45 minutes), and
+# several pushes in an afternoon left three or four of them running side by side, each
+# reporting on code that was already replaced.
+#
+# Only a `pull_request` run is ever cancelled, and only by a newer run of the *same* pull
+# request. Everything else gets a group of its own (the run id), so it neither cancels nor is
+# cancelled: a push to main runs the deploy chain to its end, a manual dispatch likewise, and
+# a pending run is never silently replaced the way a shared group would replace it. That
+# property is what keeps this safe, and `backend/tests/test_ci_superseded_runs.py` holds it
+# rather than this comment.
+#
+# A superseded job that was still waiting for a macOS machine looks exactly like one GitHub
+# stranded (`cancelled`, no steps, no runner), so `ios-runner-retry.yml` leaves runs whose
+# commit is no longer the branch head alone.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 

@@ -18,6 +18,9 @@ name: iOS runner retry
 # no steps, no runner name. Run 46994530588 is the case this protects: cancelled *with* 16 steps
 # after 28 minutes, which is a job that ran into a limit and has something to say.
 #
+# A run that a newer push to the same pull request replaced is not retried: `ci.yml` cancels it
+# on purpose, and from the outside it looks the same. See the superseded check below.
+#
 # `run_attempt == 1` is the loop guard: if the second attempt is stranded too, the run stays red
 # and a person looks at it.
 
@@ -41,12 +44,29 @@ jobs:
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           REPO: ${{ github.repository }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
 
           if [ "$ATTEMPT" != "1" ]; then
             echo "Attempt $ATTEMPT -- already retried once; leaving it red for a person (#603)."
             exit 0
+          fi
+
+          # A pull request run that a newer push replaced was cancelled by `ci.yml`'s
+          # concurrency group, and a job of it that was still queued for a macOS machine has
+          # all three marks below. Starting it again would run code that is no longer the
+          # branch, on the most expensive runner there is. Only a run whose commit is still
+          # the branch head can be stranded in the sense of #603. A branch that no longer
+          # exists (the pull request was merged and deleted) has nothing left to retry.
+          if [ "$EVENT" = "pull_request" ]; then
+            current=$(gh api "repos/$REPO/git/ref/heads/$BRANCH" --jq .object.sha 2>/dev/null || true)
+            if [ -z "$current" ] || [ "$current" != "$HEAD_SHA" ]; then
+              echo "Run $RUN_ID is for $HEAD_SHA, the branch is at ${current:-gone} -- superseded, not stranded; leaving it."
+              exit 0
+            fi
           fi
 
           # All three marks together. Anything that ran, however badly, is not touched.
