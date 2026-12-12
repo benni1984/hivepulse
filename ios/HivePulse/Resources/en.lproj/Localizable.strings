@@ -388,6 +388,10 @@
 "mood.calm" = "Calm";
 "mood.nervous" = "Nervous";
 "mood.aggressive" = "Aggressive";
+"feedingType.sugarSyrup" = "Syrup";
+"feedingType.fondant" = "Fondant";
+"feedingType.pollenSubstitute" = "Pollen";
+"feedingType.other" = "Other";
 "queenColor.white" = "White";
 "queenColor.yellow" = "Yellow";
 "queenColor.red" = "Red";
