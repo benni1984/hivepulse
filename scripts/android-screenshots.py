@@ -476,6 +476,14 @@ def reveal_email_form(timeout=12):
             break
         if "Sign In" in dump:
             return  # No link anywhere: the form is already open.
+        # The launcher can hang again in these twelve seconds (run 48570768756): the dialog
+        # covers the link, nothing here dismissed it and the run died on a healthy app. The
+        # helper is bounded (#608), so this cannot loop for ever; the time it eats is given back.
+        dismissed = dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            deadline = max(deadline, time.time() + 12)
+            continue
         time.sleep(1)
 
     if not seen_toggle:
@@ -500,6 +508,44 @@ def reveal_email_form(timeout=12):
     raise TimeoutError(f"the email form did not open after 4 taps on {EMAIL_TOGGLE!r}")
 
 
+LOGIN_ATTEMPTS = 3
+
+
+def bring_the_app_to_the_front():
+    """Home, then the app's own activity again.
+
+    A hung launcher or a stuck window leaves our activity resumed but not drawn. Going home and
+    asking for MainActivity once more redraws it without reinstalling or clearing anything, so
+    this is safe to do on a screen that was merely late.
+    """
+    keyevent("KEYCODE_HOME")
+    time.sleep(2)
+    shell("am", "start", "-n", MAIN_ACTIVITY)
+    time.sleep(5)
+
+
+def reach_the_login_form(attempts=LOGIN_ATTEMPTS):
+    """Get to the open email form, and recover when the emulator was too slow or hung.
+
+    One miss used to fail the whole run -- "neither the login form nor the link to it appeared"
+    (runs 48570768756 and 48594523744, the launcher's ANR on a cold hosted emulator). The app
+    is healthy underneath, so on a timeout it is brought back to the front and looked at again.
+    Only the timeouts are retried; the last one is raised, with its own words.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            wait_for_the_login_screen()
+            reveal_email_form()
+            return
+        except TimeoutError as error:
+            if attempt == attempts:
+                raise
+            print(f"  [login] attempt {attempt}/{attempts} failed ({error}) -- "
+                  f"bringing the app back to the front and looking again", flush=True)
+            dump_failure_diagnostics(f"login-recover-{attempt}")
+            bring_the_app_to_the_front()
+
+
 def login():
     # In CI the app is installed fresh every time, so it always starts signed out. Locally it
     # does not: a second run on the same emulator opens straight into the apiary list, and
@@ -509,8 +555,7 @@ def login():
         return
 
     print("Logging in…", flush=True)
-    wait_for_the_login_screen()
-    reveal_email_form()
+    reach_the_login_form()
     wait_for("Sign In", timeout=30)
     time.sleep(1.5)  # let fields finish rendering
 
