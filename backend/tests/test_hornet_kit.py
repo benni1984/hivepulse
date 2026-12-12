@@ -109,3 +109,15 @@ def test_the_standalone_android_app_has_its_own_id_and_no_account_code():
         assert forbidden not in gradle.lower(), f"{forbidden} has no place in the Hornet Tracker app"
     manifest = (ANDROID / "hornets/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
     assert "CAMERA" not in manifest and "POST_NOTIFICATIONS" not in manifest
+
+
+def test_the_standalone_apps_are_named_like_the_tab_in_every_language():
+    """The launcher name is the short label (CLAUDE.md, "The hornet tracker's name"): the iPhone
+    app's InfoPlist.strings must say the same as the Android app_name and the tab."""
+    tabs = {"en": "Hornets", "de": "Hornissen", "fr": "Frelons", "es": "Avispones", "pl": "Szerszenie"}
+    for locale, name in tabs.items():
+        plist = (ROOT / f"ios/HornetTracker/Resources/{locale}.lproj/InfoPlist.strings").read_text(encoding="utf-8")
+        assert f'"CFBundleDisplayName" = "{name}";' in plist, f"{locale}: iPhone display name"
+        folder = "values" if locale == "en" else f"values-{locale}"
+        android = (ROOT / f"android/hornets/src/main/res/{folder}/strings.xml").read_text(encoding="utf-8")
+        assert f'<string name="app_name">{name}</string>' in android, f"{locale}: Android app name"
