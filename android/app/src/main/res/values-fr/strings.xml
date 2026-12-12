@@ -149,6 +149,10 @@
     <string name="field_treatment_applied">Traitement appliqué</string>
     <string name="field_feeding_done">Nourrissement effectué</string>
     <string name="field_feeding_type">Type de nourrissement</string>
+    <string name="feeding_type_sugar_syrup">Sirop</string>
+    <string name="feeding_type_fondant">Candi</string>
+    <string name="feeding_type_pollen_substitute">Pollen</string>
+    <string name="feeding_type_other">Autre</string>
     <string name="field_weight_kg">Poids (kg)</string>
     <string name="field_batch_count">Nombre de QR codes (1–100)</string>
 

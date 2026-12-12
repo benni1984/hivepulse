@@ -387,6 +387,10 @@
 "mood.calm" = "Ruhig";
 "mood.nervous" = "Nervös";
 "mood.aggressive" = "Aggressiv";
+"feedingType.sugarSyrup" = "Sirup";
+"feedingType.fondant" = "Futterteig";
+"feedingType.pollenSubstitute" = "Pollen";
+"feedingType.other" = "Andere";
 "queenColor.white" = "Weiß";
 "queenColor.yellow" = "Gelb";
 "queenColor.red" = "Rot";
