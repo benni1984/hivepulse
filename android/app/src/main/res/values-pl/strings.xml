@@ -100,6 +100,10 @@
     <string name="field_treatment_applied">Zastosowany zabieg</string>
     <string name="field_feeding_done">Dokarmianie wykonane</string>
     <string name="field_feeding_type">Rodzaj dokarmiania</string>
+    <string name="feeding_type_sugar_syrup">Syrop</string>
+    <string name="feeding_type_fondant">Ciasto</string>
+    <string name="feeding_type_pollen_substitute">Pyłek</string>
+    <string name="feeding_type_other">Inne</string>
     <string name="field_weight_kg">Waga (kg)</string>
     <string name="field_batch_count">Liczba kodów QR (1–50)</string>
 

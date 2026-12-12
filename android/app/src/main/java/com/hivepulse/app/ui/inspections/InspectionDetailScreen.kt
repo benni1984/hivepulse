@@ -97,7 +97,7 @@ fun InspectionDetailScreen(
                         Column(Modifier.padding(16.dp)) {
                             i.treatmentApplied?.let { InfoRow(stringResource(R.string.field_treatment_applied), it) }
                             i.feedingDone?.let       { InfoRow(stringResource(R.string.field_feeding_done), if (it) "✓" else "✗") }
-                            i.feedingType?.let       { InfoRow(stringResource(R.string.field_feeding_type), it) }
+                            i.feedingType?.let       { InfoRow(stringResource(R.string.field_feeding_type), feedingTypeLabelRes(it)?.let { r -> stringResource(r) } ?: it) }
                             i.weightKg?.let          { InfoRow(stringResource(R.string.field_weight_kg), "%.1f kg".format(it)) }
                         }
                     }

@@ -131,7 +131,6 @@ internal fun steppedWeight(current: String, delta: Double): String {
 
 private val moodOptions    = listOf("calm", "nervous", "aggressive")
 private val queenColorKeys = listOf("white", "yellow", "red", "green", "blue")
-private val feedingTypes   = listOf("sugar syrup", "fondant", "pollen substitute", "other")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -349,7 +348,7 @@ fun InspectionFormScreen(
                 if (feedingIdx == 1) {
                     ToggleButtonGroup(
                         label    = stringResource(R.string.field_feeding_type),
-                        options  = feedingTypes,
+                        options  = FEEDING_TYPES.map { stringResource(feedingTypeLabelRes(it)!!) },
                         selected = feedingTypeIdx,
                         onSelect = { feedingTypeIdx = it },
                         allowNone = true,
@@ -454,7 +453,7 @@ fun InspectionFormScreen(
                         swarmCellsSeen     = swarmCellsBool(),
                         treatmentApplied   = treatment.ifBlank { null },
                         feedingDone        = feedingBool(),
-                        feedingType        = feedingTypeIdx?.let { feedingTypes[it] },
+                        feedingType        = feedingTypeIdx?.let { FEEDING_TYPES[it] },
                         weightKg           = weightKg.toDoubleOrNull(),
                         notes              = notes.ifBlank { null },
                         customFields       = customFields,
