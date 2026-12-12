@@ -10,6 +10,7 @@ const mockAcceptByToken = vi.hoisted(() => vi.fn());
 
 // The interpolated values are part of the sentence, so the stand-in keeps them visible.
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string, params?: Record<string, string>) =>
     params ? `${key}|${Object.values(params).join('|')}` : key,
 }));

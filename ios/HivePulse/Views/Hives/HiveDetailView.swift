@@ -60,7 +60,7 @@ struct HiveDetailView: View {
             Section {
                 HiveInfoRow(icon: "hexagon", label: NSLocalizedString("field.hiveType", comment: ""), value: NSLocalizedString("hiveType.\(hive.hiveType)", comment: ""))
                 if let date = hive.acquisitionDate {
-                    HiveInfoRow(icon: "calendar", label: NSLocalizedString("field.acquisitionDate", comment: ""), value: date)
+                    HiveInfoRow(icon: "calendar", label: NSLocalizedString("field.acquisitionDate", comment: ""), value: DayFormat.string(from: date))
                 }
                 if let lat = hive.latitude, let lon = hive.longitude {
                     HiveInfoRow(icon: "location", label: NSLocalizedString("field.location", comment: ""), value: String(format: "%.4f, %.4f", lat, lon))
@@ -210,7 +210,7 @@ private struct InspectionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text(inspection.date).font(.dmSans(16, weight: .bold, relativeTo: .headline))
+                Text(DayFormat.string(from: inspection.date)).font(.dmSans(16, weight: .bold, relativeTo: .headline))
                 if let author = inspection.createdByName {
                     Text(String(format: NSLocalizedString("label.recordedBy", comment: ""), author))
                         .font(.caption).foregroundColor(.secondary)

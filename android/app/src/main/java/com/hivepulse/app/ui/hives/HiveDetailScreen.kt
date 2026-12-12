@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.hives
 
+import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -193,7 +194,7 @@ fun HiveDetailScreen(
                             Column(Modifier.padding(16.dp)) {
                                 InfoRow(stringResource(R.string.field_hive_type),
                                     stringResource(hiveTypeLabelRes(hive.hiveType)))
-                                hive.acquisitionDate?.let { InfoRow(stringResource(R.string.field_acquisition_date), it) }
+                                hive.acquisitionDate?.let { InfoRow(stringResource(R.string.field_acquisition_date), formatDay(it)) }
                                 if (hive.latitude != null && hive.longitude != null) {
                                     InfoRow(stringResource(R.string.field_location), "%.4f, %.4f".format(hive.latitude, hive.longitude))
                                 }
@@ -297,7 +298,7 @@ fun InspectionListItem(insp: InspectionOut, onClick: () -> Unit, onDelete: (() -
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(insp.date, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                    Text(formatDay(insp.date), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                     insp.createdByName?.let {
                         Text(
                             stringResource(R.string.label_recorded_by, it),
