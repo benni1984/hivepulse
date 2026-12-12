@@ -74,6 +74,7 @@ class ApiaryDetailViewModel @Inject constructor(
     fun createHive(name: String, hiveType: String, acquisitionDate: String?, notes: String?, onDone: () -> Unit = {}) =
         viewModelScope.launch {
             if (name.isBlank()) return@launch
+            _state.update { it.copy(error = null) }
             runCatching {
                 hiveRepo.create(
                     apiaryId,
@@ -98,6 +99,7 @@ class ApiaryDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val current = _state.value.apiary ?: return@launch
             if (name.isBlank()) return@launch
+            _state.update { it.copy(error = null) }
             runCatching {
                 apiaryRepo.update(
                     apiaryId, name.trim(), description?.trim()?.ifBlank { null },
@@ -192,7 +194,7 @@ fun ApiaryDetailScreen(
         when {
             state.isLoading -> LoadingScreen()
             else -> LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
-                state.error?.let { item { ErrorBanner(it) { vm.clearError() } } }
+                state.error?.takeIf { !showNewHive && !showEdit }?.let { item { ErrorBanner(it) { vm.clearError() } } }
                 if (state.hives.isEmpty()) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
@@ -217,10 +219,11 @@ fun ApiaryDetailScreen(
     if (showNewHive) {
         HiveEditDialog(
             hive = null,
-            onDismiss = { showNewHive = false },
+            onDismiss = { vm.clearError(); showNewHive = false },
             onSave = { name, hiveType, acquisitionDate, notes ->
                 vm.createHive(name, hiveType, acquisitionDate, notes) { showNewHive = false }
             },
+            error = state.error,
         )
     }
 
@@ -231,7 +234,8 @@ fun ApiaryDetailScreen(
             onConfirm = { name, desc, _, _, addr, isPublic ->
                 vm.updateApiary(name, desc, addr, isPublic) { showEdit = false }
             },
-            onDismiss = { showEdit = false },
+            onDismiss = { vm.clearError(); showEdit = false },
+            error = state.error,
         )
     }
 }

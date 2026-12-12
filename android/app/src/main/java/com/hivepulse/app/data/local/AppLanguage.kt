@@ -23,6 +23,9 @@ object AppLanguage {
 
     val supported = listOf("en", "de", "fr", "es", "pl")
 
+    /** Each language in its own words, the way a picker shows it. */
+    val nativeNames = mapOf("en" to "English", "de" to "Deutsch", "fr" to "Français", "es" to "Español", "pl" to "Polski")
+
     private const val PREFS = "app_language"
     private const val KEY = "tag"
 
