@@ -102,17 +102,20 @@ targets:
       - path: HornetTracker
         excludes:
           - Resources/Info.plist   # referenced via INFOPLIST_FILE, not compiled
-    resources:
       # The strings the tracker's screens ask for are in the HivePulse files, once, in five
-      # languages. A copy here would be the second place to forget.
-      # Listed file by file: a bare `.lproj` folder here made the first CI run show the keys
-      # ("hornets.title") instead of the words, and it collided with the tracker's own
-      # InfoPlist.strings in folders of the same name.
+      # languages. A copy here would be the second place to forget. Listed file by file and as
+      # sources with an explicit build phase: XcodeGen has no `resources:` key for a target, and
+      # the two CI runs that used one showed the string keys ("hornets.title") instead of words.
       - path: HivePulse/Resources/en.lproj/Localizable.strings
+        buildPhase: resources
       - path: HivePulse/Resources/de.lproj/Localizable.strings
+        buildPhase: resources
       - path: HivePulse/Resources/fr.lproj/Localizable.strings
+        buildPhase: resources
       - path: HivePulse/Resources/es.lproj/Localizable.strings
+        buildPhase: resources
       - path: HivePulse/Resources/pl.lproj/Localizable.strings
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hivepulse.hornets
