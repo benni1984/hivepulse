@@ -52,6 +52,7 @@ jobs:
               # listing-only edit has to run the suite that parses it (#459).
               - 'docs/store-listing.md'
               - 'distribution/whatsnew/**'
+              - 'distribution/whatsnew-hornets/**'
               # Not only ci.yml: test_screenshot_workflow.py, test_ci_path_filters.py and
               # test_ios_sdk_check.py read the other workflows and the scripts they call, and
               # a guard that does not re-run when the thing it guards changes is the same

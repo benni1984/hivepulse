@@ -23,6 +23,8 @@ on:
     branches: [main]
     paths:
       - 'ios/HivePulse/**'
+      # The hornet screens HivePulse shows live in this package.
+      - 'ios/Packages/**'
       - 'ios/project.yml'
 
 concurrency:

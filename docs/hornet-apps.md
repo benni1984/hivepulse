@@ -54,9 +54,19 @@ Nothing here is done by a workflow yet.
 2. **Google:** create the app in Play Console with `com.hivepulse.hornets` (fixed for good), Data safety
    (approximate and precise location, photos, no account), content rating. A personal developer account
    needs the closed test again: 12 testers for 14 days **per app**.
-3. **Pipelines to build** (copy `testflight.yml` and `android-release.yml`, new tag prefix
-   `hornets-v*`, so one app can ship without the other): upload secrets for the new Play app, the
-   provisioning profile for the iPhone bundle id.
+3. **Pipelines (built, never run):** both are started by hand and publish nothing on a push.
+   - **iPhone:** Actions → "Hornet Tracker TestFlight" → version. Same six Apple secrets as
+     `testflight.yml` (one account, one certificate, one API key); `fastlane sigh` creates the profile
+     for `com.hivepulse.hornets`, so the App ID must exist first. Tags the commit `hornets-ios-v<version>`.
+   - **Android:** Actions → "Hornet Tracker Android Release Bundle" → version, track. Reuses the upload
+     keystore secrets of `android-release.yml`; the service account of `PLAY_SERVICE_ACCOUNT_JSON` has
+     to be allowed to release this app (Play Console → Users and permissions). **The first bundle of a
+     new app has to be uploaded in the console by hand**: the API cannot create a first release. Notes
+     come from `distribution/whatsnew-hornets/`, whose first line must read `Hornet Tracker <version>`.
+     Tags `hornets-android-v<version>`.
+   - Not exercised: no run of either has happened, because the apps do not exist in the stores yet.
+     The tests (`test_hornets_release.py`) pin the names, triggers and tags; the first real run is
+     the test of the rest. Start with track `none` on Android, which only builds.
 4. **Texts and pictures:** store listing for five languages, screenshots (the tracker's tabs, per
    language, iPhone and iPad), What's New. the texts are in `docs/store-listing-hornets.md` (five languages, limits pinned by a test); no upload script reads them yet, so paste them by hand.
 5. **Privacy page:** name the new apps and what they send (a catch, a nest or a photo with the position

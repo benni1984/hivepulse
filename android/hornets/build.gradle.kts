@@ -20,6 +20,12 @@ android {
     val buildVersionCode: Int = (project.findProperty("VERSION_CODE") as? String)?.toIntOrNull() ?: 1
     val buildVersionName: String = (project.findProperty("VERSION_NAME") as? String) ?: "1.0.0"
 
+    // The upload key never lives in this repository: the release workflow writes it from a secret and
+    // points at it. Without it a release build is left unsigned, enough for CI to prove it compiles.
+    val keystorePath: String? = (project.findProperty("KEYSTORE_FILE") as? String)
+        ?: System.getenv("ANDROID_KEYSTORE_FILE")
+    val keystoreFile = keystorePath?.let(::File)?.takeIf { it.isFile }
+
     defaultConfig {
         // Fixed for good once the app is on Play. The first scaffold used com.hornets.app.
         applicationId = "com.hivepulse.hornets"
@@ -30,8 +36,20 @@ android {
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
     }
 
+    if (keystoreFile != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = keystoreFile
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // A release talks to the real server whatever the developer's local default is.
