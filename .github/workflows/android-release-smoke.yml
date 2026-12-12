@@ -48,7 +48,7 @@ jobs:
           B=https://apiscan-staging.vercel.app/api/v1
           tok=$(curl -sS -f -m 60 -X POST "$B/auth/login" -H 'Content-Type: application/json' \
             -d '{"email":"demo@apiscan.app","password":"demo1234"}' | jq -r .access_token)
-          n=$(curl -sS -f -m 60 "$B/apiaries" -H "Authorization: Bearer $tok" | jq 'length')
+          n=$(curl -sS -f -m 60 "$B/apiaries" -H "Authorization: Bearer $tok" | jq '.total')
           echo "Apiaries of demo@apiscan.app on staging: $n"
           if [ "$n" -lt 1 ]; then
             echo "::error::The demo account has no apiaries on staging, so the smoke test would find nothing to open. Run Actions → Seed Staging first."
