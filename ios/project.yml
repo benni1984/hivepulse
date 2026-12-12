@@ -105,11 +105,14 @@ targets:
     resources:
       # The strings the tracker's screens ask for are in the HivePulse files, once, in five
       # languages. A copy here would be the second place to forget.
-      - path: HivePulse/Resources/en.lproj
-      - path: HivePulse/Resources/de.lproj
-      - path: HivePulse/Resources/fr.lproj
-      - path: HivePulse/Resources/es.lproj
-      - path: HivePulse/Resources/pl.lproj
+      # Listed file by file: a bare `.lproj` folder here made the first CI run show the keys
+      # ("hornets.title") instead of the words, and it collided with the tracker's own
+      # InfoPlist.strings in folders of the same name.
+      - path: HivePulse/Resources/en.lproj/Localizable.strings
+      - path: HivePulse/Resources/de.lproj/Localizable.strings
+      - path: HivePulse/Resources/fr.lproj/Localizable.strings
+      - path: HivePulse/Resources/es.lproj/Localizable.strings
+      - path: HivePulse/Resources/pl.lproj/Localizable.strings
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hivepulse.hornets
