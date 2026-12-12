@@ -126,10 +126,13 @@ fixes. Three screens do it (apiary list, apiary, hive), and
 `test_the_toolbars_the_store_pictures_go_through_split_on_an_ipad` keeps a fourth from being added
 without it.
 
-**Android tablets are a separate decision, and not this one.** Compose would need the same
-treatment on its own terms, and the parity rule does not force it: the two phones are what must
-look alike. Until somebody takes that decision, an iPad-only release is not an asymmetry to level
-out.
+**Android tablets and the iPad share one rule: the phone layout, centred (decided 2026-12-12).**
+On a wide window the content of every screen is capped at 640 dp / 640 pt and centred
+(`contentMaxWidth` in `ContentWidth.kt`, `.readableWidth()` in `ReadableWidth.swift`), so forms and lists
+do not stretch. The same five places, in the same order, sit in a **rail on the left on Android from 840 dp
+(`usesSideRail`) and can be opened as a sidebar on an iPad from iPadOS 18 (`adaptiveSidebar()`)**; phones keep the bottom bar.
+Still not decided, and not to be added without asking: list and detail side by side. The camera and the maps
+(scan, hornets, admin map, moves overview) use the whole window. Keep the two numbers equal.
 
 **What the iPad costs in the pipeline:** Apple keeps one screenshot set per device family and
 refuses a version whose 13" slot is empty, so `ios-store-screenshots.yml` runs ten legs — five

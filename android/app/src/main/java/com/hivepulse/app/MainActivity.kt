@@ -7,7 +7,17 @@ import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.platform.LocalConfiguration
+import com.hivepulse.app.ui.common.usesSideRail
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import com.hivepulse.app.ui.common.contentMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Settings
@@ -61,6 +71,30 @@ private fun TabLabel(@StringRes id: Int) = Text(
     overflow = TextOverflow.Ellipsis,
 )
 
+private class MainTab(
+    val selected: Boolean,
+    val onClick: () -> Unit,
+    val icon: @Composable () -> Unit,
+    @androidx.annotation.StringRes val label: Int,
+    val modifier: Modifier = Modifier,
+)
+
+private val barItemColors @Composable get() = NavigationBarItemDefaults.colors(
+    selectedIconColor   = Amber500,
+    selectedTextColor   = Amber500,
+    indicatorColor      = Color(0x1FF59E0B),
+    unselectedIconColor = Color(0xB3FFFFFF),
+    unselectedTextColor = Color(0xB3FFFFFF),
+)
+
+private val railItemColors @Composable get() = NavigationRailItemDefaults.colors(
+    selectedIconColor   = Amber500,
+    selectedTextColor   = Amber500,
+    indicatorColor      = Color(0x1FF59E0B),
+    unselectedIconColor = Color(0xB3FFFFFF),
+    unselectedTextColor = Color(0xB3FFFFFF),
+)
+
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
@@ -109,92 +143,106 @@ class MainActivity : ComponentActivity() {
                     },
                     onFinished = { onboardingStore.markTourFinished(it) },
                 ) {
+                val goTo = { route: String ->
+                    navController.navigate(route) {
+                        launchSingleTop = true
+                        popUpTo(navController.graph.startDestinationId) { saveState = true }
+                    }
+                }
+                // Same order as the iPhone's tab bar: apiaries, scan, hornets, members, settings.
+                // Settings lives here, not in the apiary list top bar; iOS has it as a tab too.
+                val tabs = listOf(
+                    MainTab(
+                        selected = !isHornetSection && !isMembersSection && !isSettingsSection && !isScanSection,
+                        onClick  = { goTo(if (tokenStore.isLoggedIn) Routes.APIARY_LIST else Routes.LOGIN) },
+                        icon     = { Icon(Icons.Default.Hive, contentDescription = null) },
+                        label    = R.string.tab_apiaries,
+                    ),
+                    MainTab(
+                        selected = isScanSection,
+                        onClick  = { goTo(Routes.QR_SCAN) },
+                        icon     = { Icon(Icons.Default.QrCodeScanner, contentDescription = null) },
+                        label    = R.string.tab_scan_short,
+                        modifier = Modifier.testTag("scanTab").tourAnchor(TourAnchors.SCAN_TAB),
+                    ),
+                    MainTab(
+                        selected = isHornetSection,
+                        onClick  = { goTo(Routes.HORNET_HOME) },
+                        icon     = { Icon(painterResource(R.drawable.ic_hornet), contentDescription = null) },
+                        label    = R.string.tab_hornets,
+                        modifier = Modifier.tourAnchor(TourAnchors.HORNETS_TAB),
+                    ),
+                    MainTab(
+                        selected = isMembersSection,
+                        onClick  = { goTo(Routes.MEMBERS) },
+                        icon     = { Icon(Icons.Default.Groups, contentDescription = null) },
+                        label    = R.string.tab_members,
+                    ),
+                    MainTab(
+                        selected = isSettingsSection,
+                        onClick  = { goTo(Routes.SETTINGS) },
+                        icon     = { Icon(Icons.Default.Settings, contentDescription = null) },
+                        label    = R.string.tab_settings,
+                    ),
+                )
+                // A tablet gets the same five places in a rail along the left edge instead of a bar
+                // along the bottom; a phone, and a tablet in a narrow split screen, keep the bar.
+                val sideRail = usesSideRail(LocalConfiguration.current.screenWidthDp)
+                Row(Modifier.fillMaxSize()) {
+                    if (sideRail) {
+                        NavigationRail(
+                            containerColor = Forest900,
+                            contentColor   = Color.White,
+                            modifier       = Modifier.fillMaxHeight(),
+                        ) {
+                            Spacer(Modifier.weight(1f))
+                            tabs.forEach { tab ->
+                                NavigationRailItem(
+                                    selected = tab.selected,
+                                    onClick  = tab.onClick,
+                                    icon     = tab.icon,
+                                    label    = { TabLabel(tab.label) },
+                                    colors   = railItemColors,
+                                    modifier = tab.modifier,
+                                )
+                            }
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
                 Scaffold(
+                    modifier = Modifier.weight(1f),
                     bottomBar = {
-                        NavigationBar(
+                        if (!sideRail) NavigationBar(
                             containerColor = Forest900,
                             contentColor   = Color.White,
                         ) {
-                            val itemColors = NavigationBarItemDefaults.colors(
-                                selectedIconColor   = Amber500,
-                                selectedTextColor   = Amber500,
-                                indicatorColor      = Color(0x1FF59E0B),
-                                unselectedIconColor = Color(0xB3FFFFFF),
-                                unselectedTextColor = Color(0xB3FFFFFF),
-                            )
-                            NavigationBarItem(
-                                selected = !isHornetSection && !isMembersSection && !isSettingsSection && !isScanSection,
-                                onClick  = {
-                                    val dest = if (tokenStore.isLoggedIn) Routes.APIARY_LIST else Routes.LOGIN
-                                    navController.navigate(dest) {
-                                        launchSingleTop = true
-                                        popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                    }
-                                },
-                                icon   = { Icon(Icons.Default.Hive, contentDescription = null) },
-                                label  = { TabLabel(R.string.tab_apiaries) },
-                                colors = itemColors,
-                            )
-                            // Same order as the iPhone's tab bar: apiaries, scan, hornets, members, settings.
-                            NavigationBarItem(
-                                selected = isScanSection,
-                                onClick  = {
-                                    navController.navigate(Routes.QR_SCAN) {
-                                        launchSingleTop = true
-                                        popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                    }
-                                },
-                                icon   = { Icon(Icons.Default.QrCodeScanner, contentDescription = null) },
-                                label  = { TabLabel(R.string.tab_scan_short) },
-                                colors = itemColors,
-                                modifier = Modifier.testTag("scanTab").tourAnchor(TourAnchors.SCAN_TAB),
-                            )
-                            NavigationBarItem(
-                                selected = isHornetSection,
-                                onClick  = {
-                                    navController.navigate(Routes.HORNET_HOME) {
-                                        launchSingleTop = true
-                                        popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                    }
-                                },
-                                icon   = { Icon(painterResource(R.drawable.ic_hornet), contentDescription = null) },
-                                label  = { TabLabel(R.string.tab_hornets) },
-                                colors = itemColors,
-                                modifier = Modifier.tourAnchor(TourAnchors.HORNETS_TAB),
-                            )
-                            NavigationBarItem(
-                                selected = isMembersSection,
-                                onClick  = {
-                                    navController.navigate(Routes.MEMBERS) {
-                                        launchSingleTop = true
-                                        popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                    }
-                                },
-                                icon   = { Icon(Icons.Default.Groups, contentDescription = null) },
-                                label  = { TabLabel(R.string.tab_members) },
-                                colors = itemColors,
-                            )
-                            // Settings lives here, not in the apiary list top bar — that row had four
-                            // icons and felt crowded; iOS has it as a tab too.
-                            NavigationBarItem(
-                                selected = isSettingsSection,
-                                onClick  = {
-                                    navController.navigate(Routes.SETTINGS) {
-                                        launchSingleTop = true
-                                        popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                    }
-                                },
-                                icon   = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                label  = { TabLabel(R.string.tab_settings) },
-                                colors = itemColors,
-                            )
+                            tabs.forEach { tab ->
+                                NavigationBarItem(
+                                    selected = tab.selected,
+                                    onClick  = tab.onClick,
+                                    icon     = tab.icon,
+                                    label    = { TabLabel(tab.label) },
+                                    colors   = barItemColors,
+                                    modifier = tab.modifier,
+                                )
+                            }
                         }
                     }
                 ) { innerPadding ->
-                    HivePulseNavGraph(
-                        navController = navController,
-                        modifier      = Modifier.padding(innerPadding),
-                    )
+                    // On a tablet the phone layout is centred at a readable width instead of
+                    // stretched over the whole window; maps and the camera keep all of it.
+                    val maxWidth = contentMaxWidth(currentRoute)
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(innerPadding),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        HivePulseNavGraph(
+                            navController = navController,
+                            modifier      = if (maxWidth != null) Modifier.widthIn(max = maxWidth).fillMaxSize()
+                                            else Modifier.fillMaxSize(),
+                        )
+                    }
+                }
                 }
                 }
             }

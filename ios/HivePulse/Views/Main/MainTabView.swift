@@ -13,6 +13,7 @@ struct MainTabView: View {
                 ApiaryListView()
                     .environmentObject(apiaryVM)
             }
+            .readableWidth()
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.apiaries", comment: ""), systemImage: "hexagon")
@@ -43,6 +44,7 @@ struct MainTabView: View {
                 MembersView()
                     .environmentObject(authVM)
             }
+            .readableWidth()
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.members", comment: ""), systemImage: "person.3")
@@ -53,12 +55,14 @@ struct MainTabView: View {
                 SettingsView()
                     .environmentObject(authVM)
             }
+            .readableWidth()
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.settings", comment: ""), systemImage: "gear")
             }
             .tag(4)
         }
+        .adaptiveSidebar()
         // Amber selection on the forest-green tab bar (see HivePulseAppearance); DM Sans for all content
         .tint(.hpAmber)
         .font(.dmSans(17))
