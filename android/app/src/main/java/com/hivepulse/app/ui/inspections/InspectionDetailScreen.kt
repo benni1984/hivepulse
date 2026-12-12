@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.inspections
 
+import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -53,7 +54,7 @@ fun InspectionDetailScreen(
 
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(insp?.date ?: "") },
+            title = { Text(formatDay(insp?.date)) },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
             actions = { IconButton(onClick = { onEdit(inspectionId, hiveId) }) { Icon(Icons.Default.Edit, null) } }
         )

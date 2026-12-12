@@ -5,6 +5,7 @@ import React from 'react';
 vi.mock('next-intl', () => ({
   // Values are echoed back so a test can see that the operator's name reached the sentence,
   // not merely that the key rendered (#515).
+  useLocale: () => 'en',
   useTranslations: () => (key: string, vals?: Record<string, unknown>) =>
     vals ? `${key}:${JSON.stringify(vals)}` : key,
 }));

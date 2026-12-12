@@ -10,6 +10,7 @@ vi.mock('@/components/SharingPanel', () => ({ default: () => <div data-testid="s
 vi.mock('@/components/MoveHivesPanel', () => ({ default: () => <div data-testid="move-panel-stub" /> }));
 vi.mock('@/components/TreatmentsPanel', () => ({ default: ({ type }: { type: string }) => <div data-testid={'treatments-' + type} /> }));
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string, params?: Record<string, string>) =>
     params ? `${key}|${Object.values(params).join('|')}` : key,
 }));

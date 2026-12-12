@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { getHiveMoves, type HiveMove } from '@/lib/api';
 import { buildRoutes, hasPositions, isKnownForage } from '@/lib/moves';
 import { formatDay } from '@/lib/dates';
@@ -11,6 +11,7 @@ const MovesMap = dynamic(() => import('@/components/MovesMap'), { ssr: false });
 /** Where a hive has stood: the list of its moves and, where the places have positions, its journey on a map. */
 export default function HiveMovesSection({ hiveId }: { hiveId: string }) {
   const t = useTranslations('dash');
+  const locale = useLocale();
   const [moves, setMoves] = useState<HiveMove[] | null>(null);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function HiveMovesSection({ hiveId }: { hiveId: string }) {
           <ul className="dash-card-meta" style={{ listStyle: 'none', padding: 0 }}>
             {moves.map(move => (
               <li key={move.id} style={{ marginBottom: 8 }}>
-                <strong>{formatDay(move.moved_on)}</strong>
+                <strong>{formatDay(move.moved_on, locale)}</strong>
                 {' · '}
                 {move.from.name} → {move.to.name}
                 {move.forage && <span className="dash-badge dash-badge-public" style={{ marginLeft: 8 }}>{forageLabel(move.forage)}</span>}

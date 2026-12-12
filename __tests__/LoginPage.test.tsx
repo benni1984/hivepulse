@@ -7,6 +7,7 @@ const mockReplace = vi.hoisted(() => vi.fn());
 const mockLogin = vi.hoisted(() => vi.fn());
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

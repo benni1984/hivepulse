@@ -39,7 +39,13 @@ enum DayFormat {
     static func string(from day: String?) -> String {
         guard let day, !day.isEmpty else { return "" }
         guard let date = date(from: day) else { return day }
-        return date.formatted(date: .abbreviated, time: .omitted)
+        // The language the app is shown in, not the phone's: a German app on an English phone says "12. Mai".
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: BeekeepingYear.appLanguage)
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: date)
     }
 
     /// Noon of the day, in the phone's time zone.

@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.inspections
 
+import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -245,7 +246,7 @@ fun InspectionFormScreen(
                 ) {
                     Icon(Icons.Default.CalendarToday, contentDescription = null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(date, style = MaterialTheme.typography.titleMedium)
+                    Text(formatDay(date), style = MaterialTheme.typography.titleMedium)
                 }
             }
 

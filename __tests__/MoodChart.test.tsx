@@ -11,6 +11,7 @@ vi.mock('chart.js/auto', () => ({
 }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

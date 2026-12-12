@@ -8,6 +8,7 @@ const mockResetPassword = vi.hoisted(() => vi.fn());
 const mockSearchParams = vi.hoisted(() => ({ get: vi.fn() }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

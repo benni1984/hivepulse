@@ -9,6 +9,7 @@ const mockUpdateUserFieldDef = vi.hoisted(() => vi.fn());
 const mockDeleteUserFieldDef = vi.hoisted(() => vi.fn());
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

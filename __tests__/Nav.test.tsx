@@ -10,6 +10,7 @@ const mockLogout = vi.hoisted(() => vi.fn());
 const mockClearTokens = vi.hoisted(() => vi.fn());
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

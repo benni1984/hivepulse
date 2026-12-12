@@ -12,7 +12,8 @@ vi.mock('@/hooks/useDashboardAuth', () => ({
   useDashboardAuth: mockUseDashboardAuth,
   useDashboardReady: () => { const s = mockUseDashboardAuth(); return !s.loading && s.user !== null; },
 }));
-vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('next-intl', () => ({ useLocale: () => 'en',
+  useTranslations: () => (key: string) => key }));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn() }),
   Link: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) =>

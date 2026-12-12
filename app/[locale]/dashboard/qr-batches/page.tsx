@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatDay } from '@/lib/dates';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { Link } from '@/i18n/navigation';
 import DashboardShell from '@/components/DashboardShell';
@@ -10,6 +11,7 @@ import { getQrBatches, createQrBatch, deleteQrBatch, type QrBatchSummary } from 
 
 export default function QrBatchesPage() {
   const t = useTranslations('dash');
+  const locale = useLocale();
   useDocumentTitle(t('qrBatches.title'));
   const ready = useDashboardReady();
   const [batches, setBatches] = useState<QrBatchSummary[]>([]);
@@ -121,7 +123,7 @@ export default function QrBatchesPage() {
             <tbody>
               {batches.map((b, i) => (
                 <tr key={b.id}>
-                  <td>{new Date(b.created_at).toLocaleDateString()}</td>
+                  <td>{formatDay(b.created_at, locale)}</td>
                   <td>{b.count}</td>
                   <td>{b.linked_count} / {b.count}</td>
                   <td>
