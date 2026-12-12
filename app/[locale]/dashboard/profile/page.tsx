@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { formatDay } from '@/lib/dates';
 import InvoiceDeleteWarning from '@/components/invoicing/InvoiceDeleteWarning';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import TourList from '@/components/TourList';
@@ -194,7 +195,7 @@ export default function ProfilePage() {
           <div className="dash-profile-badges">
             {user.is_admin && <span className="dash-profile-badge dash-profile-badge-admin">{t('badgeAdmin')}</span>}
             {user.is_supporter && <span className="dash-profile-badge dash-profile-badge-supporter">{t('badgeSupporter')}</span>}
-            <span className="dash-profile-since">{t('memberSince')} {new Date(user.created_at).toLocaleDateString()}</span>
+            <span className="dash-profile-since">{t('memberSince')} {formatDay(user.created_at, siteLocale)}</span>
           </div>
         </div>
       )}

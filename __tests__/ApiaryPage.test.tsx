@@ -18,6 +18,7 @@ vi.mock('@/components/SharingPanel', () => ({ default: () => null }));
 vi.mock('@/components/MoveHivesPanel', () => ({ default: () => null }));
 vi.mock('@/components/TreatmentsPanel', () => ({ default: () => null }));
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

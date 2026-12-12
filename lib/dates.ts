@@ -4,11 +4,17 @@
  * `new Date("2026-05-12")` is midnight UTC, which west of Greenwich is still the evening of the
  * day before: a hive due on the 12th would read as due on the 11th. Noon local time has no such edge.
  */
-export function formatDay(iso: string | null | undefined): string {
+export function formatDay(
+  iso: string | null | undefined,
+  locale?: string,
+  dateStyle: 'medium' | 'long' = 'medium',
+): string {
   if (!iso) return '';
   const [year, month, day] = iso.slice(0, 10).split('-').map(Number);
   if (!year || !month || !day) return iso;
-  return new Date(year, month - 1, day, 12).toLocaleDateString();
+  // The language of the site, never the browser's: a German page on an English browser says
+  // "12.05.2026", the same as the apps (#654). Without a locale the browser's own is used.
+  return new Date(year, month - 1, day, 12).toLocaleDateString(locale, locale ? { dateStyle } : undefined);
 }
 
 /**

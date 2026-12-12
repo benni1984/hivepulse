@@ -8,6 +8,7 @@ const mockCreateApiary = vi.hoisted(() => vi.fn());
 
 vi.mock('@/components/HomeSummary', () => ({ default: () => null }));
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

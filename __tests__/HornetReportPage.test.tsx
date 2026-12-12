@@ -19,6 +19,7 @@ vi.mock('@/lib/api', () => ({
 }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => {
     const map: Record<string, string> = {
       'report.title': 'Report',

@@ -73,3 +73,21 @@ describe('todayLocal', () => {
     expect(day).toBe(now.getDate());
   });
 });
+
+describe('formatDay follows the language of the site, not the browser', () => {
+  it('writes the same day the way each language does', () => {
+    expect(formatDay('2026-03-01', 'de')).toBe('01.03.2026');
+    expect(formatDay('2026-03-01', 'fr')).toBe('1 mars 2026');
+    expect(formatDay('2026-03-01', 'en')).toBe('Mar 1, 2026');
+    expect(formatDay('2026-03-01', 'pl')).toContain('mar');
+  });
+
+  it('never shows the wire spelling and keeps the day in any time zone', () => {
+    for (const l of ['de', 'fr', 'es', 'pl', 'en']) expect(formatDay('2026-03-01', l)).not.toContain('2026-03-01');
+    expect(formatDay('2026-03-01T23:30:00Z', 'de')).toBe('01.03.2026');
+  });
+
+  it('can spell the month out', () => {
+    expect(formatDay('2026-03-01', 'de', 'long')).toBe('1. März 2026');
+  });
+});

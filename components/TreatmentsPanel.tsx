@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   createTreatment, deleteTreatment, getTreatments, markTreatmentDone, reopenTreatment,
   type PlannedTreatment,
@@ -22,6 +22,7 @@ function inDays(days: number): string {
  */
 export default function TreatmentsPanel({ type, id }: { type: 'hive' | 'apiary'; id: string }) {
   const t = useTranslations('dash');
+  const locale = useLocale();
   const target = type === 'hive' ? { hive_id: id } : { apiary_id: id };
 
   const [open, setOpen] = useState<PlannedTreatment[]>([]);
@@ -167,7 +168,7 @@ export default function TreatmentsPanel({ type, id }: { type: 'hive' | 'apiary';
             <li key={item.id}>
               <strong>{item.product}</strong>
               <span className={item.overdue ? 'dash-home-bad' : 'dash-card-meta'}>
-                {' · '}{item.overdue ? t('treatments.overdue', { date: formatDay(item.due_on) }) : t('treatments.dueOnDate', { date: formatDay(item.due_on) })}
+                {' · '}{item.overdue ? t('treatments.overdue', { date: formatDay(item.due_on, locale) }) : t('treatments.dueOnDate', { date: formatDay(item.due_on, locale) })}
               </span>
               {item.note && <span className="dash-card-meta"> · {item.note}</span>}{' '}
               <button className="dash-home-btn" onClick={() => run(() => markTreatmentDone(item.id))}>{t('treatments.markDone')}</button>{' '}
@@ -184,7 +185,7 @@ export default function TreatmentsPanel({ type, id }: { type: 'hive' | 'apiary';
             {done.map(item => (
               <li key={item.id}>
                 {item.product}
-                <span className="dash-card-meta"> · {t('treatments.doneOn', { date: formatDay(item.done_on) })}</span>
+                <span className="dash-card-meta"> · {t('treatments.doneOn', { date: formatDay(item.done_on, locale) })}</span>
                 {item.amount && <span className="dash-card-meta"> · {item.amount}</span>}
                 {/* The frozen count, shown as the record will print it. Never recomputed from
                     today's hive list — see the type in lib/api.ts (#477). */}

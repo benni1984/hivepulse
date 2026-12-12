@@ -7,6 +7,7 @@ const mockCreateShare = vi.hoisted(() => vi.fn());
 const mockDeleteShare = vi.hoisted(() => vi.fn());
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

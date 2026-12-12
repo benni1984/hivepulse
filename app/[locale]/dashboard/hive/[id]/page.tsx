@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { Link, useRouter } from '@/i18n/navigation';
 import dynamic from 'next/dynamic';
@@ -13,7 +13,7 @@ import MoveHivesPanel from '@/components/MoveHivesPanel';
 import TreatmentsPanel from '@/components/TreatmentsPanel';
 import { useDashboardReady } from '@/hooks/useDashboardAuth';
 import { getHive, getHives, getHiveStats, getInspections, updateHive, deleteHive, createInspection, updateInspection, deleteInspection, getUserFieldDefs, getApiaryFieldDefs, exportHiveInspections, type Hive, type HiveStats, type MoveResult, type Inspection, type InspectionInput, type FieldDefinition } from '@/lib/api';
-import { todayLocal } from '@/lib/dates';
+import { todayLocal, formatDay } from '@/lib/dates';
 import { moodPct } from '@/lib/mood';
 
 const VarroaChart = dynamic(() => import('@/components/VarroaChart'), { ssr: false });
@@ -26,6 +26,7 @@ const VARROA_LEVELS = [0, 1, 2, 3] as const;
 export default function HivePage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations('dash');
+  const locale = useLocale();
   const tht = useTranslations('hiveTypes');
   const router = useRouter();
   const ready = useDashboardReady();
@@ -509,7 +510,7 @@ export default function HivePage() {
                     {inspections.map(ins => (
                       <tr key={ins.id}>
                         <td>
-                          {new Date(ins.date).toLocaleDateString()}
+                          {formatDay(ins.date, locale)}
                           {ins.created_by_name && (
                             <div style={{ fontSize: '.75rem', color: 'var(--muted)' }}>
                               {t('hive.recordedBy', { name: ins.created_by_name })}
