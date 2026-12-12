@@ -18,18 +18,3 @@ extension View {
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
     }
 }
-
-extension View {
-    /// On an iPad running iPadOS 18 or later the five tabs can also be opened as a sidebar (the
-    /// button at the start of the tab row); the places and their order are the same. On an iPhone
-    /// the style draws the ordinary bottom bar, so nothing changes there, and before iPadOS 18
-    /// there is no sidebar to offer.
-    @ViewBuilder
-    func adaptiveSidebar() -> some View {
-        if #available(iOS 18, *) {
-            tabViewStyle(.sidebarAdaptable)
-        } else {
-            self
-        }
-    }
-}

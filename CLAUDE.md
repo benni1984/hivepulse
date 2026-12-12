@@ -130,7 +130,7 @@ without it.
 On a wide window the content of every screen is capped at 640 dp / 640 pt and centred
 (`contentMaxWidth` in `ContentWidth.kt`, `.readableWidth()` in `ReadableWidth.swift`), so forms and lists
 do not stretch. The same five places, in the same order, sit in a **rail on the left on Android from 840 dp
-(`usesSideRail`) and can be opened as a sidebar on an iPad from iPadOS 18 (`adaptiveSidebar()`)**; phones keep the bottom bar.
+(`usesSideRail`); the iPad keeps its tab row along the top, centred**, and phones keep the bottom bar. A sidebar on the iPad (`.tabViewStyle(.sidebarAdaptable)`) was tried and taken out again: its toggle button sits at the start of the tab row, which pushed the centred group 56 pt off (`test_theFiveTabsAreACentredGroupAtTheTopOfTheWindow`) and folded the toolbar icons of the apiary list, apiary and hive into "More" (three `…ToolbarIsNotFoldedAway` tests), run `48996975668`.
 Still not decided, and not to be added without asking: list and detail side by side. The camera and the maps
 (scan, hornets, admin map, moves overview) use the whole window. Keep the two numbers equal.
 

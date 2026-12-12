@@ -62,7 +62,6 @@ struct MainTabView: View {
             }
             .tag(4)
         }
-        .adaptiveSidebar()
         // Amber selection on the forest-green tab bar (see HivePulseAppearance); DM Sans for all content
         .tint(.hpAmber)
         .font(.dmSans(17))
