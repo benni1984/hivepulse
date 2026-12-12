@@ -8,6 +8,7 @@ protocol HornetServiceProtocol {
     func getSightings(page: Int) async throws -> PaginatedResponse<HornetSightingOut>
     func submitSighting(_ body: HornetSightingCreate) async throws -> HornetSightingOut
     func vote(sightingId: String, vote: String) async throws
+    func report(sightingId: String) async throws
     // Traps
     func createTrap(_ body: HornetTrapCreate) async throws -> HornetTrapOut
     func getTrap(accessCode: String) async throws -> HornetTrapOut
@@ -50,6 +51,10 @@ struct HornetService: HornetServiceProtocol {
         )
     }
 
+    func report(sightingId: String) async throws {
+        try await client.postVoidNoAuth("hornets/sightings/\(sightingId)/report", body: EmptyReportBody())
+    }
+
     // MARK: - Traps
 
     func createTrap(_ body: HornetTrapCreate) async throws -> HornetTrapOut {
@@ -72,3 +77,6 @@ struct HornetService: HornetServiceProtocol {
         try await client.getNoAuth("hornets/traps/geojson")
     }
 }
+
+/// The report call has no body; the client wants something to encode.
+private struct EmptyReportBody: Encodable {}

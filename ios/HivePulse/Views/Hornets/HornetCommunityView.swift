@@ -107,6 +107,22 @@ private struct SightingCard: View {
                     .foregroundColor(.secondary)
             }
 
+            // Report as objectionable (#661) -- both stores want this on public user photos
+            if let note = vm.reportNotes[sighting.id] {
+                Text(NSLocalizedString(
+                    note == .thanks ? "hornets.community.reportThanks" : "hornets.community.reportAgain",
+                    comment: ""))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            } else {
+                Button(NSLocalizedString("hornets.community.reportPhoto", comment: "")) {
+                    Task { await vm.report(sightingId: sighting.id) }
+                }
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .accessibilityIdentifier("hornet.report.\(sighting.id)")
+            }
+
             // Vote buttons (only for pending sightings)
             if sighting.status == "pending" {
                 HStack(spacing: 12) {

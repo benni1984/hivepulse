@@ -120,13 +120,15 @@ private struct CatchForm: View {
         }
     }
 
+    /// Waits for the fix. A fresh `CLLocationManager` has no `location` yet, so reading it right
+    /// after asking for permission answered nothing, and the nest form cannot be sent without one.
     private func requestLocation(completion: @escaping (CLLocationCoordinate2D) -> Void) {
         locationLoading = true
-        let manager = CLLocationManager()
-        manager.requestWhenInUseAuthorization()
-        let loc = manager.location
-        locationLoading = false
-        if let loc { completion(loc.coordinate) }
+        Task { @MainActor in
+            let loc = await OneTimeLocator().locate()
+            locationLoading = false
+            if let loc { completion(loc.coordinate) }
+        }
     }
 }
 
@@ -219,12 +221,14 @@ private struct NestForm: View {
         }
     }
 
+    /// Waits for the fix. A fresh `CLLocationManager` has no `location` yet, so reading it right
+    /// after asking for permission answered nothing, and the nest form cannot be sent without one.
     private func requestLocation(completion: @escaping (CLLocationCoordinate2D) -> Void) {
         locationLoading = true
-        let manager = CLLocationManager()
-        manager.requestWhenInUseAuthorization()
-        let loc = manager.location
-        locationLoading = false
-        if let loc { completion(loc.coordinate) }
+        Task { @MainActor in
+            let loc = await OneTimeLocator().locate()
+            locationLoading = false
+            if let loc { completion(loc.coordinate) }
+        }
     }
 }

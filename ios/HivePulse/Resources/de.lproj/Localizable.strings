@@ -201,6 +201,9 @@
 "hornets.community.confirmed" = "Bestätigt";
 "hornets.community.pending" = "Ausstehend";
 "hornets.community.rejected" = "Abgelehnt";
+"hornets.community.reportPhoto" = "Foto beanstanden";
+"hornets.community.reportThanks" = "Danke. Wir sehen uns das Foto an.";
+"hornets.community.reportAgain" = "Du hast dieses Foto schon beanstandet.";
 /* Fallen */
 "hornets.traps.title" = "Fallenverwaltung";
 "hornets.traps.subtitle" = "Fallen registrieren, tägliche Fänge erfassen und Fallen in der Nähe finden.";

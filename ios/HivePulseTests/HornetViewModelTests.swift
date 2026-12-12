@@ -145,6 +145,31 @@ final class HornetViewModelTests: XCTestCase {
         XCTAssertEqual(vm.errorMessage, "Vote failed")
     }
 
+    // MARK: - report (#661)
+
+    func test_report_success_saysThanksAndReloads() async {
+        await vm.loadSightings()
+        await vm.report(sightingId: "s-1")
+        XCTAssertEqual(svc.reported, ["s-1"])
+        XCTAssertEqual(vm.reportNotes["s-1"], .thanks)
+        XCTAssertNil(vm.errorMessage)
+    }
+
+    func test_report_secondTime_isNotAnError() async {
+        svc.reportError = APIError.tooManyRequests("Too many requests.")
+        await vm.report(sightingId: "s-1")
+        XCTAssertEqual(vm.reportNotes["s-1"], .alreadyReported)
+        XCTAssertNil(vm.errorMessage)
+    }
+
+    func test_report_otherFailure_setsError() async {
+        svc.reportError = NSError(domain: "t", code: 1,
+            userInfo: [NSLocalizedDescriptionKey: "Report failed"])
+        await vm.report(sightingId: "s-1")
+        XCTAssertEqual(vm.errorMessage, "Report failed")
+        XCTAssertNil(vm.reportNotes["s-1"])
+    }
+
     // MARK: - loadingState
 
     func test_isLoading_falseAfterLoad() async {

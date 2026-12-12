@@ -17,6 +17,8 @@ enum APIError: LocalizedError {
     case invalidCredentials(String)
     case notFound(String)
     case conflict(String)
+    /// A 429. For reporting a photo this means "you already did" (#661), not a failure.
+    case tooManyRequests(String)
     case validation(String)
     case server(String)
     case network(Error)
@@ -28,6 +30,7 @@ enum APIError: LocalizedError {
         case .invalidCredentials(let m): return m
         case .notFound(let m):  return m
         case .conflict(let m):  return m
+        case .tooManyRequests(let m): return m
         case .validation(let m):return m
         case .server(let m):    return m
         case .network(let e):   return e.localizedDescription
@@ -209,6 +212,7 @@ final class APIClient {
         case 401: throw APIError.invalidCredentials(msg)
         case 404: throw APIError.notFound(msg)
         case 409: throw APIError.conflict(msg)
+        case 429: throw APIError.tooManyRequests(msg)
         case 422: throw APIError.validation(msg)
         default:  throw APIError.server(msg)
         }

@@ -9,6 +9,10 @@ final class HornetViewModel: ObservableObject {
     @Published var sightingsPages = 1
     @Published var isLoading = false
     @Published var errorMessage: String? = nil
+    /// What to say under a photo this person has reported, by sighting id (#661).
+    @Published var reportNotes: [String: ReportNote] = [:]
+
+    enum ReportNote: Equatable { case thanks, alreadyReported }
 
     // MARK: - Trap state
     @Published var currentTrap: HornetTrapOut? = nil
@@ -100,6 +104,20 @@ final class HornetViewModel: ObservableObject {
         do {
             try await service.vote(sightingId: sightingId, vote: vote)
             await loadSightings(page: 1)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Reports a photo as objectionable. The server counts one report per client and photo, and a
+    /// second one is a 429 that is not an error to show: it means the report is already in.
+    func report(sightingId: String) async {
+        do {
+            try await service.report(sightingId: sightingId)
+            reportNotes[sightingId] = .thanks
+            await loadSightings(page: 1)
+        } catch APIError.tooManyRequests {
+            reportNotes[sightingId] = .alreadyReported
         } catch {
             errorMessage = error.localizedDescription
         }

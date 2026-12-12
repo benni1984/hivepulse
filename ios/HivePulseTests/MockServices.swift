@@ -318,6 +318,8 @@ final class MockHornetService: HornetServiceProtocol {
                       createdAt: Date(), updatedAt: Date()))
     var submitSightingResult: Result<HornetSightingOut, Error> = .success(makeHornetSighting())
     var voteError: Error? = nil
+    var reportError: Error? = nil
+    private(set) var reported: [String] = []
     // Traps
     var createTrapResult: Result<HornetTrapOut, Error> = .success(makeHornetTrap())
     var getTrapResult: Result<HornetTrapOut, Error> = .success(makeHornetTrap())
@@ -334,6 +336,10 @@ final class MockHornetService: HornetServiceProtocol {
     func getSightings(page: Int) async throws -> PaginatedResponse<HornetSightingOut> { try sightingsResult.get() }
     func submitSighting(_ body: HornetSightingCreate) async throws -> HornetSightingOut { try submitSightingResult.get() }
     func vote(sightingId: String, vote: String) async throws { if let e = voteError { throw e } }
+    func report(sightingId: String) async throws {
+        if let e = reportError { throw e }
+        reported.append(sightingId)
+    }
     func createTrap(_ body: HornetTrapCreate) async throws -> HornetTrapOut { try createTrapResult.get() }
     func getTrap(accessCode: String) async throws -> HornetTrapOut { try getTrapResult.get() }
     func addTrapCatch(accessCode: String, body: HornetTrapCatchCreate) async throws -> HornetTrapCatchOut { try addCatchResult.get() }

@@ -201,6 +201,9 @@
 "hornets.community.confirmed" = "Potwierdzone";
 "hornets.community.pending" = "Oczekuje";
 "hornets.community.rejected" = "Odrzucone";
+"hornets.community.reportPhoto" = "Zgłoś zdjęcie";
+"hornets.community.reportThanks" = "Dziękujemy. Sprawdzimy to zdjęcie.";
+"hornets.community.reportAgain" = "To zdjęcie zostało już przez Ciebie zgłoszone.";
 /* Traps */
 "hornets.traps.title" = "Zarządzanie pułapkami";
 "hornets.traps.subtitle" = "Rejestruj pułapki, zapisuj dzienne odłowy i znajdź pobliskie pułapki przez GPS lub kod dostępu.";

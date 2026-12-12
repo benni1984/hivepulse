@@ -201,6 +201,9 @@
 "hornets.community.confirmed" = "Confirmed";
 "hornets.community.pending" = "Pending";
 "hornets.community.rejected" = "Rejected";
+"hornets.community.reportPhoto" = "Report photo";
+"hornets.community.reportThanks" = "Thank you. We will look at this photo.";
+"hornets.community.reportAgain" = "You have already reported this photo.";
 /* Traps */
 "hornets.traps.title" = "Trap Management";
 "hornets.traps.subtitle" = "Register traps, log daily catches, and find nearby traps by GPS or access code.";
