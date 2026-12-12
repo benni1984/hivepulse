@@ -38,6 +38,7 @@ class ApiaryViewModel @Inject constructor(
 
     fun create(name: String, description: String?, lat: Double?, lon: Double?, address: String?, isPublic: Boolean, onDone: (String) -> Unit) =
         viewModelScope.launch {
+            _state.update { it.copy(error = null) }
             runCatching { repo.create(name, description, lat, lon, address, isPublic) }
                 .onSuccess { a -> _state.update { it.copy(apiaries = it.apiaries + a) }; onDone(a.id) }
                 .onFailure { e -> _state.update { it.copy(error = e.message) } }

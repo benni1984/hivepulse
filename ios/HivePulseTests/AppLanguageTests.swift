@@ -24,6 +24,17 @@ final class AppLanguageTests: XCTestCase {
 
     // MARK: - What the picker shows
 
+    /// #651: registration carried its own list of three languages (English, French, German) while the app
+    /// speaks five, so somebody who wanted Spanish or Polish e-mails could not say so when signing up.
+    func test_aLanguagePickerOffersEveryLanguageTheAppHas() {
+        XCTAssertEqual(AppLanguage.pickerOptions.map(\.code), AppLanguage.supported)
+        XCTAssertEqual(AppLanguage.pickerOptions.count, 5)
+        let names = Dictionary(uniqueKeysWithValues: AppLanguage.pickerOptions.map { ($0.code, $0.name) })
+        XCTAssertEqual(names["es"], "Español")
+        XCTAssertEqual(names["pl"], "Polski")
+        XCTAssertFalse(names.values.contains(where: { $0.isEmpty }))
+    }
+
     func test_thePickerStartsOnTheChosenLanguage() {
         AppLanguage.choose("fr", defaults: defaults)
 
