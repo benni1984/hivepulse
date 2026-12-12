@@ -102,3 +102,17 @@ def test_hivepulses_own_testflight_runs_when_the_hornet_package_changes():
     """The Hornets tab of HivePulse is made of the package; a change there is a change to the app."""
     triggers = _triggers(HIVEPULSE_IOS)
     assert "ios/Packages/**" in triggers["push"]["paths"]
+
+
+def test_the_tracker_lists_all_four_orientations_or_app_store_connect_refuses_the_upload():
+    """The first TestFlight run archived and signed, then Apple rejected the upload: a build for iPad
+    (TARGETED_DEVICE_FAMILY is 1,2) must name all four orientations to support iPad multitasking."""
+    import plistlib
+
+    plist = plistlib.loads((ROOT / "ios/HornetTracker/Resources/Info.plist").read_bytes())
+    assert set(plist["UISupportedInterfaceOrientations"]) == {
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationPortraitUpsideDown",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight",
+    }
