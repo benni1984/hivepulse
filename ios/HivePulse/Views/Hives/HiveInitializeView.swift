@@ -1,3 +1,4 @@
+import HornetKit
 import SwiftUI
 
 struct HiveInitializeView: View {

@@ -71,7 +71,15 @@ jobs:
               # the job — otherwise the next change to the guard is itself unguarded (#501).
               - 'scripts/check_ios_sdk.sh'
             ios_hornets:
-              - 'ios-hornets/**'
+              # The Asian Hornet Tracker is built from ios/project.yml out of the HornetKit package,
+              # which HivePulse shares. Its screens, and the strings both apps read, are what it
+              # is made of, so those are what runs it (the job reports success without running
+              # when nothing here matched).
+              - 'ios/Packages/**'
+              - 'ios/HornetTracker/**'
+              - 'ios/HornetTrackerUITests/**'
+              - 'ios/project.yml'
+              - 'ios/HivePulse/Resources/**'
               - '.github/workflows/ci.yml'
               - 'scripts/check_ios_sdk.sh'
             android_hornets:
@@ -502,7 +510,7 @@ jobs:
 
       - name: Generate Xcode project
         if: needs.changes.outputs.ios_hornets == 'true'
-        run: cd ios-hornets && xcodegen generate --spec project.yml
+        run: cd ios && xcodegen generate --spec project.yml
 
       - name: Resolve simulator
         if: needs.changes.outputs.ios_hornets == 'true'
@@ -522,12 +530,24 @@ jobs:
           echo "Found simulator: $UDID"
           echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
-      - name: Build & test
+      - name: HornetKit package tests
+        if: needs.changes.outputs.ios_hornets == 'true'
+        run: |
+          # The hornet screens' own tests live with the package, not with either app.
+          cd ios/Packages/HornetKit
+          SCHEME=$(xcodebuild -list 2>/dev/null | awk '/Schemes:/{f=1;next} f&&NF{print $1; exit}')
+          echo "Package scheme: $SCHEME"
+          xcodebuild test \
+            -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -resultBundlePath "$GITHUB_WORKSPACE/HornetKitTestResults"
+
+      - name: Build & test the app
         if: needs.changes.outputs.ios_hornets == 'true'
         run: |
           # Same flaky-UI-test retry as the HivePulse job: only failing tests re-run.
           xcodebuild test \
-            -project ios-hornets/HornetTracker.xcodeproj \
+            -project ios/HivePulse.xcodeproj \
             -scheme HornetTracker \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -retry-tests-on-failure \
@@ -539,7 +559,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-hornets-test-results
-          path: HornetTrackerTestResults.xcresult
+          path: |
+            HornetTrackerTestResults.xcresult
+            HornetKitTestResults.xcresult
 
   # ── Web build & test ──────────────────────────────────────────────────────────
   web:
