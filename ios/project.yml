@@ -102,20 +102,22 @@ targets:
       - path: HornetTracker
         excludes:
           - Resources/Info.plist   # referenced via INFOPLIST_FILE, not compiled
-      # The strings the tracker's screens ask for are in the HivePulse files, once, in five
-      # languages. A copy here would be the second place to forget. Listed file by file and as
-      # sources with an explicit build phase: XcodeGen has no `resources:` key for a target, and
-      # the two CI runs that used one showed the string keys ("hornets.title") instead of words.
-      - path: HivePulse/Resources/en.lproj/Localizable.strings
-        buildPhase: resources
-      - path: HivePulse/Resources/de.lproj/Localizable.strings
-        buildPhase: resources
-      - path: HivePulse/Resources/fr.lproj/Localizable.strings
-        buildPhase: resources
-      - path: HivePulse/Resources/es.lproj/Localizable.strings
-        buildPhase: resources
-      - path: HivePulse/Resources/pl.lproj/Localizable.strings
-        buildPhase: resources
+    # The strings the tracker's screens ask for are the HivePulse files, once, in five languages; a
+    # copy here would be the second place to forget. They are copied into the bundle by a script
+    # and not listed as sources: XcodeGen builds one file reference per path, so naming HivePulse's
+    # .lproj files here changed the references HivePulseUITests already holds to the same folders
+    # (CI: "ios/pl.lproj ... no such file"), and `resources:` is no key it reads (CI showed the
+    # string keys instead of words, twice).
+    postCompileScripts:
+      - name: Copy the shared Localizable.strings
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          for lang in en de fr es pl; do
+            dest="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/${lang}.lproj"
+            mkdir -p "$dest"
+            cp "${SRCROOT}/HivePulse/Resources/${lang}.lproj/Localizable.strings" "$dest/Localizable.strings"
+          done
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hivepulse.hornets
@@ -124,6 +126,8 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         DEVELOPMENT_TEAM: ""
         CODE_SIGN_STYLE: Automatic
+        # The copy script above reads files outside the target.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         # The iPad runs the iPhone layout, as HivePulse does: it inherits the one device family
         # declared for every target at the top of this file.
       configs:
