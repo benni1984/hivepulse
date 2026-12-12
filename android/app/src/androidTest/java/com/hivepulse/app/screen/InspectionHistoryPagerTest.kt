@@ -80,9 +80,10 @@ class InspectionHistoryPagerTest {
         composeRule.onNodeWithText("the form").assertIsDisplayed()
 
         composeRule.onNodeWithTag("pageNowTab").performClick()
-        composeRule.onNodeWithText("the form").performTouchInput { swipeLeft() }
+        // On the pager, not on the form's small text: a swipe has to start and run inside the node.
+        composeRule.onNodeWithTag("inspectionPager").performTouchInput { swipeLeft() }
         composeRule.onNodeWithText("Queen laying well").assertIsDisplayed()
-        composeRule.onNodeWithTag("inspectionHistoryList").performTouchInput { swipeRight() }
+        composeRule.onNodeWithTag("inspectionPager").performTouchInput { swipeRight() }
         composeRule.onNodeWithText("the form").assertIsDisplayed()
     }
 

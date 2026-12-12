@@ -115,7 +115,7 @@ fun InspectionHistoryPager(
                 text = { Text(stringResource(R.string.inspection_form_page_history)) },
             )
         }
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().testTag("inspectionPager"), beyondViewportPageCount = 1) { page ->
             if (page == 0) form()
             else LazyColumn(
                 Modifier.fillMaxSize().testTag("inspectionHistoryList"),

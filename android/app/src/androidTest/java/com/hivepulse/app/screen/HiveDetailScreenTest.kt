@@ -57,11 +57,9 @@ class HiveDetailScreenTest {
             composeRule.onAllNodesWithText("Hive Alpha").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Hive Alpha").performClick()
-        composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithText("Inspections").fetchSemanticsNodes().isNotEmpty()
-        }
-        // "Inspections" is a static header, so it appears before the hive itself has
-        // loaded — the toolbar actions are still disabled at that point.
+        // Not waited for by the "Inspections" header: with a last-visit card above the details the
+        // header can sit below the fold of a small emulator, and a lazy list does not compose it.
+        // The toolbar actions are disabled until the hive itself has loaded.
         composeRule.waitUntil(5_000) {
             composeRule.onAllNodes(hasContentDescription("Edit hive") and isEnabled())
                 .fetchSemanticsNodes().isNotEmpty()
@@ -92,7 +90,25 @@ class HiveDetailScreenTest {
             listOf(inspection()), 1, 1, 1
         )
         navigateToHiveDetail()
-        composeRule.onNodeWithText("2024-03-15").assertIsDisplayed()
+        // The date is in the "Last visit" card and in the list below it.
+        composeRule.onAllNodesWithText("2024-03-15").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun hiveDetail_opensWithTheLastVisitAndItsNote() {
+        coEvery { apiService.listInspections(any(), any(), any()) } returns PaginatedResponse(
+            listOf(inspection(notes = "Queen laying well, add a super")), 1, 1, 1
+        )
+        navigateToHiveDetail()
+        composeRule.onNodeWithTag("lastVisitCard").assertIsDisplayed()
+        composeRule.onNodeWithText("Last visit").assertIsDisplayed()
+        composeRule.onNodeWithText("Queen laying well, add a super").assertIsDisplayed()
+    }
+
+    @Test
+    fun hiveDetail_hasNoLastVisitCardForAHiveWithoutInspections() {
+        navigateToHiveDetail()
+        composeRule.onNodeWithTag("lastVisitCard").assertDoesNotExist()
     }
 
     @Test
@@ -174,12 +190,12 @@ class HiveDetailScreenTest {
         composeRule.onNodeWithText("Date").assertIsDisplayed()
     }
 
-    private fun inspection() = InspectionOut(
+    private fun inspection(notes: String? = null) = InspectionOut(
         id = "insp-1", hiveId = "hive-1", date = "2024-03-15",
         queenSeen = true, queenColor = null, broodFrames = 5, honeyFrames = 3,
         mood = "calm", populationStrength = null, varroaCount = 2,
         swarmCellsSeen = false, treatmentApplied = null, feedingDone = false,
-        feedingType = null, weightKg = null, notes = null,
+        feedingType = null, weightKg = null, notes = notes,
         customFields = emptyMap(), createdAt = "2024-03-15T10:00:00"
     )
 }
