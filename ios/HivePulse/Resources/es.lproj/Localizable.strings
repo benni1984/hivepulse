@@ -201,6 +201,9 @@
 "hornets.community.confirmed" = "Confirmado";
 "hornets.community.pending" = "Pendiente";
 "hornets.community.rejected" = "Rechazado";
+"hornets.community.reportPhoto" = "Denunciar la foto";
+"hornets.community.reportThanks" = "Gracias. Revisaremos esta foto.";
+"hornets.community.reportAgain" = "Ya has denunciado esta foto.";
 /* Trampas */
 "hornets.traps.title" = "Gestión de trampas";
 "hornets.traps.subtitle" = "Registra trampas, registra capturas diarias y encuentra trampas cercanas.";

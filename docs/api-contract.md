@@ -1851,6 +1851,7 @@ They allow any citizen (no account needed) to report Asian hornet (*Vespa veluti
 | POST | `/hornets/sightings` | Public | Submit a photo sighting |
 | POST | `/hornets/sightings/{id}/vote` | Public | Vote yes/no on a sighting |
 | POST | `/hornets/sightings/{id}/report` | Public | Report a sighting as objectionable |
+| GET | `/admin/hornets/sightings` | Admin | Reported sightings, hidden ones included |
 | PUT | `/admin/hornets/sightings/{id}/status` | Admin | Override sighting status |
 | GET | `/hornets/traps` | Auth | List traps owned by the current user |
 | POST | `/hornets/traps` | Public (optional auth) | Create a named trap |
@@ -2055,7 +2056,9 @@ is not one: "this is not a hornet" and "this photo does not belong here" are dif
 statements.
 
 Public and unauthenticated, like voting, because the community page can be read without an
-account. Rate limited per client (10 per hour) so one person cannot bury a sighting.
+account. Rate limited per client (10 per hour), and a client counts **once per sighting**: a second
+report of the same photo from the same address within six hours is answered `429 RATE_LIMITED`
+and does not raise `report_count`, so one person cannot reach three alone in an afternoon.
 
 **No request body.**
 
@@ -2080,6 +2083,16 @@ any photo.
 **Response 404** — `HORNET_SIGHTING_NOT_FOUND`
 
 **Response 429** — `RATE_LIMITED`
+
+**Hidden sightings are not in `GET /hornets/sightings`** and are not counted in the
+`pending_sightings` / `confirmed_sightings` of `GET /hornets/stats`.
+
+### GET `/admin/hornets/sightings`
+
+Admin only. Sightings that have been reported, newest first, so a hidden photo can be looked at and
+decided on. Query: `hidden=true` limits the list to the hidden ones; `page`, `per_page` as elsewhere.
+
+**Response 200** — a paginated list of the HornetSighting object plus `report_count` and `hidden`.
 
 ---
 
@@ -2315,6 +2328,7 @@ All endpoints in this section require `Authorization: Bearer <access_token>` for
 | GET | `/admin/tokens/stats` | Active session counts |
 | GET | `/admin/users/{user_id}/tokens` | Active sessions for one user |
 | DELETE | `/admin/users/{user_id}/tokens` | Revoke all sessions for one user |
+| GET | `/admin/hornets/sightings` | Reported hornet sightings, hidden ones included |
 | PUT | `/admin/hornets/sightings/{id}/status` | Override a hornet sighting status |
 | POST | `/admin/self-test/error` | Send a deliberate test error to the crash reporter |
 | GET | `/admin/health/configuration` | What the running server actually received — environment, signing key, reporting |

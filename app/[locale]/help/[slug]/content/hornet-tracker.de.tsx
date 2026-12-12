@@ -112,6 +112,13 @@ export default function HornetTrackerContent({ Screenshot }: { Screenshot: typeo
               <p>Tippen Sie auf die +-Schaltfläche, laden Sie ein Foto hoch und fügen Sie optionale Standortdaten hinzu.</p>
             </div>
           </li>
+          <li>
+            <span className="help-step-num">5</span>
+            <div className="help-step-body">
+              <strong>Ein Foto beanstanden</strong>
+              <p>Unter jedem Foto steht „Foto beanstanden“. Nutzen Sie es für ein falsches Bild, Anstößiges oder Spam; „keine Hornisse“ ist Sache der Abstimmung. Ein Foto, das drei verschiedene Personen beanstanden, wird ausgeblendet, bis ein Admin es geprüft hat.</p>
+            </div>
+          </li>
         </ol>
         <Screenshot src="/docs/screenshots/android-hornet-community.png" caption="Community-Sichtungs-Feed mit Foto-Karten und Stimmenzahlen" />
       </section>

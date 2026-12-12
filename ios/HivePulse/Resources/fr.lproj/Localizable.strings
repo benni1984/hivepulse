@@ -201,6 +201,9 @@
 "hornets.community.confirmed" = "Confirmé";
 "hornets.community.pending" = "En attente";
 "hornets.community.rejected" = "Rejeté";
+"hornets.community.reportPhoto" = "Signaler la photo";
+"hornets.community.reportThanks" = "Merci. Nous allons examiner cette photo.";
+"hornets.community.reportAgain" = "Vous avez déjà signalé cette photo.";
 /* Pièges */
 "hornets.traps.title" = "Gestion des pièges";
 "hornets.traps.subtitle" = "Enregistrez des pièges, saisissez vos captures quotidiennes et trouvez les pièges proches.";

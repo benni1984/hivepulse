@@ -131,6 +131,9 @@ def test_the_backend_suite_runs_when_the_ios_project_file_changes():
 
 @pytest.mark.parametrize("path", [
     ".github/workflows/testflight.yml",
+    ".github/workflows/hornets-testflight.yml",
+    ".github/workflows/android-hornets-release.yml",
+    "distribution/whatsnew-hornets/whatsnew-en-US",
     ".github/workflows/ios-store-screenshots.yml",
     ".github/workflows/update-help-screenshots.yml",
     # test_release_tagging.py, test_native_debug_symbols.py and

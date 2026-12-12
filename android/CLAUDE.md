@@ -208,3 +208,24 @@ composeRule.waitUntil(timeoutMillis = 5_000) {
 ```
 
 Do not rely on `waitForIdle()` alone for ViewModel coroutine results.
+
+## The hornet tracker is a library (:hornetkit)
+
+The Hornets tab, its view model, repository, wire types (`HornetDtos.kt`) and its 69 `hornet_*`
+strings live in `android/hornetkit`, and two apps are built from it: HivePulse (`:app`) and the
+**Hornet Tracker** (`:hornets`, `com.hivepulse.hornets`, no account). Edit the screens there, once.
+The packages kept their old names (`com.hivepulse.app.ui.hornet`, `...data.api`), so an import did
+not change; only `R` did (`com.hivepulse.hornetkit.R`).
+
+What the app hands the library:
+
+- **`HornetApi`**: `di/HornetModule.kt` adapts `ApiService`, so the instrumented tests keep mocking
+  `ApiService` (a `HornetApi` provided from `NetworkModule` would have needed a binding in all 21 tests
+  that uninstall it). The standalone app builds the same interface straight from Retrofit.
+- **The tour hook**: `NavGraph` wraps the screen in `HornetAnchorHost` and passes `tourAnchor`.
+- **Strings**: five common keys exist in both modules (a library cannot read the app's).
+
+`check_i18n.py` reads app and library together; `backend/tests/test_hornet_kit.py` pins what exists
+twice (endpoints, amber, anchors). Unit tests of the library run with `:hornetkit:testDebugUnitTest`.
+App-only Gradle commands in workflows say `:app:`, because a bare `assembleDebug` now builds both apps.
+

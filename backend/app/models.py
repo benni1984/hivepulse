@@ -3,7 +3,7 @@ from datetime import date
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey,
-    Integer, LargeBinary, String, Text, JSON, UniqueConstraint, Enum as SAEnum
+    Integer, LargeBinary, String, Text, JSON, UniqueConstraint, Enum as SAEnum, false
 )
 from sqlalchemy.orm import backref, relationship
 
@@ -389,6 +389,10 @@ class HornetSighting(Base):
     )
     yes_votes = Column(Integer, default=0, nullable=False)
     no_votes = Column(Integer, default=0, nullable=False)
+    # Reports of the photo as objectionable (not "this is no hornet": that is a vote). The third
+    # report hides the sighting until an admin decides; see POST /hornets/sightings/{id}/report.
+    report_count = Column(Integer, default=0, nullable=False, server_default="0")
+    hidden = Column(Boolean, default=False, nullable=False, server_default=false())
     created_at = Column(DateTime, default=now_utc)
 
 

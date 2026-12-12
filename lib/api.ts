@@ -1098,6 +1098,16 @@ export async function voteOnSighting(id: string, vote: 'yes' | 'no'): Promise<vo
   if (!res.ok) throw new Error('Failed to vote');
 }
 
+export type ReportSightingResult = 'reported' | 'already_reported';
+
+/** Report a photo as objectionable (#661). A second report from the same client is answered 429. */
+export async function reportHornetSighting(id: string): Promise<ReportSightingResult> {
+  const res = await fetch(`${BASE}/hornets/sightings/${id}/report`, { method: 'POST' });
+  if (res.status === 429) return 'already_reported';
+  if (!res.ok) throw new Error('Failed to report sighting');
+  return 'reported';
+}
+
 // ---------------------------------------------------------------------------
 // Hornet Traps (issue #134)
 // ---------------------------------------------------------------------------

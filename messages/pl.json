@@ -1523,6 +1523,9 @@
       "confirmed": "Potwierdzone",
       "rejected": "Odrzucone",
       "pending": "Oczekuje",
+      "reportPhoto": "Zgłoś zdjęcie",
+      "reportThanks": "Dziękujemy. Sprawdzimy to zdjęcie.",
+      "reportAgain": "To zdjęcie zostało już przez Ciebie zgłoszone.",
       "noSightings": "Nie ma jeszcze zdjęć obserwacji. Wyślij pierwsze!"
     },
     "traps": {

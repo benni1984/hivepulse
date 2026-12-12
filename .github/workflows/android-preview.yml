@@ -42,7 +42,7 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug --no-daemon \
+          ./gradlew :app:assembleDebug --no-daemon \
             -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=512m" \
             -PBASE_URL="https://hivepulse.multihead.de/api/v1/"
 

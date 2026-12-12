@@ -1523,6 +1523,9 @@
       "confirmed": "Confirmed",
       "rejected": "Rejected",
       "pending": "Pending",
+      "reportPhoto": "Report photo",
+      "reportThanks": "Thank you. We will look at this photo.",
+      "reportAgain": "You have already reported this photo.",
       "noSightings": "No photo sightings yet. Be the first to submit one!"
     },
     "traps": {

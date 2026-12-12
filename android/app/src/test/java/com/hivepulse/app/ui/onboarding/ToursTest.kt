@@ -21,7 +21,9 @@ class ToursTest {
 
     private val sources: List<String> by lazy {
         // The unit tests run from `android/app`, the sources are under `src/main`.
-        File("src/main/java").walkTopDown()
+        // The hornet tracker's screens live in the :hornetkit library (next to the app, not in it).
+        listOf(File("src/main/java"), File("../hornetkit/src/main/java")).asSequence()
+            .flatMap { it.walkTopDown() }
             .filter { it.isFile && it.extension == "kt" }
             .map { it.readText() }
             .toList()
@@ -46,7 +48,10 @@ class ToursTest {
                         field.get(TourAnchors) == step.anchor
                     }?.name
                 val used = constant != null &&
-                    sources.any { it.contains("tourAnchor(TourAnchors.$constant)") }
+                    sources.any {
+                        it.contains("tourAnchor(TourAnchors.$constant)") ||
+                            it.contains("anchored(HornetAnchors.$constant)")
+                    }
                 // The first row of the apiary list is anchored through a parameter rather than
                 // by the constant's name, because marking all ten rows would say nothing.
                 val viaParameter = step.anchor == TourAnchors.APIARY_OPEN &&
@@ -57,6 +62,15 @@ class ToursTest {
             }
         }
         assertEquals(missing.joinToString("\n  "), emptyList<String>(), missing)
+    }
+
+    @Test
+    fun `the hornet library names its anchors exactly as the tours do`() {
+        // The library cannot see TourAnchors, so it carries its own three. Drift would make a tour
+        // point at a control nobody marks.
+        assertEquals(TourAnchors.TRAP_NEW, com.hivepulse.hornetkit.HornetAnchors.TRAP_NEW)
+        assertEquals(TourAnchors.TRAP_NAME, com.hivepulse.hornetkit.HornetAnchors.TRAP_NAME)
+        assertEquals(TourAnchors.TRAP_REGISTER, com.hivepulse.hornetkit.HornetAnchors.TRAP_REGISTER)
     }
 
     @Test

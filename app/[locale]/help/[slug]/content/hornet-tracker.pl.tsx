@@ -112,6 +112,13 @@ export default function HornetTrackerContent({ Screenshot }: { Screenshot: typeo
               <p>Dotknij przycisku +, prześlij zdjęcie i dodaj opcjonalnie dane lokalizacji.</p>
             </div>
           </li>
+          <li>
+            <span className="help-step-num">5</span>
+            <div className="help-step-body">
+              <strong>Zgłoś zdjęcie</strong>
+              <p>Pod każdym zdjęciem jest „Zgłoś zdjęcie”. Użyj go przy złym obrazku, treści obraźliwej lub spamie; „to nie szerszeń” należy do głosowania. Zdjęcie zgłoszone przez trzy różne osoby jest ukrywane, dopóki nie sprawdzi go administrator.</p>
+            </div>
+          </li>
         </ol>
         <Screenshot src="/docs/screenshots/android-hornet-community.png" caption="Kanał obserwacji społeczności z kartami zdjęć i liczbą głosów" />
       </section>
