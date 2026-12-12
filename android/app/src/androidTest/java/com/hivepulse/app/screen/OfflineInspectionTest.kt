@@ -101,7 +101,8 @@ class OfflineInspectionTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText("Waiting to upload").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Waiting to upload").assertIsDisplayed()
+        // The last-visit card above now takes room, so the row can be below the fold.
+        composeRule.onNodeWithText("Waiting to upload").performScrollTo().assertIsDisplayed()
 
         val queued = runBlocking { pendingDao.all() }
         Assert.assertEquals(1, queued.size)

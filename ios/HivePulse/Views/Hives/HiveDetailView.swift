@@ -57,10 +57,20 @@ struct HiveDetailView: View {
 
     var body: some View {
         List {
+            // What the scan is for: where did I leave this hive last time. The list is newest
+            // first, so a visit still waiting to upload, recorded here a minute ago, is the one.
+            if let last = inspectionVM.inspections.first {
+                Section(NSLocalizedString("lastVisit.title", comment: "")) {
+                    InspectionSummaryView(inspection: last)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("lastVisitCard")
+                }
+            }
+
             Section {
                 HiveInfoRow(icon: "hexagon", label: NSLocalizedString("field.hiveType", comment: ""), value: NSLocalizedString("hiveType.\(hive.hiveType)", comment: ""))
                 if let date = hive.acquisitionDate {
-                    HiveInfoRow(icon: "calendar", label: NSLocalizedString("field.acquisitionDate", comment: ""), value: date)
+                    HiveInfoRow(icon: "calendar", label: NSLocalizedString("field.acquisitionDate", comment: ""), value: DayFormat.string(from: date))
                 }
                 if let lat = hive.latitude, let lon = hive.longitude {
                     HiveInfoRow(icon: "location", label: NSLocalizedString("field.location", comment: ""), value: String(format: "%.4f, %.4f", lat, lon))
@@ -162,7 +172,8 @@ struct HiveDetailView: View {
         .task { await inspectionVM.load(hiveId: hive.id) }
         .refreshable { await inspectionVM.load(hiveId: hive.id) }
         .sheet(isPresented: $showAddInspection) {
-            InspectionFormView(hiveId: hive.id, apiaryId: apiaryId, mode: .create) { req in
+            InspectionFormView(hiveId: hive.id, apiaryId: apiaryId, mode: .create,
+                               history: inspectionVM.inspections) { req in
                 _ = try await inspectionVM.create(hiveId: hive.id, request: req)
                 showAddInspection = false
             }
@@ -210,7 +221,7 @@ private struct InspectionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text(inspection.date).font(.dmSans(16, weight: .bold, relativeTo: .headline))
+                Text(DayFormat.string(from: inspection.date)).font(.dmSans(16, weight: .bold, relativeTo: .headline))
                 if let author = inspection.createdByName {
                     Text(String(format: NSLocalizedString("label.recordedBy", comment: ""), author))
                         .font(.caption).foregroundColor(.secondary)

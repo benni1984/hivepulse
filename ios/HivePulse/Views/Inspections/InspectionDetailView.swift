@@ -61,7 +61,7 @@ struct InspectionDetailView: View {
                 }
             }
         }
-        .navigationTitle(inspection.date)
+        .navigationTitle(DayFormat.string(from: inspection.date))
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button { showEdit = true } label: { Image(systemName: "pencil") }

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { Link } from '@/i18n/navigation';
 import DashboardShell from '@/components/DashboardShell';
@@ -15,6 +15,7 @@ const MovesMap = dynamic(() => import('@/components/MovesMap'), { ssr: false });
 /** The map of all journeys: every move of every hive the signed-in beekeeper owns. */
 export default function MovesPage() {
   const t = useTranslations('dash');
+  const locale = useLocale();
   useDocumentTitle(t('moves.overviewTitle'));
   const ready = useDashboardReady();
   const [moves, setMoves] = useState<HiveMove[]>([]);
@@ -85,7 +86,7 @@ export default function MovesPage() {
               <tbody>
                 {moves.map(move => (
                   <tr key={move.id}>
-                    <td>{formatDay(move.moved_on)}</td>
+                    <td>{formatDay(move.moved_on, locale)}</td>
                     <td><Link href={`/dashboard/hive/${move.hive_id}`}>{move.hive_name}</Link></td>
                     <td>{move.from.name} → {move.to.name}</td>
                     <td>{move.forage ? forageLabel(move.forage) : '—'}</td>

@@ -137,6 +137,8 @@ SYSTEM_DIALOG_BUTTONS = ("Wait", "Close app", "Close", "OK", "Got it")
 # `timeout-minutes: 60`, and GitHub then reported that as `cancelled` -- which reads like
 # somebody pressed a button. A fast red carrying the dialog's own words is worth more than an
 # hour of silence.
+# How often the same dialog is answered with "Wait" before "Close app" is tried instead.
+SYSTEM_DIALOG_WAITS = 2
 SYSTEM_DIALOG_MAX_DISMISSALS = 12
 SYSTEM_DIALOG_BUDGET_SECONDS = 120
 # A dialog that comes back once per language, twenty minutes apart, is not a storm: the store
@@ -209,9 +211,16 @@ def dismiss_blocking_system_dialog(dump):
 
     # Counted here and not at the three waiting loops, so a fourth loop cannot be written
     # without the bound. Raises SystemDialogStorm once this dialog has had its budget (#608).
-    note_system_dialog(message)
+    seen = note_system_dialog(message)
 
-    for label in SYSTEM_DIALOG_BUTTONS:
+    # "Wait" leaves a hung process alone, which is right the first times. When the same dialog
+    # keeps coming back it only comes back again (run 48997061408: every seven seconds until the
+    # storm limit), so from then on "Close app" restarts the hung launcher -- not our app.
+    buttons = SYSTEM_DIALOG_BUTTONS
+    if seen > SYSTEM_DIALOG_WAITS:
+        buttons = ("Close app",) + tuple(b for b in buttons if b != "Close app")
+
+    for label in buttons:
         for node in root.iter("node"):
             if node.get("text") != label or node.get("clickable") != "true":
                 continue
@@ -476,6 +485,14 @@ def reveal_email_form(timeout=12):
             break
         if "Sign In" in dump:
             return  # No link anywhere: the form is already open.
+        # The launcher can hang again in these twelve seconds (run 48570768756): the dialog
+        # covers the link, nothing here dismissed it and the run died on a healthy app. The
+        # helper is bounded (#608), so this cannot loop for ever; the time it eats is given back.
+        dismissed = dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            deadline = max(deadline, time.time() + 12)
+            continue
         time.sleep(1)
 
     if not seen_toggle:
@@ -500,6 +517,44 @@ def reveal_email_form(timeout=12):
     raise TimeoutError(f"the email form did not open after 4 taps on {EMAIL_TOGGLE!r}")
 
 
+LOGIN_ATTEMPTS = 3
+
+
+def bring_the_app_to_the_front():
+    """Home, then the app's own activity again.
+
+    A hung launcher or a stuck window leaves our activity resumed but not drawn. Going home and
+    asking for MainActivity once more redraws it without reinstalling or clearing anything, so
+    this is safe to do on a screen that was merely late.
+    """
+    keyevent("KEYCODE_HOME")
+    time.sleep(2)
+    shell("am", "start", "-n", MAIN_ACTIVITY)
+    time.sleep(5)
+
+
+def reach_the_login_form(attempts=LOGIN_ATTEMPTS):
+    """Get to the open email form, and recover when the emulator was too slow or hung.
+
+    One miss used to fail the whole run -- "neither the login form nor the link to it appeared"
+    (runs 48570768756 and 48594523744, the launcher's ANR on a cold hosted emulator). The app
+    is healthy underneath, so on a timeout it is brought back to the front and looked at again.
+    Only the timeouts are retried; the last one is raised, with its own words.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            wait_for_the_login_screen()
+            reveal_email_form()
+            return
+        except TimeoutError as error:
+            if attempt == attempts:
+                raise
+            print(f"  [login] attempt {attempt}/{attempts} failed ({error}) -- "
+                  f"bringing the app back to the front and looking again", flush=True)
+            dump_failure_diagnostics(f"login-recover-{attempt}")
+            bring_the_app_to_the_front()
+
+
 def login():
     # In CI the app is installed fresh every time, so it always starts signed out. Locally it
     # does not: a second run on the same emulator opens straight into the apiary list, and
@@ -509,8 +564,7 @@ def login():
         return
 
     print("Logging in…", flush=True)
-    wait_for_the_login_screen()
-    reveal_email_form()
+    reach_the_login_form()
     wait_for("Sign In", timeout=30)
     time.sleep(1.5)  # let fields finish rendering
 

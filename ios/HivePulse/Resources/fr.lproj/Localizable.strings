@@ -669,3 +669,8 @@
 "tour.moves.summary" = "Déplacer plusieurs ruches vers un autre rucher d’un coup, et garder où elles ont été.";
 "tour.moves.step1" = "Les ruches voyagent — au colza, à la bruyère, loin d’un emplacement qui n’en est plus un. Déplacez-les ici plutôt que de modifier chaque ruche l’une après l’autre.";
 "tour.moves.step2" = "Et la carte des transhumances, dans la barre de la liste des ruchers, en trace ensuite les lignes : où une ruche se trouvait et quand est conservé, pour qu’un an plus tard vous sachiez encore si la transhumance à la bruyère valait la peine.";
+
+/* Last visit card and the inspection form's second page */
+"lastVisit.title" = "Dernière visite";
+"inspectionForm.pageNow" = "Cette visite";
+"inspectionForm.pageHistory" = "Visites précédentes";
