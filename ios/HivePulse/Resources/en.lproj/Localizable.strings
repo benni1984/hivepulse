@@ -640,6 +640,9 @@
 "tour.offline.title" = "It works without a signal";
 "tour.offline.summary" = "The one thing you cannot find out by looking, and the one that matters at the apiary.";
 "tour.offline.step1" = "Record it here and it is written to the phone first, then sent. With no signal it waits, marked “Waiting to upload” in the list, and goes as soon as there is a connection. Nothing is lost if you walk out of range in the middle of a visit — which is the whole reason this screen works the way it does.";
+"tour.lastVisit.title" = "Look back while you record";
+"tour.lastVisit.summary" = "The last visit at a glance, and the earlier ones a swipe away.";
+"tour.lastVisit.step1" = "Above this button the page shows the last visit: notes, queen seen. While you record, swipe sideways or tap “Earlier visits” at the top to read the earlier ones, and swipe back to carry on.";
 "tour.qrCodes.title" = "QR stickers, and what they are for";
 "tour.qrCodes.summary" = "A sheet of stickers, printed once, and a colony is one scan away for the rest of its life.";
 "tour.qrCodes.step1" = "The QR batches live up here, in the apiary list’s toolbar. A batch is a sheet of stickers; the codes have to exist before they can mean a colony.";

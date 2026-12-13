@@ -50,6 +50,19 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Spójrz wstecz, zapisując</h2>
+        <p>
+          Obie aplikacje (iPhone i Android) pokazują rodzinę, zanim zaczniesz. Pod danymi rodziny znajduje się karta <strong>Ostatni przegląd</strong>: data, informacja, czy widziałeś matkę, i Twoje notatki. Dotknij jej, by przeczytać cały przegląd.
+        </p>
+        <p>
+          Gdy zaczynasz nowy przegląd, formularz ma dwie strony: <strong>Ten przegląd</strong> i <strong>Poprzednie przeglądy</strong>. Przesuń palcem w bok albo dotknij nazwy u góry, by przełączać. Poprzednie przeglądy pokazują notatki i to, co zapisałeś, więc możesz porównywać przy otwartym ulu. Przesuń z powrotem, by kontynuować tam, gdzie byłeś.
+        </p>
+        <p>
+          Strona internetowa pokazuje tę samą historię na liście przeglądów rodziny.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">Wszystkie pola przeglądu</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Zdrowie rodziny</h3>

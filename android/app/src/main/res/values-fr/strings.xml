@@ -559,6 +559,9 @@
     <string name="tour_offline_title">Ça marche sans réseau</string>
     <string name="tour_offline_summary">La seule chose qu’on ne découvre pas en regardant, et celle qui compte au rucher.</string>
     <string name="tour_offline_step1">Enregistrez-la ici et elle est d’abord écrite sur le téléphone, puis envoyée. Sans réseau elle attend, marquée « En attente d’envoi » dans la liste, et part dès qu’il y a une connexion. Rien n’est perdu si vous sortez de portée en pleine visite — c’est toute la raison du fonctionnement de cet écran.</string>
+    <string name="tour_last_visit_title">Regarder en arrière en saisissant</string>
+    <string name="tour_last_visit_summary">La dernière visite d’un coup d’œil, les précédentes à un geste.</string>
+    <string name="tour_last_visit_step1">Au-dessus de ce bouton, la page montre la dernière visite : notes, reine vue. En saisissant, glissez sur le côté ou touchez « Visites précédentes » en haut pour lire les anciennes, puis glissez en retour pour continuer.</string>
     <string name="tour_qr_codes_title">Les autocollants QR, et à quoi ils servent</string>
     <string name="tour_qr_codes_summary">Une planche d’autocollants, imprimée une fois, et une ruche est à un scan de distance pour le reste de sa vie.</string>
     <string name="tour_qr_codes_step1">Les lots de QR codes se trouvent ici, dans la barre de la liste des ruchers. Un lot est une planche d’autocollants ; les codes doivent exister avant de pouvoir désigner une ruche.</string>

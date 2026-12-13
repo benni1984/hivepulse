@@ -526,6 +526,9 @@
     <string name="tour_offline_title">Funciona sin cobertura</string>
     <string name="tour_offline_summary">Lo único que no se descubre mirando, y lo que importa en el colmenar.</string>
     <string name="tour_offline_step1">Regístrala aquí y se escribe primero en el teléfono y luego se envía. Sin cobertura espera, marcada «Esperando subida» en la lista, y sale en cuanto hay conexión. No se pierde nada si te quedas sin cobertura a mitad de la visita — y esa es toda la razón de que esta pantalla funcione así.</string>
+    <string name="tour_last_visit_title">Mirar atrás mientras registras</string>
+    <string name="tour_last_visit_summary">La última revisión de un vistazo, las anteriores a un deslizamiento.</string>
+    <string name="tour_last_visit_step1">Encima de este botón la página muestra la última revisión: notas, reina vista. Al registrar, desliza hacia un lado o toca «Revisiones anteriores» arriba para leer las anteriores, y vuelve deslizando para continuar.</string>
     <string name="tour_qr_codes_title">Las pegatinas QR, y para qué sirven</string>
     <string name="tour_qr_codes_summary">Una hoja de pegatinas, impresa una vez, y una colmena queda a un escaneo de distancia el resto de su vida.</string>
     <string name="tour_qr_codes_step1">Los lotes de QR están aquí arriba, en la barra de la lista de colmenares. Un lote es una hoja de pegatinas; los códigos tienen que existir antes de poder significar una colmena.</string>
