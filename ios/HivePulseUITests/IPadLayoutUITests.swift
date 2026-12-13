@@ -187,6 +187,26 @@ final class IPadLayoutUITests: XCTestCase {
                            in: app, on: "the apiary list")
     }
 
+    /// A wide iPad shows the apiary list and the open apiary side by side (#662): nothing chosen
+    /// says so, a tap fills the right column, and the list stays where it was on the left.
+    func test_theOpenApiaryStandsBesideTheList() {
+        let app = launch("-mockApiaryWithHive")
+        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+                      "the apiary list did not come up" + "\n" + app.debugDescription)
+        XCTAssertTrue(app.staticTexts["paneNothingChosen"].exists,
+                      "the right column should ask for an apiary before one is open" + "\n" + app.debugDescription)
+
+        let row = app.staticTexts["Meadow"].firstMatch
+        row.tap()
+        let hive = app.staticTexts["Hive Alpha"]
+        XCTAssertTrue(hive.waitForExistence(timeout: 20),
+                      "the apiary did not open in the right column" + "\n" + app.debugDescription)
+        XCTAssertFalse(app.staticTexts["paneNothingChosen"].exists,
+                       "the placeholder is still there beside an open apiary" + "\n" + app.debugDescription)
+        XCTAssertLessThanOrEqual(app.staticTexts["Meadow"].firstMatch.frame.maxX, hive.frame.minX,
+                                 "the list is not to the left of the open apiary" + "\n" + app.debugDescription)
+    }
+
     func test_theApiaryToolbarIsNotFoldedAway() {
         let app = launch("-mockApiaryWithHive")
         XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
