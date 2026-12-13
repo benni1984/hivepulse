@@ -77,3 +77,67 @@ def test_only_an_admin_may_write(auth_client):
     assert auth_client.post("/api/v1/admin/news", json=_entry()).status_code == 403
     assert auth_client.put("/api/v1/admin/news/x", json=_entry()).status_code == 403
     assert auth_client.delete("/api/v1/admin/news/x").status_code == 403
+
+
+# --- the draft token --------------------------------------------------------------------------
+
+TOKEN = "t" * 40
+
+
+def _draft():
+    entry = _entry()
+    del entry["published"]
+    return entry
+
+
+def _with_token(monkeypatch, value=TOKEN):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "news_draft_token", value)
+
+
+def test_the_draft_endpoint_is_off_until_a_token_is_configured(client):
+    response = client.post("/api/v1/admin/news/draft", json=_draft(), headers={"X-News-Token": TOKEN})
+    assert response.status_code == 403
+
+
+def test_a_wrong_or_missing_token_is_refused_alike(client, monkeypatch):
+    _with_token(monkeypatch)
+    wrong = client.post("/api/v1/admin/news/draft", json=_draft(), headers={"X-News-Token": "x" * 40})
+    missing = client.post("/api/v1/admin/news/draft", json=_draft())
+    assert wrong.status_code == missing.status_code == 403
+    assert wrong.json() == missing.json()
+
+
+def test_a_short_token_never_switches_the_endpoint_on(client, monkeypatch):
+    _with_token(monkeypatch, "short")
+    response = client.post("/api/v1/admin/news/draft", json=_draft(), headers={"X-News-Token": "short"})
+    assert response.status_code == 403
+
+
+def test_the_token_files_a_draft_that_is_not_public(client, admin_client, monkeypatch):
+    _with_token(monkeypatch)
+    created = client.post("/api/v1/admin/news/draft", json=_draft(), headers={"X-News-Token": TOKEN})
+    assert created.status_code == 201
+    assert created.json()["published"] is False
+
+    assert client.get("/api/v1/public/news").json() == []
+    [entry] = admin_client.get("/api/v1/admin/news").json()
+    assert entry["id"] == created.json()["id"]
+    assert entry["published"] is False
+
+
+def test_the_token_cannot_publish(client, monkeypatch):
+    _with_token(monkeypatch)
+    publishing = _draft() | {"published": True}
+    response = client.post("/api/v1/admin/news/draft", json=publishing, headers={"X-News-Token": TOKEN})
+    assert response.status_code == 422
+    assert client.get("/api/v1/public/news").json() == []
+
+
+def test_the_token_opens_nothing_else(client, monkeypatch):
+    _with_token(monkeypatch)
+    headers = {"X-News-Token": TOKEN}
+    assert client.get("/api/v1/admin/news", headers=headers).status_code in (401, 403)
+    assert client.post("/api/v1/admin/news", json=_entry(), headers=headers).status_code in (401, 403)
+    assert client.delete("/api/v1/admin/news/anything", headers=headers).status_code in (401, 403)
