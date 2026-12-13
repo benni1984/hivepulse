@@ -203,7 +203,12 @@ final class IPadLayoutUITests: XCTestCase {
                       "the apiary did not open in the right column" + "\n" + app.debugDescription)
         XCTAssertFalse(app.staticTexts["paneNothingChosen"].exists,
                        "the placeholder is still there beside an open apiary" + "\n" + app.debugDescription)
-        XCTAssertLessThanOrEqual(app.staticTexts["Meadow"].firstMatch.frame.maxX, hive.frame.minX,
+        // "Meadow" now also heads the open apiary on the right, so the list's row is the leftmost
+        // one: `firstMatch` picked the heading (maxX 523.5 against the hive's minX 410, run 49111519278).
+        let rowEdges = app.staticTexts.matching(identifier: "Meadow").allElementsBoundByIndex
+            .map { $0.frame }.min { $0.minX < $1.minX }
+        XCTAssertNotNil(rowEdges, "no Meadow on screen" + "\n" + app.debugDescription)
+        XCTAssertLessThanOrEqual(rowEdges?.maxX ?? .infinity, hive.frame.minX,
                                  "the list is not to the left of the open apiary" + "\n" + app.debugDescription)
     }
 
