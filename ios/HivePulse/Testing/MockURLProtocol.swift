@@ -176,12 +176,12 @@ extension MockURLProtocol {
     private static let storeInspectionsJSON = """
     {"items":[
       {"id":"i-2","hive_id":"h-1","date":"2026-09-17","queen_seen":true,"queen_color":"blue","brood_frames":8,
-       "honey_frames":5,"mood":"calm","population_strength":4,"varroa_level":0,"varroa_count":1,
+       "honey_frames":5,"mood":"calm","population_strength":3,"varroa_level":0,"varroa_count":1,
        "swarm_cells_seen":false,"treatment_applied":null,"feeding_done":false,"feeding_type":null,"weight_kg":null,
        "notes":"Queen seen, solid brood pattern. Honey supers filling well.","custom_fields":{},"client_id":null,
        "created_at":"2026-09-17T08:00:00.123456","created_by_name":"Tester"},
       {"id":"i-1","hive_id":"h-1","date":"2026-09-03","queen_seen":true,"queen_color":"blue","brood_frames":7,
-       "honey_frames":4,"mood":"calm","population_strength":4,"varroa_level":0,"varroa_count":2,
+       "honey_frames":4,"mood":"calm","population_strength":3,"varroa_level":0,"varroa_count":2,
        "swarm_cells_seen":false,"treatment_applied":null,"feeding_done":false,"feeding_type":null,"weight_kg":null,
        "notes":"Colony in good shape.","custom_fields":{},"client_id":null,
        "created_at":"2026-09-03T08:00:00.123456","created_by_name":"Tester"}],

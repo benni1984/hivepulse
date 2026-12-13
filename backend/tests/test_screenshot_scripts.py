@@ -783,3 +783,13 @@ def test_a_launcher_that_keeps_hanging_is_closed_after_waiting_twice(monkeypatch
         module.dismiss_blocking_system_dialog(ANR)
 
     assert taps == [(540, 1359), (540, 1359), (540, 1233), (540, 1233)], taps
+
+
+def test_the_ios_store_mock_keeps_population_strength_on_the_real_scale():
+    """The picture once showed the key `strength.4` where a word belongs: the mock sent a 4,
+    and the scale is 1-3 (api-contract.md). The app prints the key when it has no text."""
+    import re
+    mock = (ROOT / "ios/HivePulse/Testing/MockURLProtocol.swift").read_text(encoding="utf-8")
+    values = [int(v) for v in re.findall(r'"population_strength":\s*(\d+)', mock)]
+    assert values, "the mock no longer carries population_strength; update this guard"
+    assert all(1 <= v <= 3 for v in values), values
