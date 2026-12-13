@@ -187,6 +187,31 @@ final class IPadLayoutUITests: XCTestCase {
                            in: app, on: "the apiary list")
     }
 
+    /// A wide iPad shows the apiary list and the open apiary side by side (#662): nothing chosen
+    /// says so, a tap fills the right column, and the list stays where it was on the left.
+    func test_theOpenApiaryStandsBesideTheList() {
+        let app = launch("-mockApiaryWithHive")
+        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+                      "the apiary list did not come up" + "\n" + app.debugDescription)
+        XCTAssertTrue(app.staticTexts["paneNothingChosen"].exists,
+                      "the right column should ask for an apiary before one is open" + "\n" + app.debugDescription)
+
+        let row = app.staticTexts["Meadow"].firstMatch
+        row.tap()
+        let hive = app.staticTexts["Hive Alpha"]
+        XCTAssertTrue(hive.waitForExistence(timeout: 20),
+                      "the apiary did not open in the right column" + "\n" + app.debugDescription)
+        XCTAssertFalse(app.staticTexts["paneNothingChosen"].exists,
+                       "the placeholder is still there beside an open apiary" + "\n" + app.debugDescription)
+        // "Meadow" now also heads the open apiary on the right, so the list's row is the leftmost
+        // one: `firstMatch` picked the heading (maxX 523.5 against the hive's minX 410, run 49111519278).
+        let rowEdges = app.staticTexts.matching(identifier: "Meadow").allElementsBoundByIndex
+            .map { $0.frame }.min { $0.minX < $1.minX }
+        XCTAssertNotNil(rowEdges, "no Meadow on screen" + "\n" + app.debugDescription)
+        XCTAssertLessThanOrEqual(rowEdges?.maxX ?? .infinity, hive.frame.minX,
+                                 "the list is not to the left of the open apiary" + "\n" + app.debugDescription)
+    }
+
     func test_theApiaryToolbarIsNotFoldedAway() {
         let app = launch("-mockApiaryWithHive")
         XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),

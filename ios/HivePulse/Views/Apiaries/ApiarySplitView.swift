@@ -6,13 +6,22 @@ import SwiftUI
 /// page, which keeps its own `NavigationStack` so a hive, a visit or the sharing page opens inside
 /// the column as it opens on a phone. Used only where `ToolbarSplit.splits` says so (a wide iPad);
 /// an iPhone and a narrow iPad window keep the single column.
+/// True when the apiary open in the detail column has left the list: it was listed and is not any
+/// more (deleted from the list beside it). One that was never listed — the list still loading, or
+/// failed — does not count, so the column is not emptied by a list that has not arrived yet.
+func paneSelectionGone(selectedId: String?, wasListed: Bool, listedIds: [String]) -> Bool {
+    guard let selectedId else { return false }
+    return wasListed && !listedIds.contains(selectedId)
+}
+
 struct ApiarySplitView: View {
     @EnvironmentObject var apiaryVM: ApiaryViewModel
     @State private var selected: ApiaryOut?
+    @State private var wasListed = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
-            ApiaryListView(onSelect: { selected = $0 }, selectedId: selected?.id)
+            ApiaryListView(onSelect: { wasListed = false; selected = $0 }, selectedId: selected?.id)
                 .environmentObject(apiaryVM)
                 .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 420)
         } detail: {
@@ -29,5 +38,13 @@ struct ApiarySplitView: View {
             }
         }
         .tint(.hpAmberDark)
+        .onChange(of: apiaryVM.apiaries.map(\.id)) { _, ids in
+            guard let id = selected?.id else { return }
+            if ids.contains(id) { wasListed = true }
+            else if paneSelectionGone(selectedId: id, wasListed: wasListed, listedIds: ids) {
+                selected = nil
+                wasListed = false
+            }
+        }
     }
 }
