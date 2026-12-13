@@ -35,6 +35,48 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-13',
+    title: t(
+      'HivePulse on tablets',
+      'HivePulse auf dem Tablet',
+      'HivePulse sur tablette',
+      'HivePulse en la tableta',
+      'HivePulse na tablecie',
+    ),
+    items: [
+      {
+        kind: 'changed',
+        text: t(
+          'On tablets and in wide windows the content of every screen now stays in a readable, centred column instead of stretching to the edges. The camera and the maps still use the whole screen. On a phone nothing changes.',
+          'Auf Tablets und in breiten Fenstern bleibt der Inhalt jedes Bildschirms jetzt in einer gut lesbaren, zentrierten Spalte, statt bis an die Ränder zu laufen. Kamera und Karten nutzen weiter den ganzen Bildschirm. Auf dem Handy ändert sich nichts.',
+          'Sur tablette et dans les fenêtres larges, le contenu de chaque écran reste désormais dans une colonne lisible et centrée au lieu de s’étirer jusqu’aux bords. L’appareil photo et les cartes occupent toujours tout l’écran. Sur un téléphone, rien ne change.',
+          'En tabletas y en ventanas anchas, el contenido de cada pantalla se queda ahora en una columna legible y centrada en lugar de estirarse hasta los bordes. La cámara y los mapas siguen usando toda la pantalla. En el móvil no cambia nada.',
+          'Na tabletach i w szerokich oknach treść każdego ekranu zostaje teraz w czytelnej, wyśrodkowanej kolumnie, zamiast rozciągać się do krawędzi. Aparat i mapy nadal zajmują cały ekran. Na telefonie nic się nie zmienia.',
+        ),
+      },
+      {
+        kind: 'added',
+        text: t(
+          'Android tablets: from 840 dp wide the five places sit in a rail on the left instead of the bottom bar. On the iPad the tab row stays along the top, where iPadOS puts it.',
+          'Android-Tablets: ab 840 dp Breite stehen die fünf Orte in einer Leiste links statt in der unteren Leiste. Auf dem iPad bleibt die Tab-Leiste oben, dort setzt sie iPadOS hin.',
+          'Tablettes Android : à partir de 840 dp de large, les cinq endroits se trouvent dans une barre à gauche au lieu de la barre du bas. Sur l’iPad, la rangée d’onglets reste en haut, là où iPadOS la place.',
+          'Tabletas Android: desde 840 dp de ancho los cinco lugares están en una barra a la izquierda en lugar de la barra inferior. En el iPad la fila de pestañas se queda arriba, donde la coloca iPadOS.',
+          'Tablety z Androidem: od 840 dp szerokości pięć miejsc znajduje się na pasku po lewej zamiast na dolnym pasku. Na iPadzie rząd kart zostaje u góry, tam umieszcza go iPadOS.',
+        ),
+      },
+      {
+        kind: 'added',
+        text: t(
+          'On a wide tablet (Android and iPad) the apiary you tap opens beside the list instead of replacing it. Delete the open apiary and the right side goes back to “Choose an apiary”.',
+          'Auf einem breiten Tablet (Android und iPad) öffnet sich der angetippte Bienenstand neben der Liste, statt sie zu ersetzen. Löschst du den geöffneten Bienenstand, springt die rechte Seite zurück auf „Wähle einen Bienenstand“.',
+          'Sur une grande tablette (Android et iPad), le rucher touché s’ouvre à côté de la liste au lieu de la remplacer. Si vous supprimez le rucher ouvert, la partie droite revient à « Choisissez un rucher ».',
+          'En una tableta ancha (Android e iPad), el colmenar que tocas se abre junto a la lista en lugar de sustituirla. Si eliminas el colmenar abierto, la parte derecha vuelve a «Elige un colmenar».',
+          'Na szerokim tablecie (Android i iPad) dotknięta pasieka otwiera się obok listy, zamiast ją zastępować. Jeśli usuniesz otwartą pasiekę, prawa strona wraca do „Wybierz pasiekę”.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-12',
     title: t(
       'Hornet photos can be reported',
