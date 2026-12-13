@@ -1,41 +1,45 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import 'leaflet/dist/leaflet.css';
 import type { CommunityHeatmap, CommunityHeatmapProperties } from '@/lib/api';
 import { BLOB_HIT_SCALE, BLOB_RINGS, blobFor } from '@/lib/heatBlobs';
 
 type Overlay = 'varroa' | 'mood' | 'swarm' | 'brood';
 
+type T = (key: string, values?: Record<string, string | number>) => string;
+
 const OVERLAYS: { key: Overlay; label: string }[] = [
-  { key: 'varroa', label: 'Varroa Risk' },
-  { key: 'mood', label: 'Colony Mood' },
-  { key: 'swarm', label: 'Swarm Pressure' },
-  { key: 'brood', label: 'Brood Health' },
+  { key: 'varroa', label: 'mapVarroa' },
+  { key: 'mood', label: 'mapMood' },
+  { key: 'swarm', label: 'mapSwarm' },
+  { key: 'brood', label: 'mapBrood' },
 ];
 
+// `label` is a key in the dash.community namespace.
 const LEGEND: Record<Overlay, { color: string; label: string }[]> = {
   varroa: [
-    { color: '#22c55e', label: 'None / low (< 1)' },
-    { color: '#f59e0b', label: 'Medium (1–2)' },
-    { color: '#ef4444', label: 'High (≥ 2)' },
-    { color: '#9ca3af', label: 'No data' },
+    { color: '#22c55e', label: 'legVarroaLow' },
+    { color: '#f59e0b', label: 'legVarroaMid' },
+    { color: '#ef4444', label: 'legVarroaHigh' },
+    { color: '#9ca3af', label: 'legNoData' },
   ],
   mood: [
-    { color: '#22c55e', label: 'Good (≥ 70% calm)' },
-    { color: '#f59e0b', label: 'Fair (40–70%)' },
-    { color: '#ef4444', label: 'Low (< 40%)' },
-    { color: '#9ca3af', label: 'No data' },
+    { color: '#22c55e', label: 'legMoodGood' },
+    { color: '#f59e0b', label: 'legMoodFair' },
+    { color: '#ef4444', label: 'legMoodLow' },
+    { color: '#9ca3af', label: 'legNoData' },
   ],
   swarm: [
-    { color: '#22c55e', label: 'Low (< 10%)' },
-    { color: '#f59e0b', label: 'Medium (10–30%)' },
-    { color: '#ef4444', label: 'High (> 30%)' },
+    { color: '#22c55e', label: 'legSwarmLow' },
+    { color: '#f59e0b', label: 'legSwarmMid' },
+    { color: '#ef4444', label: 'legSwarmHigh' },
   ],
   brood: [
-    { color: '#16a34a', label: 'Strong (≥ 5 frames)' },
-    { color: '#f59e0b', label: 'Fair (3–5)' },
-    { color: '#ef4444', label: 'Low (< 3)' },
-    { color: '#9ca3af', label: 'No data' },
+    { color: '#16a34a', label: 'legBroodStrong' },
+    { color: '#f59e0b', label: 'legBroodFair' },
+    { color: '#ef4444', label: 'legBroodLow' },
+    { color: '#9ca3af', label: 'legNoData' },
   ],
 };
 
@@ -68,20 +72,21 @@ function esc(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function tooltipHtml(props: CommunityHeatmapProperties): string {
+function tooltipHtml(props: CommunityHeatmapProperties, t: T): string {
   const varroa = props.avg_varroa !== null ? props.avg_varroa.toFixed(1) : '—';
   const mood = props.mood_score !== null ? `${props.mood_score}%` : '—';
   const brood = props.avg_brood !== null ? props.avg_brood.toFixed(1) : '—';
   return `<div style="font-size:.82rem;line-height:1.7;min-width:140px">
-<b>${esc(String(props.apiary_count))} ${props.apiary_count === 1 ? 'apiary' : 'apiaries'}</b> &middot; ${esc(String(props.inspection_count))} inspections<br>
-Varroa avg: <b>${esc(varroa)}</b><br>
-Calm mood: <b>${esc(mood)}</b><br>
-Brood avg: <b>${esc(brood)}</b><br>
-Swarm cells: <b>${esc(String(props.swarm_pct))}%</b>
+<b>${esc(t(props.apiary_count === 1 ? 'tipApiary' : 'tipApiaries', { count: props.apiary_count }))}</b> &middot; ${esc(t('tipInspections', { count: props.inspection_count }))}<br>
+${esc(t('tipVarroa'))}: <b>${esc(varroa)}</b><br>
+${esc(t('tipMood'))}: <b>${esc(mood)}</b><br>
+${esc(t('tipBrood'))}: <b>${esc(brood)}</b><br>
+${esc(t('tipSwarm'))}: <b>${esc(String(props.swarm_pct))}%</b>
 </div>`;
 }
 
 export default function CommunityMap({ data }: { data: CommunityHeatmap }) {
+  const t = useTranslations('dash.community') as T;
   const [overlay, setOverlay] = useState<Overlay>('varroa');
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
@@ -116,7 +121,7 @@ export default function CommunityMap({ data }: { data: CommunityHeatmap }) {
         fillColor,
         fillOpacity: 0,
       })
-        .bindTooltip(tooltipHtml(feature.properties), { sticky: true })
+        .bindTooltip(tooltipHtml(feature.properties, t), { sticky: true })
         .addTo(group);
     }
     geoLayerRef.current = group.addTo(mapRef.current);
@@ -170,7 +175,7 @@ export default function CommunityMap({ data }: { data: CommunityHeatmap }) {
               transition: 'background .15s, color .15s',
             }}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -182,7 +187,7 @@ export default function CommunityMap({ data }: { data: CommunityHeatmap }) {
         {LEGEND[overlay].map(({ color, label }) => (
           <span key={label} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <span style={{ width: 12, height: 12, background: color, borderRadius: 2, display: 'inline-block', flexShrink: 0 }} />
-            {label}
+            {t(label)}
           </span>
         ))}
       </div>
