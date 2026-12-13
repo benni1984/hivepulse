@@ -94,3 +94,24 @@ def test_the_drawn_map_is_off_by_default_and_only_the_mock_turns_it_on():
         if swift == MOCK:
             continue
         assert "drawsStaticMap = true" not in swift.read_text(encoding="utf-8"), swift
+
+
+def test_the_mock_pictures_show_the_apps_own_hornet_and_not_an_ant():
+    mock = _text(MOCK)
+    assert "HornetIcon.image(" in mock
+    assert "ant.fill" not in mock
+
+
+def test_the_community_reports_are_written_in_all_five_languages():
+    """The labels around a report are translated; its text used to be English in every picture."""
+    mock = _text(MOCK)
+    block = mock[mock.index("static let sightingTexts"):mock.index("static func textLanguage")]
+    for lang in ("en", "de", "fr", "es", "pl"):
+        match = re.search(rf'"{lang}": \[(.*?)\],\n', block, re.S)
+        assert match, lang
+        assert len(re.findall(r'"[^"]+"', match.group(1))) == 3, lang
+    # Three different sentences per language, not the English ones copied over.
+    english = re.search(r'"en": \[(.*?)\],\n', block, re.S).group(1)
+    for lang in ("de", "fr", "es", "pl"):
+        assert re.search(rf'"{lang}": \[(.*?)\],\n', block, re.S).group(1) != english
+    assert "sightingTexts[textLanguage()]" in mock

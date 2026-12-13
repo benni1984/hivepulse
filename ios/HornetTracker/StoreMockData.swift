@@ -46,7 +46,9 @@ final class StoreMockProtocol: URLProtocol {
     /// anybody may reuse, and a grey box with a spinner reads as a bug in a store picture.
     static func illustration(seed: String) -> Data {
         let hue = CGFloat(seed.utf8.reduce(0) { $0 + Int($1) } % 3) * 0.04 + 0.22
-        let size = CGSize(width: 800, height: 520)
+        // Wide, and the hornet small and in the middle: the card crops its picture to fill, and on
+        // an iPad that is a thin strip, where a big glyph lost its head and its tail.
+        let size = CGSize(width: 1000, height: 400)
         let image = UIGraphicsImageRenderer(size: size).image { context in
             let colors = [UIColor(hue: hue, saturation: 0.45, brightness: 0.62, alpha: 1).cgColor,
                           UIColor(hue: hue + 0.05, saturation: 0.30, brightness: 0.85, alpha: 1).cgColor]
@@ -55,15 +57,32 @@ final class StoreMockProtocol: URLProtocol {
             context.cgContext.drawLinearGradient(gradient, start: .zero,
                                                  end: CGPoint(x: size.width, y: size.height),
                                                  options: [])
-            let config = UIImage.SymbolConfiguration(pointSize: 260, weight: .regular)
-            if let glyph = UIImage(systemName: "ant.fill", withConfiguration: config)?
-                .withTintColor(UIColor(red: 0.20, green: 0.14, blue: 0.05, alpha: 0.85),
-                               renderingMode: .alwaysOriginal) {
-                glyph.draw(at: CGPoint(x: (size.width - glyph.size.width) / 2,
-                                       y: (size.height - glyph.size.height) / 2))
-            }
+            // The app's own hornet, so the picture shows the right animal.
+            let glyph = HornetIcon.image(pointSize: 170)
+                .withTintColor(UIColor(red: 0.20, green: 0.14, blue: 0.05, alpha: 0.9),
+                               renderingMode: .alwaysOriginal)
+            glyph.draw(at: CGPoint(x: (size.width - glyph.size.width) / 2,
+                                   y: (size.height - glyph.size.height) / 2))
         }
         return image.pngData() ?? Data()
+    }
+
+    /// What the three community reports say, in the language the picture is taken in.
+    static let sightingTexts: [String: [String]] = [
+        "en": ["On the ivy by the garden wall", "At the bird feeder, late morning", "Hovering at the hive entrance"],
+        "de": ["Am Efeu an der Gartenmauer", "Am Vogelhaus, spät am Vormittag", "Schwebt vor dem Flugloch"],
+        "fr": ["Sur le lierre du mur du jardin", "À la mangeoire, en fin de matinée", "En vol devant l'entrée de la ruche"],
+        "es": ["En la hiedra del muro del jardín", "En el comedero de pájaros, a media mañana", "Vuela frente a la entrada de la colmena"],
+        "pl": ["Na bluszczu przy murze ogrodu", "Przy karmniku, późnym rankiem", "Krąży przed wejściem do ula"],
+    ]
+
+    /// The picture's language: the first of the device's preferred languages we have texts for.
+    static func textLanguage(_ preferred: [String] = Locale.preferredLanguages) -> String {
+        for tag in preferred {
+            let code = String(tag.prefix(2))
+            if sightingTexts[code] != nil { return code }
+        }
+        return "en"
     }
 
     // MARK: Answers
@@ -114,10 +133,11 @@ final class StoreMockProtocol: URLProtocol {
     }
 
     static var sightings: String {
+        let texts = sightingTexts[textLanguage()] ?? sightingTexts["en"]!
         let items = [
-            sighting("s1", "confirmed", 9, 0, "On the ivy by the garden wall"),
-            sighting("s2", "pending", 2, 1, "At the bird feeder, late morning"),
-            sighting("s3", "confirmed", 7, 1, "Hovering at the hive entrance"),
+            sighting("s1", "confirmed", 9, 0, texts[0]),
+            sighting("s2", "pending", 2, 1, texts[1]),
+            sighting("s3", "confirmed", 7, 1, texts[2]),
         ].joined(separator: ",")
         return "{\"items\": [\(items)], \"total\": 3, \"page\": 1, \"per_page\": 12, \"pages\": 1}"
     }
