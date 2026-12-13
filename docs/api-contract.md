@@ -2621,6 +2621,17 @@ Body: `date`, `tag`, `text`, `published` (default `false`). Returns 201 and the 
 A draft may leave languages empty. With `published: true`, every one of the five languages needs
 a title and a body, otherwise 422 `NEWS_INCOMPLETE`.
 
+### POST `/admin/news/draft` — **draft token**
+
+Files an entry as an **unpublished draft**, authorised by the header `X-News-Token` instead of an
+admin login, so an assistant can capture an entry for a person to read and publish. Body: `date`,
+`tag`, `text` — and nothing else; a body that contains `published` is a 422, so nobody believes it
+went live. Returns 201 and the entry (`published: false`).
+
+The token is `NEWS_DRAFT_TOKEN` on the server and opens exactly this route: it cannot publish, list,
+change or delete. Unset, shorter than 32 characters, missing or wrong all give the same 403
+`FORBIDDEN`, so the answer does not say which. `scripts/news_draft.py` is the client.
+
 ### PUT `/admin/news/{id}`
 
 Replaces the entry; same body and rules as POST. `published: false` takes it off the page.

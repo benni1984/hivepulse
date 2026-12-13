@@ -2,12 +2,14 @@
 
 Publishing a news entry used to mean a pull request and a deployment. Here it is a form.
 """
+import hmac
 from datetime import date, datetime
 from typing import List, Literal
 
-from fastapi import APIRouter, HTTPException, Response, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Header, HTTPException, Response, status
+from pydantic import BaseModel, ConfigDict, Field
 
+from app.config import settings
 from app.deps import CurrentAdmin, DB
 from app.i18n import error
 from app.models import NewsEntry
@@ -95,6 +97,47 @@ def all_news(admin: CurrentAdmin, db: DB):
 def create_news(body: NewsIn, admin: CurrentAdmin, db: DB):
     _require_complete(body)
     entry = NewsEntry(date=body.date, tag=body.tag, text=body.text.model_dump(), published=body.published)
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+    return _admin_out(entry)
+
+
+class NewsDraftIn(BaseModel):
+    """What the draft token may send: an entry, and nothing that says "published".
+
+    `extra="forbid"` is the point: a caller that sends `published: true` gets a 422 instead of
+    a silently ignored field, so nobody believes the entry went live.
+    """
+    model_config = ConfigDict(extra="forbid")
+
+    date: date
+    tag: Literal["feature", "fix", "design", "release", "privacy"]
+    text: NewsTexts
+
+
+#: Shorter than this and the token is a guess waiting to happen; the endpoint stays off.
+MIN_DRAFT_TOKEN_LENGTH = 32
+
+
+@admin_router.post("/draft", response_model=AdminNewsOut, status_code=status.HTTP_201_CREATED)
+def create_news_draft(
+    body: NewsDraftIn, db: DB, x_news_token: str = Header("", alias="X-News-Token"),
+):
+    """Put a draft on the editor's list, authorised by the draft token instead of a login.
+
+    Written so that an assistant can capture an entry for a person to read and publish. The
+    answer is the same 403 whether the endpoint is off, the token is missing or it is wrong, so
+    nothing here tells a caller which of the three it was. A draft is never public; publishing
+    stays in the editor behind an admin login.
+    """
+    expected = settings.news_draft_token
+    if (
+        len(expected) < MIN_DRAFT_TOKEN_LENGTH
+        or not hmac.compare_digest(x_news_token.encode(), expected.encode())
+    ):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=error("FORBIDDEN"))
+    entry = NewsEntry(date=body.date, tag=body.tag, text=body.text.model_dump(), published=False)
     db.add(entry)
     db.commit()
     db.refresh(entry)

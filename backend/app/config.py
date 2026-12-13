@@ -59,6 +59,12 @@ class Settings(BaseSettings):
     #: Empty is itself a finding, not a default: a key that must expire and whose date nobody
     #: recorded is exactly the situation this guards against.
     paddle_api_key_expires_at: str = ""
+    #: A token that may do exactly one thing: put a news **draft** on the editor's list
+    #: (`POST /admin/news/draft`). It cannot publish, read, change or delete anything, so a leak
+    #: costs a stray draft that somebody deletes, not a public page. Empty (or shorter than 32
+    #: characters, which is a guess waiting to happen) switches the endpoint off. Never a default,
+    #: and never written into this repository, which is public.
+    news_draft_token: str = ""
     #: Whether the **apps** may sell at all. Off by default, for the same reason and with
     #: the same consequence as the line above (#17).
     #:
