@@ -3,6 +3,10 @@ import SwiftUI
 struct ApiaryListView: View {
     @EnvironmentObject var apiaryVM: ApiaryViewModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// Set by the iPad's two-column layout: a row then chooses what the detail column shows
+    /// instead of pushing the apiary onto this column. Without it the list behaves as ever.
+    var onSelect: ((ApiaryOut) -> Void)? = nil
+    var selectedId: String? = nil
     @StateObject private var invitationsVM = InvitationsViewModel()
     @StateObject private var homeVM = HomeSummaryViewModel()
     @State private var showCreate = false
@@ -131,8 +135,16 @@ struct ApiaryListView: View {
                     }
                     HomeSummarySections(vm: homeVM)
                     ForEach(apiaryVM.apiaries) { apiary in
-                        NavigationLink(destination: ApiaryDetailView(apiary: apiary)) {
-                            ApiaryRow(apiary: apiary)
+                        Group {
+                            if let onSelect {
+                                Button { onSelect(apiary) } label: { ApiaryRow(apiary: apiary) }
+                                    .buttonStyle(.plain)
+                                    .listRowBackground(apiary.id == selectedId ? Color.hpAmber.opacity(0.15) : nil)
+                            } else {
+                                NavigationLink(destination: ApiaryDetailView(apiary: apiary)) {
+                                    ApiaryRow(apiary: apiary)
+                                }
+                            }
                         }
                         // Only the first row: pointing at all of them would say nothing.
                         // Only the first row, and bounds only: a gesture here would break the

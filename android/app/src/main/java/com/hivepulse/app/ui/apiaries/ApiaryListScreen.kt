@@ -46,6 +46,8 @@ fun ApiaryListScreen(
     onMovesClick: () -> Unit = {},
     onCalendarClick: () -> Unit = {},
     onHiveClick: (String) -> Unit = {},
+    /** The apiary open in the detail pane of a tablet, marked in the list. */
+    selectedId: String? = null,
     vm: ApiaryViewModel = hiltViewModel(),
     invitationsVm: InvitationsViewModel = hiltViewModel(),
     homeVm: HomeSummaryViewModel = hiltViewModel(),
@@ -145,6 +147,7 @@ fun ApiaryListScreen(
                             apiary,
                             onClick = { onApiaryClick(apiary.id) },
                             onDelete = { vm.delete(apiary.id) },
+                            selected = apiary.id == selectedId,
                             // Only the first row: pointing at all of them would say nothing.
                             tourAnchorId = if (index == 0) TourAnchors.APIARY_OPEN else null,
                         )
@@ -230,6 +233,7 @@ private fun ApiaryCard(
     onClick: () -> Unit,
     onDelete: () -> Unit,
     tourAnchorId: String? = null,
+    selected: Boolean = false,
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
@@ -238,7 +242,7 @@ private fun ApiaryCard(
             .let { if (tourAnchorId != null) it.tourAnchor(tourAnchorId) else it },
         shape     = MaterialTheme.shapes.large,
         colors    = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border    = BorderStroke(1.dp, Stone200),
+        border    = if (selected) BorderStroke(2.dp, Amber500) else BorderStroke(1.dp, Stone200),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(

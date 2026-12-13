@@ -30,4 +30,12 @@ class ContentWidthTest {
         org.junit.Assert.assertTrue(usesSideRail(840))
         org.junit.Assert.assertTrue(usesSideRail(1280))   // 10" tablet in landscape
     }
+
+    @Test fun theApiaryListFillsTheWindowOnlyWhereTheDetailPaneSitsBesideIt() {
+        assertEquals(READABLE_WIDTH, contentMaxWidth(Routes.APIARY_LIST, 412))
+        assertEquals(READABLE_WIDTH, contentMaxWidth(Routes.APIARY_LIST, 600))
+        assertNull(contentMaxWidth(Routes.APIARY_LIST, 1280))
+        // Other screens stay capped on a wide window.
+        assertEquals(READABLE_WIDTH, contentMaxWidth(Routes.SETTINGS, 1280))
+    }
 }

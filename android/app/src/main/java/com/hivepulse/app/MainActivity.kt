@@ -7,7 +7,15 @@ import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
+import com.hivepulse.app.ui.theme.Stone100
+import com.hivepulse.app.ui.theme.Stone200
+import com.hivepulse.app.ui.theme.Stone50
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -188,7 +196,9 @@ class MainActivity : ComponentActivity() {
                 // A tablet gets the same five places in a rail along the left edge instead of a bar
                 // along the bottom; a phone, and a tablet in a narrow split screen, keep the bar.
                 val sideRail = usesSideRail(LocalConfiguration.current.screenWidthDp)
-                Row(Modifier.fillMaxSize()) {
+                // With the rail the bar's dark clock would sit on the dark green, so the rail starts
+                // below the status bar and the page colour shows behind it.
+                Row(Modifier.fillMaxSize().then(if (sideRail) Modifier.statusBarsPadding() else Modifier)) {
                     if (sideRail) {
                         NavigationRail(
                             containerColor = Forest900,
@@ -231,14 +241,23 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     // On a tablet the phone layout is centred at a readable width instead of
                     // stretched over the whole window; maps and the camera keep all of it.
-                    val maxWidth = contentMaxWidth(currentRoute)
+                    val maxWidth = contentMaxWidth(currentRoute, LocalConfiguration.current.screenWidthDp)
+                    // Where the screen is narrower than the window it reads as one panel: a slightly
+                    // darker ground beside it and a hairline on each edge, so the white top bar and
+                    // the page do not stop in mid-air.
+                    val panel = maxWidth != null && LocalConfiguration.current.screenWidthDp > maxWidth.value
                     Box(
-                        modifier = Modifier.fillMaxSize().padding(innerPadding),
+                        modifier = Modifier.fillMaxSize().padding(innerPadding)
+                            .then(if (panel) Modifier.background(Stone100) else Modifier),
                         contentAlignment = Alignment.TopCenter,
                     ) {
                         HivePulseNavGraph(
                             navController = navController,
                             modifier      = if (maxWidth != null) Modifier.widthIn(max = maxWidth).fillMaxSize()
+                                .then(if (panel) Modifier.background(Stone50).drawBehind {
+                                    drawLine(Stone200, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx())
+                                    drawLine(Stone200, Offset(size.width, 0f), Offset(size.width, size.height), 1.dp.toPx())
+                                } else Modifier)
                                             else Modifier.fillMaxSize(),
                         )
                     }

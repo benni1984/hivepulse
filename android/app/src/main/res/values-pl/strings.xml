@@ -595,6 +595,7 @@
     <string name="tour_moves_summary">Przenieść kilka rodzin do innej pasieki naraz i zachować, gdzie były.</string>
     <string name="tour_moves_step1">Rodziny podróżują — na rzepak, na wrzos, z miejsca, które przestało nim być. Przenieś je tutaj, zamiast edytować każdą rodzinę po kolei.</string>
     <string name="tour_moves_step2">A mapa wędrówek, na pasku listy pasiek, rysuje potem linie: gdzie rodzina stała i kiedy, zostaje zachowane, byś rok później wciąż wiedział, czy wyjazd na wrzos się opłacił.</string>
+    <string name="pane_pick_apiary">Wybierz pasiekę</string>
     <string name="last_visit_title">Ostatni przegląd</string>
     <string name="inspection_form_page_now">Ten przegląd</string>
     <string name="inspection_form_page_history">Poprzednie przeglądy</string>

@@ -126,6 +126,8 @@ fun ApiaryDetailScreen(
     onShareClick: () -> Unit = {},
     onMoveClick: () -> Unit = {},
     onTreatmentsClick: () -> Unit = {},
+    /** False in the detail pane of a tablet, where the list beside it is the way back. */
+    showBack: Boolean = true,
     vm: ApiaryDetailViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
@@ -154,7 +156,7 @@ fun ApiaryDetailScreen(
         topBar = {
         TopAppBar(
             title = { Text(state.apiaryName) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+            navigationIcon = { if (showBack) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
             actions = {
                 // Taking hives to where something is in bloom is the owner's to do.
                 if (state.apiary?.isOwner == true && state.hives.isNotEmpty()) {
