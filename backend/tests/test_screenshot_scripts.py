@@ -157,7 +157,8 @@ def test_the_smoke_test_counts_apiaries_not_the_keys_of_the_answer():
 
 STORE_LANGUAGES = ("values", "values-de", "values-fr", "values-es", "values-pl")
 STORE_SCREEN_KEYS = ("calendar_title", "moves_overview_title", "treatments_title", "tab_members",
-                     "heatmap_section_title", "action_new_inspection", "section_inspections")
+                     "heatmap_section_title", "action_new_inspection", "section_inspections",
+                     "last_visit_title")
 
 
 def test_the_store_script_names_the_eight_screens_the_listing_tells_its_story_with():
@@ -168,6 +169,16 @@ def test_the_store_script_names_the_eight_screens_the_listing_tells_its_story_wi
         "1-apiaries", "2-hive-detail", "3-inspection-form", "4-inspection-frames",
         "5-beekeeping-year", "6-moves-map", "7-treatments", "8-health-map",
     ], "the listing has room for eight, and the new tools belong in it"
+
+
+def test_the_second_store_picture_waits_for_the_last_visit_card_and_not_only_for_the_list():
+    """Picture two is of the card for the last visit (#656). Waiting for the list below it would
+    take the picture of a page whose card has not been drawn, or, on a short screen, never get
+    one: the card pushes the list out of the dump."""
+    script = (ROOT / "scripts/android-store-screenshots.py").read_text(encoding="utf-8")
+    body = script[script.index("def capture_hive_detail"):script.index("def capture_inspection_form")]
+    assert body.index('S("last_visit_title")') < body.index('screenshot("2-hive-detail")')
+    assert "last_visit_title" in STORE_SCREEN_KEYS
 
 
 def test_every_label_the_new_store_screens_look_up_exists_in_every_store_language():
