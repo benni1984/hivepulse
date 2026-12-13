@@ -561,6 +561,9 @@
     <string name="tour_offline_title">Działa bez zasięgu</string>
     <string name="tour_offline_summary">Jedyna rzecz, której nie da się odkryć patrząc, i ta, która liczy się w pasiece.</string>
     <string name="tour_offline_step1">Zapisz go tutaj, a trafi najpierw do telefonu, a potem zostanie wysłany. Bez zasięgu czeka, oznaczony na liście jako „Czeka na wysłanie”, i rusza, gdy tylko pojawi się połączenie. Nic nie przepada, jeśli w trakcie wizyty wyjdziesz z zasięgu — i właśnie dlatego ten ekran działa tak, jak działa.</string>
+    <string name="tour_last_visit_title">Spójrz wstecz, zapisując</string>
+    <string name="tour_last_visit_summary">Ostatni przegląd na jednym rzucie oka, poprzednie o jedno przesunięcie dalej.</string>
+    <string name="tour_last_visit_step1">Nad tym przyciskiem strona pokazuje ostatni przegląd: notatki, matka widziana. Podczas zapisu przesuń palcem w bok lub dotknij u góry „Poprzednie przeglądy”, by przeczytać wcześniejsze, i przesuń z powrotem, by kontynuować.</string>
     <string name="tour_qr_codes_title">Naklejki QR i do czego służą</string>
     <string name="tour_qr_codes_summary">Arkusz naklejek, wydrukowany raz, i rodzina jest na jedno skanowanie przez resztę swojego życia.</string>
     <string name="tour_qr_codes_step1">Partie kodów QR są tutaj, na pasku listy pasiek. Partia to arkusz naklejek; kody muszą istnieć, zanim będą mogły oznaczać rodzinę.</string>

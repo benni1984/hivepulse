@@ -559,6 +559,9 @@
     <string name="tour_offline_title">Es funktioniert ohne Netz</string>
     <string name="tour_offline_summary">Das Einzige, was man durch Hinsehen nicht herausfindet — und das, worauf es am Bienenstand ankommt.</string>
     <string name="tour_offline_step1">Halte sie hier fest, und sie wird zuerst auf das Telefon geschrieben und dann gesendet. Ohne Netz wartet sie, in der Liste als „Wartet auf Upload“ markiert, und geht, sobald es wieder Verbindung gibt. Es geht nichts verloren, wenn du mitten im Besuch aus dem Funkloch läufst — und genau deshalb arbeitet dieser Bildschirm so.</string>
+    <string name="tour_last_visit_title">Zurückblicken, während du erfasst</string>
+    <string name="tour_last_visit_summary">Die letzte Kontrolle auf einen Blick, die früheren einen Wisch entfernt.</string>
+    <string name="tour_last_visit_step1">Über diesem Knopf zeigt die Seite die letzte Kontrolle: Notizen, Königin gesehen. Beim Erfassen wischst du zur Seite oder tippst oben auf „Frühere Kontrollen“, um die älteren zu lesen, und wischst zurück, um weiterzumachen.</string>
     <string name="tour_qr_codes_title">QR-Aufkleber, und wofür sie gut sind</string>
     <string name="tour_qr_codes_summary">Ein Blatt Aufkleber, einmal gedruckt, und ein Volk ist für den Rest seines Lebens einen Scan entfernt.</string>
     <string name="tour_qr_codes_step1">Die QR-Batches liegen hier oben, in der Leiste der Bienenstandsliste. Ein Batch ist ein Blatt Aufkleber; die Codes müssen existieren, bevor sie ein Volk bedeuten können.</string>

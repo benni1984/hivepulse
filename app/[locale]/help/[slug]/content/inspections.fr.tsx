@@ -50,6 +50,19 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Regarder en arrière en saisissant</h2>
+        <p>
+          Les deux applications (iPhone et Android) vous montrent la ruche avant que vous ne commenciez. Sous les détails de la ruche se trouve la carte <strong>Dernière visite</strong> : la date, si vous avez vu la reine, et les notes que vous avez écrites. Touchez-la pour lire toute la visite.
+        </p>
+        <p>
+          Quand vous commencez une nouvelle visite, le formulaire a deux pages : <strong>Cette visite</strong> et <strong>Visites précédentes</strong>. Glissez sur le côté, ou touchez le nom en haut, pour passer de l’une à l’autre. Les visites précédentes montrent les notes et ce que vous avez saisi, pour comparer pendant que la ruche est ouverte. Glissez en retour pour reprendre là où vous en étiez.
+        </p>
+        <p>
+          Le site web montre le même historique dans la liste des visites de la ruche.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">Tous les champs de visite expliqués</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Santé de la colonie</h3>

@@ -505,6 +505,36 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  {
+    id: 'last-visit',
+    title: t(
+          'Look back while you record',
+          'Zurückblicken, während du erfasst',
+          'Regarder en arrière en saisissant',
+          'Mirar atrás mientras registras',
+          'Spójrz wstecz, zapisując',
+    ),
+    summary: t(
+          'The last visit at a glance, and the earlier ones a swipe away.',
+          'Die letzte Kontrolle auf einen Blick, die früheren einen Wisch entfernt.',
+          'La dernière visite d’un coup d’œil, les précédentes à un geste.',
+          'La última revisión de un vistazo, las anteriores a un deslizamiento.',
+          'Ostatni przegląd na jednym rzucie oka, poprzednie o jedno przesunięcie dalej.',
+    ),
+    steps: [
+      {
+        anchor: 'new-inspection',
+        advance: 'manual',
+        text: t(
+          'In the apps, the hive page opens with a “Last visit” card: your notes, whether the queen was seen. Start a new inspection, then swipe sideways or tap “Earlier visits” at the top to read the earlier ones, and swipe back to carry on.',
+          'In den Apps zeigt die Volk-Seite oben die Karte „Letzte Kontrolle“: deine Notizen, ob die Königin gesehen wurde. Beginnst du eine neue Kontrolle, wischst du zur Seite oder tippst oben auf „Frühere Kontrollen“, um die älteren zu lesen — und wischst zurück, um weiterzumachen.',
+          'Dans les applications, la page de la ruche s’ouvre sur la carte « Dernière visite » : vos notes, si la reine a été vue. Une fois une nouvelle visite commencée, glissez sur le côté ou touchez « Visites précédentes » en haut pour lire les anciennes, puis glissez en retour pour continuer.',
+          'En las apps, la página de la colmena se abre con la tarjeta «Última revisión»: tus notas, si viste a la reina. Al empezar una revisión nueva, desliza hacia un lado o toca «Revisiones anteriores» arriba para leer las anteriores, y vuelve deslizando para seguir.',
+          'W aplikacjach strona rodziny otwiera się kartą „Ostatni przegląd”: Twoje notatki i informacja, czy widziano matkę. Zaczynając nowy przegląd, przesuń palcem w bok lub dotknij u góry „Poprzednie przeglądy”, by przeczytać wcześniejsze, i przesuń z powrotem, by kontynuować.',
+        ),
+      },
+    ],
+  },
 ];
 
 export function tourById(id: string): Tour | undefined {
