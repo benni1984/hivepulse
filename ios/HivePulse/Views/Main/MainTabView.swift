@@ -14,6 +14,10 @@ struct MainTabView: View {
                 ApiaryListView()
                     .environmentObject(apiaryVM)
             }
+            // No .readableWidth() here: a frame around a NavigationStack narrows its navigation
+            // bar too, and the toolbar icons of the apiary list, apiary and hive then fold into
+            // "More" (IPadLayoutUITests, run 49012795507). A wide iPad gets a split view for this
+            // tab instead.
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.apiaries", comment: ""), systemImage: "hexagon")
@@ -45,6 +49,7 @@ struct MainTabView: View {
                 MembersView()
                     .environmentObject(authVM)
             }
+            .readableWidth()
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.members", comment: ""), systemImage: "person.3")
@@ -55,6 +60,7 @@ struct MainTabView: View {
                 SettingsView()
                     .environmentObject(authVM)
             }
+            .readableWidth()
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.settings", comment: ""), systemImage: "gear")
