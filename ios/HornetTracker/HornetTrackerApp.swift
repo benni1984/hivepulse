@@ -6,6 +6,11 @@ import SwiftUI
 /// starts it. HivePulse mounts the same `HornetView` as one of its tabs.
 @main
 struct HornetTrackerApp: App {
+    init() {
+        // Fixed answers for the store screenshots; a no-op in every other launch.
+        StoreMock.installIfRequested()
+    }
+
     var body: some Scene {
         WindowGroup {
             HornetView()
