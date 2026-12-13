@@ -48,6 +48,13 @@ object CrashReporting {
         !dsn.isNullOrBlank() && dsn != "null" && dsn.startsWith("http")
 
     /**
+     * Whether Settings offers the test-report button. Reporting must be on, and the signed-in
+     * user must be an admin: the button sends a real event to Sentry on every tap, and for a
+     * tester it reads like the feedback button next to it.
+     */
+    fun offersTestReport(dsn: String?, isAdmin: Boolean): Boolean = isAdmin && isConfigured(dsn)
+
+    /**
      * Sends one deliberate report and waits for it to leave the device.
      *
      * An empty crash reporting channel looks exactly like a healthy one — in both cases

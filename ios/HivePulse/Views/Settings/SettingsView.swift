@@ -244,7 +244,8 @@ struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(Color.hpStone500)
 
-                if CrashReporting.isConfigured(Bundle.main.object(forInfoDictionaryKey: "SENTRY_DSN") as? String) {
+                let sentryDsn = Bundle.main.object(forInfoDictionaryKey: "SENTRY_DSN") as? String
+                if CrashReporting.offersTestReport(dsn: sentryDsn, isAdmin: authVM.currentUser?.isAdmin == true) {
                     Button {
                         Task { await sendTestReport() }
                     } label: {
@@ -267,7 +268,7 @@ struct SettingsView: View {
                             .font(.footnote)
                             .foregroundStyle(Color.hpRed)
                     }
-                } else {
+                } else if !CrashReporting.isConfigured(sentryDsn) {
                     Text(NSLocalizedString("diagnostics.off", comment: ""))
                         .font(.footnote)
                         .foregroundStyle(Color.hpStone500)

@@ -653,7 +653,9 @@ fun SettingsScreen(
                     stringResource(R.string.diagnostics_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                     style = MaterialTheme.typography.bodySmall
                 )
-                if (CrashReporting.isConfigured(BuildConfig.SENTRY_DSN)) {
+                // The button is for the person who runs the project: every tap is one more event in
+                // Sentry, and a tester who took it for the feedback button filled the dashboard.
+                if (CrashReporting.offersTestReport(BuildConfig.SENTRY_DSN, state.user?.isAdmin == true)) {
                     OutlinedButton(
                         onClick  = { vm.sendTestReport() },
                         modifier = Modifier.fillMaxWidth(),
@@ -677,7 +679,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
-                } else {
+                } else if (!CrashReporting.isConfigured(BuildConfig.SENTRY_DSN)) {
                     Text(
                         stringResource(R.string.diagnostics_reporting_off),
                         style = MaterialTheme.typography.bodySmall

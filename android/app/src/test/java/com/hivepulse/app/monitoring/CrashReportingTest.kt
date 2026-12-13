@@ -37,6 +37,20 @@ class CrashReportingTest {
     }
 
     @Test
+    fun `only an admin is offered the test report button`() {
+        val dsn = "https://key@o1.ingest.sentry.io/42"
+        assertTrue(CrashReporting.offersTestReport(dsn, isAdmin = true))
+        // A tester took the button for the feedback button and filled the Sentry dashboard.
+        assertFalse(CrashReporting.offersTestReport(dsn, isAdmin = false))
+    }
+
+    @Test
+    fun `an admin is not offered the button when reporting is off`() {
+        assertFalse(CrashReporting.offersTestReport(null, isAdmin = true))
+        assertFalse(CrashReporting.offersTestReport("null", isAdmin = true))
+    }
+
+    @Test
     fun `the test report says nothing was sent when reporting is off`() = runTest {
         // The SDK is never started in the test suite, so this is the state a build without a
         // DSN is in. Reporting null here is what lets the settings screen say "switched off"
