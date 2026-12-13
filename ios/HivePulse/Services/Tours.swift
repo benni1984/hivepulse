@@ -101,7 +101,7 @@ enum TourAnchors {
 }
 
 enum Tours {
-    /// The same nine as Android and the website, in the same order. A tenth added on one platform
+    /// The same ten as Android and the website, in the same order. An eleventh added on one platform
     /// only is the kind of difference a store reviewer sees.
     static let all: [Tour] = [
         Tour(
@@ -196,6 +196,14 @@ enum Tours {
                 TourStep(anchor: TourAnchors.moveHives, textKey: "tour.moves.step1"),
                 TourStep(anchor: TourAnchors.movesOverview, textKey: "tour.moves.step2",
                          advance: .manual, tab: .apiaries),
+            ]
+        ),
+        Tour(
+            id: "last-visit",
+            titleKey: "tour.lastVisit.title",
+            summaryKey: "tour.lastVisit.summary",
+            steps: [
+                TourStep(anchor: TourAnchors.newInspection, textKey: "tour.lastVisit.step1", advance: .manual),
             ]
         ),
     ]

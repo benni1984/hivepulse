@@ -111,20 +111,20 @@ class ToursTest {
                 first.route != null || first.anchor in tabs ||
                     // These begin on a screen the beekeeper has to be on already: an apiary, a
                     // colony. Navigating there would need an id the list in Settings has not got.
-                    tour.id in setOf("offline", "treatments", "sharing", "custom-fields", "moves"),
+                    tour.id in setOf("offline", "treatments", "sharing", "custom-fields", "moves", "last-visit"),
             )
         }
     }
 
     @Test
     fun `matches the website, tour for tour`() {
-        // The three clients carry the same nine, in the same order. A tenth added on one
+        // The three clients carry the same ten, in the same order. An eleventh added on one
         // platform only is the kind of difference a store reviewer sees and a beekeeper
         // complains about.
         assertEquals(
             listOf(
                 "first-steps", "offline", "qr-codes", "hornets", "year",
-                "treatments", "sharing", "custom-fields", "moves",
+                "treatments", "sharing", "custom-fields", "moves", "last-visit",
             ),
             TOURS.map { it.id },
         )

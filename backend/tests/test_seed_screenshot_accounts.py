@@ -108,6 +108,29 @@ def test_the_most_recent_visit_shows_a_colony_worth_keeping(seeded):
     assert newest.varroa_level <= 1, "a listing should not open on a mite warning"
 
 
+def test_the_demo_hives_open_on_a_last_visit_with_something_on_it(seeded):
+    """The "Last visit" card (#656) shows the newest visit. Random demo data left it empty on
+    three hives in seven, which looks like a feature that does nothing."""
+    seed, db = seeded
+    german = db.query(User).filter_by(email="screenshots-de@apiscan.app").one()
+    apiary = db.query(Apiary).filter_by(user_id=german.id).first()
+
+    try:
+        for run in range(20):
+            hive = seed.ensure_hive(db, apiary, german, f"demo-{run}", "langstroth")
+            db.flush()
+            seed.seed_inspections(db, hive, count=5)
+            db.flush()
+            newest = (
+                db.query(Inspection).filter_by(hive_id=hive.id)
+                .order_by(Inspection.date.desc()).first()
+            )
+            assert newest.queen_seen is True
+            assert newest.notes, "the newest visit must carry a note"
+    finally:
+        db.rollback()
+
+
 def test_the_visits_are_the_same_every_run(seeded):
     seed, db = seeded
     german = db.query(User).filter_by(email="screenshots-de@apiscan.app").one()

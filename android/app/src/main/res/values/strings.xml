@@ -561,6 +561,9 @@
     <string name="tour_offline_title">It works without a signal</string>
     <string name="tour_offline_summary">The one thing you cannot find out by looking, and the one that matters at the apiary.</string>
     <string name="tour_offline_step1">Record it here and it is written to the phone first, then sent. With no signal it waits, marked “Waiting to upload” in the list, and goes as soon as there is a connection. Nothing is lost if you walk out of range in the middle of a visit — which is the whole reason this screen works the way it does.</string>
+    <string name="tour_last_visit_title">Look back while you record</string>
+    <string name="tour_last_visit_summary">The last visit at a glance, and the earlier ones a swipe away.</string>
+    <string name="tour_last_visit_step1">Above this button the page shows the last visit: notes, queen seen. While you record, swipe sideways or tap “Earlier visits” at the top to read the earlier ones, and swipe back to carry on.</string>
     <string name="tour_qr_codes_title">QR stickers, and what they are for</string>
     <string name="tour_qr_codes_summary">A sheet of stickers, printed once, and a colony is one scan away for the rest of its life.</string>
     <string name="tour_qr_codes_step1">The QR batches live up here, in the apiary list’s toolbar. A batch is a sheet of stickers; the codes have to exist before they can mean a colony.</string>

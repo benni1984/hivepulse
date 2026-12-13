@@ -50,6 +50,19 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Looking back while you record</h2>
+        <p>
+          Both apps (iPhone and Android) show you the hive before you start. Below the hive's details sits the <strong>Last visit</strong> card: the date, whether you saw the queen, and the notes you wrote. Tap it to read the whole visit.
+        </p>
+        <p>
+          When you start a new inspection, the form has two pages: <strong>This visit</strong> and <strong>Earlier visits</strong>. Swipe sideways, or tap the name at the top, to switch. The earlier visits show the notes and what you recorded, so you can compare while the box is open. Swipe back to carry on where you were.
+        </p>
+        <p>
+          The website shows the same history in the hive's inspection list.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">All inspection fields explained</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Colony health</h3>

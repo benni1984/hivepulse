@@ -50,6 +50,19 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Zurückblicken, während du erfasst</h2>
+        <p>
+          Beide Apps (iPhone und Android) zeigen dir das Volk, bevor du anfängst. Unter den Angaben zum Volk steht die Karte <strong>Letzte Kontrolle</strong>: das Datum, ob du die Königin gesehen hast, und deine Notizen. Tippe darauf, um die ganze Kontrolle zu lesen.
+        </p>
+        <p>
+          Beginnst du eine neue Kontrolle, hat das Formular zwei Seiten: <strong>Diese Kontrolle</strong> und <strong>Frühere Kontrollen</strong>. Wische zur Seite oder tippe oben auf den Namen, um zu wechseln. Die früheren Kontrollen zeigen die Notizen und das, was du erfasst hast, sodass du vergleichen kannst, während der Kasten offen ist. Wische zurück, um dort weiterzumachen, wo du warst.
+        </p>
+        <p>
+          Die Webseite zeigt denselben Verlauf in der Kontrollliste des Volks.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">Alle Kontrollfelder erklärt</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Völkergesundheit</h3>

@@ -175,6 +175,14 @@ val TOURS: List<Tour> = listOf(
             TourStep(TourAnchors.MOVES_OVERVIEW, R.string.tour_moves_step2, TourAdvance.MANUAL, route = "apiary_list"),
         ),
     ),
+    Tour(
+        id = "last-visit",
+        title = R.string.tour_last_visit_title,
+        summary = R.string.tour_last_visit_summary,
+        steps = listOf(
+            TourStep(TourAnchors.NEW_INSPECTION, R.string.tour_last_visit_step1, TourAdvance.MANUAL),
+        ),
+    ),
 )
 
 fun tourById(id: String): Tour? = TOURS.firstOrNull { it.id == id }
