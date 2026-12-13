@@ -68,3 +68,29 @@ def test_the_mock_answers_every_read_the_five_screens_make():
     mock = _text(MOCK)
     for path in ("/hornets/stats", "/hornets/nests", "/hornets/sightings", "/hornets/traps/geojson"):
         assert path in mock
+
+
+KIT_MAP = ROOT / "ios" / "Packages" / "HornetKit" / "Sources" / "HornetKit" / "Views" / "HornetMapView.swift"
+KIT_ENV = ROOT / "ios" / "Packages" / "HornetKit" / "Sources" / "HornetKit" / "HornetKit.swift"
+
+
+def test_the_community_cards_get_a_picture_and_not_a_spinner():
+    """A sighting with no photo URL leaves `AsyncImage` loading for ever, and a spinner in a
+    store picture reads as a bug. The mock hands out drawn photos through a registered protocol,
+    because `AsyncImage` goes through the shared session and not the injected one."""
+    mock = _text(MOCK)
+    assert '"photo_url": ""' not in mock
+    assert "https://store-mock.invalid/photos/" in mock
+    assert 'hasPrefix("/photos/")' in mock
+    assert "URLProtocol.registerClass(StoreMockProtocol.self)" in mock
+
+
+def test_the_drawn_map_is_off_by_default_and_only_the_mock_turns_it_on():
+    assert "public static var drawsStaticMap = false" in _text(KIT_ENV)
+    assert "HornetEnvironment.drawsStaticMap = true" in _text(MOCK)
+    assert "if HornetEnvironment.drawsStaticMap" in _text(KIT_MAP)
+    # Nothing but the mock may switch it on.
+    for swift in (ROOT / "ios").rglob("*.swift"):
+        if swift == MOCK:
+            continue
+        assert "drawsStaticMap = true" not in swift.read_text(encoding="utf-8"), swift

@@ -78,3 +78,25 @@ final class HornetMapRegionTests: XCTestCase {
                              "a fallback that is zoomed in is a fallback that hides everything")
     }
 }
+
+final class HornetStaticMapTests: XCTestCase {
+    private let region = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: 48.0, longitude: 7.8),
+        span: MKCoordinateSpan(latitudeDelta: 0.2, longitudeDelta: 0.4))
+
+    func test_the_centre_of_the_region_is_the_middle_of_the_picture() {
+        let p = HornetStaticMap.unitPoint(latitude: 48.0, longitude: 7.8, in: region)
+        XCTAssertEqual(p.x, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(p.y, 0.5, accuracy: 0.0001)
+    }
+
+    func test_north_is_up_and_east_is_right() {
+        let northEast = HornetStaticMap.unitPoint(latitude: 48.1, longitude: 8.0, in: region)
+        XCTAssertEqual(northEast.x, 1.0, accuracy: 0.0001)
+        XCTAssertEqual(northEast.y, 0.0, accuracy: 0.0001)
+    }
+
+    func test_the_drawn_map_is_off_unless_a_store_picture_asks_for_it() {
+        XCTAssertFalse(HornetEnvironment.drawsStaticMap)
+    }
+}

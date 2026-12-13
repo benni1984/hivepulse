@@ -10,7 +10,11 @@ struct HornetMapView: View {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let geoJSON = vm.nests {
-                MapContent(features: geoJSON.features)
+                if HornetEnvironment.drawsStaticMap {
+                    StaticMapContent(features: geoJSON.features)
+                } else {
+                    MapContent(features: geoJSON.features)
+                }
             } else {
                 ContentUnavailableView(
                     NSLocalizedString("hornets.map.noNests", comment: ""),
@@ -73,6 +77,73 @@ enum HornetMapRegion {
     /// Where to point once the device has answered. `nil` means it did not.
     static func forBeekeeper(at location: CLLocationCoordinate2D) -> MKCoordinateRegion {
         MKCoordinateRegion(center: location, span: nearbySpan)
+    }
+}
+
+/// Where a point lands on a drawn map, as fractions of its width and height (0...1, y downwards).
+/// Its own function so a test can reach it without a view.
+enum HornetStaticMap {
+    static func unitPoint(latitude: Double, longitude: Double,
+                          in region: MKCoordinateRegion) -> CGPoint {
+        let x = (longitude - (region.center.longitude - region.span.longitudeDelta / 2))
+            / region.span.longitudeDelta
+        let y = ((region.center.latitude + region.span.latitudeDelta / 2) - latitude)
+            / region.span.latitudeDelta
+        return CGPoint(x: x, y: y)
+    }
+}
+
+/// The map for the store pictures: fields, a river and two roads, with the nests where they are.
+/// An illustration, and it says so by being one; it is never shown outside `-mockStoreData`.
+private struct StaticMapContent: View {
+    let features: [HornetNestFeature]
+
+    var body: some View {
+        GeometryReader { geo in
+            let region = HornetMapRegion.around(features) ?? HornetMapRegion.wideEurope
+            ZStack {
+                Color(red: 0.90, green: 0.94, blue: 0.84)
+                Canvas { context, size in
+                    func p(_ x: Double, _ y: Double) -> CGPoint {
+                        CGPoint(x: x * size.width, y: y * size.height)
+                    }
+                    var fields = Path()
+                    fields.addRoundedRect(in: CGRect(x: 0.04 * size.width, y: 0.10 * size.height,
+                                                     width: 0.40 * size.width, height: 0.22 * size.height),
+                                          cornerSize: CGSize(width: 18, height: 18))
+                    fields.addRoundedRect(in: CGRect(x: 0.52 * size.width, y: 0.46 * size.height,
+                                                     width: 0.42 * size.width, height: 0.26 * size.height),
+                                          cornerSize: CGSize(width: 18, height: 18))
+                    context.fill(fields, with: .color(Color(red: 0.98, green: 0.93, blue: 0.78)))
+                    var wood = Path()
+                    wood.addEllipse(in: CGRect(x: 0.06 * size.width, y: 0.62 * size.height,
+                                               width: 0.36 * size.width, height: 0.22 * size.height))
+                    context.fill(wood, with: .color(Color(red: 0.74, green: 0.86, blue: 0.68)))
+                    var river = Path()
+                    river.move(to: p(0.62, 0))
+                    river.addCurve(to: p(0.30, 1), control1: p(0.95, 0.30), control2: p(0.10, 0.62))
+                    context.stroke(river, with: .color(Color(red: 0.62, green: 0.80, blue: 0.93)),
+                                   style: StrokeStyle(lineWidth: 22, lineCap: .round))
+                    var road = Path()
+                    road.move(to: p(0, 0.40))
+                    road.addCurve(to: p(1, 0.58), control1: p(0.35, 0.28), control2: p(0.65, 0.72))
+                    road.move(to: p(0.20, 0))
+                    road.addCurve(to: p(0.85, 1), control1: p(0.30, 0.45), control2: p(0.80, 0.55))
+                    context.stroke(road, with: .color(.white),
+                                   style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                }
+                ForEach(features, id: \.properties.id) { feature in
+                    let at = HornetStaticMap.unitPoint(
+                        latitude: feature.geometry.coordinates[1],
+                        longitude: feature.geometry.coordinates[0], in: region)
+                    NestPin(status: feature.properties.status)
+                        .position(x: at.x * geo.size.width, y: at.y * geo.size.height)
+                }
+            }
+        }
+        .overlay(alignment: .bottomLeading) {
+            MapLegend().padding(12)
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 import Foundation
 import HornetKit
+import UIKit
 
 /// Fixed answers for the store screenshots (`-mockStoreData`).
 ///
@@ -22,6 +23,16 @@ final class StoreMockProtocol: URLProtocol {
 
     override func startLoading() {
         let path = request.url?.path ?? ""
+        if path.hasPrefix("/photos/") {
+            let data = Self.illustration(seed: path)
+            let response = HTTPURLResponse(url: request.url!, statusCode: 200,
+                                           httpVersion: "HTTP/1.1",
+                                           headerFields: ["Content-Type": "image/png"])!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: data)
+            client?.urlProtocolDidFinishLoading(self)
+            return
+        }
         let (status, body) = Self.answer(path: path, method: request.httpMethod ?? "GET")
         let response = HTTPURLResponse(url: request.url!, statusCode: status,
                                        httpVersion: "HTTP/1.1",
@@ -29,6 +40,30 @@ final class StoreMockProtocol: URLProtocol {
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(body.utf8))
         client?.urlProtocolDidFinishLoading(self)
+    }
+
+    /// A drawn stand-in for a community photo: the repository holds no photograph of a hornet that
+    /// anybody may reuse, and a grey box with a spinner reads as a bug in a store picture.
+    static func illustration(seed: String) -> Data {
+        let hue = CGFloat(seed.utf8.reduce(0) { $0 + Int($1) } % 3) * 0.04 + 0.22
+        let size = CGSize(width: 800, height: 520)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            let colors = [UIColor(hue: hue, saturation: 0.45, brightness: 0.62, alpha: 1).cgColor,
+                          UIColor(hue: hue + 0.05, saturation: 0.30, brightness: 0.85, alpha: 1).cgColor]
+            let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                      colors: colors as CFArray, locations: [0, 1])!
+            context.cgContext.drawLinearGradient(gradient, start: .zero,
+                                                 end: CGPoint(x: size.width, y: size.height),
+                                                 options: [])
+            let config = UIImage.SymbolConfiguration(pointSize: 260, weight: .regular)
+            if let glyph = UIImage(systemName: "ant.fill", withConfiguration: config)?
+                .withTintColor(UIColor(red: 0.20, green: 0.14, blue: 0.05, alpha: 0.85),
+                               renderingMode: .alwaysOriginal) {
+                glyph.draw(at: CGPoint(x: (size.width - glyph.size.width) / 2,
+                                       y: (size.height - glyph.size.height) / 2))
+            }
+        }
+        return image.pngData() ?? Data()
     }
 
     // MARK: Answers
@@ -72,7 +107,7 @@ final class StoreMockProtocol: URLProtocol {
     private static func sighting(_ id: String, _ status: String, _ yes: Int, _ no: Int,
                                  _ text: String) -> String {
         """
-        {"id": "\(id)", "photo_url": "", "description": "\(text)", "reporter_name": null,
+        {"id": "\(id)", "photo_url": "https://store-mock.invalid/photos/\(id).png", "description": "\(text)", "reporter_name": null,
          "status": "\(status)", "yes_votes": \(yes), "no_votes": \(no),
          "created_at": "2026-12-01T09:30:00", "latitude": null, "longitude": null}
         """
@@ -107,5 +142,9 @@ enum StoreMock {
     static func installIfRequested(_ arguments: [String] = CommandLine.arguments) {
         guard arguments.contains("-mockStoreData") else { return }
         HornetEnvironment.client = HornetPublicClient(session: StoreMockProtocol.session())
+        // `AsyncImage` loads through the shared session, so the pictures are answered by a
+        // registered protocol rather than by the injected session above.
+        URLProtocol.registerClass(StoreMockProtocol.self)
+        HornetEnvironment.drawsStaticMap = true
     }
 }

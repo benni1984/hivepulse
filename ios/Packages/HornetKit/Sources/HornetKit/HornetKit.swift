@@ -12,6 +12,11 @@ public enum HornetEnvironment {
     /// the one `APIClient` (language, mock sessions in UI tests).
     public static var client: HornetHTTPClient = HornetPublicClient()
 
+    /// Draw the nest map as a plain illustration instead of asking MapKit for tiles. Only the store
+    /// pictures turn this on: a simulator on a CI runner has no map tiles, and the picture would
+    /// show a grid with five dots. Off everywhere else, so no beekeeper ever sees it.
+    public static var drawsStaticMap = false
+
     /// HivePulse amber (`#f59e0b`). Public so the Hornet Tracker app can tint itself with it.
     public static let amber = Color(red: 0xF5 / 255, green: 0x9E / 255, blue: 0x0B / 255)
 }
