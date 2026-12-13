@@ -255,6 +255,40 @@ stored credentials is the only way to tell.
 
 Push branch → open PR immediately → merge once all CI checks are green (no confirmation needed). **Never push directly to main** — branch protection is enforced; bypassing it skips required CI checks.
 
+### Parallel sessions — one worktree each — IMPORTANT
+
+Several Claude sessions (and the user) work in this repository at the same time, all started in
+the same folder. They share **one checkout, one index and one stash list**, so what one session
+does to the folder happens to all the others. On 2026-12-12 that cost an afternoon: two sessions
+switched branches in the shared folder, a third's `git checkout -b` silently did nothing and its
+files went onto somebody else's branch, and a `git stash pop` applied an entry that belonged to a
+fourth piece of work. Nothing was lost, only because each of them looked before it acted.
+
+- **The main folder (`C:\Users\bmuel\repos\hivepulse`) is not a place to work.** Do not
+  `git checkout`/`git switch` there, do not commit there, do not leave edits there. Every session
+  that changes files does it in its **own worktree**:
+  `git worktree add <path> -b <branch> origin/main`, committing and pushing from there. Put it
+  somewhere short (the scratchpad or `..\hivepulse-wt-<name>`): Windows refuses to delete a deep
+  one with "Filename too long", and the leftovers are noise for the next session.
+- **Never touch what you did not make.** Another session's uncommitted files, branches and stash
+  entries are theirs. `git stash` is shared by every worktree, so read `git stash list` before a
+  `pop`, give every stash you make a message (`git stash push -m "<session>: <what>"`), and never
+  pop or drop one that is not yours. After any `checkout -b` or `worktree add`, read
+  `git branch --show-current` before the first commit — a command that fails quietly leaves you
+  on whatever branch was there.
+- **One pull request, one purpose, and two sessions never write the same file.** Before starting,
+  say (to the user, or by message to the live session) which files you will touch. Where two pull
+  requests must touch one file, say so, and the one that merges second runs
+  `gh pr update-branch` and reads the CI again.
+- **Merge order follows dependency, then size.** A pull request built on another one merges after
+  it. Merging needs the user's word every time; one session's merge is not another's approval.
+- **Do not wait on CI in a blocking command.** The iOS job takes about 45 minutes and the shell
+  gives up long before that, which cost one session two hours of silence. Check once, report what
+  is there, and say how long is left. Auto-fix wakes the session on a red check.
+- **Cost of a push.** Every push to a pull request starts the whole pipeline, and iOS is the
+  expensive part (see "CI/CD Pipeline"). Gather the work, run what can run locally, and push
+  once rather than after every edit.
+
 **Bug reports.** A bug reported on one platform is checked on web, Android **and** iOS before it is fixed, and the fix says what was found on each. Every reported bug gets a GitHub issue in English with the label `closed-test` (the list can be shown to Google as the closed-test feedback), plus `bug` and `ios` / `android` / `web` / `backend`; the fix closes it (`Fixes #n`).
 
 ### A "fertig" names its evidence — IMPORTANT
@@ -287,6 +321,16 @@ check can also mean a path-gated job reported success without running anything.
 **Pull request:** tests only. There is no preview deployment — it cost a Vercel deployment
 on every push, nobody ever opened it, and staging does the same job better with a stable
 URL and its own database.
+
+**A newer push cancels the older run of the same pull request** (`concurrency` in `ci.yml`). Before
+that, every push left the previous run going, and the iOS job (about 45 minutes on a macOS runner)
+was the one that piled up: three or four at once on 2026-12-12, reporting on code already
+replaced. Only a `pull_request` run can be cancelled, and only by the same pull request; a push to
+`main` and a manual dispatch each have a group of their own, so a deploy is never stopped half
+way and no pending run is dropped. `ios-runner-retry.yml` skips a run whose commit is no longer
+the branch head, because a superseded job that never got a runner looks exactly like the GitHub
+failure below. `backend/tests/test_ci_superseded_runs.py` holds all of it. What it does not do is
+make a push cheap: gather the work and push once.
 
 **Push to main**, in order:
 1. **Quality gates** — TypeScript (through `next build`), ESLint, `npm test`, `pytest`, the

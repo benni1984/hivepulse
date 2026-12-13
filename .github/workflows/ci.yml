@@ -21,6 +21,25 @@ on:
   # not itself trigger one, and Vercel's own Redeploy is rate limited on this plan.
   workflow_dispatch:
 
+# A new push to a pull request makes the run of the previous push worthless, and until now it
+# kept going anyway: the macOS runner for iOS is the expensive part (about 45 minutes), and
+# several pushes in an afternoon left three or four of them running side by side, each
+# reporting on code that was already replaced.
+#
+# Only a `pull_request` run is ever cancelled, and only by a newer run of the *same* pull
+# request. Everything else gets a group of its own (the run id), so it neither cancels nor is
+# cancelled: a push to main runs the deploy chain to its end, a manual dispatch likewise, and
+# a pending run is never silently replaced the way a shared group would replace it. That
+# property is what keeps this safe, and `backend/tests/test_ci_superseded_runs.py` holds it
+# rather than this comment.
+#
+# A superseded job that was still waiting for a macOS machine looks exactly like one GitHub
+# stranded (`cancelled`, no steps, no runner), so `ios-runner-retry.yml` leaves runs whose
+# commit is no longer the branch head alone.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
@@ -52,6 +71,7 @@ jobs:
               # listing-only edit has to run the suite that parses it (#459).
               - 'docs/store-listing.md'
               - 'distribution/whatsnew/**'
+              - 'distribution/whatsnew-hornets/**'
               # Not only ci.yml: test_screenshot_workflow.py, test_ci_path_filters.py and
               # test_ios_sdk_check.py read the other workflows and the scripts they call, and
               # a guard that does not re-run when the thing it guards changes is the same
@@ -71,11 +91,26 @@ jobs:
               # the job — otherwise the next change to the guard is itself unguarded (#501).
               - 'scripts/check_ios_sdk.sh'
             ios_hornets:
-              - 'ios-hornets/**'
+              # The Asian Hornet Tracker is built from ios/project.yml out of the HornetKit package,
+              # which HivePulse shares. Its screens, and the strings both apps read, are what it
+              # is made of, so those are what runs it (the job reports success without running
+              # when nothing here matched).
+              - 'ios/Packages/**'
+              - 'ios/HornetTracker/**'
+              - 'ios/HornetTrackerUITests/**'
+              - 'ios/project.yml'
+              - 'ios/HivePulse/Resources/**'
               - '.github/workflows/ci.yml'
               - 'scripts/check_ios_sdk.sh'
             android_hornets:
-              - 'android-hornets/**'
+              # The Hornet Tracker is built from the :hornetkit library and its own module, both
+              # inside android/. The job reports success without running when nothing here
+              # matched, so the list has to be everything the app is made of.
+              - 'android/hornetkit/**'
+              - 'android/hornets/**'
+              - 'android/build.gradle.kts'
+              - 'android/settings.gradle.kts'
+              - 'android/gradle/**'
               - '.github/workflows/ci.yml'
             # This job reports SUCCESS without running anything when nothing here matched,
             # so the list has to cover everything its tests read — otherwise a green check
@@ -459,18 +494,23 @@ jobs:
 
       - name: Grant execute permission for gradlew
         if: needs.changes.outputs.android_hornets == 'true'
-        run: chmod +x android-hornets/gradlew
+        run: chmod +x android/gradlew
 
       - name: Run unit tests
         if: needs.changes.outputs.android_hornets == 'true'
-        run: cd android-hornets && ./gradlew test --no-daemon
+        run: |
+          # The library's tests (the hornet screens' logic) and a release build of the app, which
+          # runs R8 over it: a keep rule that is wrong breaks only that build.
+          cd android && ./gradlew :hornetkit:testDebugUnitTest :hornets:assembleRelease --no-daemon
 
       - name: Upload test results
         if: always() && needs.changes.outputs.android_hornets == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: android-hornets-test-results
-          path: android-hornets/app/build/reports/tests/
+          path: |
+            android/hornetkit/build/reports/tests/
+            android/hornets/build/outputs/apk/release/
 
   # ── iOS Hornet Tracker (standalone app) ──────────────────────────────────────
   ios-hornets:
@@ -502,7 +542,7 @@ jobs:
 
       - name: Generate Xcode project
         if: needs.changes.outputs.ios_hornets == 'true'
-        run: cd ios-hornets && xcodegen generate --spec project.yml
+        run: cd ios && xcodegen generate --spec project.yml
 
       - name: Resolve simulator
         if: needs.changes.outputs.ios_hornets == 'true'
@@ -522,12 +562,24 @@ jobs:
           echo "Found simulator: $UDID"
           echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
-      - name: Build & test
+      - name: HornetKit package tests
+        if: needs.changes.outputs.ios_hornets == 'true'
+        run: |
+          # The hornet screens' own tests live with the package, not with either app.
+          cd ios/Packages/HornetKit
+          SCHEME=$(xcodebuild -list 2>/dev/null | awk '/Schemes:/{f=1;next} f&&NF{print $1; exit}')
+          echo "Package scheme: $SCHEME"
+          xcodebuild test \
+            -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -resultBundlePath "$GITHUB_WORKSPACE/HornetKitTestResults"
+
+      - name: Build & test the app
         if: needs.changes.outputs.ios_hornets == 'true'
         run: |
           # Same flaky-UI-test retry as the HivePulse job: only failing tests re-run.
           xcodebuild test \
-            -project ios-hornets/HornetTracker.xcodeproj \
+            -project ios/HivePulse.xcodeproj \
             -scheme HornetTracker \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -retry-tests-on-failure \
@@ -539,7 +591,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-hornets-test-results
-          path: HornetTrackerTestResults.xcresult
+          path: |
+            HornetTrackerTestResults.xcresult
+            HornetKitTestResults.xcresult
 
   # ── Web build & test ──────────────────────────────────────────────────────────
   web:

@@ -1523,6 +1523,9 @@
       "confirmed": "Confirmé",
       "rejected": "Rejeté",
       "pending": "En attente",
+      "reportPhoto": "Signaler la photo",
+      "reportThanks": "Merci. Nous allons examiner cette photo.",
+      "reportAgain": "Vous avez déjà signalé cette photo.",
       "noSightings": "Aucune observation photo pour l'instant. Soyez le premier !"
     },
     "traps": {

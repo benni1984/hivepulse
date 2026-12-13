@@ -16,6 +16,7 @@ vi.mock('@/components/MoveHivesPanel', () => ({
   ),
 }));
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string, params?: Record<string, string>) =>
     params ? `${key}|${Object.values(params).join('|')}` : key,
 }));

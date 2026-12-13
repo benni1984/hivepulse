@@ -17,7 +17,9 @@ import com.hivepulse.app.ui.onboarding.TourAnchors
 fun ApiaryFormDialog(
     initial: com.hivepulse.app.data.api.ApiaryOut? = null,
     onConfirm: (String, String?, Double?, Double?, String?, Boolean) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Why the last save was refused. Shown here, because the dialog covers the banner the list would show it in (#652). */
+    error: String? = null,
 ) {
     var name        by remember { mutableStateOf(initial?.name ?: "") }
     var description by remember { mutableStateOf(initial?.description ?: "") }
@@ -53,6 +55,11 @@ fun ApiaryFormDialog(
                         Text(stringResource(R.string.field_show_on_public_map_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = isPublic, onCheckedChange = { isPublic = it }, modifier = Modifier.testTag("apiaryPublicSwitch"))
+                }
+
+                error?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("dialogError"))
                 }
             }
         },

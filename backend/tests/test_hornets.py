@@ -634,3 +634,66 @@ def test_create_trap_anonymous_not_linked(client):
     """Anonymous trap creation should still work but have no user_id."""
     r = client.post("/api/v1/hornets/traps", json=_TRAP_PAYLOAD)
     assert r.status_code == 201
+
+
+# ---------------------------------------------------------------------------
+# Reporting a photo as objectionable (#661)
+# ---------------------------------------------------------------------------
+
+
+def _report(client, sid, ip):
+    return client.post(
+        f"/api/v1/hornets/sightings/{sid}/report", headers={"X-Forwarded-For": ip}
+    )
+
+
+def test_report_sighting_counts_and_needs_no_auth(client):
+    sid = _create_sighting(client)
+    r = _report(client, sid, "10.0.0.1")
+    assert r.status_code == 200
+    assert r.json() == {"id": sid, "report_count": 1, "hidden": False}
+
+
+def test_same_client_cannot_report_the_same_photo_twice(client):
+    sid = _create_sighting(client)
+    assert _report(client, sid, "10.0.0.1").status_code == 200
+    r = _report(client, sid, "10.0.0.1")
+    assert r.status_code == 429
+    assert r.json()["detail"]["code"] == "RATE_LIMITED"
+    # The refused second report did not count.
+    assert _report(client, sid, "10.0.0.2").json()["report_count"] == 2
+
+
+def test_third_report_hides_the_sighting(client):
+    sid = _create_sighting(client)
+    _create_sighting(client, "https://blob.example.com/other.jpg")
+    for n in (1, 2):
+        assert _report(client, sid, f"10.0.0.{n}").json()["hidden"] is False
+    assert _report(client, sid, "10.0.0.3").json()["hidden"] is True
+    ids = [i["id"] for i in client.get("/api/v1/hornets/sightings").json()["items"]]
+    assert sid not in ids and len(ids) == 1
+    stats = client.get("/api/v1/hornets/stats").json()
+    assert stats["pending_sightings"] == 1
+
+
+def test_report_unknown_sighting_is_404(client):
+    r = _report(client, "nope", "10.0.0.1")
+    assert r.status_code == 404
+    assert r.json()["detail"]["code"] == "HORNET_SIGHTING_NOT_FOUND"
+
+
+def test_admin_sees_hidden_and_decision_restores_it(admin_client):
+    sid = _create_sighting(admin_client)
+    for n in (1, 2, 3):
+        _report(admin_client, sid, f"10.0.1.{n}")
+    listed = admin_client.get("/api/v1/admin/hornets/sightings?hidden=true").json()
+    assert [(i["id"], i["report_count"], i["hidden"]) for i in listed["items"]] == [(sid, 3, True)]
+
+    r = admin_client.put(f"/api/v1/admin/hornets/sightings/{sid}/status", json={"status": "confirmed"})
+    assert r.status_code == 204
+    assert admin_client.get("/api/v1/admin/hornets/sightings?hidden=true").json()["items"] == []
+    assert [i["id"] for i in admin_client.get("/api/v1/hornets/sightings").json()["items"]] == [sid]
+
+
+def test_admin_list_requires_admin(client):
+    assert client.get("/api/v1/admin/hornets/sightings").status_code in (401, 403)

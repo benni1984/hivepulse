@@ -352,7 +352,7 @@ paragraph says what the app is rather than greeting the reader.
 
 ### What's New — max 4000
 
-The release this describes is **1.1.1**. It is the App Store's release notes; Play takes its own
+The release this describes is **1.1.2**. It is the App Store's release notes; Play takes its own
 from `distribution/whatsnew/` during the automated upload, and those are Android's four lines, not
 these. Keep the two apart: a fix that only happened on one platform belongs only in that
 platform's notes.
@@ -396,11 +396,16 @@ And it runs on the iPad. The same app, not a second one: the same five tabs in t
 on the phone. What changes is the room — a colony and its visits on a screen you can read at the
 kitchen table while the record for the year gets written.
 
+After a scan the hive opens with its last visit on top: the date, whether the queen was seen,
+brood, varroa and the note you wrote. Starting a new visit gives it a second page with the earlier
+ones. Tap "Earlier visits" or swipe — what you have typed stays where it is, so you can compare
+without losing anything.
+
 Fixed: after about a month the app could get stuck behind a message about sign-in details. The
 session had simply run out; it now signs you back in instead of talking about tokens. And at the bottom left of the apiary list, redeeming an invitation link is a round amber
 button with an icon rather than a text link that grew into the button beside it.
 ```
-(2269)
+(2584))
 
 **de**
 ```
@@ -435,13 +440,18 @@ rechts, jeder Bildschirm da, wo er auf dem Telefon ist. Anders ist der Platz —
 seine Kontrollen auf einem Bildschirm, den man am Küchentisch lesen kann, während das
 Bestandsbuch fürs Jahr geschrieben wird.
 
+Nach dem Scan öffnet sich der Stock mit der letzten Kontrolle ganz oben: Datum, ob die Königin
+gesehen wurde, Brut, Varroa und die Notiz, die du geschrieben hast. Eine neue Kontrolle bekommt
+eine zweite Seite mit den früheren. „Frühere Kontrollen“ antippen oder wischen — was du
+eingetippt hast, bleibt stehen, du kannst also vergleichen, ohne etwas zu verlieren.
+
 Behoben: Nach etwa einem Monat konnte die App hinter einer Meldung über Anmeldedaten
 hängenbleiben. Die Sitzung war schlicht abgelaufen; jetzt meldet sie dich wieder an, statt von
 Tokens zu reden. Und unten links in der Bienenstandsliste ist das Einlösen eines
 Einladungslinks ein runder bernsteinfarbener Knopf mit Symbol statt eines Textlinks, der in
 den Knopf daneben hineinwuchs.
 ```
-(2477)
+(2842))
 
 **fr**
 ```
@@ -475,13 +485,18 @@ le même ordre (iPadOS les place en haut), le bouton ambre en bas à droite, cha
 est sur le téléphone. Ce qui change, c'est la place — une ruche et ses visites sur un écran
 lisible à la table de la cuisine, pendant que le registre de l'année s'écrit.
 
+Après un scan, la ruche s'ouvre avec sa dernière visite en haut : la date, si la reine a été
+vue, le couvain, le varroa et la note que vous avez écrite. Une nouvelle visite a une deuxième
+page avec les précédentes. Touchez « Visites précédentes » ou balayez — ce que vous avez saisi
+reste en place, vous comparez sans rien perdre.
+
 Corrigé : au bout d'un mois environ, l'application pouvait rester bloquée derrière un message sur
 les identifiants. La session avait simplement expiré ; elle vous reconnecte désormais au lieu de
 parler de jetons. Et en bas à gauche de la liste des ruchers, utiliser un lien
 d'invitation est un bouton ambre rond avec une icône, et non plus un lien texte qui empiétait
 sur le bouton voisin.
 ```
-(2508)
+(2840))
 
 **es**
 ```
@@ -514,13 +529,18 @@ mismo orden (iPadOS las coloca arriba), el botón ámbar abajo a la derecha, cad
 está en el teléfono. Lo que cambia es el espacio — una colmena y sus revisiones en una pantalla
 que se lee en la mesa de la cocina mientras se escribe el libro del año.
 
+Tras escanear, la colmena se abre con su última revisión arriba: la fecha, si se vio a la
+reina, la cría, la varroa y la nota que escribiste. Una revisión nueva tiene una segunda página
+con las anteriores. Toca «Revisiones anteriores» o desliza — lo que has escrito se queda donde
+está, así comparas sin perder nada.
+
 Corregido: al cabo de un mes aproximadamente la app podía quedarse detrás de un mensaje sobre
 las credenciales. La sesión simplemente había caducado; ahora vuelve a iniciarla en lugar de
 hablar de tokens. Y abajo a la izquierda de la lista de colmenares, canjear un enlace
 de invitación es un botón ámbar redondo con un icono, en lugar de un enlace de texto que se
 metía en el botón de al lado.
 ```
-(2385)
+(2703))
 
 **pl**
 ```
@@ -552,12 +572,17 @@ I działa na iPadzie. Ta sama aplikacja, nie druga: te same pięć zakładek w t
 w telefonie. Zmienia się miejsce — rodzina i jej przeglądy na ekranie, który da się czytać przy
 kuchennym stole, kiedy pisze się księgę na rok.
 
+Po zeskanowaniu rodzina otwiera się z ostatnim przeglądem na górze: data, czy widziano matkę,
+czerw, varroa i notatka, którą zapisałeś. Nowy przegląd ma drugą stronę z poprzednimi. Dotknij
+„Poprzednie przeglądy” albo przesuń — to, co wpisałeś, zostaje na miejscu, więc porównasz
+bez straty.
+
 Poprawione: po około miesiącu aplikacja potrafiła utknąć za komunikatem o danych logowania.
 Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokenach. A w lewym dolnym narożniku listy pasiek
 wykorzystanie linku zaproszenia to okrągły bursztynowy przycisk z ikoną, a nie link tekstowy,
 który wchodził w przycisk obok.
 ```
-(2193)
+(2485))
 
 ## In-app purchase — what the stores show in the purchase sheet
 

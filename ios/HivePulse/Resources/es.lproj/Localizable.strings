@@ -201,6 +201,9 @@
 "hornets.community.confirmed" = "Confirmado";
 "hornets.community.pending" = "Pendiente";
 "hornets.community.rejected" = "Rechazado";
+"hornets.community.reportPhoto" = "Denunciar la foto";
+"hornets.community.reportThanks" = "Gracias. Revisaremos esta foto.";
+"hornets.community.reportAgain" = "Ya has denunciado esta foto.";
 /* Trampas */
 "hornets.traps.title" = "Gestión de trampas";
 "hornets.traps.subtitle" = "Registra trampas, registra capturas diarias y encuentra trampas cercanas.";
@@ -383,6 +386,10 @@
 "mood.calm" = "Tranquila";
 "mood.nervous" = "Nerviosa";
 "mood.aggressive" = "Agresiva";
+"feedingType.sugarSyrup" = "Jarabe";
+"feedingType.fondant" = "Candi";
+"feedingType.pollenSubstitute" = "Polen";
+"feedingType.other" = "Otro";
 "queenColor.white" = "Blanco";
 "queenColor.yellow" = "Amarillo";
 "queenColor.red" = "Rojo";
@@ -659,3 +666,8 @@
 "tour.moves.summary" = "Llevar varias colmenas a otro colmenar de una vez, y conservar dónde han estado.";
 "tour.moves.step1" = "Las colmenas viajan — a la colza, al brezo, lejos de un asentamiento que ya no lo es. Muévelas aquí en vez de editar cada colmena una por una.";
 "tour.moves.step2" = "Y el mapa de traslados, en la barra de la lista de colmenares, dibuja después las líneas: dónde estuvo una colmena y cuándo se conserva, para que un año después sigas sabiendo si aquel viaje al brezo valió la pena.";
+
+/* Last visit card and the inspection form's second page */
+"lastVisit.title" = "Última revisión";
+"inspectionForm.pageNow" = "Esta revisión";
+"inspectionForm.pageHistory" = "Revisiones anteriores";

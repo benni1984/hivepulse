@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.inspections
 
+import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -47,6 +48,8 @@ data class InspectionFormState(
     val saved: Boolean = false,
     /** True when the visit went into the upload queue instead of reaching the server. */
     val queuedOffline: Boolean = false,
+    /** The visits before this one, newest first: the form's "Earlier visits" page. Empty when editing. */
+    val history: List<InspectionOut> = emptyList(),
 )
 
 @HiltViewModel
@@ -62,7 +65,16 @@ class InspectionFormViewModel @Inject constructor(
     private val _state = MutableStateFlow(InspectionFormState())
     val state = _state.asStateFlow()
 
-    init { loadFieldDefs() }
+    init {
+        loadFieldDefs()
+        if (inspectionId == null) loadHistory()
+    }
+
+    /** Best effort: without it the form is just the form. Offline it comes from the cache. */
+    private fun loadHistory() = viewModelScope.launch {
+        runCatching { repo.list(hiveId).items }
+            .onSuccess { items -> _state.update { it.copy(history = items) } }
+    }
 
     private fun loadFieldDefs() = viewModelScope.launch {
         runCatching {
@@ -131,7 +143,6 @@ internal fun steppedWeight(current: String, delta: Double): String {
 
 private val moodOptions    = listOf("calm", "nervous", "aggressive")
 private val queenColorKeys = listOf("white", "yellow", "red", "green", "blue")
-private val feedingTypes   = listOf("sugar syrup", "fondant", "pollen substitute", "other")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -226,9 +237,9 @@ fun InspectionFormScreen(
             )
         }
     ) { padding ->
+        InspectionHistoryPager(history = state.history, modifier = Modifier.padding(padding)) {
         Column(
             Modifier
-                .padding(padding)
                 .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -245,7 +256,7 @@ fun InspectionFormScreen(
                 ) {
                     Icon(Icons.Default.CalendarToday, contentDescription = null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(date, style = MaterialTheme.typography.titleMedium)
+                    Text(formatDay(date), style = MaterialTheme.typography.titleMedium)
                 }
             }
 
@@ -349,7 +360,7 @@ fun InspectionFormScreen(
                 if (feedingIdx == 1) {
                     ToggleButtonGroup(
                         label    = stringResource(R.string.field_feeding_type),
-                        options  = feedingTypes,
+                        options  = FEEDING_TYPES.map { stringResource(feedingTypeLabelRes(it)!!) },
                         selected = feedingTypeIdx,
                         onSelect = { feedingTypeIdx = it },
                         allowNone = true,
@@ -454,7 +465,7 @@ fun InspectionFormScreen(
                         swarmCellsSeen     = swarmCellsBool(),
                         treatmentApplied   = treatment.ifBlank { null },
                         feedingDone        = feedingBool(),
-                        feedingType        = feedingTypeIdx?.let { feedingTypes[it] },
+                        feedingType        = feedingTypeIdx?.let { FEEDING_TYPES[it] },
                         weightKg           = weightKg.toDoubleOrNull(),
                         notes              = notes.ifBlank { null },
                         customFields       = customFields,
@@ -470,6 +481,7 @@ fun InspectionFormScreen(
                 else Text(stringResource(R.string.action_save), style = MaterialTheme.typography.titleMedium)
             }
             Spacer(Modifier.height(16.dp))
+        }
         }
     }
 }

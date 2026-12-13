@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatDay } from '@/lib/dates';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { Link, useRouter } from '@/i18n/navigation';
 import DashboardShell from '@/components/DashboardShell';
@@ -24,6 +25,7 @@ const HIVE_TYPES = ['langstroth', 'dadant', 'top_bar', 'warre', 'other'] as cons
 export default function ApiaryPage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations('dash');
+  const locale = useLocale();
   const tht = useTranslations('hiveTypes');
   const router = useRouter();
   const ready = useDashboardReady();
@@ -424,7 +426,7 @@ export default function ApiaryPage() {
                       <div className="hive-type">{tht(h.hive_type)}</div>
                     </div>
                     {h.last_inspection_at && (
-                      <span className="dash-hive-date">{new Date(h.last_inspection_at).toLocaleDateString()}</span>
+                      <span className="dash-hive-date">{formatDay(h.last_inspection_at, locale)}</span>
                     )}
                   </Link>
                 ))}

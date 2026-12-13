@@ -31,6 +31,7 @@ iPad as well (#581) and shows the same screens there, so an **I** means both.
 |---------|-------|:-:|:-:|:-:|----------|
 | Record varroa, temper, queen, brood and honey frames, weight, treatments applied, notes | Hive page → new inspection | ✔ | ✔ | ✔ | Inspections |
 | Glove-friendly input: large buttons, words instead of numbers | Inspection form | | ✔ | ✔ | |
+| Last visit card on the hive page; swipe or tap between the form and an "Earlier visits" page while recording (state kept) | Hive page; new inspection | | ✔ | ✔ | Inspections |
 | Works without a connection; uploaded later (`client_id` makes a repeat harmless) | Both apps | | ✔ | ✔ | Inspections |
 
 ## Home screen, treatments and reminders
@@ -103,6 +104,10 @@ reports, community photos, map and named traps. Supporters get a regional health
 in the Members tab, drawn as soft round patches that blend into each other — the same on web, Android and iPhone.
 See the help pages `hive-stats`, `community-stats`,
 `data-export`, `hornet-tracker`, `hornet-traps`.
+
+**A hornet photo can be reported** (#661): every photo in the community has a "Report photo" link on web, iPhone and
+Android (`POST /hornets/sightings/{id}/report`). One report per client and photo; the third report hides it until
+an admin decides (`GET /admin/hornets/sightings`). Both stores require this for public user photos.
 
 **The nest map opens where the beekeeper is** (#555), close enough to tell one village from the
 next, and shows their own region even when nothing has been reported in it — that is an answer too.

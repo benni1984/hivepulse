@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.inspections
 
+import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -53,7 +54,7 @@ fun InspectionDetailScreen(
 
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(insp?.date ?: "") },
+            title = { Text(formatDay(insp?.date)) },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
             actions = { IconButton(onClick = { onEdit(inspectionId, hiveId) }) { Icon(Icons.Default.Edit, null) } }
         )
@@ -97,7 +98,7 @@ fun InspectionDetailScreen(
                         Column(Modifier.padding(16.dp)) {
                             i.treatmentApplied?.let { InfoRow(stringResource(R.string.field_treatment_applied), it) }
                             i.feedingDone?.let       { InfoRow(stringResource(R.string.field_feeding_done), if (it) "✓" else "✗") }
-                            i.feedingType?.let       { InfoRow(stringResource(R.string.field_feeding_type), it) }
+                            i.feedingType?.let       { InfoRow(stringResource(R.string.field_feeding_type), feedingTypeLabelRes(it)?.let { r -> stringResource(r) } ?: it) }
                             i.weightKg?.let          { InfoRow(stringResource(R.string.field_weight_kg), "%.1f kg".format(it)) }
                         }
                     }

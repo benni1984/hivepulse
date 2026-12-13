@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { getHome, markTreatmentDone, type HomeSummary as Summary } from '@/lib/api';
 import { formatDay } from '@/lib/dates';
@@ -14,6 +14,7 @@ const REASONS = ['varroa_high', 'swarm_cells', 'aggressive', 'varroa_medium', 'n
  */
 export default function HomeSummary() {
   const t = useTranslations('dash');
+  const locale = useLocale();
   const [home, setHome] = useState<Summary | null>(null);
   const [error, setError] = useState(false);
 
@@ -58,7 +59,7 @@ export default function HomeSummary() {
           {inspections.overdue_count > 0 ? (
             <p className="dash-home-big dash-home-bad">{t('home.overdue', { count: inspections.overdue_count })}</p>
           ) : first ? (
-            <p className="dash-home-big">{t('home.dueOn', { date: formatDay(first.due_on) })}</p>
+            <p className="dash-home-big">{t('home.dueOn', { date: formatDay(first.due_on, locale) })}</p>
           ) : null}
           {inspections.overdue_count === 0 && inspections.due_soon_count > 0 && (
             <p className="dash-card-meta">{t('home.dueSoon', { count: inspections.due_soon_count })}</p>
@@ -69,7 +70,7 @@ export default function HomeSummary() {
                 <Link href={`/dashboard/hive/${item.hive_id}`}>{item.hive_name}</Link>
                 <span className="dash-card-meta"> · {item.apiary_name}</span>
                 <span className={item.overdue_days > 0 ? 'dash-home-bad' : 'dash-card-meta'}>
-                  {' · '}{item.overdue_days > 0 ? t('home.dueSince', { date: formatDay(item.due_on) }) : formatDay(item.due_on)}
+                  {' · '}{item.overdue_days > 0 ? t('home.dueSince', { date: formatDay(item.due_on, locale) }) : formatDay(item.due_on, locale)}
                 </span>
                 {!item.last_inspection_on && <span className="dash-card-meta"> · {t('home.neverInspected')}</span>}
               </li>
@@ -118,7 +119,7 @@ export default function HomeSummary() {
                   <strong>{item.product}</strong>
                   <span className="dash-card-meta"> · {item.target.name}</span>
                   <span className={item.overdue ? 'dash-home-bad' : 'dash-card-meta'}>
-                    {' · '}{item.overdue ? t('home.dueSince', { date: formatDay(item.due_on) }) : formatDay(item.due_on)}
+                    {' · '}{item.overdue ? t('home.dueSince', { date: formatDay(item.due_on, locale) }) : formatDay(item.due_on, locale)}
                   </span>{' '}
                   <button className="dash-home-btn" onClick={() => done(item.id)}>{t('home.markDone')}</button>
                 </li>

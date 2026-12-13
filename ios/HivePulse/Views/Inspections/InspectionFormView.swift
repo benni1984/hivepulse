@@ -9,8 +9,12 @@ struct InspectionFormView: View {
     let hiveId: String
     let apiaryId: String
     let mode: InspectionFormMode
+    /// The visits before this one, newest first. Gives a new inspection its "Earlier visits" page;
+    /// empty (and for an edit) means the form stands alone.
+    var history: [InspectionOut] = []
     let onSave: (InspectionCreateRequest) async throws -> Void
 
+    @State private var page: InspectionFormPage = .now
     @Environment(\.dismiss) var dismiss
     @State private var date = Date()
     @State private var queenSeen: Bool? = nil
@@ -41,6 +45,7 @@ struct InspectionFormView: View {
 
     var body: some View {
         NavigationStack {
+            InspectionHistoryPager(history: history, page: $page) {
             Form {
                 Section(NSLocalizedString("section.date", comment: "")) {
                     // A visit cannot have happened tomorrow. The same bound MoveScreens already
@@ -96,7 +101,15 @@ struct InspectionFormView: View {
                     TextField(NSLocalizedString("field.treatmentApplied", comment: ""), text: $treatmentApplied)
                     OptionalToggle(label: NSLocalizedString("field.feedingDone", comment: ""), value: $feedingDone)
                     if feedingDone == true {
-                        TextField(NSLocalizedString("field.feedingType", comment: ""), text: $feedingType)
+                        Picker(NSLocalizedString("field.feedingType", comment: ""), selection: $feedingType) {
+                            Text(NSLocalizedString("label.notRecorded", comment: "")).tag("")
+                            // A value typed into an older build stays selectable, so saving does not drop it.
+                            if !feedingType.isEmpty && !FeedingType.all.contains(feedingType) {
+                                Text(feedingType).tag(feedingType)
+                            }
+                            ForEach(FeedingType.all, id: \.self) { Text(FeedingType.label($0)).tag($0) }
+                        }
+                        .accessibilityIdentifier("feedingTypePicker")
                     }
                 }
 
@@ -130,6 +143,7 @@ struct InspectionFormView: View {
                     }
                     .listRowBackground(Color.clear).listRowInsets(.init())
                 }
+            }
             }
             .navigationTitle(isEdit ? NSLocalizedString("action.editInspection", comment: "") : NSLocalizedString("action.newInspection", comment: ""))
             .toolbar {

@@ -1133,6 +1133,17 @@ class HornetSightingOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class HornetSightingReportOut(BaseModel):
+    id: str
+    report_count: int
+    hidden: bool
+
+
+class HornetSightingAdminOut(HornetSightingOut):
+    report_count: int
+    hidden: bool
+
+
 class HornetVote(BaseModel):
     vote: str = Field(pattern="^(yes|no)$")
 

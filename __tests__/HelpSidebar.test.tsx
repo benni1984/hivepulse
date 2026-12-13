@@ -5,6 +5,7 @@ import React from 'react';
 const mockPathname = vi.hoisted(() => ({ value: '/help' }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

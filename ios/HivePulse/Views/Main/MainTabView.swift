@@ -1,3 +1,4 @@
+import HornetKit
 import SwiftUI
 
 struct MainTabView: View {
@@ -34,6 +35,7 @@ struct MainTabView: View {
             .tag(1)
 
             HornetView()
+            .environment(\.hornetAnchorApplier, hornetTourAnchorApplier)
             .tabItem {
                 Label {
                     Text(NSLocalizedString("tab.hornets", comment: ""))

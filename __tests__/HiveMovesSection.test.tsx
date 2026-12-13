@@ -6,6 +6,7 @@ import HiveMovesSection from '@/components/HiveMovesSection';
 const mockGetHiveMoves = vi.hoisted(() => vi.fn());
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

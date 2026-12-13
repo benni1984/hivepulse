@@ -42,6 +42,8 @@ MANIFEST = REPO / "docs" / "screenshot-manifest.json"
 WATCHED: dict[str, list[str]] = {
     "ios": [
         "ios/HivePulse/Views",
+        # The hornet screens moved into a package shared with the Asian Hornet Tracker app.
+        "ios/Packages/HornetKit/Sources",
         "ios/HivePulse/Resources/en.lproj/Localizable.strings",
         "ios/HivePulse/Resources/de.lproj/Localizable.strings",
         "ios/HivePulse/Resources/fr.lproj/Localizable.strings",
@@ -53,6 +55,8 @@ WATCHED: dict[str, list[str]] = {
         "android/app/src/main/res/values-de/strings.xml",
         "android/app/src/main/res/values-fr/strings.xml",
         "android/app/src/main/res/values-es/strings.xml",
+        # The hornet screens and their words live in the :hornetkit library.
+        "android/hornetkit/src/main",
     ],
     "web": [
         "app",

@@ -100,6 +100,10 @@
     <string name="field_treatment_applied">Treatment Applied</string>
     <string name="field_feeding_done">Feeding Done</string>
     <string name="field_feeding_type">Feeding Type</string>
+    <string name="feeding_type_sugar_syrup">Syrup</string>
+    <string name="feeding_type_fondant">Fondant</string>
+    <string name="feeding_type_pollen_substitute">Pollen</string>
+    <string name="feeding_type_other">Other</string>
     <string name="field_weight_kg">Weight (kg)</string>
     <string name="field_batch_count">Number of QR Codes (1–50)</string>
 
@@ -306,73 +310,7 @@
 
     <!-- Hornets -->
     <string name="tab_hornets">Hornets</string>
-    <string name="hornet_title">Asian Hornet Tracker</string>
-    <string name="hornet_tab_info">Info</string>
-    <string name="hornet_tab_map">Map</string>
-    <string name="hornet_tab_report">Report</string>
-    <string name="hornet_tab_community">Community</string>
-    <string name="hornet_tab_traps">Traps</string>
-    <string name="hornet_stats_title">Live Statistics</string>
-    <string name="hornet_stats_caught">Caught</string>
-    <string name="hornet_stats_nests">Nests</string>
-    <string name="hornet_stats_destroyed">Destroyed</string>
-    <string name="hornet_stats_sightings">Confirmed</string>
-    <string name="hornet_info_problem">The Asian Hornet</string>
-    <string name="hornet_info_problem_text">Vespa velutina is an invasive predator devastating honey bee colonies. Detecting nests and trapping early in spring is crucial.</string>
-    <string name="hornet_info_why_catch">Why Trap?</string>
-    <string name="hornet_info_why_catch_text">Trapping queens in spring before nest-building limits colony growth and protects pollinators. Record your catches to track local pressure.</string>
-    <string name="hornet_info_report_nest">Found a Nest?</string>
-    <string name="hornet_info_report_nest_text">Mark the exact location so local authorities can order professional removal. Anonymous reports are welcome.</string>
-    <string name="hornet_map_no_nests">No Nests Reported</string>
-    <string name="hornet_map_hint">Be the first to mark a nest in your area.</string>
-    <string name="hornet_map_status_found">Found</string>
-    <string name="hornet_map_status_ordered">Destruction ordered</string>
-    <string name="hornet_map_status_destroyed">Destroyed</string>
-    <string name="hornet_report_catch_tab">Catch</string>
-    <string name="hornet_report_nest_tab">Nest</string>
-    <string name="hornet_report_count">Hornets caught</string>
-    <string name="hornet_report_location_required">GPS location required</string>
-    <string name="hornet_report_reporter_name">Your name (optional)</string>
-    <string name="hornet_report_submit">Submit Report</string>
-    <string name="hornet_report_success">Thank you! Your report has been submitted.</string>
-    <string name="hornet_community_empty">No Sightings Yet</string>
-    <string name="hornet_community_vote_yes">Hornet ✓</string>
-    <string name="hornet_community_vote_no">Not a hornet</string>
-    <string name="hornet_community_confirmed">Confirmed</string>
-    <string name="hornet_community_pending">Pending</string>
-    <string name="hornet_community_rejected">Rejected</string>
     <!-- Traps -->
-    <string name="hornet_traps_title">Trap Management</string>
-    <string name="hornet_traps_subtitle">Register traps, log daily catches, and find nearby traps.</string>
-    <string name="hornet_traps_hint">No login required</string>
-    <string name="hornet_traps_new">Register a Trap</string>
-    <string name="hornet_traps_name">Trap name</string>
-    <string name="hornet_traps_name_placeholder">e.g. Garden trap near the hives</string>
-    <string name="hornet_traps_notes">Notes (optional)</string>
-    <string name="hornet_traps_owner">Your name (optional)</string>
-    <string name="hornet_traps_submit">Register Trap</string>
-    <string name="hornet_traps_success">Trap registered!</string>
-    <string name="hornet_traps_code">Access code</string>
-    <string name="hornet_traps_code_copy">Copy code</string>
-    <string name="hornet_traps_code_copied">Copied!</string>
-    <string name="hornet_traps_total">Total caught</string>
-    <string name="hornet_traps_log_catch">Log catch</string>
-    <string name="hornet_traps_count">Count</string>
-    <string name="hornet_traps_date">Date</string>
-    <string name="hornet_traps_log_submit">Save</string>
-    <string name="hornet_traps_log_success">Catch saved!</string>
-    <string name="hornet_traps_log_error">Failed to save catch</string>
-    <string name="hornet_traps_search_code">Enter access code</string>
-    <string name="hornet_traps_search">Find by code</string>
-    <string name="hornet_traps_not_found">Trap not found</string>
-    <string name="hornet_traps_nearby">Nearby traps</string>
-    <string name="hornet_traps_nearby_searching">Searching nearby…</string>
-    <string name="hornet_traps_no_nearby">No traps found within 50 m</string>
-    <string name="hornet_traps_gps">Use GPS</string>
-    <string name="hornet_traps_gps_error">Could not get GPS location</string>
-    <string name="hornet_traps_no_catches">No catches logged yet</string>
-    <string name="hornet_traps_history">Catch history</string>
-    <string name="hornet_traps_back">Back</string>
 
     <!-- Guided tour -->
     <string name="action_release_notes">Release notes</string>
@@ -654,4 +592,7 @@
     <string name="tour_moves_summary">Move several colonies to another apiary at once, and keep where they have been.</string>
     <string name="tour_moves_step1">Colonies travel — to the rape, to the heather, to a hive stand that stopped being the right one. Move them here rather than editing each colony in turn.</string>
     <string name="tour_moves_step2">And the map of moves, in the apiary list’s toolbar, draws the lines afterwards: where a colony stood and when is kept, so a year later you can still tell whether that heather trip was worth it.</string>
+    <string name="last_visit_title">Last visit</string>
+    <string name="inspection_form_page_now">This visit</string>
+    <string name="inspection_form_page_history">Earlier visits</string>
 </resources>

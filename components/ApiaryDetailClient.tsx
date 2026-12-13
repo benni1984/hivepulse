@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatDay } from '@/lib/dates';
 import { useSearchParams } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
 
@@ -45,6 +46,7 @@ export default function ApiaryDetailClient() {
   // Holds a `dash.apiary` message key, not display text, so it re-renders in the active locale.
   const [error, setError] = useState<'noId' | 'notFound' | 'loadError' | null>(null);
   const t = useTranslations('dash.apiary');
+  const locale = useLocale();
   const tht = useTranslations('hiveTypes');
   const th = useTranslations('dash.hive');
 
@@ -100,7 +102,7 @@ export default function ApiaryDetailClient() {
   if (data.address) locParts.push(data.address);
   if (data.latitude != null && data.longitude != null) locParts.push(`${data.latitude.toFixed(4)}, ${data.longitude.toFixed(4)}`);
   const lastInsp = data.last_inspection_date
-    ? new Date(data.last_inspection_date).toLocaleDateString(undefined, { dateStyle: 'medium' })
+    ? formatDay(data.last_inspection_date, locale)
     : '—';
   const avgVarroa = data.average_varroa != null ? data.average_varroa.toFixed(1) : '—';
   const moodEntries = Object.entries(data.mood_distribution ?? {});
@@ -139,7 +141,7 @@ export default function ApiaryDetailClient() {
                   <td>{esc(h.name)}</td>
                   <td><span className="badge">{tht(h.hive_type)}</span></td>
                   <td>{h.last_inspection_date
-                    ? new Date(h.last_inspection_date).toLocaleDateString(undefined, { dateStyle: 'medium' })
+                    ? formatDay(h.last_inspection_date, locale)
                     : <span className="never">{t('never')}</span>}
                   </td>
                 </tr>

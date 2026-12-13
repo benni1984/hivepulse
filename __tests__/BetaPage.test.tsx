@@ -7,6 +7,7 @@ vi.mock('next-intl/server', () => ({
 
 // The page now embeds the signup form, which is a client component and reads its own strings.
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 

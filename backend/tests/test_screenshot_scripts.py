@@ -13,13 +13,15 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 STRINGS = ROOT / "android/app/src/main/res/values/strings.xml"
+# The hornet tracker's screens, and their words, live in the :hornetkit library.
+STRING_FILES = (STRINGS, ROOT / "android/hornetkit/src/main/res/values/strings.xml")
 
 
 def _string(name: str) -> str:
-    tree = ET.parse(STRINGS)
-    for node in tree.getroot().findall("string"):
-        if node.get("name") == name:
-            return "".join(node.itertext())
+    for path in STRING_FILES:
+        for node in ET.parse(path).getroot().findall("string"):
+            if node.get("name") == name:
+                return "".join(node.itertext())
     raise AssertionError(f"{name} is not in values/strings.xml")
 
 
@@ -36,7 +38,7 @@ def test_the_help_script_opens_the_email_form_before_it_waits_for_sign_in():
     script = (ROOT / "scripts/android-screenshots.py").read_text(encoding="utf-8")
     body = script[script.index("def login():"):]
 
-    assert body.index("reveal_email_form()") < body.index('wait_for("Sign In"')
+    assert body.index("reach_the_login_form()") < body.index('wait_for("Sign In"')
 
 
 def test_the_store_script_looks_the_link_up_in_every_language():
@@ -121,6 +123,34 @@ def test_the_apiary_card_is_looked_for_below_the_fold_before_anything_else_is_ta
 
     assert len(swipes) == 2, "it should scroll until the card appears"
     assert taps == [(40 + 1000 // 3, 1000)], "it should tap the card, not the summary row above it"
+
+
+def test_a_list_that_is_still_loading_is_waited_for(monkeypatch):
+    """The hive list comes from the server, and the walk used to tap one second after opening the
+    apiary. On a slow answer there was only the spinner and the whole run failed (#644)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("android_screenshots_loading", ROOT / "scripts/android-screenshots.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    fab = '<node clickable="true" content-desc="New Hive" bounds="[692,1875][1038,2022]"/>'
+    hive = '<node clickable="true" bounds="[40,500][1040,700]"/>'
+    dumps = iter([f"<hierarchy>{fab}</hierarchy>"] * 3 + [f"<hierarchy>{fab}{hive}</hierarchy>"])
+    taps = []
+    monkeypatch.setattr(module, "get_ui_dump", lambda *a, **k: next(dumps))
+    monkeypatch.setattr(module, "swipe_tap", lambda x, y, *r: taps.append((x, y)))
+    monkeypatch.setattr(module.time, "sleep", lambda *a: None)
+
+    module.tap_first_content_item()
+
+    assert taps == [(40 + 1000 // 3, 600)]
+
+
+def test_the_smoke_test_counts_apiaries_not_the_keys_of_the_answer():
+    """GET /apiaries is paginated, so `length` was 5 for an account with no apiary at all."""
+    workflow = (ROOT / ".github/workflows/android-release-smoke.yml").read_text(encoding="utf-8")
+    assert "jq '.total'" in workflow
 
 
 # ── The eight store screenshots ────────────────────────────────────────────────
@@ -477,7 +507,7 @@ def test_the_bound_sits_in_the_helper_so_a_fourth_waiting_loop_inherits_it():
 
     # Every place that hands time back for a dismissal, and nothing else, so this test fails if
     # a loop grows its own private counter instead.
-    assert helper.count("deadline = max(deadline") == 2
+    assert helper.count("deadline = max(deadline") == 3
     assert store.count("deadline = max(deadline") == 1
     assert "SYSTEM_DIALOG_MAX_DISMISSALS" not in store, (
         "the store script reads the budget through the shared helper, not a copy of it")
@@ -556,7 +586,8 @@ def test_the_help_script_waits_for_the_login_screen_before_it_demands_the_link()
     nor the link to it appeared within 12s" while the app was still starting.
     """
     script = (ROOT / "scripts/android-screenshots.py").read_text(encoding="utf-8")
-    body = script[script.index("def login():"):]
+    assert "reach_the_login_form()" in script[script.index("def login():"):]
+    body = script[script.index("def reach_the_login_form("):]
     body = body[:body.index("\n\n\n")]
 
     assert body.index("wait_for_the_login_screen()") < body.index("reveal_email_form()"), (
@@ -655,3 +686,89 @@ def test_the_mock_till_says_what_the_real_one_will_say():
     mock = (ROOT / "ios/HivePulse/Testing/MockPurchaseService.swift").read_text(encoding="utf-8")
 
     assert 'title: "HivePulse Supporter"' in mock
+
+
+def _login_module(monkeypatch, taps):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "android_screenshots_login_recovery", ROOT / "scripts/android-screenshots.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "tap", lambda x, y: taps.append((x, y)))
+    monkeypatch.setattr(module, "keyevent", lambda *_: None)
+    monkeypatch.setattr(module.time, "sleep", lambda *_: None)
+    return module
+
+
+def test_a_launcher_hang_while_the_link_is_looked_for_is_cleared_not_fatal(monkeypatch):
+    """Run 48570768756: the ANR was dismissed once while waiting for the login screen, the launcher
+    hung again during the 12 seconds `reveal_email_form` looks for the link, and nothing there
+    dismissed it -- the run died on "neither the login form nor the link to it appeared"."""
+    taps = []
+    module = _login_module(monkeypatch, taps)
+    link = _dump(_node(module.EMAIL_TOGGLE, clickable=True, bounds="[10,10][500,100]"))
+    form = _dump(_node("Sign In", clickable=True, bounds="[10,10][500,100]"))
+    state = {"calls": 0, "tapped": False}
+
+    def dump(*a, **k):
+        state["calls"] += 1
+        if state["tapped"]:
+            return form
+        return ANR if state["calls"] <= 5 else link
+
+    monkeypatch.setattr(module, "get_ui_dump", dump)
+    monkeypatch.setattr(module, "tap_node", lambda *a, **k: state.update(tapped=True))
+
+    module.reveal_email_form()  # used to raise TimeoutError after 12 looks at the dialog
+
+    assert (540, 1359) in taps, "the dialog must be dismissed while the link is awaited"
+    assert state["tapped"], "and the link must still be tapped once the dialog is gone"
+
+
+def test_the_login_screen_is_reached_again_when_the_first_try_runs_out(monkeypatch):
+    """When the login screen never shows (or the link does not), the app is brought back to the
+    front and looked at again, instead of failing the whole run on the first miss."""
+    taps = []
+    module = _login_module(monkeypatch, taps)
+    calls, fronted = [], []
+    outcomes = iter([TimeoutError("never showed"), None])
+
+    def wait_for_login(*a, **k):
+        calls.append("wait")
+        outcome = next(outcomes)
+        if outcome:
+            raise outcome
+
+    monkeypatch.setattr(module, "wait_for_the_login_screen", wait_for_login)
+    monkeypatch.setattr(module, "reveal_email_form", lambda *a, **k: calls.append("reveal"))
+    monkeypatch.setattr(module, "bring_the_app_to_the_front", lambda: fronted.append(1))
+
+    module.reach_the_login_form()
+
+    assert calls == ["wait", "wait", "reveal"]
+    assert fronted == [1]
+
+
+def test_the_login_screen_gives_up_after_its_attempts_and_says_why(monkeypatch):
+    module = _login_module(monkeypatch, [])
+    monkeypatch.setattr(module, "wait_for_the_login_screen",
+                        lambda *a, **k: (_ for _ in ()).throw(TimeoutError("never showed")))
+    monkeypatch.setattr(module, "bring_the_app_to_the_front", lambda: None)
+
+    with pytest.raises(TimeoutError, match="never showed"):
+        module.reach_the_login_form()
+
+
+def test_a_launcher_that_keeps_hanging_is_closed_after_waiting_twice(monkeypatch):
+    """Run 48997061408: "Wait" leaves the hung launcher alone, so it hung again every seven
+    seconds until the storm limit (#608) ended the run. The first sightings wait; if it keeps
+    coming back, "Close app" restarts the launcher, and our app is not the one being closed."""
+    taps, keys = [], []
+    module = _screenshot_module(monkeypatch, taps, keys)
+    module._system_dialog_bursts.clear()
+
+    for _ in range(4):
+        module.dismiss_blocking_system_dialog(ANR)
+
+    assert taps == [(540, 1359), (540, 1359), (540, 1233), (540, 1233)], taps

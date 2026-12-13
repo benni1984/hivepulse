@@ -201,6 +201,9 @@
 "hornets.community.confirmed" = "Potwierdzone";
 "hornets.community.pending" = "Oczekuje";
 "hornets.community.rejected" = "Odrzucone";
+"hornets.community.reportPhoto" = "Zgłoś zdjęcie";
+"hornets.community.reportThanks" = "Dziękujemy. Sprawdzimy to zdjęcie.";
+"hornets.community.reportAgain" = "To zdjęcie zostało już przez Ciebie zgłoszone.";
 /* Traps */
 "hornets.traps.title" = "Zarządzanie pułapkami";
 "hornets.traps.subtitle" = "Rejestruj pułapki, zapisuj dzienne odłowy i znajdź pobliskie pułapki przez GPS lub kod dostępu.";
@@ -388,6 +391,10 @@
 "mood.calm" = "Spokojna";
 "mood.nervous" = "Nerwowa";
 "mood.aggressive" = "Agresywna";
+"feedingType.sugarSyrup" = "Syrop";
+"feedingType.fondant" = "Ciasto";
+"feedingType.pollenSubstitute" = "Pyłek";
+"feedingType.other" = "Inne";
 "queenColor.white" = "Biały";
 "queenColor.yellow" = "Żółty";
 "queenColor.red" = "Czerwony";
@@ -664,3 +671,8 @@
 "tour.moves.summary" = "Przenieść kilka rodzin do innej pasieki naraz i zachować, gdzie były.";
 "tour.moves.step1" = "Rodziny podróżują — na rzepak, na wrzos, z miejsca, które przestało nim być. Przenieś je tutaj, zamiast edytować każdą rodzinę po kolei.";
 "tour.moves.step2" = "A mapa wędrówek, na pasku listy pasiek, rysuje potem linie: gdzie rodzina stała i kiedy, zostaje zachowane, byś rok później wciąż wiedział, czy wyjazd na wrzos się opłacił.";
+
+/* Last visit card and the inspection form's second page */
+"lastVisit.title" = "Ostatni przegląd";
+"inspectionForm.pageNow" = "Ten przegląd";
+"inspectionForm.pageHistory" = "Poprzednie przeglądy";

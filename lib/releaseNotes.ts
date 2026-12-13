@@ -35,6 +35,70 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-12',
+    title: t(
+      'Hornet photos can be reported',
+      'Hornissenfotos lassen sich beanstanden',
+      'Les photos de frelons peuvent être signalées',
+      'Las fotos de avispones se pueden denunciar',
+      'Zdjęcia szerszeni można zgłaszać',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'Every photo in the hornet community now has a “Report photo” link, on the website, iPhone and Android. A photo that three different people report disappears from the list until an admin has looked at it.',
+          'Unter jedem Foto der Hornissen-Community gibt es jetzt „Foto beanstanden“, auf der Webseite, dem iPhone und Android. Ein Foto, das drei verschiedene Personen beanstanden, verschwindet aus der Liste, bis ein Admin es geprüft hat.',
+          'Chaque photo de la communauté des frelons a désormais un lien « Signaler la photo », sur le site, l’iPhone et Android. Une photo signalée par trois personnes différentes disparaît de la liste jusqu’à ce qu’un administrateur l’ait examinée.',
+          'Cada foto de la comunidad de avispones tiene ahora un enlace «Denunciar la foto», en la web, el iPhone y Android. Una foto denunciada por tres personas distintas desaparece de la lista hasta que un administrador la revise.',
+          'Każde zdjęcie we wspólnocie szerszeni ma teraz link „Zgłoś zdjęcie”, na stronie, iPhonie i Androidzie. Zdjęcie zgłoszone przez trzy różne osoby znika z listy, dopóki nie sprawdzi go administrator.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'iPhone: the “use my location” button on the hornet report form now waits for the position instead of doing nothing.',
+          'iPhone: der Knopf „Meinen Standort verwenden“ im Hornissen-Meldeformular wartet jetzt auf die Position, statt nichts zu tun.',
+          'iPhone : le bouton « Utiliser ma position » du formulaire de signalement attend désormais la position au lieu de ne rien faire.',
+          'iPhone: el botón «Usar mi ubicación» del formulario de aviso espera ahora la posición en lugar de no hacer nada.',
+          'iPhone: przycisk „Użyj mojej lokalizacji” w formularzu zgłoszenia czeka teraz na pozycję, zamiast nic nie robić.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-12',
+    title: t(
+      'See the last visit before you start',
+      'Die letzte Kontrolle im Blick, bevor du anfängst',
+      'La dernière visite sous les yeux avant de commencer',
+      'La última revisión a la vista antes de empezar',
+      'Ostatni przegląd na oku, zanim zaczniesz',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'Scan the QR code and the hive page now opens with a “Last visit” card: date, queen seen, brood, mood, varroa and your note from last time.',
+          'Nach dem Scan zeigt die Stockseite oben die Karte „Letzte Kontrolle“: Datum, Königin gesehen, Brut, Stimmung, Varroa und deine Notiz vom letzten Mal.',
+          'Après le scan, la page de la ruche s’ouvre avec une carte « Dernière visite » : date, reine vue, couvain, humeur, varroa et votre note de la dernière fois.',
+          'Tras escanear, la página de la colmena se abre con una tarjeta «Última revisión»: fecha, reina vista, cría, ánimo, varroa y tu nota de la vez anterior.',
+          'Po zeskanowaniu strona rodziny otwiera się z kartą „Ostatni przegląd”: data, matka widziana, czerw, temperament, Varroa i twoja notatka z ostatniego razu.',
+        ),
+      },
+      {
+        kind: 'added',
+        text: t(
+          'While you record a new inspection, swipe sideways (or tap the switch at the top) to read the earlier visits, then swipe back. Nothing you entered is lost.',
+          'Während du eine neue Kontrolle erfasst, wischst du zur Seite (oder tippst oben auf den Umschalter), um die früheren Kontrollen zu lesen, und wischst zurück. Nichts von deinen Eingaben geht verloren.',
+          'Pendant que vous saisissez une nouvelle visite, glissez sur le côté (ou touchez le sélecteur en haut) pour lire les visites précédentes, puis revenez. Rien de ce que vous avez saisi n’est perdu.',
+          'Mientras anotas una revisión nueva, desliza hacia un lado (o toca el selector de arriba) para leer las revisiones anteriores y vuelve. No se pierde nada de lo que escribiste.',
+          'Podczas zapisu nowego przeglądu przesuń palcem w bok (albo dotknij przełącznika u góry), aby przeczytać poprzednie przeglądy, i wróć. Nic z tego, co wpisałeś, nie zginie.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-11',
     title: t(
       'HivePulse is in the App Store',
@@ -1244,6 +1308,13 @@ export const FEATURES: FeatureGroup[] = [
         'Noter varroa, humeur, reine, cadres de couvain et de miel, poids, traitements appliqués et notes à chaque visite.',
         'Anotar varroa, ánimo, reina, cuadros de cría y de miel, peso, tratamientos aplicados y notas en cada revisión.',
         'Zapisuj przy każdej wizycie Varroa, temperament, matkę, ramki z czerwiem i miodem, wagę, zastosowane zabiegi i notatki.',
+      ),
+      t(
+        'Last visit card on the hive page and an “Earlier visits” page next to the form: swipe or tap between recording and reading, in both apps.',
+        'Karte „Letzte Kontrolle“ auf der Stockseite und eine Seite „Frühere Kontrollen“ neben dem Formular: zwischen Erfassen und Nachlesen wischen oder tippen, in beiden Apps.',
+        'Carte « Dernière visite » sur la page de la ruche et page « Visites précédentes » à côté du formulaire : glisser ou toucher entre saisie et lecture, dans les deux applications.',
+        'Tarjeta «Última revisión» en la página de la colmena y una página «Revisiones anteriores» junto al formulario: desliza o toca entre anotar y leer, en ambas apps.',
+        'Karta „Ostatni przegląd” na stronie rodziny i strona „Poprzednie przeglądy” obok formularza: przesuwaj lub dotykaj między zapisem a czytaniem, w obu aplikacjach.',
       ),
       t(
         'Made for gloves: big buttons, words instead of numbers, frame counts with one tap.',

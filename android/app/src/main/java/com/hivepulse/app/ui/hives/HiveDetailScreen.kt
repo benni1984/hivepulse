@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.hives
 
+import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -36,6 +37,7 @@ import com.hivepulse.app.ui.common.ErrorBanner
 import com.hivepulse.app.ui.common.InfoRow
 import com.hivepulse.app.ui.common.LoadingScreen
 import com.hivepulse.app.ui.common.SectionHeader
+import com.hivepulse.app.ui.inspections.InspectionSummary
 import com.hivepulse.app.ui.inspections.moodLabelRes
 import com.hivepulse.app.ui.inspections.varroaLabelRes
 import com.hivepulse.app.ui.theme.Amber500
@@ -180,6 +182,23 @@ fun HiveDetailScreen(
             ) {
                 state.error?.let { item { ErrorBanner(it) { vm.clearError() } } }
 
+                // What the scan is for: where did I leave this hive last time. The list is newest
+                // first, so a visit still waiting to upload, recorded a minute ago, is the one.
+                state.inspections.firstOrNull()?.let { last ->
+                    item { SectionHeader(stringResource(R.string.last_visit_title)) }
+                    item {
+                        Card(
+                            modifier  = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("lastVisitCard"),
+                            shape     = MaterialTheme.shapes.large,
+                            colors    = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border    = BorderStroke(1.dp, Stone200),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        ) {
+                            InspectionSummary(last, Modifier.padding(16.dp))
+                        }
+                    }
+                }
+
                 state.hive?.let { hive ->
                     item { SectionHeader(stringResource(R.string.section_details)) }
                     item {
@@ -193,7 +212,7 @@ fun HiveDetailScreen(
                             Column(Modifier.padding(16.dp)) {
                                 InfoRow(stringResource(R.string.field_hive_type),
                                     stringResource(hiveTypeLabelRes(hive.hiveType)))
-                                hive.acquisitionDate?.let { InfoRow(stringResource(R.string.field_acquisition_date), it) }
+                                hive.acquisitionDate?.let { InfoRow(stringResource(R.string.field_acquisition_date), formatDay(it)) }
                                 if (hive.latitude != null && hive.longitude != null) {
                                     InfoRow(stringResource(R.string.field_location), "%.4f, %.4f".format(hive.latitude, hive.longitude))
                                 }
@@ -297,7 +316,7 @@ fun InspectionListItem(insp: InspectionOut, onClick: () -> Unit, onDelete: (() -
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(insp.date, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                    Text(formatDay(insp.date), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                     insp.createdByName?.let {
                         Text(
                             stringResource(R.string.label_recorded_by, it),
