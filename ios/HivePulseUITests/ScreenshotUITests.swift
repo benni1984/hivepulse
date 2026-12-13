@@ -28,9 +28,21 @@ final class ScreenshotUITests: XCTestCase {
         app.staticTexts["Meadow"].tap()
         XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
         snap("04-apiary-detail", app)
+    }
 
+    /// One hive, with the card for its last visit at the top (#656) — the second picture of the
+    /// listing. It has its own launch because the visits come from `-mockStoreData`, which would
+    /// put treatments and moves into the screens photographed above.
+    func test_capture_hive_detail_with_the_last_visit() {
+        let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockStoreData"])
+        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 10))
+        app.staticTexts["Meadow"].tap()
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
         app.staticTexts["Hive Alpha"].tap()
         XCTAssertTrue(app.navigationBars["Hive Alpha"].waitForExistence(timeout: 10))
+        // The picture is of this card, so a hive page without it is not worth keeping.
+        XCTAssertTrue(app.staticTexts[label("lastVisit.title")].waitForExistence(timeout: 10),
+                      "the hive page shows no last visit: \(app.debugDescription)")
         snap("05-hive-detail", app)
     }
 

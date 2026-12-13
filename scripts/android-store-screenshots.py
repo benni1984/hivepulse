@@ -294,9 +294,18 @@ def capture_hive_detail():
     time.sleep(1)
 
     A.tap_first_content_item()
-    A.wait_for(S("section_inspections"), timeout=25)
+    # The picture is of the card at the top of the page (#656): the last visit with its notes
+    # and the queen seen. Wait for that, not for the list below it, which a short screen pushes
+    # out of the dump.
+    A.wait_for(S("last_visit_title"), timeout=25)
     time.sleep(0.5)
     screenshot("2-hive-detail")
+    # The next step taps "new inspection" from the list of visits, so make sure the list is
+    # there; a short screen needs a nudge, the picture has been taken by now.
+    if S("section_inspections") not in A.get_ui_dump():
+        A.swipe(540, 1600, 540, 900)
+        time.sleep(1)
+    A.wait_for(S("section_inspections"), timeout=25)
 
 
 def capture_inspection_form():
