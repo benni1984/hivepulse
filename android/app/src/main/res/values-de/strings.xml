@@ -590,6 +590,7 @@
     <string name="tour_moves_summary">Mehrere Völker auf einmal auf einen anderen Bienenstand bringen — und behalten, wo sie gewesen sind.</string>
     <string name="tour_moves_step1">Völker wandern — in den Raps, in die Heide, von einem Standplatz weg, der keiner mehr ist. Bring sie hier um, statt jedes Volk einzeln zu bearbeiten.</string>
     <string name="tour_moves_step2">Und die Wanderkarte, in der Leiste der Bienenstandsliste, zeichnet danach die Linien: wo ein Volk stand und wann, bleibt erhalten — damit du ein Jahr später noch weißt, ob die Heidewanderung etwas gebracht hat.</string>
+    <string name="pane_pick_apiary">Wähle einen Bienenstand</string>
     <string name="last_visit_title">Letzte Kontrolle</string>
     <string name="inspection_form_page_now">Diese Kontrolle</string>
     <string name="inspection_form_page_history">Frühere Kontrollen</string>

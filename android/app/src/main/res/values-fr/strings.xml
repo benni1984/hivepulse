@@ -590,6 +590,7 @@
     <string name="tour_moves_summary">Déplacer plusieurs ruches vers un autre rucher d’un coup, et garder où elles ont été.</string>
     <string name="tour_moves_step1">Les ruches voyagent — au colza, à la bruyère, loin d’un emplacement qui n’en est plus un. Déplacez-les ici plutôt que de modifier chaque ruche l’une après l’autre.</string>
     <string name="tour_moves_step2">Et la carte des transhumances, dans la barre de la liste des ruchers, en trace ensuite les lignes : où une ruche se trouvait et quand est conservé, pour qu’un an plus tard vous sachiez encore si la transhumance à la bruyère valait la peine.</string>
+    <string name="pane_pick_apiary">Choisissez un rucher</string>
     <string name="last_visit_title">Dernière visite</string>
     <string name="inspection_form_page_now">Cette visite</string>
     <string name="inspection_form_page_history">Visites précédentes</string>

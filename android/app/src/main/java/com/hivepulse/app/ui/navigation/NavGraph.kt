@@ -115,6 +115,17 @@ fun HivePulseNavGraph(
             )
         }
         composable(Routes.APIARY_LIST) {
+          // A window wide enough for the rail holds the list and the open apiary side by side.
+          if (com.hivepulse.app.ui.common.usesSideRail(
+                  androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)) {
+            ApiaryTwoPane(
+                navController   = navController,
+                onBatchClick    = { navController.navigate(Routes.QR_BATCH_LIST) },
+                onStatsClick    = { navController.navigate(Routes.STATS_OVERVIEW) },
+                onMovesClick    = { navController.navigate(Routes.MOVES_OVERVIEW) },
+                onCalendarClick = { navController.navigate(Routes.BEEKEEPING_YEAR) },
+            )
+          } else
             ApiaryListScreen(
                 onApiaryClick = { id -> navController.navigate("apiary_detail/$id") },
                 onBatchClick  = { navController.navigate(Routes.QR_BATCH_LIST) },

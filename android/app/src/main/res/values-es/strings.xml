@@ -557,6 +557,7 @@
     <string name="tour_moves_summary">Llevar varias colmenas a otro colmenar de una vez, y conservar dónde han estado.</string>
     <string name="tour_moves_step1">Las colmenas viajan — a la colza, al brezo, lejos de un asentamiento que ya no lo es. Muévelas aquí en vez de editar cada colmena una por una.</string>
     <string name="tour_moves_step2">Y el mapa de traslados, en la barra de la lista de colmenares, dibuja después las líneas: dónde estuvo una colmena y cuándo se conserva, para que un año después sigas sabiendo si aquel viaje al brezo valió la pena.</string>
+    <string name="pane_pick_apiary">Elige un colmenar</string>
     <string name="last_visit_title">Última revisión</string>
     <string name="inspection_form_page_now">Esta revisión</string>
     <string name="inspection_form_page_history">Revisiones anteriores</string>

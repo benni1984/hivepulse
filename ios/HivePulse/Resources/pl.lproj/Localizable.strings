@@ -671,6 +671,7 @@
 "tour.moves.summary" = "Przenieść kilka rodzin do innej pasieki naraz i zachować, gdzie były.";
 "tour.moves.step1" = "Rodziny podróżują — na rzepak, na wrzos, z miejsca, które przestało nim być. Przenieś je tutaj, zamiast edytować każdą rodzinę po kolei.";
 "tour.moves.step2" = "A mapa wędrówek, na pasku listy pasiek, rysuje potem linie: gdzie rodzina stała i kiedy, zostaje zachowane, byś rok później wciąż wiedział, czy wyjazd na wrzos się opłacił.";
+"pane.pickApiary" = "Wybierz pasiekę";
 
 /* Last visit card and the inspection form's second page */
 "lastVisit.title" = "Ostatni przegląd";

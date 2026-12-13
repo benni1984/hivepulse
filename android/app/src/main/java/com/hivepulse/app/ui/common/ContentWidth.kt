@@ -23,8 +23,12 @@ private val FULL_WIDTH_ROUTES = setOf(
 )
 
 /** The widest the content of [route] may be, or null when it may fill the window. */
-fun contentMaxWidth(route: String?): Dp? =
-    if (route != null && route in FULL_WIDTH_ROUTES) null else READABLE_WIDTH
+fun contentMaxWidth(route: String?, screenWidthDp: Int = 0): Dp? = when {
+    route != null && route in FULL_WIDTH_ROUTES -> null
+    // The apiary list is the list and the open apiary side by side once the rail is shown.
+    route == Routes.APIARY_LIST && usesSideRail(screenWidthDp) -> null
+    else -> READABLE_WIDTH
+}
 
 /** The window width from which the five places sit in a rail on the left instead of a bar below. */
 const val SIDE_RAIL_MIN_WIDTH_DP = 840
