@@ -62,10 +62,16 @@ private struct SightingCard: View {
             AsyncImage(url: URL(string: sighting.photoUrl)) { phase in
                 switch phase {
                 case .success(let img):
-                    img.resizable()
-                        .scaledToFill()
+                    // The frame is laid out first and the picture is only drawn
+                    // into it. A wide picture used to be taller-than-wide in the
+                    // layout and pushed the whole card past the screen edge (#661).
+                    Color.clear
                         .frame(maxWidth: .infinity)
                         .frame(height: 200)
+                        .overlay(
+                            img.resizable()
+                                .scaledToFill()
+                        )
                         .clipped()
                         .cornerRadius(10)
                 case .failure:
