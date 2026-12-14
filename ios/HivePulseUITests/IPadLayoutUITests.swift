@@ -212,12 +212,13 @@ final class IPadLayoutUITests: XCTestCase {
                                  "the list is not to the left of the open apiary" + "\n" + app.debugDescription)
     }
 
-    /// The apiary list is the sidebar of a split view on a wide iPad (#662), and the pages its
-    /// toolbar opens (QR batches, the map of moves, statistics) are pushed onto that column. The
-    /// screenshot test found no button in the bar of "QR Batches" (run 49161457426) and stopped
-    /// looking for one. This asks the question a person asks: is there a way back, and does it
-    /// bring the list back?
-    func test_aPageOpenedFromTheListToolbarHasAWayBack() {
+    /// The apiary list is the sidebar of a split view on a wide iPad (#662). The pages its toolbar
+    /// opens (QR batches, the map of moves, statistics) do not go onto that column: they take the
+    /// detail column, the list stays where it is, and their bar has no back button (run
+    /// 49226833552). So the way out is the list itself: picking an apiary puts it in the
+    /// detail column and the page is gone. A first version looked for a back button and tapped the
+    /// "Apiaries" tab instead, which proves nothing.
+    func test_aPageOpenedFromTheListToolbarIsLeftByPickingAnApiary() {
         let app = launch("-mockApiaryWithHive")
         XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
                       "the apiary list did not come up" + "\n" + app.debugDescription)
@@ -226,17 +227,15 @@ final class IPadLayoutUITests: XCTestCase {
         let bar = app.navigationBars["QR Batches"]
         XCTAssertTrue(bar.waitForExistence(timeout: 10),
                       "QR Batches did not open" + "\n" + app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Meadow"].exists,
+                      "the list is not beside QR Batches, so there would be nothing to pick" + "\n" + app.debugDescription)
 
-        // Any button in that bar, or the one that carries the title of the page it came from.
-        let back = bar.buttons.firstMatch.exists ? bar.buttons.firstMatch : app.buttons["Apiaries"].firstMatch
-        XCTAssertTrue(back.exists,
-                      "QR Batches is open on an iPad and there is no way back from it" + "\n" + app.debugDescription)
-        back.tap()
+        app.staticTexts["Meadow"].firstMatch.tap()
 
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 10),
-                      "the apiary list did not come back" + "\n" + app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10),
+                      "the apiary did not open beside the list" + "\n" + app.debugDescription)
         XCTAssertFalse(app.navigationBars["QR Batches"].exists,
-                       "QR Batches is still open" + "\n" + app.debugDescription)
+                       "QR Batches is still open after picking an apiary" + "\n" + app.debugDescription)
     }
 
     func test_theApiaryToolbarIsNotFoldedAway() {
