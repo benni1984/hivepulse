@@ -103,3 +103,30 @@ def test_the_ten_ios_screenshot_legs_do_not_all_ask_for_a_mac_at_once():
     wf = yaml.safe_load((ROOT / ".github/workflows/ios-store-screenshots.yml").read_text(encoding="utf-8"))
     assert wf["jobs"]["capture"]["strategy"]["max-parallel"] <= 3
 
+
+def test_several_stranded_jobs_in_one_run_all_come_back(body):
+    """Run 49612666582: three iOS legs were stranded, only iPad es was restarted.
+
+    GitHub answers a second single-job re-run of a run that is already running again with
+    HTTP 403 "already running", and `set -e` ended the loop there, so iPhone es and iPhone fr
+    never came back. When every job that is not green is a stranded one, the whole set has to
+    go through the one call that takes them together.
+    """
+    assert "/rerun-failed-jobs" in body, "one POST per job fails with 403 after the first"
+
+
+def test_a_real_failure_is_not_started_again_with_the_stranded_ones(body):
+    """`rerun-failed-jobs` restarts every failed job, a genuine red one included.
+
+    That would photograph a failure again and hide it, which is the one thing this workflow
+    must not do, so the all-at-once call is only for runs where nothing but stranded jobs is
+    not green; otherwise one stranded job goes through the single-job endpoint.
+    """
+    assert 'select(.conclusion != "success" and .conclusion != "skipped")' in body
+    assert 'if [ "$not_green" -eq "$stranded_count" ]' in body
+    assert "/jobs/$first/rerun" in body
+
+
+def test_a_refused_second_rerun_cannot_end_the_loop_early(body):
+    """No `while ... gh api -X POST .../jobs/$job_id/rerun` loop: that is the 403 trap."""
+    assert "/jobs/$job_id/rerun" not in body
