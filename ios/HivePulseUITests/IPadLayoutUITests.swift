@@ -212,6 +212,32 @@ final class IPadLayoutUITests: XCTestCase {
                                  "the list is not to the left of the open apiary" + "\n" + app.debugDescription)
     }
 
+    /// The apiary list is the sidebar of a split view on a wide iPad (#662). The pages its toolbar
+    /// opens (QR batches, the map of moves, statistics) do not go onto that column: they take the
+    /// detail column, the list stays where it is, and their bar has no back button (run
+    /// 49226833552). So the way out is the list itself: picking an apiary puts it in the
+    /// detail column and the page is gone. A first version looked for a back button and tapped the
+    /// "Apiaries" tab instead, which proves nothing.
+    func test_aPageOpenedFromTheListToolbarIsLeftByPickingAnApiary() {
+        let app = launch("-mockApiaryWithHive")
+        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+                      "the apiary list did not come up" + "\n" + app.debugDescription)
+
+        app.barButton("qrBatchesButton", label: "QR Batches").tap()
+        let bar = app.navigationBars["QR Batches"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 10),
+                      "QR Batches did not open" + "\n" + app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Meadow"].exists,
+                      "the list is not beside QR Batches, so there would be nothing to pick" + "\n" + app.debugDescription)
+
+        app.staticTexts["Meadow"].firstMatch.tap()
+
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10),
+                      "the apiary did not open beside the list" + "\n" + app.debugDescription)
+        XCTAssertFalse(app.navigationBars["QR Batches"].exists,
+                       "QR Batches is still open after picking an apiary" + "\n" + app.debugDescription)
+    }
+
     func test_theApiaryToolbarIsNotFoldedAway() {
         let app = launch("-mockApiaryWithHive")
         XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),

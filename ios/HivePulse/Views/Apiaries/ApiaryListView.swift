@@ -1,5 +1,25 @@
 import SwiftUI
 
+/// The pages the list's toolbar opens.
+enum ApiaryListPage {
+    case stats, qrBatches, moves, year
+}
+
+/// The page itself, so the phone's `NavigationLink` and the iPad's detail column show the same thing.
+struct ApiaryListPageView: View {
+    let page: ApiaryListPage
+    @EnvironmentObject var apiaryVM: ApiaryViewModel
+
+    var body: some View {
+        switch page {
+        case .stats: OverviewStatsView().environmentObject(apiaryVM)
+        case .qrBatches: QRBatchListView()
+        case .moves: MovesOverviewView()
+        case .year: BeekeepingYearView()
+        }
+    }
+}
+
 struct ApiaryListView: View {
     @EnvironmentObject var apiaryVM: ApiaryViewModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -7,6 +27,10 @@ struct ApiaryListView: View {
     /// instead of pushing the apiary onto this column. Without it the list behaves as ever.
     var onSelect: ((ApiaryOut) -> Void)? = nil
     var selectedId: String? = nil
+    /// Set by the same layout: a toolbar icon then asks the detail column to show its page. A
+    /// `NavigationLink` in the sidebar put the page on a stack the detail column's selection does
+    /// not reach, so picking an apiary left it open with no way out (run 49315236643).
+    var onOpenPage: ((ApiaryListPage) -> Void)? = nil
     @StateObject private var invitationsVM = InvitationsViewModel()
     @StateObject private var homeVM = HomeSummaryViewModel()
     @State private var showCreate = false
@@ -51,45 +75,81 @@ struct ApiaryListView: View {
                             horizontalSizeClass: horizontalSizeClass)
     }
 
+    /// On a wide iPad the icon asks the detail column for the page (`onOpenPage`); everywhere else
+    /// it is the `NavigationLink` it always was. The phone's destinations are written out in each
+    /// link and not routed through `ApiaryListPageView`: that wrapper made the statistics page
+    /// never appear on an iPhone (run 49517441734).
+    private func openPage(_ page: ApiaryListPage, systemImage: String) -> some View {
+        Button { onOpenPage?(page) } label: { Image(systemName: systemImage) }
+    }
+
+    @ViewBuilder
     private var statsLink: some View {
-        NavigationLink {
-            OverviewStatsView()
-                .environmentObject(apiaryVM)
-        } label: {
-            Image(systemName: "chart.bar")
+        Group {
+            if onOpenPage != nil {
+                openPage(.stats, systemImage: "chart.bar")
+            } else {
+                NavigationLink {
+                    OverviewStatsView()
+                        .environmentObject(apiaryVM)
+                } label: {
+                    Image(systemName: "chart.bar")
+                }
+            }
         }
         .accessibilityLabel(NSLocalizedString("screen.statsOverview", comment: ""))
     }
 
     // Same place as Android's apiary list top bar — printing QR codes is a field task,
     // not a settings chore, so it must not hide in Settings.
+    @ViewBuilder
     private var qrBatchesLink: some View {
-        NavigationLink {
-            QRBatchListView()
-        } label: {
-            Image(systemName: "printer")
+        Group {
+            if onOpenPage != nil {
+                openPage(.qrBatches, systemImage: "printer")
+            } else {
+                NavigationLink {
+                    QRBatchListView()
+                } label: {
+                    Image(systemName: "printer")
+                }
+            }
         }
         .accessibilityLabel(NSLocalizedString("screen.qrBatches", comment: ""))
         .accessibilityIdentifier("qrBatchesButton")
         .tourAnchor(TourAnchors.qrBatches, observesTap: false)
     }
 
+    @ViewBuilder
     private var movesLink: some View {
-        NavigationLink {
-            MovesOverviewView()
-        } label: {
-            Image(systemName: "map")
+        Group {
+            if onOpenPage != nil {
+                openPage(.moves, systemImage: "map")
+            } else {
+                NavigationLink {
+                    MovesOverviewView()
+                } label: {
+                    Image(systemName: "map")
+                }
+            }
         }
         .accessibilityLabel(NSLocalizedString("moves.overviewTitle", comment: ""))
         .accessibilityIdentifier("movesOverviewButton")
         .tourAnchor(TourAnchors.movesOverview, observesTap: false)
     }
 
+    @ViewBuilder
     private var beekeepingYearLink: some View {
-        NavigationLink {
-            BeekeepingYearView()
-        } label: {
-            Image(systemName: "calendar")
+        Group {
+            if onOpenPage != nil {
+                openPage(.year, systemImage: "calendar")
+            } else {
+                NavigationLink {
+                    BeekeepingYearView()
+                } label: {
+                    Image(systemName: "calendar")
+                }
+            }
         }
         .accessibilityLabel(NSLocalizedString("calendar.title", comment: ""))
         .accessibilityIdentifier("beekeepingYearButton")
