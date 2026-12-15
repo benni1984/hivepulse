@@ -12,6 +12,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -38,6 +42,14 @@ internal const val PANE_EMPTY = "pane_empty"
 private val LIST_PANE_WIDTH = 360.dp
 
 /**
+ * True when the apiary open in the pane has left the list: it was listed and is not any more
+ * (deleted from the list beside it). An apiary that was never listed — the list still loading, or
+ * failed — does not count, so the pane is not emptied by a list that has not arrived yet.
+ */
+internal fun paneSelectionGone(selectedId: String?, wasListed: Boolean, listedIds: List<String>): Boolean =
+    selectedId != null && wasListed && selectedId !in listedIds
+
+/**
  * The apiary list with the open apiary beside it, for a window wide enough to hold both.
  *
  * Only the layout is new: the list is the phone's list and the pane shows the phone's apiary and
@@ -53,11 +65,26 @@ fun ApiaryTwoPane(
     onStatsClick: () -> Unit,
     onMovesClick: () -> Unit,
     onCalendarClick: () -> Unit,
+    listVm: ApiaryViewModel = hiltViewModel(),
 ) {
     val paneNav = rememberNavController()
     var selectedApiary by rememberSaveable { mutableStateOf<String?>(null) }
+    var wasListed by remember { mutableStateOf(false) }
+    val listState by listVm.state.collectAsState()
+
+    // The list beside the pane is the same view model, so an apiary deleted there leaves it here.
+    LaunchedEffect(listState.apiaries, selectedApiary) {
+        val ids = listState.apiaries.map { it.id }
+        if (selectedApiary in ids) wasListed = true
+        else if (paneSelectionGone(selectedApiary, wasListed, ids)) {
+            selectedApiary = null
+            wasListed = false
+            paneNav.popBackStack(PANE_EMPTY, inclusive = false)
+        }
+    }
 
     val openApiary: (String) -> Unit = { id ->
+        wasListed = false
         selectedApiary = id
         paneNav.navigate("apiary_detail/$id") { popUpTo(PANE_EMPTY) }
     }

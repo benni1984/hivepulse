@@ -1,0 +1,205 @@
+# The App Store pictures of the Asian Hornet Tracker (com.hivepulse.hornets): the five segments of the
+# tracker, in the five store languages, on the two device families Apple keeps a set for. Same
+# simulators, same size check and same artifact layout as ios-store-screenshots.yml (HivePulse),
+# which this is a copy of: a size the store does not accept is rejected here, not in the console.
+#
+# The app answers from fixed data (`-mockStoreData`, StoreMock.swift), so a picture never shows the
+# community's week or a stranger's position.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  capture:
+    name: Hornet Tracker screenshots (${{ matrix.device }}, ${{ matrix.language }})
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The store lists each language separately, and a German listing showing an English
+        # interface reads as "not translated" — the one screenshot detail that actually
+        # changes whether somebody installs.
+        language: [de, en, fr, es, pl]
+        # Ten legs, and all ten are needed: a missing 13" set is a rejected version, not a
+        # thinner listing.
+        device: [iphone, ipad]
+        include:
+          # Artifact names carry "hornets-" so that nothing that looks for HivePulse's pictures
+          # (app-store-metadata.yml, "Update help page screenshots") ever picks these up.
+          - device: iphone
+            slot: '6.9" iPhone'
+            candidates: 'iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max|iPhone 17 Plus|iPhone 16 Plus'
+            accepted: '1320x2868 2868x1320 1290x2796 2796x1290'
+            store_artifact: hornets-app-store-screenshots
+            all_artifact: hornets-all-screenshots
+            # The listing files are 1-… to 8-…, which is the order they are uploaded in.
+            prefix: ''
+          - device: ipad
+            slot: '13" iPad'
+            # Any 13" iPad will do — the slot goes by pixels, not by model. The 12.9" Pro is last
+            # because Xcode 16 stopped shipping it; it is listed in case an older image is used.
+            candidates: 'iPad Pro 13-inch (M5)|iPad Pro 13-inch (M4)|iPad Air 13-inch (M3)|iPad Air 13-inch (M2)|iPad Pro (12.9-inch) (6th generation)'
+            accepted: '2064x2752 2752x2064 2048x2732 2732x2048'
+            store_artifact: hornets-app-store-screenshots-ipad
+            all_artifact: hornets-all-screenshots-ipad
+            # Both sets end up in one folder per language for the upload, so the iPad files carry
+            # their own prefix. Without it the eight iPad pictures would overwrite the eight
+            # iPhone ones and the listing would lose a device family without a word being said.
+            prefix: 'ipad-'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Select Xcode
+        # Whatever the image ships, like the other iOS jobs — a pinned version disappears with
+        # the next runner image. Still true; the step below is what makes it safe, by saying
+        # out loud what "whatever the image ships" turned out to be (#501).
+        run: sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Check the iOS SDK
+        run: ./scripts/check_ios_sdk.sh
+
+      - name: Install XcodeGen and generate project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: Resolve a simulator for the ${{ matrix.slot }} slot
+        env:
+          CANDIDATES: ${{ matrix.candidates }}
+        run: |
+          available=$(xcrun simctl list devices available)
+          # simctl prints "iPad Pro 13-inch (M4) (UUID) (Shutdown)". Splitting on brackets returns
+          # the chip, not the device — so the UUID is matched by its shape instead.
+          uuid_of() {
+            printf '%s\n' "$1" | grep -oE '[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}' | head -1
+          }
+          udid=''
+          IFS='|'
+          for candidate in $CANDIDATES
+          do
+            line=$(printf '%s\n' "$available" | grep -F "$candidate (" | head -1)
+            udid=$(uuid_of "$line")
+            if [ -n "$udid" ]; then
+              echo "Using $candidate ($udid)"
+              echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+              echo "SIMULATOR_NAME=$candidate" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          unset IFS
+          if [ -z "$udid" ]; then
+            echo "::error::None of the candidate simulators exist on this runner image."
+            echo "Available iPhone and iPad simulators:"
+            printf '%s\n' "$available" | grep -E '^ *(iPhone|iPad)' || true
+            exit 1
+          fi
+
+      - name: Capture
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/screenshots"
+          # Only the screenshot class: the rest of the UI suite has nothing to contribute here
+          # and would triple the runtime.
+          # Only TEST_RUNNER_-prefixed variables reach the test process; xcodebuild strips
+          # the prefix. Without it the test falls back to English and all five languages
+          # write into the same folder.
+          TEST_RUNNER_SCREENSHOT_DIR="$GITHUB_WORKSPACE/screenshots" \
+          TEST_RUNNER_SCREENSHOT_LANG="${{ matrix.language }}" \
+          xcodebuild test \
+            -project ios/HivePulse.xcodeproj \
+            -scheme HornetTracker \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -only-testing:HornetTrackerUITests/HornetTrackerScreenshotUITests \
+            -retry-tests-on-failure \
+            -test-iterations 2 \
+            -resultBundlePath "HornetStoreScreenshots-${{ matrix.device }}-${{ matrix.language }}"
+
+      - name: Check the images are a size App Store Connect accepts
+        env:
+          ACCEPTED: ${{ matrix.accepted }}
+          # Through the environment, not into the script: the slot names carry a double
+          # quote (6.9" iPhone, 13" iPad), and substituted into a double-quoted shell
+          # string that quote ended it. All ten legs died on `syntax error near
+          # unexpected token '}'` -- the summary block below, three lines further on.
+          SLOT: ${{ matrix.slot }}
+        run: |
+          cd "$GITHUB_WORKSPACE/screenshots/${{ matrix.language }}"
+          count=$(ls -1 *.png 2>/dev/null | wc -l | tr -d ' ')
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No screenshots were written although the capture step succeeded."
+            exit 1
+          fi
+          wrong=0
+          sizes=""
+          for f in *.png; do
+            read -r w h <<< "$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
+            case " $ACCEPTED " in
+              *" ${w}x${h} "*) ;;
+              *) echo "::warning file=$f::$f is ${w}x${h}, which the $SLOT slot does not accept"
+                 wrong=$((wrong + 1));;
+            esac
+            sizes="$sizes ${w}x${h}"
+          done
+          {
+            echo "### App Store screenshots"
+            echo ""
+            echo "- Slot: $SLOT"
+            echo "- Language: ${{ matrix.language }}"
+            echo "- Simulator: $SIMULATOR_NAME"
+            echo "- Images: $count, $wrong with a size the store does not accept"
+            echo "- Sizes seen:$(printf '%s\n' $sizes | sort -u | tr '\n' ' ')"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$wrong" -gt 0 ]; then
+            echo "::error::$wrong of $count images are not an accepted $SLOT size."
+            exit 1
+          fi
+          echo "All $count images are an accepted size"
+
+      - name: Number the pictures for the listing
+        run: |
+          # All five segments go in, in the order of the tracker: what it is, the map, a report, the
+          # community, the traps. The iPad files carry their own prefix so that the two device
+          # families do not overwrite each other in the one folder per language.
+          src="$GITHUB_WORKSPACE/screenshots/${{ matrix.language }}"
+          out="$GITHUB_WORKSPACE/store/${{ matrix.language }}"
+          mkdir -p "$out"
+          count=0
+          for name in 01-info 02-map 03-report 04-community 05-traps
+          do
+            if [ -f "$src/$name.png" ]; then
+              cp "$src/$name.png" "$out/${{ matrix.prefix }}$name.png"
+              count=$((count + 1))
+            else
+              echo "::warning::$name.png was not captured"
+            fi
+          done
+          echo "Selected $count screenshots for the listing" >> "$GITHUB_STEP_SUMMARY"
+          test "$count" -eq 5 || { echo "::error::only $count of 5 pictures made it"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.store_artifact }}-${{ matrix.language }}
+          path: store/${{ matrix.language }}/*.png
+          if-no-files-found: error
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.all_artifact }}-${{ matrix.language }}
+          path: screenshots/${{ matrix.language }}/*.png
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload the result bundle when something went wrong
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hornets-store-screenshots-results-${{ matrix.device }}-${{ matrix.language }}
+          path: HornetStoreScreenshots-${{ matrix.device }}-${{ matrix.language }}.xcresult
+          retention-days: 7

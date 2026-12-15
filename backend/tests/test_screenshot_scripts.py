@@ -157,7 +157,8 @@ def test_the_smoke_test_counts_apiaries_not_the_keys_of_the_answer():
 
 STORE_LANGUAGES = ("values", "values-de", "values-fr", "values-es", "values-pl")
 STORE_SCREEN_KEYS = ("calendar_title", "moves_overview_title", "treatments_title", "tab_members",
-                     "heatmap_section_title", "action_new_inspection", "section_inspections")
+                     "heatmap_section_title", "action_new_inspection", "section_inspections",
+                     "last_visit_title")
 
 
 def test_the_store_script_names_the_eight_screens_the_listing_tells_its_story_with():
@@ -168,6 +169,16 @@ def test_the_store_script_names_the_eight_screens_the_listing_tells_its_story_wi
         "1-apiaries", "2-hive-detail", "3-inspection-form", "4-inspection-frames",
         "5-beekeeping-year", "6-moves-map", "7-treatments", "8-health-map",
     ], "the listing has room for eight, and the new tools belong in it"
+
+
+def test_the_second_store_picture_waits_for_the_last_visit_card_and_not_only_for_the_list():
+    """Picture two is of the card for the last visit (#656). Waiting for the list below it would
+    take the picture of a page whose card has not been drawn, or, on a short screen, never get
+    one: the card pushes the list out of the dump."""
+    script = (ROOT / "scripts/android-store-screenshots.py").read_text(encoding="utf-8")
+    body = script[script.index("def capture_hive_detail"):script.index("def capture_inspection_form")]
+    assert body.index('S("last_visit_title")') < body.index('screenshot("2-hive-detail")')
+    assert "last_visit_title" in STORE_SCREEN_KEYS
 
 
 def test_every_label_the_new_store_screens_look_up_exists_in_every_store_language():
@@ -508,7 +519,9 @@ def test_the_bound_sits_in_the_helper_so_a_fourth_waiting_loop_inherits_it():
     # Every place that hands time back for a dismissal, and nothing else, so this test fails if
     # a loop grows its own private counter instead.
     assert helper.count("deadline = max(deadline") == 3
-    assert store.count("deadline = max(deadline") == 1
+    # The store script has two: the wait for the first screen and the email-form wait (both
+    # call the bounded helper, so neither carries a count of its own).
+    assert store.count("deadline = max(deadline") == 2
     assert "SYSTEM_DIALOG_MAX_DISMISSALS" not in store, (
         "the store script reads the budget through the shared helper, not a copy of it")
 
@@ -772,3 +785,30 @@ def test_a_launcher_that_keeps_hanging_is_closed_after_waiting_twice(monkeypatch
         module.dismiss_blocking_system_dialog(ANR)
 
     assert taps == [(540, 1359), (540, 1359), (540, 1233), (540, 1233)], taps
+
+
+def test_the_ios_store_mock_keeps_population_strength_on_the_real_scale():
+    """The picture once showed the key `strength.4` where a word belongs: the mock sent a 4,
+    and the scale is 1-3 (api-contract.md). The app prints the key when it has no text."""
+    import re
+    mock = (ROOT / "ios/HivePulse/Testing/MockURLProtocol.swift").read_text(encoding="utf-8")
+    values = [int(v) for v in re.findall(r'"population_strength":\s*(\d+)', mock)]
+    assert values, "the mock no longer carries population_strength; update this guard"
+    assert all(1 <= v <= 3 for v in values), values
+
+
+def test_the_store_script_gets_past_the_launchers_not_responding_dialog():
+    """Runs 49161457426 (de, es) and 49122119749 died on "neither the login form nor the link to
+    it appeared within 12s" while the emulator's launcher showed "isn't responding" over a healthy
+    app. The help page script learned to dismiss that dialog and to bring the app back to the
+    front (#660); the store script has its own login and must do the same, not only the wait for
+    the first screen."""
+    script = (ROOT / "scripts/android-store-screenshots.py").read_text(encoding="utf-8")
+    reveal = script.split("def reveal_email_form", 1)[1].split("\ndef ", 1)[0]
+    assert "A.dismiss_blocking_system_dialog(" in reveal, \
+        "reveal_email_form waits twelve seconds behind a dialog it never dismisses"
+    login = script.split("\ndef login():", 1)[1].split("\ndef ", 1)[0]
+    assert "reach_the_email_form()" in login and "reveal_email_form()" not in login, \
+        "login() must go through the retrying wrapper, not call reveal_email_form directly"
+    wrapper = script.split("def reach_the_email_form", 1)[1].split("\ndef ", 1)[0]
+    assert "A.bring_the_app_to_the_front()" in wrapper and "except TimeoutError" in wrapper

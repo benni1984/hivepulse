@@ -114,6 +114,14 @@ export default function AviariesContent({ Screenshot }: { Screenshot: typeof Hel
           <p>Usunięcie pasieki jest trwałe: wszystkie rodziny i ich historia przeglądów przepadają. Jeśli potrzebujesz kopii, najpierw wyeksportuj dane.</p>
         </div>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">Telefon, tablet i szerokie ekrany</h2>
+        <p>Na tablecie lub w szerokim oknie HivePulse nie rozciąga każdego ekranu do krawędzi. Treść zostaje w czytelnej, wyśrodkowanej kolumnie o szerokości najwyżej 640 punktów, dzięki czemu formularze i listy wyglądają jak na telefonie.</p>
+        <p>Na tablecie z Androidem (od 840 dp szerokości) pięć miejsc — Pasieki, Skanuj, Szerszenie, Członkowie, Ustawienia — znajduje się na pasku po lewej zamiast na dolnym pasku. Na iPadzie rząd kart zostaje u góry okna, tam umieszcza go iPadOS.</p>
+        <p>Na szerokim tablecie pasieka dotknięta na liście otwiera się <strong>obok listy</strong>, zamiast ją zastępować. Dopóki żadnej nie dotkniesz, po prawej stoi „Wybierz pasiekę”. Jeśli usuniesz otwartą pasiekę, prawa strona wraca do tego komunikatu.</p>
+        <p>Aparat i mapy zajmują cały ekran. Na telefonie nic się nie zmienia.</p>
+      </section>
     </>
   );
 }

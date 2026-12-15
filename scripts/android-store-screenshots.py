@@ -170,6 +170,15 @@ def reveal_email_form(timeout=12, attempts=4):
             break
         if label_in(dump, "action_login"):
             return  # No link anywhere: the form is already open and nothing is tucked away.
+        # The launcher hangs under load and its "isn't responding" dialog covers the link for
+        # these twelve seconds (runs 49161457426 de and es, 49122119749). The app underneath is
+        # healthy. Dismiss the dialog and give the time back; the helper is bounded (#608), so
+        # this cannot loop for ever.
+        dismissed = A.dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            deadline = max(deadline, time.time() + timeout)
+            continue
         time.sleep(1)
 
     if not toggle:
@@ -200,6 +209,29 @@ def reveal_email_form(timeout=12, attempts=4):
     )
 
 
+LOGIN_ATTEMPTS = 3
+
+
+def reach_the_email_form(attempts=LOGIN_ATTEMPTS):
+    """Open the email form, and recover when the emulator was too slow or hung.
+
+    One miss used to fail the whole language: "neither the login form nor the link to it
+    appeared" (run 49161457426, de and es, behind the launcher's ANR dialog). The app is healthy
+    underneath, so on a timeout it is brought back to the front and looked at again, as the help
+    page capture does (#660). Only the timeouts are retried; the last one is raised unchanged.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            reveal_email_form()
+            return
+        except TimeoutError as error:
+            if attempt == attempts:
+                raise
+            print(f"  [login] attempt {attempt}/{attempts} failed ({error}) -- "
+                  f"bringing the app back to the front and looking again", flush=True)
+            A.bring_the_app_to_the_front()
+
+
 def login():
     # The login screen shows either the form or, when a provider is on offer, the link that
     # opens it; either one means the app is up.
@@ -209,7 +241,7 @@ def login():
         if label_in(dump, "action_login") or label_in(dump, "action_sign_in_with_email"):
             break
         time.sleep(1)
-    reveal_email_form()
+    reach_the_email_form()
     wait_for_label("action_login", timeout=60)
     time.sleep(1.5)
 
@@ -294,9 +326,18 @@ def capture_hive_detail():
     time.sleep(1)
 
     A.tap_first_content_item()
-    A.wait_for(S("section_inspections"), timeout=25)
+    # The picture is of the card at the top of the page (#656): the last visit with its notes
+    # and the queen seen. Wait for that, not for the list below it, which a short screen pushes
+    # out of the dump.
+    A.wait_for(S("last_visit_title"), timeout=25)
     time.sleep(0.5)
     screenshot("2-hive-detail")
+    # The next step taps "new inspection" from the list of visits, so make sure the list is
+    # there; a short screen needs a nudge, the picture has been taken by now.
+    if S("section_inspections") not in A.get_ui_dump():
+        A.swipe(540, 1600, 540, 900)
+        time.sleep(1)
+    A.wait_for(S("section_inspections"), timeout=25)
 
 
 def capture_inspection_form():

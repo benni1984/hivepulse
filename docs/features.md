@@ -339,10 +339,16 @@ notes, diagnostics, log out, danger zone. See `CLAUDE.md`.
 **On an iPad it is the same navigation again** (#581): the same five tabs in the same order, the
 amber create button at the bottom right, every screen where it is on the phone. iPadOS puts the
 tabs along the top of the window rather than the bottom, which is Apple's placement and not a
-layout of ours. No sidebar, no list and detail side by side, nothing that appears when the iPad
-is turned. A split view would be a layout of its
-own and is a decision nobody has taken yet; what this is is the iPhone app on a screen big enough
-to do the paperwork on.
+layout of ours. The tabs stay on top; there is no sidebar there (`.sidebarAdaptable` was tried and
+taken out: it pushed the centred group off by 56 pt and folded the toolbar icons into "More").
+
+**Tablets and wide windows** (#659, #662, #672): the content of every screen is capped at 640 dp / pt
+and centred (`ContentWidth.kt`, `ReadableWidth.swift`); the camera and the maps use the whole screen.
+Android shows the five places in a rail on the left from 840 dp (`usesSideRail`), phones keep the
+bottom bar. The apiary list shows the open apiary beside it (`ApiaryTwoPane` on Android from 840 dp,
+`ApiarySplitView` on a wide iPad); an apiary deleted in the list leaves the pane (`paneSelectionGone`).
+Tests: `ContentWidthTest`, `ApiaryTwoPaneTest`, `ApiaryTwoPaneScreenTest`, `ReadableWidthTests`,
+`ApiarySplitViewTests`, `IPadLayoutUITests`.
 
 ## Wording
 

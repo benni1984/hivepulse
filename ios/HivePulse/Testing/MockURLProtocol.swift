@@ -169,7 +169,24 @@ extension MockURLProtocol {
     static let storeDataHandlers: [(String, Int, String)] = [
         ("hives/moves/overview", 200, storeMovesJSON),
         ("treatments",           200, storeTreatmentsJSON),
+        // The "Last visit" card on the hive page (#656) shows the newest of these.
+        ("hives/h-1/inspections", 200, storeInspectionsJSON),
     ]
+
+    private static let storeInspectionsJSON = """
+    {"items":[
+      {"id":"i-2","hive_id":"h-1","date":"2026-09-17","queen_seen":true,"queen_color":"blue","brood_frames":8,
+       "honey_frames":5,"mood":"calm","population_strength":3,"varroa_level":0,"varroa_count":1,
+       "swarm_cells_seen":false,"treatment_applied":null,"feeding_done":false,"feeding_type":null,"weight_kg":null,
+       "notes":"Queen seen, solid brood pattern. Honey supers filling well.","custom_fields":{},"client_id":null,
+       "created_at":"2026-09-17T08:00:00.123456","created_by_name":"Tester"},
+      {"id":"i-1","hive_id":"h-1","date":"2026-09-03","queen_seen":true,"queen_color":"blue","brood_frames":7,
+       "honey_frames":4,"mood":"calm","population_strength":3,"varroa_level":0,"varroa_count":2,
+       "swarm_cells_seen":false,"treatment_applied":null,"feeding_done":false,"feeding_type":null,"weight_kg":null,
+       "notes":"Colony in good shape.","custom_fields":{},"client_id":null,
+       "created_at":"2026-09-03T08:00:00.123456","created_by_name":"Tester"}],
+     "total":2,"page":1,"per_page":50,"pages":1}
+    """
 
     private static let storeMovesJSON = """
     [{"id":"m-1","hive_id":"h-1","hive_name":"Hive Alpha","moved_on":"2026-09-14","forage":"rapeseed","note":null,

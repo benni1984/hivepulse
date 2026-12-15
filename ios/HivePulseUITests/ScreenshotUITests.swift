@@ -28,9 +28,21 @@ final class ScreenshotUITests: XCTestCase {
         app.staticTexts["Meadow"].tap()
         XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
         snap("04-apiary-detail", app)
+    }
 
+    /// One hive, with the card for its last visit at the top (#656) — the second picture of the
+    /// listing. It has its own launch because the visits come from `-mockStoreData`, which would
+    /// put treatments and moves into the screens photographed above.
+    func test_capture_hive_detail_with_the_last_visit() {
+        let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockStoreData"])
+        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 10))
+        app.staticTexts["Meadow"].tap()
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
         app.staticTexts["Hive Alpha"].tap()
         XCTAssertTrue(app.navigationBars["Hive Alpha"].waitForExistence(timeout: 10))
+        // The picture is of this card, so a hive page without it is not worth keeping.
+        XCTAssertTrue(app.staticTexts[label("lastVisit.title")].waitForExistence(timeout: 10),
+                      "the hive page shows no last visit: \(app.debugDescription)")
         snap("05-hive-detail", app)
     }
 
@@ -43,7 +55,11 @@ final class ScreenshotUITests: XCTestCase {
         app.barButton("qrBatchesButton", label: label("screen.qrBatches")).tap()
         XCTAssertTrue(app.navigationBars[label("screen.qrBatches")].waitForExistence(timeout: 10))
         snap("08-qr-batches", app)
-        app.navigationBars[label("screen.qrBatches")].buttons.firstMatch.tap()
+        // On an iPhone the bar has its back button. On a wide iPad the list is the sidebar of a
+        // split view (#662) and XCUITest finds no button inside this bar (run 49161457426), so the
+        // way out is the next tab, which is what the rest of the test does anyway.
+        let qrBar = app.navigationBars[label("screen.qrBatches")]
+        if qrBar.buttons.firstMatch.exists { qrBar.buttons.firstMatch.tap() }
 
         app.tabButton(label("tab.settings")).tap()
         XCTAssertTrue(app.buttons[label("action.saveProfile")].waitForExistence(timeout: 10))

@@ -286,7 +286,7 @@ private fun ApiaryCard(
             // Only the owner deletes: the server would refuse anybody else.
             if (apiary.isOwner) {
                 IconButton(onClick = { showDeleteConfirm = true }, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Default.Delete, stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                 }
             }
         }

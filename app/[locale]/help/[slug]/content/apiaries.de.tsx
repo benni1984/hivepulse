@@ -114,6 +114,14 @@ export default function AviariesContent({ Screenshot }: { Screenshot: typeof Hel
           <p>Das Löschen eines Bienenstands ist dauerhaft — alle Völker und ihre Kontrollhistorie gehen verloren. Exportieren Sie Ihre Daten zuerst, wenn Sie eine Kopie benötigen.</p>
         </div>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">Handy, Tablet und breite Fenster</h2>
+        <p>Auf einem Tablet oder in einem breiten Fenster zieht HivePulse nicht jeden Bildschirm bis an die Ränder. Der Inhalt bleibt in einer gut lesbaren, zentrierten Spalte von höchstens 640 Punkten, damit Formulare und Listen wie auf dem Handy aussehen.</p>
+        <p>Auf einem Android-Tablet (ab 840 dp Breite) stehen die fünf Orte — Bienenstände, Scan, Hornissen, Mitglieder, Einstellungen — in einer Leiste links statt in der unteren Leiste. Auf dem iPad bleibt die Tab-Leiste oben im Fenster, dort setzt sie iPadOS hin.</p>
+        <p>Auf einem breiten Tablet öffnet sich ein Bienenstand beim Antippen <strong>neben der Liste</strong>, statt sie zu ersetzen. Bis du einen antippst, steht rechts „Wähle einen Bienenstand“. Löschst du den geöffneten Bienenstand, springt die rechte Seite auf diesen Hinweis zurück.</p>
+        <p>Kamera und Karten nutzen den ganzen Bildschirm. Auf dem Handy ändert sich nichts.</p>
+      </section>
     </>
   );
 }
