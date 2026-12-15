@@ -17,6 +17,11 @@ public enum HornetEnvironment {
     /// show a grid with five dots. Off everywhere else, so no beekeeper ever sees it.
     public static var drawsStaticMap = false
 
+    /// Where "traps near me" looks when set. The store pictures set it: a simulator on a CI runner
+    /// has no position and asks for a permission nobody answers, so the list would never open.
+    /// `nil` everywhere else, so no beekeeper is ever placed anywhere but where they are.
+    public static var fixedLocation: (latitude: Double, longitude: Double)? = nil
+
     /// HivePulse amber (`#f59e0b`). Public so the Hornet Tracker app can tint itself with it.
     public static let amber = Color(red: 0xF5 / 255, green: 0x9E / 255, blue: 0x0B / 255)
 }

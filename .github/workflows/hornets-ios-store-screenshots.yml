@@ -161,14 +161,14 @@ jobs:
 
       - name: Number the pictures for the listing
         run: |
-          # All five segments go in, in the order of the tracker: what it is, the map, a report, the
-          # community, the traps. The iPad files carry their own prefix so that the two device
+          # Four pictures go in, in the order of the tracker: what it is, a report, the community, the
+          # traps. The map is left out: a CI simulator has no tiles. The iPad files carry their own prefix so that the two device
           # families do not overwrite each other in the one folder per language.
           src="$GITHUB_WORKSPACE/screenshots/${{ matrix.language }}"
           out="$GITHUB_WORKSPACE/store/${{ matrix.language }}"
           mkdir -p "$out"
           count=0
-          for name in 01-info 02-map 03-report 04-community 05-traps
+          for name in 01-info 02-report 03-community 04-traps
           do
             if [ -f "$src/$name.png" ]; then
               cp "$src/$name.png" "$out/${{ matrix.prefix }}$name.png"
@@ -178,7 +178,7 @@ jobs:
             fi
           done
           echo "Selected $count screenshots for the listing" >> "$GITHUB_STEP_SUMMARY"
-          test "$count" -eq 5 || { echo "::error::only $count of 5 pictures made it"; exit 1; }
+          test "$count" -eq 4 || { echo "::error::only $count of 4 pictures made it"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()
