@@ -75,38 +75,82 @@ struct ApiaryListView: View {
                             horizontalSizeClass: horizontalSizeClass)
     }
 
-    @ViewBuilder
-    private func pageLink(_ page: ApiaryListPage, systemImage: String) -> some View {
-        if let onOpenPage {
-            Button { onOpenPage(page) } label: { Image(systemName: systemImage) }
-        } else {
-            NavigationLink { ApiaryListPageView(page: page) } label: { Image(systemName: systemImage) }
-        }
+    /// On a wide iPad the icon asks the detail column for the page (`onOpenPage`); everywhere else
+    /// it is the `NavigationLink` it always was. The phone's destinations are written out in each
+    /// link and not routed through `ApiaryListPageView`: that wrapper made the statistics page
+    /// never appear on an iPhone (run 49517441734).
+    private func openPage(_ page: ApiaryListPage, systemImage: String) -> some View {
+        Button { onOpenPage?(page) } label: { Image(systemName: systemImage) }
     }
 
+    @ViewBuilder
     private var statsLink: some View {
-        pageLink(.stats, systemImage: "chart.bar")
+        Group {
+            if onOpenPage != nil {
+                openPage(.stats, systemImage: "chart.bar")
+            } else {
+                NavigationLink {
+                    OverviewStatsView()
+                        .environmentObject(apiaryVM)
+                } label: {
+                    Image(systemName: "chart.bar")
+                }
+            }
+        }
         .accessibilityLabel(NSLocalizedString("screen.statsOverview", comment: ""))
     }
 
     // Same place as Android's apiary list top bar — printing QR codes is a field task,
     // not a settings chore, so it must not hide in Settings.
+    @ViewBuilder
     private var qrBatchesLink: some View {
-        pageLink(.qrBatches, systemImage: "printer")
+        Group {
+            if onOpenPage != nil {
+                openPage(.qrBatches, systemImage: "printer")
+            } else {
+                NavigationLink {
+                    QRBatchListView()
+                } label: {
+                    Image(systemName: "printer")
+                }
+            }
+        }
         .accessibilityLabel(NSLocalizedString("screen.qrBatches", comment: ""))
         .accessibilityIdentifier("qrBatchesButton")
         .tourAnchor(TourAnchors.qrBatches, observesTap: false)
     }
 
+    @ViewBuilder
     private var movesLink: some View {
-        pageLink(.moves, systemImage: "map")
+        Group {
+            if onOpenPage != nil {
+                openPage(.moves, systemImage: "map")
+            } else {
+                NavigationLink {
+                    MovesOverviewView()
+                } label: {
+                    Image(systemName: "map")
+                }
+            }
+        }
         .accessibilityLabel(NSLocalizedString("moves.overviewTitle", comment: ""))
         .accessibilityIdentifier("movesOverviewButton")
         .tourAnchor(TourAnchors.movesOverview, observesTap: false)
     }
 
+    @ViewBuilder
     private var beekeepingYearLink: some View {
-        pageLink(.year, systemImage: "calendar")
+        Group {
+            if onOpenPage != nil {
+                openPage(.year, systemImage: "calendar")
+            } else {
+                NavigationLink {
+                    BeekeepingYearView()
+                } label: {
+                    Image(systemName: "calendar")
+                }
+            }
+        }
         .accessibilityLabel(NSLocalizedString("calendar.title", comment: ""))
         .accessibilityIdentifier("beekeepingYearButton")
         .tourAnchor(TourAnchors.beekeepingYear, observesTap: false)
