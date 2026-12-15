@@ -17,16 +17,24 @@ func paneSelectionGone(selectedId: String?, wasListed: Bool, listedIds: [String]
 struct ApiarySplitView: View {
     @EnvironmentObject var apiaryVM: ApiaryViewModel
     @State private var selected: ApiaryOut?
+    /// A page opened from the list's toolbar takes the detail column. It has no back button, so
+    /// picking an apiary is the way out, and that clears it.
+    @State private var page: ApiaryListPage?
     @State private var wasListed = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
-            ApiaryListView(onSelect: { wasListed = false; selected = $0 }, selectedId: selected?.id)
+            ApiaryListView(onSelect: { wasListed = false; page = nil; selected = $0 },
+                           selectedId: page == nil ? selected?.id : nil,
+                           onOpenPage: { page = $0 })
                 .environmentObject(apiaryVM)
                 .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 420)
         } detail: {
             NavigationStack {
-                if let selected {
+                if let page {
+                    ApiaryListPageView(page: page)
+                        .environmentObject(apiaryVM)
+                } else if let selected {
                     ApiaryDetailView(apiary: selected)
                         .id(selected.id)
                 } else {
