@@ -194,6 +194,7 @@ enum StoreMock {
         HornetEnvironment.drawsStaticMap = true
         HornetEnvironment.fixedLocation = (latitude: 48.000, longitude: 7.850)
         HornetEnvironment.formPrefill = (latitude: 48.000, longitude: 7.850,
-                                         notes: nestNotes[textLanguage()] ?? nestNotes["en"]!)
+                                         notes: StoreMockProtocol.nestNotes[StoreMockProtocol.textLanguage()]
+                                            ?? StoreMockProtocol.nestNotes["en"]!)
     }
 }
