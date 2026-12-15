@@ -519,7 +519,9 @@ def test_the_bound_sits_in_the_helper_so_a_fourth_waiting_loop_inherits_it():
     # Every place that hands time back for a dismissal, and nothing else, so this test fails if
     # a loop grows its own private counter instead.
     assert helper.count("deadline = max(deadline") == 3
-    assert store.count("deadline = max(deadline") == 1
+    # The store script has two: the wait for the first screen and the email-form wait (both
+    # call the bounded helper, so neither carries a count of its own).
+    assert store.count("deadline = max(deadline") == 2
     assert "SYSTEM_DIALOG_MAX_DISMISSALS" not in store, (
         "the store script reads the budget through the shared helper, not a copy of it")
 
@@ -793,3 +795,20 @@ def test_the_ios_store_mock_keeps_population_strength_on_the_real_scale():
     values = [int(v) for v in re.findall(r'"population_strength":\s*(\d+)', mock)]
     assert values, "the mock no longer carries population_strength; update this guard"
     assert all(1 <= v <= 3 for v in values), values
+
+
+def test_the_store_script_gets_past_the_launchers_not_responding_dialog():
+    """Runs 49161457426 (de, es) and 49122119749 died on "neither the login form nor the link to
+    it appeared within 12s" while the emulator's launcher showed "isn't responding" over a healthy
+    app. The help page script learned to dismiss that dialog and to bring the app back to the
+    front (#660); the store script has its own login and must do the same, not only the wait for
+    the first screen."""
+    script = (ROOT / "scripts/android-store-screenshots.py").read_text(encoding="utf-8")
+    reveal = script.split("def reveal_email_form", 1)[1].split("\ndef ", 1)[0]
+    assert "A.dismiss_blocking_system_dialog(" in reveal, \
+        "reveal_email_form waits twelve seconds behind a dialog it never dismisses"
+    login = script.split("\ndef login():", 1)[1].split("\ndef ", 1)[0]
+    assert "reach_the_email_form()" in login and "reveal_email_form()" not in login, \
+        "login() must go through the retrying wrapper, not call reveal_email_form directly"
+    wrapper = script.split("def reach_the_email_form", 1)[1].split("\ndef ", 1)[0]
+    assert "A.bring_the_app_to_the_front()" in wrapper and "except TimeoutError" in wrapper

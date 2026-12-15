@@ -55,7 +55,11 @@ final class ScreenshotUITests: XCTestCase {
         app.barButton("qrBatchesButton", label: label("screen.qrBatches")).tap()
         XCTAssertTrue(app.navigationBars[label("screen.qrBatches")].waitForExistence(timeout: 10))
         snap("08-qr-batches", app)
-        app.navigationBars[label("screen.qrBatches")].buttons.firstMatch.tap()
+        // On an iPhone the bar has its back button. On a wide iPad the list is the sidebar of a
+        // split view (#662) and XCUITest finds no button inside this bar (run 49161457426), so the
+        // way out is the next tab, which is what the rest of the test does anyway.
+        let qrBar = app.navigationBars[label("screen.qrBatches")]
+        if qrBar.buttons.firstMatch.exists { qrBar.buttons.firstMatch.tap() }
 
         app.tabButton(label("tab.settings")).tap()
         XCTAssertTrue(app.buttons[label("action.saveProfile")].waitForExistence(timeout: 10))
