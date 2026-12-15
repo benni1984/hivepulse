@@ -13,17 +13,18 @@ You are told the action (a merge of PR n, a manual start of workflow X, a restar
 
 - `gh run list --status in_progress --json workflowName,headBranch,databaseId,createdAt` and the same with `--status queued`
 - `gh run view <id> --json status,conclusion,attempt,jobs` (a run id's attempts: any attempt queued or in progress means the run is not over)
-- `gh run list --branch main --limit 10 --json workflowName,status,conclusion,databaseId,headSha`
+- `gh run list --workflow CI --branch main --limit 5 --json databaseId,status,conclusion,headSha,createdAt` (the main CI runs only: without `--workflow CI` the *iOS runner retry* runs crowd them out of the list)
 - `gh pr view <n> --json state,mergeStateStatus,headRefOid,labels,files` and `gh pr checks <n>`
-- `gh pr list --label ready-to-merge --json number,title,files,updatedAt` for the queue and the files each pull request touches
+- `gh pr list --label ready-to-merge --json number,title,files` for the queue and the files each pull request touches
+- `gh api repos/benni1984/hivepulse/issues/<n>/timeline --jq '[.[]|select(.event=="labeled" and .label.name=="ready-to-merge")|.created_at]|last'` for the moment the label was last set: the queue is worked in that order (`updatedAt` says nothing about it)
 
 Check, in this order, and stop at the first that blocks:
 
 1. **A freeze in force.** Is the run id it names finished, with no attempt queued or in progress? If not: **wait for that run id**. The user can lift a freeze; say so, and say which run the action would then cancel or disturb.
 2. **A Mac-runner workflow queued or running**: *Update help page screenshots*, the iOS or Hornet store screenshots, either TestFlight workflow. If so: **wait for run N**, and name it. The main `CI` run is **not** on this list, and neither is another pull request's CI: a merge does not wait 45 minutes for the iOS jobs of the previous one. The main `CI` counts through steps 3 and 5 only.
 3. **What the action itself would cancel.** A merge starts a CI run on main; when that completes, *Update help page screenshots* starts and its concurrency group `screenshots` cancels any screenshot run still going, and probably also after a red CI. Name the run it would end, if there is one.
-4. **The queue and the files.** Is this pull request the oldest with `ready-to-merge`? Does another queued pull request touch the same file (especially `.github/workflows/*`)? If so, say which merges first and that the second needs `gh pr update-branch` and a fresh CI read.
-5. **The previous main run.** Have its `backend` and `web` jobs passed? The iOS jobs do not hold the next merge, but note if they are still running.
+4. **The queue and the files.** Is this pull request the one whose `ready-to-merge` label was set first (read it with the timeline command, for every pull request in the queue)? Does another queued pull request touch the same file (especially `.github/workflows/*`)? If so, say which merges first and that the second needs `gh pr update-branch` and a fresh CI read.
+5. **The previous main run** (the newest from the `--workflow CI` list; if that list is empty, say so in "Not checked"). Have its `backend` and `web` jobs passed? The iOS jobs do not hold the next merge, but note if they are still running.
 6. **The pull request itself.** `mergeStateStatus`, checks green, and that a green check is not a path-gated job that never ran (read the check's duration: a few seconds on a build means it was skipped).
 
 Answer in this shape, short, in the language the session wrote to you (German if it wrote German):
