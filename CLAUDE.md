@@ -303,9 +303,11 @@ rule is written down, and it is about **state, not about promises**:
 - **GitHub is the lock, not a message.** Before a merge to main, before starting a macOS workflow by
   hand, and before re-running an iOS job, look:
   `gh run list --status in_progress --json workflowName,headBranch,databaseId` and the same with
-  `--status queued`. Anything on a Mac runner that is not a pull request's own CI — the main pipeline,
-  *Update help page screenshots*, the iOS or Hornet store screenshots, either TestFlight workflow —
-  means **wait**. Another pull request's CI run does not block a merge.
+  `--status queued`. A run of *Update help page screenshots*, of the iOS or Hornet store screenshots or
+  of either TestFlight workflow, queued or in progress, means **wait**. The main `CI` run is not on
+  that list: it follows the merge rules below (what it starts, and what the next merge waits for), so
+  it does not block every merge for the 45 minutes its iOS jobs take. Another pull request's CI run
+  does not block a merge either.
 - **A CI run on main starts a Mac-runner run by itself.** *Update help page screenshots* is
   triggered by `workflow_run` when the whole `CI` workflow on main, iOS jobs included, has completed,
   and does its work after a success. Its concurrency group `screenshots` has `cancel-in-progress:
@@ -343,9 +345,11 @@ rule is written down, and it is about **state, not about promises**:
   description, and takes the label off when it pushes again; `gh pr list --label ready-to-merge`
   is the queue and it is worked in the order the labels were set. Before any merge, manual macOS
   workflow start or restart, a session asks the `merge-gate` agent (`.claude/agents/merge-gate.md`).
-  It only reads GitHub and answers "go", "wait for run N" or "this cancels run N, better: ...". Its
-  answer is a check, not a permission: the user's word is still needed, and the agent never merges,
-  restarts or starts anything. A standing "master session" is not part of this; if collisions
+  It is told to read GitHub with a short list of `gh` commands and to answer "go", "wait for run N"
+  or "this cancels run N, better: ...". Its answer is a check, not a permission: the user's word is
+  still needed, and the agent is told never to merge, restart or start anything. That is an
+  instruction, not a restriction: it has the Bash tool, so nothing but its definition keeps it to
+  those commands. A standing "master session" is not part of this; if collisions
   continue with the label and the agent in place, that is the next step.
 - **Workflow files have one writer.** Whoever edits `.github/workflows/*` or a script a workflow calls
   says which file before starting (rule above), and that change merges only when no run of that
