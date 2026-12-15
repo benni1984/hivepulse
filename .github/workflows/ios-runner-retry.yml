@@ -25,12 +25,17 @@ name: iOS runner retry
 # legs were stranded twice in run 49556067583). It is started by hand, so it has no pull request
 # and the superseded check does not apply to it.
 #
+# "Update help page screenshots" is watched for the same reason (run 49577214308: six of its ten
+# iPhone and iPad legs never got a machine). Its concurrency group cancels an older run when a
+# newer one starts, on purpose, and that looks the same from outside. So for a run that was not
+# started by a pull request or a push, only the newest run of its workflow is retried.
+#
 # `run_attempt == 1` is the loop guard: if the second attempt is stranded too, the run stays red
 # and a person looks at it.
 
 on:
   workflow_run:
-    workflows: ['CI', 'Hornet Tracker iOS Store Screenshots']
+    workflows: ['CI', 'Hornet Tracker iOS Store Screenshots', 'Update help page screenshots']
     types: [completed]
 
 permissions:
@@ -51,6 +56,7 @@ jobs:
           EVENT: ${{ github.event.workflow_run.event }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
         run: |
           set -euo pipefail
 
@@ -69,6 +75,18 @@ jobs:
             current=$(gh api "repos/$REPO/git/ref/heads/$BRANCH" --jq .object.sha 2>/dev/null || true)
             if [ -z "$current" ] || [ "$current" != "$HEAD_SHA" ]; then
               echo "Run $RUN_ID is for $HEAD_SHA, the branch is at ${current:-gone} -- superseded, not stranded; leaving it."
+              exit 0
+            fi
+          fi
+
+          # The screenshot workflows are started by hand or after CI, and their concurrency group
+          # cancels an older run when a newer one begins. Such a run has the three marks below
+          # without being stranded, and starting its jobs again would photograph a commit that
+          # is no longer main. Only the newest run of the workflow is retried.
+          if [ "$EVENT" = "workflow_dispatch" ] || [ "$EVENT" = "workflow_run" ]; then
+            newest=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?per_page=1" --jq '.workflow_runs[0].id')
+            if [ "$newest" != "$RUN_ID" ]; then
+              echo "Run $RUN_ID is not the newest of its workflow ($newest is) -- superseded, not stranded; leaving it."
               exit 0
             fi
           fi

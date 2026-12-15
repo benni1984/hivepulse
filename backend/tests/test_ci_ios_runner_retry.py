@@ -42,7 +42,8 @@ def _triggers(workflow: dict) -> dict:
 def test_it_runs_after_ci_and_only_when_ci_did_not_pass(workflow):
     triggers = _triggers(workflow)
     assert "workflow_run" in triggers, "nothing would start it"
-    assert triggers["workflow_run"]["workflows"] == ["CI", "Hornet Tracker iOS Store Screenshots"]
+    assert triggers["workflow_run"]["workflows"] == [
+        "CI", "Hornet Tracker iOS Store Screenshots", "Update help page screenshots"]
     assert "completed" in triggers["workflow_run"]["types"]
 
     guard = workflow["jobs"]["retry"]["if"]
@@ -79,3 +80,26 @@ def test_it_says_in_the_log_why_a_job_came_back(body):
     cause and the issue, so a second look starts from the right place."""
     assert "::warning::" in body
     assert "#603" in body
+
+
+def test_the_help_screenshot_run_is_watched_by_its_name():
+    """`workflow_run` finds a workflow by its `name:`. Run 49577214308 lost six of its ten iOS legs
+    to the macOS pool, and nothing started them again because only CI was listed."""
+    name = yaml.safe_load(
+        (ROOT / ".github/workflows/update-help-screenshots.yml").read_text(encoding="utf-8"))["name"]
+    assert name in _triggers(yaml.safe_load(WORKFLOW.read_text(encoding="utf-8")))["workflow_run"]["workflows"]
+
+
+def test_a_screenshot_run_that_a_newer_one_replaced_is_not_retried(body):
+    """That workflow's concurrency group cancels the older run on purpose; it carries the same
+    three marks as a stranded one. Only the newest run of the workflow may be started again."""
+    assert "WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}" in body
+    assert "actions/workflows/$WORKFLOW_ID/runs?per_page=1" in body
+    assert '[ "$newest" != "$RUN_ID" ]' in body
+
+
+def test_the_ten_ios_screenshot_legs_do_not_all_ask_for_a_mac_at_once():
+    """Run 49577214308 asked for ten machines and six legs never got one."""
+    wf = yaml.safe_load((ROOT / ".github/workflows/ios-store-screenshots.yml").read_text(encoding="utf-8"))
+    assert wf["jobs"]["capture"]["strategy"]["max-parallel"] <= 3
+

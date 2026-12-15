@@ -40,6 +40,12 @@ jobs:
 
     strategy:
       fail-fast: false
+      # Three at a time, not ten. Run 49577214308 asked for all ten Mac machines at once and six
+      # legs were terminated after 25 to 37 minutes without ever getting one (cancelled, no steps,
+      # no runner). A leg that waits for a place in this matrix has asked GitHub's macOS pool for
+      # nothing yet, so it cannot be terminated there. `ios-runner-retry.yml` starts the ones that
+      # are stranded anyway, once.
+      max-parallel: 3
       matrix:
         # The store lists each language separately, and a German listing showing an English
         # interface reads as "not translated" — the one screenshot detail that actually
