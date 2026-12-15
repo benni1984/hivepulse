@@ -3,6 +3,7 @@
 import React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import { Link, Link as LocaleLink } from '@/i18n/navigation';
 import { BETA, hasAnyBetaLink } from '@/lib/beta';
 import { formatFreePrice, formatSupporterPrice } from '@/lib/pricing';
@@ -21,6 +22,8 @@ type StoreBadgeProps = {
 
 /** Links to the store listing once its URL is configured; until then a non-clickable "coming soon" badge. */
 function StoreBadge({ url, className, label, img, event, soonLabel }: StoreBadgeProps) {
+  // A remote SVG: the optimiser does not touch SVG, so next/image would add a loader for nothing.
+  // eslint-disable-next-line @next/next/no-img-element
   const image = <img src={img} alt={label} height={52} />;
   if (url) {
     return (
@@ -75,12 +78,14 @@ export default function HomePage() {
             {/* Real app screens. android-hive-detail.png is refreshed by the "Update help page
                 screenshots" workflow; ios-apiaries.png comes from the iOS CI screenshot run. */}
             <div className="hero-phone hero-phone-back">
-              <img src="/docs/screenshots/ios-apiaries.png" alt={t('hero.phoneLabel')}
-                width={603} height={1311} loading="eager" decoding="async" />
+              {/* Drawn ~230px wide (see .hero-phone in landing.css); next/image serves WebP/AVIF at that
+                  size instead of the 603x1311 / 1080x2400 PNG. preload + fetchPriority: this is the page's LCP element. */}
+              <Image src="/docs/screenshots/ios-apiaries.png" alt={t('hero.phoneLabel')}
+                width={603} height={1311} sizes="(max-width: 900px) 40vw, 232px" preload fetchPriority="high" />
             </div>
             <div className="hero-phone hero-phone-front">
-              <img src="/docs/screenshots/android-hive-detail.png" alt=""
-                width={1080} height={2400} loading="eager" decoding="async" />
+              <Image src="/docs/screenshots/android-hive-detail.png" alt=""
+                width={1080} height={2400} sizes="(max-width: 900px) 40vw, 232px" preload fetchPriority="high" />
             </div>
           </div>
         </div>
