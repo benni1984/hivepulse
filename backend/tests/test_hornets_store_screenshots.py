@@ -166,3 +166,34 @@ def test_the_stranded_legs_are_retried_by_name():
         (ROOT / ".github/workflows/ios-runner-retry.yml").read_text(encoding="utf-8"))
     triggers = retry.get("on", retry.get(True))
     assert wf["name"] in triggers["workflow_run"]["workflows"]
+
+
+def test_the_trap_names_are_in_every_picture_language_and_not_one_english_set():
+    """A German listing with "Garden wall" next to "Gesamt gefangen" reads as not translated."""
+    mock = MOCK.read_text(encoding="utf-8")
+    block = re.search(r"static let trapNames: \[String: \[String\]\] = \[(.*?)\n    \]", mock, re.S)
+    assert block, "the trap names are not a table per language any more"
+    for lang in ("en", "de", "fr", "es", "pl"):
+        row = re.search(rf'"{lang}": \[("[^"]+"(?:, "[^"]+"){{2}})\]', block.group(1))
+        assert row, f"no three trap names for {lang}"
+    assert len(set(re.findall(r'"([^"]+)"', block.group(1))) - {"en", "de", "fr", "es", "pl"}) == 15
+    nearby = mock.split("static var nearby: String", 1)[1].split("\n    }\n", 1)[0]
+    assert '"name": "Orchard"' not in nearby, "the nearby traps are English again"
+    assert "trapNames[textLanguage()]" in nearby
+
+
+def test_the_report_picture_shows_a_filled_in_form_without_a_keyboard():
+    """An empty form with a red "GPS location required" looks like an error in a store picture.
+    The mock fills the form through a hook, so nothing has to be typed and no keyboard opens."""
+    kit = (ROOT / "ios/Packages/HornetKit/Sources/HornetKit/HornetKit.swift").read_text(encoding="utf-8")
+    form = (ROOT / "ios/Packages/HornetKit/Sources/HornetKit/Views/HornetReportView.swift"
+            ).read_text(encoding="utf-8")
+    mock = MOCK.read_text(encoding="utf-8")
+    assert ("public static var formPrefill: (latitude: Double, longitude: Double, notes: String)? = nil"
+            in kit), "the hook is gone, or no longer nil by default"
+    nest = form.split("private struct NestForm", 1)[1]
+    assert "HornetEnvironment.formPrefill?.latitude" in nest
+    assert "HornetEnvironment.formPrefill?.notes" in nest
+    assert "HornetEnvironment.formPrefill = (" in mock
+    for lang in ("en", "de", "fr", "es", "pl"):
+        assert re.search(rf'static let nestNotes.*?"{lang}": "[^"]{{10,}}"', mock, re.S), lang
