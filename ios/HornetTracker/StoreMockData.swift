@@ -153,7 +153,11 @@ final class StoreMockProtocol: URLProtocol {
 
     static let nearby = """
     [{"access_code": "AB12CD34", "name": "Orchard", "latitude": 48.000, "longitude": 7.850,
-      "distance_m": 180, "total_caught": 41}]
+      "distance_m": 180, "total_caught": 41},
+     {"access_code": "EF56GH78", "name": "Garden wall", "latitude": 48.002, "longitude": 7.853,
+      "distance_m": 340, "total_caught": 27},
+     {"access_code": "JK90LM12", "name": "Vineyard edge", "latitude": 47.997, "longitude": 7.846,
+      "distance_m": 520, "total_caught": 18}]
     """
 }
 
@@ -166,5 +170,6 @@ enum StoreMock {
         // registered protocol rather than by the injected session above.
         URLProtocol.registerClass(StoreMockProtocol.self)
         HornetEnvironment.drawsStaticMap = true
+        HornetEnvironment.fixedLocation = (latitude: 48.000, longitude: 7.850)
     }
 }

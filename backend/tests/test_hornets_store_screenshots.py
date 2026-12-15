@@ -44,8 +44,10 @@ def test_all_five_languages_on_both_device_families():
 
 
 def test_the_pictures_collected_are_the_pictures_the_test_takes():
-    names = re.findall(r'"(0\d-[a-z]+)"', _text(UI_TEST))
-    assert names == ["01-info", "02-map", "03-report", "04-community", "05-traps"]
+    listing = re.search(r"private let pictures = \[(.*?)\]", _text(UI_TEST), re.S)
+    assert listing, "the picture list of the UI test is gone"
+    names = re.findall(r'"(0\d-[a-z]+)"', listing.group(1))
+    assert names == ["01-info", "02-report", "03-community", "04-traps"]
     workflow = _text(WORKFLOW)
     for name in names:
         assert name in workflow
@@ -128,3 +130,19 @@ def test_a_wide_community_photo_cannot_widen_the_card():
     assert "Color.clear" in src
     assert ".overlay(" in src
     assert "img.resizable()\n                        .scaledToFill()\n                        .frame(maxWidth: .infinity)" not in src
+
+
+def test_the_map_is_not_one_of_the_store_pictures():
+    # No tiles on a CI simulator: the drawn stand-in is not the app in use.
+    assert "02-map" not in _text(UI_TEST)
+    assert "02-map" not in _text(WORKFLOW)
+    assert "-eq 4" in _text(WORKFLOW)
+
+
+def test_the_traps_picture_shows_a_list_and_not_the_menu():
+    mock = _text(ROOT / "ios" / "HornetTracker" / "StoreMockData.swift")
+    assert mock.count('"access_code"') >= 3
+    assert "HornetEnvironment.fixedLocation" in mock
+    kit = _text(ROOT / "ios" / "Packages" / "HornetKit" / "Sources" / "HornetKit" / "Views" / "HornetTrapsView.swift")
+    assert "HornetEnvironment.fixedLocation" in kit
+    assert "public static var fixedLocation: (latitude: Double, longitude: Double)? = nil" in _text(KIT_ENV)

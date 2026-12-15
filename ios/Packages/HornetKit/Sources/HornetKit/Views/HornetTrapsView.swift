@@ -530,6 +530,10 @@ private final class LocationHelper: NSObject, ObservableObject, CLLocationManage
     }
 
     func requestLocation(completion: @escaping (CLLocationCoordinate2D) -> Void) {
+        if let fixed = HornetEnvironment.fixedLocation {
+            completion(CLLocationCoordinate2D(latitude: fixed.latitude, longitude: fixed.longitude))
+            return
+        }
         self.completion = completion
         isLocating = true
         manager.requestWhenInUseAuthorization()

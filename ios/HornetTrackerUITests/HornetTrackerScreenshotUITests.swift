@@ -24,7 +24,11 @@ final class HornetTrackerScreenshotUITests: XCTestCase {
 
     /// The five segments of the tracker, in the order the screens are mounted, with the name each
     /// picture gets. The order is the order of the listing.
-    private let pictures = ["01-info", "02-map", "03-report", "04-community", "05-traps"]
+    private let pictures = ["01-info", "02-report", "03-community", "04-traps"]
+
+    /// The segment each picture comes from. The map (segment 1) is left out: a simulator on a CI
+    /// runner has no tiles, and a drawn stand-in is not a picture of the app in use.
+    private let segmentOf = [0, 2, 3, 4]
 
     func test_capture_every_segment() {
         let app = XCUIApplication()
@@ -36,12 +40,26 @@ final class HornetTrackerScreenshotUITests: XCTestCase {
         let control = app.segmentedControls.firstMatch
         XCTAssertTrue(control.waitForExistence(timeout: 20), "no segmented control: \(app.debugDescription)")
         let segments = control.buttons
-        XCTAssertEqual(segments.count, pictures.count, "segments: \(app.debugDescription)")
+        XCTAssertEqual(segments.count, 5, "segments: \(app.debugDescription)")
 
         for (index, name) in pictures.enumerated() {
-            segments.element(boundBy: index).tap()
-            // Give the map and the lists the time to draw what the mock answered.
+            segments.element(boundBy: segmentOf[index]).tap()
             Thread.sleep(forTimeInterval: 2.5)
+            switch name {
+            case "02-report":
+                // The second half of the report form (nest) has more to show than the first.
+                let kinds = app.segmentedControls.element(boundBy: 1)
+                if kinds.waitForExistence(timeout: 5) { kinds.buttons.element(boundBy: 1).tap() }
+                Thread.sleep(forTimeInterval: 1.5)
+            case "04-traps":
+                // The first card is "traps near me"; the fixed location opens its list.
+                let card = app.scrollViews.buttons.firstMatch
+                XCTAssertTrue(card.waitForExistence(timeout: 5), "no trap card: \(app.debugDescription)")
+                card.tap()
+                Thread.sleep(forTimeInterval: 2.5)
+            default:
+                break
+            }
             snap(name)
         }
     }
