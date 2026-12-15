@@ -291,6 +291,39 @@ fourth piece of work. Nothing was lost, only because each of them looked before 
   expensive part (see "CI/CD Pipeline"). Gather the work, run what can run locally, and push
   once rather than after every edit.
 
+### Merging to main and the Mac runners — one lane — IMPORTANT
+
+A merge to main starts the whole pipeline, and every iOS job, every screenshot, TestFlight, store and
+Hornet workflow takes a macOS runner from the **same** pool, which is small and sometimes gives a job
+none (see "CI/CD Pipeline"). Two sessions that each start something there at the same time double the
+queue and strand each other's jobs; a merge in the middle of somebody's run changes what that run is
+about. On 2026-12-15 a merge freeze had to be agreed by hand between sessions for exactly this. So the
+rule is written down, and it is about **state, not about promises**:
+
+- **GitHub is the lock, not a message.** Before a merge to main, before starting a macOS workflow by
+  hand, and before re-running an iOS job, look:
+  `gh run list --status in_progress --json workflowName,headBranch,databaseId` and the same with
+  `--status queued`. Anything on a Mac runner that is not a pull request's own CI — the main pipeline,
+  *Update help page screenshots*, the iOS or Hornet store screenshots, either TestFlight workflow —
+  means **wait**. Another pull request's CI run does not block a merge.
+- **One merge at a time, and a merge waits for the run it starts.** Merges go in the order they became
+  ready; the next one goes in when the previous main run has passed its quality gates, or together with
+  it in one combined merge (the Vercel limit says the same, see the batching rule).
+- **Mac-runner workflows run one at a time.** Start a manual one only when nothing else is queued or
+  running there, and put the run id in the report. A stranded job is restarted by
+  `ios-runner-retry.yml` once and by nobody else; a second session re-running the same job by hand
+  makes two attempts out of one, and the API answers the second with a 403.
+- **A freeze is called and lifted by the same session, in writing.** It names the run id that ends it
+  and the pull request it protects, and goes to every live session. It is lifted as soon as that run
+  has finished — red or green — and the session says so. A freeze with no run id has no end, so it is
+  not valid. Nobody merges while one is in force; the user's word to merge does not override it, it
+  starts when the freeze is lifted.
+- **Workflow files have one writer.** Whoever edits `.github/workflows/*` or a script a workflow calls
+  says which file before starting (rule above), and that change merges only when no run of that
+  workflow is queued or in progress. Path filters are not widened to make a job run more often.
+- **The user's word is still needed for every merge** — this section orders merges, it does not
+  grant them.
+
 **Bug reports.** A bug reported on one platform is checked on web, Android **and** iOS before it is fixed, and the fix says what was found on each. Every reported bug gets a GitHub issue in English with the label `closed-test` (the list can be shown to Google as the closed-test feedback), plus `bug` and `ios` / `android` / `web` / `backend`; the fix closes it (`Fixes #n`).
 
 ### A "fertig" names its evidence — IMPORTANT
