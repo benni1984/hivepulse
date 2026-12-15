@@ -306,12 +306,15 @@ rule is written down, and it is about **state, not about promises**:
   `--status queued`. Anything on a Mac runner that is not a pull request's own CI — the main pipeline,
   *Update help page screenshots*, the iOS or Hornet store screenshots, either TestFlight workflow —
   means **wait**. Another pull request's CI run does not block a merge.
-- **A green CI on main starts a Mac-runner run by itself.** *Update help page screenshots* is
-  triggered by `workflow_run` when the whole `CI` workflow, iOS jobs included, has completed
-  successfully on main, and its concurrency group `screenshots` has `cancel-in-progress: true`: it
-  cancels any screenshot run still going, manual or automatic. So a merge is also the start of a
-  Mac-runner run roughly an iOS job later, and a merge that lands while a screenshot run is going
-  can end that run (it did twice on 2026-12-15). Say which run a merge would cancel before making it.
+- **A CI run on main starts a Mac-runner run by itself.** *Update help page screenshots* is
+  triggered by `workflow_run` when the whole `CI` workflow on main, iOS jobs included, has completed,
+  and does its work after a success. Its concurrency group `screenshots` has `cancel-in-progress:
+  true` at workflow level: it cancels any screenshot run still going, manual or automatic, and
+  probably also when that CI ended red or was cancelled, because GitHub evaluates the concurrency
+  group before a job's `if` (not seen on a run yet, so treat it as the cautious reading). So a merge
+  is also the start of a Mac-runner run roughly an iOS job later, and a merge that lands while a
+  screenshot run is going can end that run (it did twice on 2026-12-15). Say which run a merge would
+  cancel before making it.
 - **One merge at a time, and a merge waits for the run it starts.** Merges go in the order they became
   ready. The next one goes in when the previous main run's `backend` and `web` jobs have passed — the
   two the deploy jobs wait for — or together with it in one combined merge (the Vercel limit says the
@@ -323,6 +326,8 @@ rule is written down, and it is about **state, not about promises**:
   together. A job that really failed may be restarted by whoever owns the run. Any further manual
   restart happens when the user says so, and then for the whole run at once —
   `gh run rerun <id> --failed`, never job by job: two single-job restarts in a row get a 403.
+  Note that `--failed` also restarts jobs that really failed (a red Play job, say). That is intended
+  here, and nobody should be surprised by it.
 - **A freeze is called and lifted by the same session, in writing.** It names the run id that ends it
   and the pull request it protects, and goes to every live session. It is lifted when that run id has
   **no attempt queued or in progress** — a red attempt with a restart already under way is not the end
@@ -333,6 +338,15 @@ rule is written down, and it is about **state, not about promises**:
   a workflow start that would collide with a running run, a freeze or the Mac queue, the session
   first says what the consequence is and makes a better proposal (wait for run N, merge together with
   PR M, restart the whole run). The decision stays with the user.
+- **The queue is a label, the checker is an agent.** A session that considers its pull request ready
+  puts the label `ready-to-merge` on it, with the evidence and the files it touches in the
+  description, and takes the label off when it pushes again; `gh pr list --label ready-to-merge`
+  is the queue and it is worked in the order the labels were set. Before any merge, manual macOS
+  workflow start or restart, a session asks the `merge-gate` agent (`.claude/agents/merge-gate.md`).
+  It only reads GitHub and answers "go", "wait for run N" or "this cancels run N, better: ...". Its
+  answer is a check, not a permission: the user's word is still needed, and the agent never merges,
+  restarts or starts anything. A standing "master session" is not part of this; if collisions
+  continue with the label and the agent in place, that is the next step.
 - **Workflow files have one writer.** Whoever edits `.github/workflows/*` or a script a workflow calls
   says which file before starting (rule above), and that change merges only when no run of that
   workflow is queued or in progress. Path filters are not widened to make a job run more often.
