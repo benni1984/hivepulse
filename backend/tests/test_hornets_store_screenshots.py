@@ -146,3 +146,23 @@ def test_the_traps_picture_shows_a_list_and_not_the_menu():
     kit = _text(ROOT / "ios" / "Packages" / "HornetKit" / "Sources" / "HornetKit" / "Views" / "HornetTrapsView.swift")
     assert "HornetEnvironment.fixedLocation" in kit
     assert "public static var fixedLocation: (latitude: Double, longitude: Double)? = nil" in _text(KIT_ENV)
+
+
+def test_the_screenshot_legs_do_not_all_ask_for_a_mac_at_once():
+    """Run 49556067583 asked for ten macOS machines next to HivePulse's own iOS jobs, and iPhone
+    en and es were each terminated twice without ever getting one. A leg waiting in our own
+    matrix has asked GitHub for nothing."""
+    import yaml
+    wf = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    assert wf["jobs"]["capture"]["strategy"]["max-parallel"] <= 3
+
+
+def test_the_stranded_legs_are_retried_by_name():
+    """`workflow_run` matches a workflow by its name, and one without a name by its file path.
+    The retry lists this one by name, so it must have exactly that name."""
+    import yaml
+    wf = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    retry = yaml.safe_load(
+        (ROOT / ".github/workflows/ios-runner-retry.yml").read_text(encoding="utf-8"))
+    triggers = retry.get("on", retry.get(True))
+    assert wf["name"] in triggers["workflow_run"]["workflows"]

@@ -21,12 +21,16 @@ name: iOS runner retry
 # A run that a newer push to the same pull request replaced is not retried: `ci.yml` cancels it
 # on purpose, and from the outside it looks the same. See the superseded check below.
 #
+# The hornet store-picture workflow is watched too (it asks for ten Mac machines and two of its
+# legs were stranded twice in run 49556067583). It is started by hand, so it has no pull request
+# and the superseded check does not apply to it.
+#
 # `run_attempt == 1` is the loop guard: if the second attempt is stranded too, the run stays red
 # and a person looks at it.
 
 on:
   workflow_run:
-    workflows: ['CI']
+    workflows: ['CI', 'Hornet Tracker iOS Store Screenshots']
     types: [completed]
 
 permissions:

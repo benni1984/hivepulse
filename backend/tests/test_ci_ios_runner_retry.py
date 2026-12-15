@@ -42,7 +42,7 @@ def _triggers(workflow: dict) -> dict:
 def test_it_runs_after_ci_and_only_when_ci_did_not_pass(workflow):
     triggers = _triggers(workflow)
     assert "workflow_run" in triggers, "nothing would start it"
-    assert triggers["workflow_run"]["workflows"] == ["CI"]
+    assert triggers["workflow_run"]["workflows"] == ["CI", "Hornet Tracker iOS Store Screenshots"]
     assert "completed" in triggers["workflow_run"]["types"]
 
     guard = workflow["jobs"]["retry"]["if"]
