@@ -30,6 +30,8 @@ name: iOS runner retry
 # newer one starts, on purpose, and that looks the same from outside. So for a run that was not
 # started by a pull request or a push, only the newest run of its workflow is retried.
 #
+# Several stranded jobs in one run: see the comment above the re-run (HTTP 403 "already running").
+#
 # `run_attempt == 1` is the loop guard: if the second attempt is stranded too, the run stays red
 # and a person looks at it.
 
@@ -104,7 +106,27 @@ jobs:
             exit 0
           fi
 
+          # GitHub lets a run have ONE single-job re-run while it is running again: the first
+          # POST to /jobs/<id>/rerun starts the run over, and every further one answers
+          # "already running" (HTTP 403). With `set -e` that aborted the loop, so in run
+          # 49612666582 only iPad es came back and iPhone es and fr never did.
+          #
+          # So: when every job that is not green is a stranded one, start them all at once with
+          # /rerun-failed-jobs. When something also genuinely failed, that endpoint would
+          # photograph it again and hide the failure, so one stranded job goes back through the
+          # single-job endpoint and the others are named in the log for a person.
+          not_green=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --paginate \
+            --jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")] | length')
+          stranded_count=$(echo "$stranded" | wc -l)
+
           echo "$stranded" | while IFS=$'\t' read -r job_id job_name; do
             echo "::warning::'$job_name' never got a runner (GitHub's macOS pool, #603) -- starting it again."
-            gh api -X POST "repos/$REPO/actions/jobs/$job_id/rerun"
           done
+
+          if [ "$not_green" -eq "$stranded_count" ]; then
+            gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          else
+            first=$(echo "$stranded" | head -n 1 | cut -f1)
+            gh api -X POST "repos/$REPO/actions/jobs/$first/rerun"
+            echo "::warning::$((not_green - stranded_count)) job(s) failed for real, so only one stranded job was restarted; the other stranded ones stay red for a person."
+          fi
