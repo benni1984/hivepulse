@@ -35,7 +35,8 @@ def test_the_web_job_installs_from_the_lock_file():
 def test_the_lock_file_carries_what_a_linux_build_needs():
     """`npm ci` on the Linux runner only works if these are in the lock, with a source and a hash.
 
-    sharp was the last one missing when the deletion was written; if a regenerated lock loses it
+    sharp was thought to be the only one missing when the deletion was written, and the first `npm ci`
+    run showed @swc/core's linux variant was missing too; if a regenerated lock loses it
     again, this fails here and not on the first pull request after the merge.
     """
     packages = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))["packages"]
@@ -45,6 +46,9 @@ def test_the_lock_file_carries_what_a_linux_build_needs():
         "node_modules/@img/sharp-libvips-linux-x64",
         "node_modules/@next/swc-linux-x64-gnu",
         "node_modules/@rollup/rollup-linux-x64-gnu",
+        # next-intl loads @swc/core to compile next.config.ts, so `next build` dies without it:
+        # "Failed to load native binding" on the first run of this job with `npm ci` (#696).
+        "node_modules/@swc/core-linux-x64-gnu",
     ):
         entry = packages.get(name)
         assert entry, f"{name} is missing from package-lock.json; `npm ci` would fail on Linux"
