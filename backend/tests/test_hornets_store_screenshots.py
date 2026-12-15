@@ -115,3 +115,16 @@ def test_the_community_reports_are_written_in_all_five_languages():
     for lang in ("de", "fr", "es", "pl"):
         assert re.search(rf'"{lang}": \[(.*?)\],\n', block, re.S).group(1) != english
     assert "sightingTexts[textLanguage()]" in mock
+
+
+KIT_COMMUNITY = ROOT / "ios" / "Packages" / "HornetKit" / "Sources" / "HornetKit" / "Views" / "HornetCommunityView.swift"
+
+
+def test_a_wide_community_photo_cannot_widen_the_card():
+    # scaledToFill straight under the frame makes the picture's own width the
+    # layout width: a 2.5:1 picture pushed the card off the iPhone's left edge.
+    # The picture has to be drawn into a frame that was laid out without it.
+    src = _text(KIT_COMMUNITY)
+    assert "Color.clear" in src
+    assert ".overlay(" in src
+    assert "img.resizable()\n                        .scaledToFill()\n                        .frame(maxWidth: .infinity)" not in src
