@@ -91,7 +91,13 @@ jobs:
           profile: pixel_6
           heap-size: 512M
           disk-size: 4096M
-          ram-size: 2048M
+          # 4 cores and 4 GB, not the action's 2 and 2048M: on a Pixel 6 image with software
+          # graphics the launcher answered too slowly and Android showed "Pixel Launcher isn't
+          # responding" again and again, so the app never reached its login screen (runs
+          # 49161457426, 49517322042). The hosted runner has 4 cores and 16 GB, so this takes
+          # nothing from the build, which ran in the step before.
+          cores: 4
+          ram-size: 4096M
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: python3 -u scripts/android-store-screenshots.py

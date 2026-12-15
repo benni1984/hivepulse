@@ -498,3 +498,16 @@ def test_every_toolbar_icon_is_named(view: str, identifiers: list):
         assert ".accessibilityLabel(" in around, (
             f"{identifier} in {view} has no accessibilityLabel"
         )
+
+
+def test_the_android_screenshot_emulators_get_more_than_the_actions_two_cores_and_2gb():
+    """The launcher of a 2-core, 2 GB Pixel 6 emulator with software graphics hangs and Android
+    shows "Pixel Launcher isn't responding" until the app never reaches its login screen (runs
+    49161457426 and 49517322042, Play fr, pl, de). The hosted runner has 4 cores and 16 GB, and
+    the build is a separate step, so the emulator may have half of it."""
+    import re
+    for name in ("android-store-screenshots.yml", "update-help-screenshots.yml"):
+        text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+        cores = int(re.search(r"^\s+cores:\s*(\d+)", text, re.M).group(1))
+        ram = int(re.search(r"^\s+ram-size:\s*(\d+)M", text, re.M).group(1))
+        assert cores >= 4 and ram >= 4096, (name, cores, ram)
