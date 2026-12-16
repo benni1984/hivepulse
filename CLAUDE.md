@@ -291,6 +291,72 @@ fourth piece of work. Nothing was lost, only because each of them looked before 
   expensive part (see "CI/CD Pipeline"). Gather the work, run what can run locally, and push
   once rather than after every edit.
 
+### Merging to main and the Mac runners — one lane — IMPORTANT
+
+A merge to main starts the whole pipeline, and every iOS job, every screenshot, TestFlight, store and
+Hornet workflow takes a macOS runner from the **same** pool, which is small and sometimes gives a job
+none (see "CI/CD Pipeline"). Two sessions that each start something there at the same time double the
+queue and strand each other's jobs; a merge in the middle of somebody's run changes what that run is
+about. On 2026-12-15 a merge freeze had to be agreed by hand between sessions for exactly this. So the
+rule is written down, and it is about **state, not about promises**:
+
+- **GitHub is the lock, not a message.** Before a merge to main, before starting a macOS workflow by
+  hand, and before re-running an iOS job, look:
+  `gh run list --status in_progress --json workflowName,headBranch,databaseId` and the same with
+  `--status queued`. A run of *Update help page screenshots*, of the iOS or Hornet store screenshots or
+  of either TestFlight workflow, queued or in progress, means **wait**. The main `CI` run is not on
+  that list: it follows the merge rules below (what it starts, and what the next merge waits for), so
+  it does not block every merge for the 45 minutes its iOS jobs take. Another pull request's CI run
+  does not block a merge either.
+- **A CI run on main starts a Mac-runner run by itself.** *Update help page screenshots* is
+  triggered by `workflow_run` when the whole `CI` workflow on main, iOS jobs included, has completed,
+  and does its work after a success. Its concurrency group `screenshots` has `cancel-in-progress:
+  true` at workflow level: it cancels any screenshot run still going, manual or automatic, and
+  probably also when that CI ended red or was cancelled, because GitHub evaluates the concurrency
+  group before a job's `if` (not seen on a run yet, so treat it as the cautious reading). So a merge
+  is also the start of a Mac-runner run roughly an iOS job later, and a merge that lands while a
+  screenshot run is going can end that run (it did twice on 2026-12-15). Say which run a merge would
+  cancel before making it.
+- **One merge at a time, and a merge waits for the run it starts.** Merges go in the order they became
+  ready. The next one goes in when the previous main run's `backend` and `web` jobs have passed — the
+  two the deploy jobs wait for — or together with it in one combined merge (the Vercel limit says the
+  same, see the batching rule). The iOS jobs do not hold the next merge, but the screenshot run that
+  follows a green CI counts as a Mac-runner workflow under the first bullet.
+- **Mac-runner workflows run one at a time.** Start a manual one only when nothing else is queued or
+  running there, and put the run id in the report. A stranded iOS job (cancelled, 0 steps, empty
+  runner) is restarted by `ios-runner-retry.yml` once, and since #693 all stranded jobs of one run
+  together. A job that really failed may be restarted by whoever owns the run. Any further manual
+  restart happens when the user says so, and then for the whole run at once —
+  `gh run rerun <id> --failed`, never job by job: two single-job restarts in a row get a 403.
+  Note that `--failed` also restarts jobs that really failed (a red Play job, say). That is intended
+  here, and nobody should be surprised by it.
+- **A freeze is called and lifted by the same session, in writing.** It names the run id that ends it
+  and the pull request it protects, and goes to every live session. It is lifted when that run id has
+  **no attempt queued or in progress** — a red attempt with a restart already under way is not the end
+  — and the session says so. A freeze with no run id has no end, so it is not valid. Nobody merges
+  while one is in force. The user can lift a freeze at any time; the session then says which run the
+  merge would cancel or disturb, and does what the user decides.
+- **A command that collides is answered before it is run.** When the user orders a merge, a restart or
+  a workflow start that would collide with a running run, a freeze or the Mac queue, the session
+  first says what the consequence is and makes a better proposal (wait for run N, merge together with
+  PR M, restart the whole run). The decision stays with the user.
+- **The queue is a label, the checker is an agent.** A session that considers its pull request ready
+  puts the label `ready-to-merge` on it, with the evidence and the files it touches in the
+  description, and takes the label off when it pushes again; `gh pr list --label ready-to-merge`
+  is the queue and it is worked in the order the labels were set. Before any merge, manual macOS
+  workflow start or restart, a session asks the `merge-gate` agent (`.claude/agents/merge-gate.md`).
+  It is told to read GitHub with a short list of `gh` commands and to answer "go", "wait for run N"
+  or "this cancels run N, better: ...". Its answer is a check, not a permission: the user's word is
+  still needed, and the agent is told never to merge, restart or start anything. That is an
+  instruction, not a restriction: it has the Bash tool, so nothing but its definition keeps it to
+  those commands. A standing "master session" is not part of this; if collisions
+  continue with the label and the agent in place, that is the next step.
+- **Workflow files have one writer.** Whoever edits `.github/workflows/*` or a script a workflow calls
+  says which file before starting (rule above), and that change merges only when no run of that
+  workflow is queued or in progress. Path filters are not widened to make a job run more often.
+- **The user's word is still needed for every merge** — this section orders merges and says what to
+  check first; it neither grants a merge nor takes the decision away from the user.
+
 **Bug reports.** A bug reported on one platform is checked on web, Android **and** iOS before it is fixed, and the fix says what was found on each. Every reported bug gets a GitHub issue in English with the label `closed-test` (the list can be shown to Google as the closed-test feedback), plus `bug` and `ios` / `android` / `web` / `backend`; the fix closes it (`Fixes #n`).
 
 ### A "fertig" names its evidence — IMPORTANT
