@@ -68,6 +68,20 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=512m" \
             -PBASE_URL="https://apiscan-staging.vercel.app/api/v1/"
 
+      # sdkmanager sometimes gets a broken zip and carries on, and the emulator then never boots
+      # (run 49833064436). Fetching the image here, with retries, leaves the action nothing to download.
+      - name: Download the emulator system image
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          for attempt in 1 2 3; do
+            "$sdkmanager" --install 'system-images;android-34;google_apis;x86_64' --channel=0 > /dev/null || true
+            test -f "$ANDROID_HOME/system-images/android-34/google_apis/x86_64/system.img" && exit 0
+            echo "::warning::System image download failed (attempt $attempt of 3)"
+            sleep 30
+          done
+          exit 1
+
       - name: Capture
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         env:
