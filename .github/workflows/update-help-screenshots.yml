@@ -345,7 +345,10 @@ jobs:
           [ "$WEB" = "success" ] && args="$args --platform web"
           [ "$ANDROID" = "success" ] && args="$args --platform android"
           [ "$IOS" = "success" ] && args="$args --platform ios"
-          python3 scripts/check_screenshot_freshness.py --update $args
+          # Without a platform, --update records all of them: with nothing retaken, record nothing.
+          if [ -n "$args" ]; then
+            python3 scripts/check_screenshot_freshness.py --update $args
+          fi
 
       - name: Commit and open PR for updated screenshots
         # No "[skip ci]" in the commit message: the branch protection waits for the CI checks, and a
