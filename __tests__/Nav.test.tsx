@@ -201,4 +201,18 @@ describe('Nav', () => {
       expect(mockClearTokens).toHaveBeenCalled();
     });
   });
+
+  it('notices a sign-in that happened without a page load', () => {
+    mockPathnameRef.value = '/dashboard/login';
+    const { rerender } = render(<Nav locale="en" />);
+    expect(screen.queryByLabelText('Account menu')).not.toBeInTheDocument();
+
+    // The login page stores the token and navigates on the client; the nav stays mounted.
+    vi.spyOn(Storage.prototype, 'getItem').mockReturnValue('token');
+    mockPathnameRef.value = '/dashboard';
+    rerender(<Nav locale="en" />);
+
+    expect(screen.getByLabelText('Account menu')).toBeInTheDocument();
+    mockPathnameRef.value = '/';
+  });
 });
