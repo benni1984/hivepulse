@@ -6,6 +6,8 @@ pull request were taken again after every merge, and a merge cancelled a capture
 """
 import importlib.util
 import json
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -112,3 +114,23 @@ def test_without_an_open_pull_request_nothing_happens(repo):
     _load("carry_open_screenshot_pr").carry(repo, "origin/chore/auto-screenshots")
 
     assert (repo / PICTURES / "web.png").read_bytes() == b"old"
+
+
+@pytest.mark.parametrize("results, recorded", [
+    (("skipped", "failure", "skipped"), None),
+    (("success", "failure", "success"), "--update --platform web --platform ios"),
+])
+def test_only_what_was_retaken_is_recorded(results, recorded):
+    """`--update` without a platform records all of them. A run in which nothing succeeded therefore
+    marked iPhone and Android as current with not one picture taken (run 49905950931)."""
+    step = next(s for s in WORKFLOW["jobs"]["commit"]["steps"]
+                if s.get("name") == "Record what the pictures were taken from")
+    env = dict(os.environ, **dict(zip(("WEB", "ANDROID", "IOS"), results)))
+
+    # A shell function stands in for python3 and says what it was asked to do.
+    done = subprocess.run([shutil.which("bash"), "-e", "-c", 'python3() { echo "CALLED $*"; }\n' + step["run"]],
+                          env=env, capture_output=True, text=True, check=True)
+
+    calls = [line for line in done.stdout.splitlines() if line.startswith("CALLED")]
+    expected = [f"CALLED scripts/check_screenshot_freshness.py {recorded}"] if recorded else []
+    assert calls == expected
