@@ -28,6 +28,9 @@ from pathlib import Path
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_distinct_pictures import identical_pictures  # noqa: E402
+
 REPO = Path(__file__).resolve().parent.parent
 LANG = os.environ.get("SCREENSHOT_LANG", "en")
 OUT_DIR = Path(os.environ.get("SCREENSHOT_DIR", REPO / "store-screenshots")) / LANG
@@ -573,6 +576,11 @@ def main():
         # Half a set passed silently once already, because nothing counted them.
         print(f"Expected 8 screenshots, got {len(captured)} — the listing needs all eight.",
               flush=True)
+        return 1
+    # A swipe that did not move leaves two pictures of one screen (check_distinct_pictures.py).
+    twins = identical_pictures(OUT_DIR)
+    if twins:
+        print(f"Identical pictures: {twins}", flush=True)
         return 1
     if _reported_gaps:
         print(f"\nShown in English because {LANG} has no translation: "

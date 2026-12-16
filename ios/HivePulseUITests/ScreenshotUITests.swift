@@ -158,11 +158,20 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars[label("action.newInspection")].waitForExistence(timeout: 10))
         snap("18-inspection-form", app)
 
-        let eight = app.buttons["broodFrames8"]
-        for _ in 0..<6 where !(eight.exists && eight.isHittable) {
-            app.swipeUp(velocity: .slow)
-        }
-        XCTAssertTrue(eight.exists, "frame buttons never came into view")
+        // Bring the frame grid to the top of the form. The buttons are on screen from the start,
+        // so "scroll until visible" never scrolled and this picture was a copy of the one above.
+        // The distance comes from the elements: a phone's form and an iPad's sheet differ.
+        let zero = app.buttons["broodFrames0"]
+        XCTAssertTrue(zero.waitForExistence(timeout: 10), "no frame buttons on the form")
+        let before = zero.frame.minY
+        let distance = before - app.navigationBars[label("action.newInspection")].frame.maxY - 40
+        let start = zero.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.05,
+                    thenDragTo: start.withOffset(CGVector(dx: 0, dy: -distance)),
+                    withVelocity: .slow,
+                    thenHoldForDuration: 0.5)
+        XCTAssertLessThan(zero.frame.minY, before - 100,
+                          "the form did not scroll\n\(app.debugDescription)")
         snap("19-inspection-frames", app)
     }
 

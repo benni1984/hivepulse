@@ -216,6 +216,8 @@ jobs:
           count=$((i - 1))
           echo "Selected $count screenshots for the listing" >> "$GITHUB_STEP_SUMMARY"
           test "$count" -ge 4 || { echo "::error::only $count of 8 made it"; exit 1; }
+          # A screen twice is a set one short, and every picture of it still has a valid size.
+          python3 "$GITHUB_WORKSPACE/scripts/check_distinct_pictures.py" "$out"
 
       - uses: actions/upload-artifact@v4
         if: always()
