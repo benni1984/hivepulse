@@ -1,11 +1,14 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { useLocale } from 'next-intl';
+import { formatDay } from '@/lib/dates';
 
 interface Point { date: string; value: number; }
 
 /** Values are varroa levels 0–3; `levelLabels[i]` names level i on the y axis (none … high). */
 export default function VarroaChart({ data, levelLabels }: { data: Point[]; levelLabels?: string[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const locale = useLocale();
 
   useEffect(() => {
     if (!canvasRef.current || !data.length) return;
@@ -15,7 +18,7 @@ export default function VarroaChart({ data, levelLabels }: { data: Point[]; leve
       chart = new Chart(canvasRef.current, {
         type: 'line',
         data: {
-          labels: data.map(p => p.date),
+          labels: data.map(p => formatDay(p.date, locale)),
           datasets: [{
             data: data.map(p => p.value),
             borderColor: '#b91c1c',
@@ -44,7 +47,7 @@ export default function VarroaChart({ data, levelLabels }: { data: Point[]; leve
       });
     });
     return () => { chart?.destroy(); };
-  }, [data, levelLabels]);
+  }, [data, levelLabels, locale]);
 
   return <canvas ref={canvasRef} />;
 }

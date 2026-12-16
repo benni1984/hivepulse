@@ -47,6 +47,16 @@ async function soft(name, action) {
   }
 }
 
+// Scrolls an element to just below the sticky navigation. The dashboard scrolls inside .dash-main,
+// not in the window, so this has to go through the element.
+async function frame(page, locator) {
+  await locator.first().evaluate(el => {
+    el.style.scrollMarginTop = '110px';
+    el.scrollIntoView({ block: 'start' });
+  });
+  await page.waitForTimeout(300);
+}
+
 async function goto(page, url) {
   await page.goto(url);
   await page.waitForLoadState('networkidle');
@@ -109,7 +119,15 @@ const newApiaryBtn = page.locator('button').filter({ hasText: /new apiary/i }).f
 if (await newApiaryBtn.count() > 0) {
   await newApiaryBtn.click();
   await page.waitForTimeout(600);
+  // The form opens below the summary and its autofocus scrolls the heading under the navigation:
+  // make the window tall enough for all of it and go back to the top.
+  await page.setViewportSize({ width: 1280, height: 1220 });
+  await page.locator('h1').first().evaluate(el => {
+    for (let box = el; box; box = box.parentElement) box.scrollTop = 0;
+  });
+  await page.waitForTimeout(300);
   await shot(page, 'apiary-create-form');
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
 }
@@ -138,29 +156,31 @@ if (await apiaryCard.count() > 0) {
   const hiveLink = page.locator('a[href*="/hive/"]').first();
   if (await hiveLink.count() > 0) {
     await hiveLink.click();
+    // A client-side navigation: the network can be idle before the address has changed.
+    await page.waitForURL('**/hive/**', { timeout: 20_000 });
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(800);
     await shot(page, 'hive-detail-web');
 
     // Inspection form modal
     const inspBtn = page.locator('button').filter({ hasText: /new inspection/i }).first();
-    if (await inspBtn.count() > 0) {
+    await soft('inspection-form', async () => {
+      await inspBtn.waitFor({ timeout: 20_000 });
       await inspBtn.click();
       await page.waitForTimeout(800);
+      await frame(page, page.locator('form:has(input[type=date])'));
       await shot(page, 'inspection-form');
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-    }
+    });
 
-    // Export area on hive detail page
-    const exportBtn = page.locator('button').filter({ hasText: /^export/i }).first();
-    if (await exportBtn.count() > 0) {
-      await exportBtn.click();
-      await page.waitForTimeout(600);
+    // Export area on hive detail page. Loaded afresh: Escape does not close the inline
+    // inspection form, and the buttons only need to be seen, not pressed.
+    await goto(page, page.url());
+    const exportBtn = page.locator('button').filter({ hasText: /^export/i });
+    await soft('hive-detail-export-area', async () => {
+      await exportBtn.first().waitFor({ timeout: 20_000 });
+      await frame(page, exportBtn);
       await shot(page, 'hive-detail-export-area');
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-    }
+    });
   }
 }
 
