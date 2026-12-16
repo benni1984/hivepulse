@@ -4,7 +4,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STAGING = 'https://apiscan-two.vercel.app';
+const STAGING = 'https://apiscan-staging.vercel.app';
 const EMAIL = 'demo@apiscan.app';
 const PASSWORD = 'demo1234';
 const OUT = path.join(__dirname, '../public/docs/screenshots');

@@ -117,7 +117,7 @@ describe('HivePage', () => {
     });
     render(<HivePage />);
     await waitFor(() => expect(screen.getByText('hive.varroaLevel2')).toBeInTheDocument());
-    expect(screen.getByText('calm')).toBeInTheDocument();
+    expect(screen.getByText('hive.moodCalm')).toBeInTheDocument();
     expect(screen.getByText('hive.yes')).toBeInTheDocument();
     expect(screen.getByText('hive.no')).toBeInTheDocument();
   });
@@ -142,6 +142,13 @@ describe('HivePage', () => {
     await waitFor(() => screen.getByText('Hive Alpha'));
     // The link is named after the apiary, which loads after the hive (#719).
     expect(await screen.findByRole('link', { name: /Home Orchard/i })).toHaveAttribute('href', '/dashboard/apiary/apiary-1');
+  });
+
+  it('shows the mood in the inspections table translated, not as the API value (#728)', async () => {
+    setupMocks();
+    render(<HivePage />);
+    expect(await screen.findByRole('cell', { name: 'hive.moodCalm' })).toBeInTheDocument();
+    expect(screen.queryByRole('cell', { name: 'calm' })).not.toBeInTheDocument();
   });
 
   it('shows Edit Hive button after load', async () => {

@@ -527,7 +527,7 @@ export default function HivePage() {
                           )}
                         </td>
                         <td>{ins.varroa_level != null ? t(`hive.varroaLevel${ins.varroa_level}` as never) : '—'}</td>
-                        <td>{ins.mood ?? '—'}</td>
+                        <td>{ins.mood ? t(`hive.mood${ins.mood[0].toUpperCase()}${ins.mood.slice(1)}` as never) : '—'}</td>
                         <td>{ins.queen_seen == null ? '—' : ins.queen_seen ? t('hive.yes') : t('hive.no')}</td>
                         <td>{ins.brood_frames ?? '—'}</td>
                         <td>

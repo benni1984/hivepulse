@@ -5,7 +5,7 @@
  *   node scripts/web-screenshots.mjs
  *
  * Env vars (all optional — defaults to staging demo account):
- *   STAGING_URL    https://apiscan-two.vercel.app
+ *   STAGING_URL    https://apiscan-staging.vercel.app
  *   DEMO_EMAIL     demo@apiscan.app
  *   DEMO_PASSWORD  demo1234
  *
@@ -20,7 +20,7 @@ import { capture } from './web-screenshot-capture.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const BASE  = process.env.STAGING_URL  || 'https://apiscan-two.vercel.app';
+const BASE  = process.env.STAGING_URL  || 'https://apiscan-staging.vercel.app';
 const EMAIL = process.env.DEMO_EMAIL   || 'demo@apiscan.app';
 const PASS  = process.env.DEMO_PASSWORD || 'demo1234';
 const OUT   = path.join(__dirname, '../public/docs/screenshots');
