@@ -12,7 +12,7 @@ import HiveMovesSection from '@/components/HiveMovesSection';
 import MoveHivesPanel from '@/components/MoveHivesPanel';
 import TreatmentsPanel from '@/components/TreatmentsPanel';
 import { useDashboardReady } from '@/hooks/useDashboardAuth';
-import { getHive, getHives, getHiveStats, getInspections, updateHive, deleteHive, createInspection, updateInspection, deleteInspection, getUserFieldDefs, getApiaryFieldDefs, exportHiveInspections, type Hive, type HiveStats, type MoveResult, type Inspection, type InspectionInput, type FieldDefinition } from '@/lib/api';
+import { getApiary, getHive, getHives, getHiveStats, getInspections, updateHive, deleteHive, createInspection, updateInspection, deleteInspection, getUserFieldDefs, getApiaryFieldDefs, exportHiveInspections, type Hive, type HiveStats, type MoveResult, type Inspection, type InspectionInput, type FieldDefinition } from '@/lib/api';
 import { todayLocal, formatDay } from '@/lib/dates';
 import { moodPct } from '@/lib/mood';
 
@@ -34,6 +34,15 @@ export default function HivePage() {
   const [hive, setHive] = useState<Hive | null>(null);
   // the tab carries the hive's own name, which exists only after the fetch
   useDocumentTitle(hive?.name);
+  // the back link names where it leads: the apiary, not the hive
+  const [apiaryName, setApiaryName] = useState<string | null>(null);
+  const apiaryId = hive?.apiary_id;
+  useEffect(() => {
+    if (!apiaryId) return;
+    let current = true;
+    getApiary(apiaryId).then(a => { if (current) setApiaryName(a.name); }).catch(() => {});
+    return () => { current = false; };
+  }, [apiaryId]);
   const [stats, setStats] = useState<HiveStats | null>(null);
   const [inspections, setInspections] = useState<Inspection[]>([]);
   const [loading, setLoading] = useState(true);
@@ -287,7 +296,7 @@ export default function HivePage() {
   return (
     <DashboardShell>
       {hive && (
-        <Link href={`/dashboard/apiary/${hive.apiary_id}`} className="dash-back">← {hive.name}</Link>
+        <Link href={`/dashboard/apiary/${hive.apiary_id}`} className="dash-back">← {apiaryName ?? hive.name}</Link>
       )}
       {loading && <div className="spinner" />}
       {!loading && hive && (
