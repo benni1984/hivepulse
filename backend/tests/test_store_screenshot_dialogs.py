@@ -60,3 +60,48 @@ def test_a_label_that_never_comes_still_fails(store, monkeypatch):
     monkeypatch.setattr(store, "label_in", lambda seen, key: None)
     with pytest.raises(TimeoutError):
         store.wait_for_label("action_login", timeout=60)
+
+
+class LoginScreen:
+    """French login screen: the link's own text contains the login button's label."""
+
+    def __init__(self, module, monkeypatch, missed_taps=0, dialog_at=None):
+        self.taps, self.looks = 0, 0
+        link, login = module.S("action_sign_in_with_email"), module.S("action_login")
+        assert login in link, "the case this test is about"
+        clock = [0.0]
+        monkeypatch.setattr(module.time, "time", lambda: clock[0])
+        monkeypatch.setattr(module.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+        dialog_left = [1 if dialog_at else 0]
+
+        def dump():
+            self.looks += 1
+            if dialog_left[0] and self.looks >= dialog_at:
+                return "dialog"
+            return login if self.taps > missed_taps else link
+
+        def tap(seen, text):
+            self.taps += 1
+
+        def dismiss(seen):
+            if seen != "dialog":
+                return None
+            dialog_left[0] = 0
+            return "Pixel Launcher isn't responding"
+
+        monkeypatch.setattr(module.A, "get_ui_dump", dump)
+        monkeypatch.setattr(module.A, "tap_node", tap)
+        monkeypatch.setattr(module.A, "dismiss_blocking_system_dialog", dismiss)
+
+
+def test_a_tap_that_missed_is_tried_again_although_the_link_names_the_login(store, monkeypatch):
+    screen = LoginScreen(store, monkeypatch, missed_taps=1)
+    store.reveal_email_form()
+    assert screen.taps == 2
+
+
+def test_a_dialog_over_the_link_is_not_taken_for_an_open_form(store, monkeypatch):
+    # Look 1 finds the link, the dialog appears before the first tap.
+    screen = LoginScreen(store, monkeypatch, dialog_at=2)
+    store.reveal_email_form()
+    assert screen.taps == 1

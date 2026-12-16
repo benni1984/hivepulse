@@ -202,6 +202,11 @@ def reveal_email_form(timeout=12, attempts=4):
 
     for attempt in range(1, attempts + 1):
         dump = A.get_ui_dump()
+        # A dialog over the screen hides the link too, and that is not an open form.
+        dismissed = A.dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            dump = A.get_ui_dump()
         found = label_in(dump, "action_sign_in_with_email")
         if not found:
             # Gone from the screen: the form is open, or opening.
@@ -210,7 +215,11 @@ def reveal_email_form(timeout=12, attempts=4):
         # Short, because this is a check and not the wait: the caller has a long one.
         for _ in range(6):
             time.sleep(1)
-            if label_in(A.get_ui_dump(), "action_login"):
+            opened = A.get_ui_dump()
+            # The link has to be gone: in French, Spanish and Polish its own text contains
+            # the login label, so a tap that missed would look like an open form (#717).
+            if (label_in(opened, "action_login")
+                    and not label_in(opened, "action_sign_in_with_email")):
                 if attempt > 1:
                     print(f"  the email form opened on attempt {attempt}", flush=True)
                 return

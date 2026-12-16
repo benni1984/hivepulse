@@ -537,7 +537,7 @@ def test_the_email_form_link_is_tapped_until_the_form_is_actually_open():
     as a language problem and was not one.
     """
     for name, opened in (
-        ("scripts/android-store-screenshots.py", 'label_in(A.get_ui_dump(), "action_login")'),
+        ("scripts/android-store-screenshots.py", 'label_in(opened, "action_login")'),
         ("scripts/android-screenshots.py", '"Sign In" in get_ui_dump()'),
     ):
         script = (ROOT / name).read_text(encoding="utf-8")
