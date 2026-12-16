@@ -7,6 +7,7 @@ const mockDestroy = vi.fn();
 const MockChart = vi.fn().mockImplementation(function () { return { destroy: mockDestroy }; });
 
 vi.mock('chart.js/auto', () => ({ Chart: MockChart }));
+vi.mock('next-intl', () => ({ useLocale: () => 'en' }));
 
 beforeEach(() => {
   MockChart.mockClear();
@@ -34,7 +35,8 @@ describe('VarroaChart', () => {
     await waitFor(() => expect(MockChart).toHaveBeenCalled());
     const [, config] = MockChart.mock.calls[0] as [HTMLCanvasElement, { type: string; data: { labels: string[] } }];
     expect(config.type).toBe('line');
-    expect(config.data.labels).toEqual(['2024-01-01', '2024-02-01']);
+    // Written like every other date on the page, not as the server sends it (#724).
+    expect(config.data.labels).toEqual(['Jan 1, 2024', 'Feb 1, 2024']);
   });
 
   it('shows the varroa levels 0–3 as words on the y axis', async () => {

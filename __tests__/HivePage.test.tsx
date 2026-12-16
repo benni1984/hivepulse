@@ -140,7 +140,8 @@ describe('HivePage', () => {
     setupMocks();
     render(<HivePage />);
     await waitFor(() => screen.getByText('Hive Alpha'));
-    expect(screen.getByRole('link', { name: /Hive Alpha/i })).toHaveAttribute('href', '/dashboard/apiary/apiary-1');
+    // The link is named after the apiary, which loads after the hive (#719).
+    expect(await screen.findByRole('link', { name: /Home Orchard/i })).toHaveAttribute('href', '/dashboard/apiary/apiary-1');
   });
 
   it('shows Edit Hive button after load', async () => {
