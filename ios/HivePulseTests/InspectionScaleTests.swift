@@ -125,4 +125,13 @@ final class HiveEditTests: XCTestCase {
         XCTAssertEqual(svc.lastUpdateRequest?.acquisitionDate, "2025-04-09")
         XCTAssertEqual(svc.lastUpdateRequest?.hiveType, "dadant")
     }
+
+    /// The trend charts plot days, not the server's text (#726).
+    func testTrendPointsArePlottedAsDays() {
+        let points = [TrendPoint(date: "2026-05-12", value: .int(2)), TrendPoint(date: "", value: .int(1))]
+
+        let plotted = TrendChartCard.plotted(points)
+
+        XCTAssertEqual(plotted.map { DayFormat.wireString(from: $0.day) }, ["2026-05-12"])
+    }
 }
