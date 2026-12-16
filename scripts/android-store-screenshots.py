@@ -133,9 +133,17 @@ def label_in(dump: str, key: str) -> str | None:
 def wait_for_label(key: str, timeout: int = 30) -> str:
     deadline = time.time() + timeout
     while time.time() < deadline:
-        found = label_in(A.get_ui_dump(), key)
+        dump = A.get_ui_dump()
+        found = label_in(dump, key)
         if found:
             return found
+        # The launcher can hang at any point of a run, not only at start-up, and its dialog
+        # covers whatever is waited for (run 49833064436, fr and pl). Bounded by the helper,
+        # which raises once one dialog has had its budget (#608).
+        dismissed = A.dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            deadline = max(deadline, time.time() + timeout)
         time.sleep(1)
     raise TimeoutError(f"{key} ({S(key)!r}) never appeared within {timeout}s")
 
@@ -243,6 +251,8 @@ def login():
         dump = A.get_ui_dump()
         if label_in(dump, "action_login") or label_in(dump, "action_sign_in_with_email"):
             break
+        if A.dismiss_blocking_system_dialog(dump):
+            deadline = max(deadline, time.time() + 60)
         time.sleep(1)
     reach_the_email_form()
     wait_for_label("action_login", timeout=60)
