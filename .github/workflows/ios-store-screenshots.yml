@@ -137,16 +137,35 @@ jobs:
           # Only TEST_RUNNER_-prefixed variables reach the test process; xcodebuild strips
           # the prefix. Without it the test falls back to English and all five languages
           # write into the same folder.
-          TEST_RUNNER_SCREENSHOT_DIR="$GITHUB_WORKSPACE/screenshots" \
-          TEST_RUNNER_SCREENSHOT_LANG="${{ matrix.language }}" \
-          xcodebuild test \
-            -project ios/HivePulse.xcodeproj \
-            -scheme HivePulse \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -only-testing:HivePulseUITests/ScreenshotUITests \
-            -retry-tests-on-failure \
-            -test-iterations 2 \
-            -resultBundlePath "StoreScreenshots-${{ matrix.device }}-${{ matrix.language }}"
+          # The test runner sometimes fails to start at all ("Timed out waiting for AX loaded
+          # notification", run 49833064436), which -retry-tests-on-failure does not cover. Only
+          # that case is tried again, once, on a freshly booted simulator.
+          bundle="StoreScreenshots-${{ matrix.device }}-${{ matrix.language }}"
+          capture() {
+            TEST_RUNNER_SCREENSHOT_DIR="$GITHUB_WORKSPACE/screenshots" \
+            TEST_RUNNER_SCREENSHOT_LANG="${{ matrix.language }}" \
+            xcodebuild test \
+              -project ios/HivePulse.xcodeproj \
+              -scheme HivePulse \
+              -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+              -only-testing:HivePulseUITests/ScreenshotUITests \
+              -retry-tests-on-failure \
+              -test-iterations 2 \
+              -resultBundlePath "$bundle" 2>&1 | tee xcodebuild.log
+            return "${PIPESTATUS[0]}"
+          }
+          status=0
+          capture || status=$?
+          if [ "$status" -ne 0 ] && grep -q "failed to initialize for UI testing" xcodebuild.log; then
+            echo "::warning::The test runner did not start -- rebooting the simulator and trying once more"
+            xcrun simctl shutdown "$SIMULATOR_UDID" || true
+            xcrun simctl boot "$SIMULATOR_UDID" || true
+            xcrun simctl bootstatus "$SIMULATOR_UDID" -b || true
+            rm -rf "$bundle" "$bundle.xcresult"
+            status=0
+            capture || status=$?
+          fi
+          exit "$status"
 
       - name: Check the images are a size App Store Connect accepts
         env:
