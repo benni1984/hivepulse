@@ -74,6 +74,7 @@
 "section.weight" = "Gewicht";
 
 /* Labels */
+"label.hive" = "Volk";
 "label.hives" = "Völker";
 "label.neverInspected" = "Noch nie kontrolliert";
 "label.queenSeen" = "Königin gesehen";

@@ -74,6 +74,7 @@
 "section.weight" = "Poids";
 
 /* Labels */
+"label.hive" = "ruche";
 "label.hives" = "ruches";
 "label.neverInspected" = "Jamais visitée";
 "label.queenSeen" = "Reine vue";

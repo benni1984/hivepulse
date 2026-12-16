@@ -720,6 +720,7 @@
     "apiaries": {
       "title": "My Apiaries",
       "empty": "No apiaries yet.",
+      "hiveCount": "{count, plural, one {# hive} other {# hives}}",
       "hives": "hives",
       "public": "Public",
       "private": "Private",

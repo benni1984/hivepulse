@@ -35,11 +35,11 @@ final class ScreenshotUITests: XCTestCase {
     /// put treatments and moves into the screens photographed above.
     func test_capture_hive_detail_with_the_last_visit() {
         let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockStoreData"])
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 10))
-        app.staticTexts["Meadow"].tap()
-        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
-        app.staticTexts["Hive Alpha"].tap()
-        XCTAssertTrue(app.navigationBars["Hive Alpha"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[store("Meadow")].waitForExistence(timeout: 10))
+        app.staticTexts[store("Meadow")].tap()
+        XCTAssertTrue(app.staticTexts[store("Hive Alpha")].waitForExistence(timeout: 10))
+        app.staticTexts[store("Hive Alpha")].tap()
+        XCTAssertTrue(app.navigationBars[store("Hive Alpha")].waitForExistence(timeout: 10))
         // The picture is of this card, so a hive page without it is not worth keeping.
         XCTAssertTrue(app.staticTexts[label("lastVisit.title")].waitForExistence(timeout: 10),
                       "the hive page shows no last visit: \(app.debugDescription)")
@@ -131,11 +131,11 @@ final class ScreenshotUITests: XCTestCase {
     /// so the help pages had no picture of how an inspection is logged or how an apiary is
     /// put on the public map.
     func test_capture_inspection_form_and_edit_sheets() {
-        let app = launch(["-resetKeychain", "-mockApiaryWithHive"])
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 10))
+        let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockStoreData"])
+        XCTAssertTrue(app.staticTexts[store("Meadow")].waitForExistence(timeout: 10))
 
-        app.staticTexts["Meadow"].tap()
-        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
+        app.staticTexts[store("Meadow")].tap()
+        XCTAssertTrue(app.staticTexts[store("Hive Alpha")].waitForExistence(timeout: 10))
 
         // Apiary edit sheet — holds the public-map toggle
         app.barButton("editApiaryButton", label: label("action.editApiary")).tap()
@@ -143,8 +143,8 @@ final class ScreenshotUITests: XCTestCase {
         snap("16-apiary-edit", app)
         app.buttons[label("action.cancel")].tap()
 
-        app.staticTexts["Hive Alpha"].tap()
-        XCTAssertTrue(app.navigationBars["Hive Alpha"].waitForExistence(timeout: 10))
+        app.staticTexts[store("Hive Alpha")].tap()
+        XCTAssertTrue(app.navigationBars[store("Hive Alpha")].waitForExistence(timeout: 10))
 
         // Hive edit sheet
         app.barButton("editHiveButton", label: label("screen.editHive")).tap()
@@ -224,8 +224,16 @@ final class ScreenshotUITests: XCTestCase {
 
     /// What the apiary list shows first: the day at a glance.
     func test_capture_home_summary() {
-        let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockHomeSummary"])
+        let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockHomeSummary", "-mockStoreData"])
         XCTAssertTrue(app.staticTexts[label("home.nextInspection")].waitForExistence(timeout: 10))
+        // Side by side, the right column is an empty "Choose an apiary" until one is picked, and
+        // this is the first picture of the listing.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@",
+                                                       "1 \(label("label.hive"))")).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+            row.tap()
+        }
         Thread.sleep(forTimeInterval: 1.0)
         snap("23-home-summary", app)
     }
@@ -261,7 +269,7 @@ final class ScreenshotUITests: XCTestCase {
 
     /// The beekeeper's year: what to do when, moved to the beekeeper's place.
     func test_capture_beekeeping_year() {
-        let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockNewTools"])
+        let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockNewTools", "-mockStoreData"])
         let button = app.barButton("beekeepingYearButton", label: label("calendar.title"))
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
@@ -295,17 +303,17 @@ final class ScreenshotUITests: XCTestCase {
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
         // The map tiles come from Apple's servers and draw after the screen does.
-        Thread.sleep(forTimeInterval: 5.0)
+        Thread.sleep(forTimeInterval: mapTileWait)
         snap("28-moves-map", app)
     }
 
     /// What is planned for the hives: two treatments to do and one done.
     func test_capture_store_treatments() {
         let app = launch(["-resetKeychain", "-mockApiaryWithHive", "-mockNewTools", "-mockStoreData"])
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 10))
-        app.staticTexts["Meadow"].tap()
-        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
-        app.staticTexts["Hive Alpha"].tap()
+        XCTAssertTrue(app.staticTexts[store("Meadow")].waitForExistence(timeout: 10))
+        app.staticTexts[store("Meadow")].tap()
+        XCTAssertTrue(app.staticTexts[store("Hive Alpha")].waitForExistence(timeout: 10))
+        app.staticTexts[store("Hive Alpha")].tap()
 
         let treatments = app.buttons["hiveTreatmentsLink"]
         XCTAssertTrue(treatments.waitForExistence(timeout: 10))
@@ -324,7 +332,7 @@ final class ScreenshotUITests: XCTestCase {
         // The map sits under the community figures.
         for _ in 0..<5 where !map.isHittable { app.swipeUp() }
         // Tiles, and the patches drawn over them.
-        Thread.sleep(forTimeInterval: 4.0)
+        Thread.sleep(forTimeInterval: mapTileWait)
         snap("30-health-map", app)
     }
 
@@ -385,6 +393,18 @@ final class ScreenshotUITests: XCTestCase {
         let value = bundle.localizedString(forKey: key, value: "@@missing@@", table: nil)
         XCTAssertNotEqual(value, "@@missing@@", "\(key) is not translated in \(language)")
         return value
+    }
+
+    private var mapTileWait: TimeInterval {
+        UIDevice.current.userInterfaceIdiom == .pad ? 12.0 : 6.0
+    }
+
+    /// A name from the sample data as the app shows it under `-mockStoreData` (`MockStoreText`;
+    /// a UI test cannot import the app).
+    private func store(_ english: String) -> String {
+        let names = ["Meadow": ["de": "Wiese", "fr": "Prairie", "es": "Prado", "pl": "Łąka"],
+                     "Hive Alpha": ["de": "Volk 1", "fr": "Ruche 1", "es": "Colmena 1", "pl": "Rodzina 1"]]
+        return names[english]?[String(language.prefix(2))] ?? english
     }
 
     private func launch(_ arguments: [String]) -> XCUIApplication {

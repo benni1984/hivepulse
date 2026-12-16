@@ -344,7 +344,7 @@ fun HiveMovesScreen(onBack: () -> Unit, vm: HiveMovesViewModel = hiltViewModel()
 @Composable
 private fun MoveListItem(move: HiveMoveOut, showHive: Boolean = false) {
     ListItem(
-        headlineContent = { Text(move.movedOn) },
+        headlineContent = { Text(formatDay(move.movedOn)) },
         supportingContent = {
             Column {
                 if (showHive) Text(move.hiveName)
@@ -513,7 +513,7 @@ fun MovesMap(routes: List<MoveRoute>, modifier: Modifier = Modifier) {
                         title = point.name
                         snippet = listOfNotNull(
                             route.hiveName,
-                            if (point.order == 0) startLabel else point.date,
+                            if (point.order == 0) startLabel else formatDay(point.date),
                             point.forage?.let { forageText(view.context, it) },
                         ).joinToString("\n")
                     })

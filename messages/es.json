@@ -720,6 +720,7 @@
     "apiaries": {
       "title": "Mis colmenares",
       "empty": "Aún no hay colmenares.",
+      "hiveCount": "{count, plural, one {# colmena} other {# colmenas}}",
       "hives": "colmenas",
       "public": "Público",
       "private": "Privado",

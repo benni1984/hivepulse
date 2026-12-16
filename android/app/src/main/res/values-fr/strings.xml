@@ -173,6 +173,7 @@
 
     <!-- Labels -->
     <string name="label_not_recorded">Non renseigné</string>
+    <string name="label_hive">ruche</string>
     <string name="label_hives">ruches</string>
     <string name="label_last_inspection">Dernière : %1$s</string>
     <string name="label_never_inspected">Jamais visitée</string>

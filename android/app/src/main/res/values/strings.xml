@@ -163,6 +163,7 @@
 
     <!-- Labels -->
     <string name="label_not_recorded">Not recorded</string>
+    <string name="label_hive">hive</string>
     <string name="label_hives">hives</string>
     <string name="label_last_inspection">Last: %1$s</string>
     <string name="label_never_inspected">Never inspected</string>

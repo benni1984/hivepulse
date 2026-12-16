@@ -35,6 +35,48 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-16',
+    title: t(
+      'Small fixes',
+      'Kleine Korrekturen',
+      'Petites corrections',
+      'Pequeñas correcciones',
+      'Drobne poprawki',
+    ),
+    items: [
+      {
+        kind: 'fixed',
+        text: t(
+          'The list of apiaries says “1 hive” for a single hive.',
+          'Die Liste der Bienenstände schreibt bei einem Volk „1 Volk“.',
+          'La liste des ruchers indique « 1 ruche » pour une seule ruche.',
+          'La lista de colmenares dice «1 colmena» cuando hay una sola.',
+          'Lista pasiek poprawnie pokazuje liczbę przy jednej rodzinie.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Android: the health map opens on the region that has data, the move history shows dates in your format, and long tab names are no longer cut off.',
+          'Android: Die Gesundheitskarte öffnet bei der Region mit Daten, die Wanderhistorie zeigt das Datum im gewohnten Format, und lange Tab-Namen werden nicht mehr abgeschnitten.',
+          'Android : la carte de santé s’ouvre sur la région qui a des données, l’historique des déplacements affiche les dates dans votre format et les longs noms d’onglets ne sont plus coupés.',
+          'Android: el mapa de salud se abre en la región con datos, el historial de traslados muestra las fechas en tu formato y los nombres largos de las pestañas ya no se cortan.',
+          'Android: mapa zdrowia otwiera się na regionie z danymi, historia przeniesień pokazuje daty w Twoim formacie, a długie nazwy kart nie są już obcinane.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'iPad: the title above the list of apiaries is shown in full.',
+          'iPad: Die Überschrift über der Liste der Bienenstände ist vollständig zu lesen.',
+          'iPad : le titre au-dessus de la liste des ruchers s’affiche en entier.',
+          'iPad: el título sobre la lista de colmenares se ve completo.',
+          'iPad: tytuł nad listą pasiek jest widoczny w całości.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-13',
     title: t(
       'HivePulse on tablets',

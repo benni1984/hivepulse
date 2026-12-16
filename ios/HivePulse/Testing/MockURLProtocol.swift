@@ -107,6 +107,8 @@ extension MockURLProtocol {
 
     static let authenticatedSupporterHandlers: [(String, Int, String)] = [
         ("stats/community-heatmap", 200, communityHeatmapJSON),
+        // The four community figures above the map; without an answer they are dashes.
+        ("public/stats",     200, publicStatsJSON),
         // A supporter account has a subscription. Without this the paywall asked, got
         // nothing, and offered to sell a second one to somebody who already pays (#17).
         ("subscriptions/me",  200, activeSubscriptionJSON),
@@ -296,6 +298,11 @@ extension MockURLProtocol {
     // Two neighbouring 0.5° cells in central Germany: a healthy one (west) and a struggling one (east).
     static let communityHeatmapJSON = """
     {"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[9.5,51.0],[10.0,51.0],[10.0,51.5],[9.5,51.5],[9.5,51.0]]]},"properties":{"avg_varroa":1.2,"mood_score":82,"avg_brood":6.1,"swarm_pct":5,"apiary_count":4,"inspection_count":21}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[10.0,51.0],[10.5,51.0],[10.5,51.5],[10.0,51.5],[10.0,51.0]]]},"properties":{"avg_varroa":5.8,"mood_score":35,"avg_brood":null,"swarm_pct":40,"apiary_count":2,"inspection_count":9}}]}
+    """
+
+    static let publicStatsJSON = """
+    {"avg_varroa_count":2.1,"mood_distribution":{"calm":34,"nervous":48,"aggressive":18},"avg_brood_frames":5.0,
+     "avg_inspection_interval_days":17.0,"apiary_count":42,"hive_count":180,"inspection_count":960}
     """
 
     static let supporterUserJSON = """

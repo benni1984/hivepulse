@@ -152,6 +152,7 @@
     <string name="section_language">Idioma</string>
     <string name="section_export">Exportación de datos</string>
     <string name="label_not_recorded">Sin registrar</string>
+    <string name="label_hive">colmena</string>
     <string name="label_hives">colmenas</string>
     <string name="label_last_inspection">Última: %1$s</string>
     <string name="label_never_inspected">Nunca inspeccionada</string>

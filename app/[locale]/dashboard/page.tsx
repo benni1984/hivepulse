@@ -150,7 +150,7 @@ export default function DashboardPage() {
             <Link key={a.id} href={`/dashboard/apiary/${a.id}`} className="dash-apiary-card" data-tour="apiary-open">
               <h3>{a.name}</h3>
               <p className="dash-card-meta">
-                🐝 {a.hive_count} {t('apiaries.hives')}
+                🐝 {t('apiaries.hiveCount', { count: a.hive_count })}
                 <span className={`dash-badge ${a.is_public ? 'dash-badge-public' : 'dash-badge-private'}`}>
                   {a.is_public ? t('apiaries.public') : t('apiaries.private')}
                 </span>

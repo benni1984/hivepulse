@@ -29,6 +29,8 @@ struct ApiarySplitView: View {
                            onOpenPage: { page = $0 })
                 .environmentObject(apiaryVM)
                 .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 420)
+                // The columns are fixed, so the button did nothing but take room from the title.
+                .toolbar(removing: .sidebarToggle)
         } detail: {
             NavigationStack {
                 if let page {
