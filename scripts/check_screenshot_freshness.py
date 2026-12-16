@@ -48,6 +48,9 @@ WATCHED: dict[str, list[str]] = {
         "ios/HivePulse/Resources/de.lproj/Localizable.strings",
         "ios/HivePulse/Resources/fr.lproj/Localizable.strings",
         "ios/HivePulse/Resources/es.lproj/Localizable.strings",
+        "ios/HivePulse/Resources/pl.lproj/Localizable.strings",
+        # What walks through the app and takes the store pictures.
+        "ios/HivePulseUITests/ScreenshotUITests.swift",
     ],
     "android": [
         "android/app/src/main/java/com/hivepulse/app/ui",
@@ -55,6 +58,7 @@ WATCHED: dict[str, list[str]] = {
         "android/app/src/main/res/values-de/strings.xml",
         "android/app/src/main/res/values-fr/strings.xml",
         "android/app/src/main/res/values-es/strings.xml",
+        "android/app/src/main/res/values-pl/strings.xml",
         # The hornet screens and their words live in the :hornetkit library.
         "android/hornetkit/src/main",
     ],
