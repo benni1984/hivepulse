@@ -76,6 +76,25 @@ final class StoreMockProtocol: URLProtocol {
         "pl": ["Na bluszczu przy murze ogrodu", "Przy karmniku, późnym rankiem", "Krąży przed wejściem do ula"],
     ]
 
+    /// The three traps near the fixed position, named in the language the picture is taken in. A
+    /// German listing with "Garden wall" in it reads as not translated.
+    static let trapNames: [String: [String]] = [
+        "en": ["Orchard", "Garden wall", "Vineyard edge"],
+        "de": ["Obstgarten", "Gartenmauer", "Weinbergrand"],
+        "fr": ["Verger", "Mur du jardin", "Bord de vigne"],
+        "es": ["Huerto", "Muro del jardín", "Borde del viñedo"],
+        "pl": ["Sad", "Mur ogrodu", "Skraj winnicy"],
+    ]
+
+    /// What the nest form is filled in with, per language.
+    static let nestNotes: [String: String] = [
+        "en": "Nest high in a plane tree, the size of a football",
+        "de": "Nest hoch in einer Platane, so groß wie ein Fußball",
+        "fr": "Nid haut dans un platane, gros comme un ballon de football",
+        "es": "Nido en lo alto de un plátano, del tamaño de un balón",
+        "pl": "Gniazdo wysoko na platanie, wielkości piłki nożnej",
+    ]
+
     /// The picture's language: the first of the device's preferred languages we have texts for.
     static func textLanguage(_ preferred: [String] = Locale.preferredLanguages) -> String {
         for tag in preferred {
@@ -151,14 +170,17 @@ final class StoreMockProtocol: URLProtocol {
     ]}
     """
 
-    static let nearby = """
-    [{"access_code": "AB12CD34", "name": "Orchard", "latitude": 48.000, "longitude": 7.850,
-      "distance_m": 180, "total_caught": 41},
-     {"access_code": "EF56GH78", "name": "Garden wall", "latitude": 48.002, "longitude": 7.853,
-      "distance_m": 340, "total_caught": 27},
-     {"access_code": "JK90LM12", "name": "Vineyard edge", "latitude": 47.997, "longitude": 7.846,
-      "distance_m": 520, "total_caught": 18}]
-    """
+    static var nearby: String {
+        let names = trapNames[textLanguage()] ?? trapNames["en"]!
+        return """
+        [{"access_code": "AB12CD34", "name": "\(names[0])", "latitude": 48.000, "longitude": 7.850,
+          "distance_m": 180, "total_caught": 41},
+         {"access_code": "EF56GH78", "name": "\(names[1])", "latitude": 48.002, "longitude": 7.853,
+          "distance_m": 340, "total_caught": 27},
+         {"access_code": "JK90LM12", "name": "\(names[2])", "latitude": 47.997, "longitude": 7.846,
+          "distance_m": 520, "total_caught": 18}]
+        """
+    }
 }
 
 /// Points the shared tracker at `StoreMockProtocol` when the UI test asks for it.
@@ -171,5 +193,8 @@ enum StoreMock {
         URLProtocol.registerClass(StoreMockProtocol.self)
         HornetEnvironment.drawsStaticMap = true
         HornetEnvironment.fixedLocation = (latitude: 48.000, longitude: 7.850)
+        HornetEnvironment.formPrefill = (latitude: 48.000, longitude: 7.850,
+                                         notes: StoreMockProtocol.nestNotes[StoreMockProtocol.textLanguage()]
+                                            ?? StoreMockProtocol.nestNotes["en"]!)
     }
 }

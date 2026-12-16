@@ -22,6 +22,12 @@ public enum HornetEnvironment {
     /// `nil` everywhere else, so no beekeeper is ever placed anywhere but where they are.
     public static var fixedLocation: (latitude: Double, longitude: Double)? = nil
 
+    /// What the nest form starts with when set. The store pictures set it, so the report page shows
+    /// a form somebody has filled in (a position and a note) and not an empty one with a red
+    /// warning, and no keyboard has to come up to type it. `nil` everywhere else: a real report
+    /// starts empty, and nothing here can put a position into one.
+    public static var formPrefill: (latitude: Double, longitude: Double, notes: String)? = nil
+
     /// HivePulse amber (`#f59e0b`). Public so the Hornet Tracker app can tint itself with it.
     public static let amber = Color(red: 0xF5 / 255, green: 0x9E / 255, blue: 0x0B / 255)
 }

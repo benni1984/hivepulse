@@ -136,9 +136,9 @@ private struct CatchForm: View {
 
 private struct NestForm: View {
     @EnvironmentObject var vm: HornetViewModel
-    @State private var lat: Double? = nil
-    @State private var lon: Double? = nil
-    @State private var notes = ""
+    @State private var lat: Double? = HornetEnvironment.formPrefill?.latitude
+    @State private var lon: Double? = HornetEnvironment.formPrefill?.longitude
+    @State private var notes = HornetEnvironment.formPrefill?.notes ?? ""
     @State private var reporterName = ""
     @State private var locationLoading = false
     @State private var showSuccess = false
