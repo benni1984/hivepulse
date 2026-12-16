@@ -145,7 +145,7 @@ describe('HivePage', () => {
   });
 
   it('shows the mood in the inspections table translated, not as the API value (#728)', async () => {
-    setupMocks();
+    setupMocks({ inspections: [{ id: 'i-1', date: '2024-06-01', mood: 'calm' }] });
     render(<HivePage />);
     expect(await screen.findByRole('cell', { name: 'hive.moodCalm' })).toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: 'calm' })).not.toBeInTheDocument();
