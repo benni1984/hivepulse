@@ -95,7 +95,11 @@ await page.waitForTimeout(1_500);
 
 // ── Dashboard overview ────────────────────────────────────────────────────────
 
-await shot(page, 'dashboard-apiary-list');
+// The summary renders nothing at all until its data is there, so there is no spinner to wait for.
+await soft('dashboard-apiary-list', async () => {
+  await page.getByTestId('home-summary').waitFor({ timeout: 30_000 });
+  await shot(page, 'dashboard-apiary-list');
+});
 
 // The home summary at the top of the dashboard
 await soft('home-summary', () => shotElement(page, 'home-summary', '[data-testid="home-summary"]'));
