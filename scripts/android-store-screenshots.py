@@ -133,9 +133,17 @@ def label_in(dump: str, key: str) -> str | None:
 def wait_for_label(key: str, timeout: int = 30) -> str:
     deadline = time.time() + timeout
     while time.time() < deadline:
-        found = label_in(A.get_ui_dump(), key)
+        dump = A.get_ui_dump()
+        found = label_in(dump, key)
         if found:
             return found
+        # The launcher can hang at any point of a run, not only at start-up, and its dialog
+        # covers whatever is waited for (run 49833064436, fr and pl). Bounded by the helper,
+        # which raises once one dialog has had its budget (#608).
+        dismissed = A.dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            deadline = max(deadline, time.time() + timeout)
         time.sleep(1)
     raise TimeoutError(f"{key} ({S(key)!r}) never appeared within {timeout}s")
 
@@ -194,6 +202,11 @@ def reveal_email_form(timeout=12, attempts=4):
 
     for attempt in range(1, attempts + 1):
         dump = A.get_ui_dump()
+        # A dialog over the screen hides the link too, and that is not an open form.
+        dismissed = A.dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            dump = A.get_ui_dump()
         found = label_in(dump, "action_sign_in_with_email")
         if not found:
             # Gone from the screen: the form is open, or opening.
@@ -202,7 +215,11 @@ def reveal_email_form(timeout=12, attempts=4):
         # Short, because this is a check and not the wait: the caller has a long one.
         for _ in range(6):
             time.sleep(1)
-            if label_in(A.get_ui_dump(), "action_login"):
+            opened = A.get_ui_dump()
+            # The link has to be gone: in French, Spanish and Polish its own text contains
+            # the login label, so a tap that missed would look like an open form (#717).
+            if (label_in(opened, "action_login")
+                    and not label_in(opened, "action_sign_in_with_email")):
                 if attempt > 1:
                     print(f"  the email form opened on attempt {attempt}", flush=True)
                 return
@@ -243,6 +260,8 @@ def login():
         dump = A.get_ui_dump()
         if label_in(dump, "action_login") or label_in(dump, "action_sign_in_with_email"):
             break
+        if A.dismiss_blocking_system_dialog(dump):
+            deadline = max(deadline, time.time() + 60)
         time.sleep(1)
     reach_the_email_form()
     wait_for_label("action_login", timeout=60)
