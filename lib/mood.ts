@@ -37,10 +37,19 @@ export function moodPct(dist: MoodDistribution | null | undefined): MoodShare | 
   const aggressive = dist?.aggressive ?? 0;
   const total = calm + nervous + aggressive;
   if (total <= 0) return null;
-  return {
-    calm, nervous, aggressive,
-    calmPct: Math.round((calm / total) * 100),
-    nervousPct: Math.round((nervous / total) * 100),
-    aggressivePct: Math.round((aggressive / total) * 100),
-  };
+  const [calmPct, nervousPct, aggressivePct] = shares([calm, nervous, aggressive], total);
+  return { calm, nervous, aggressive, calmPct, nervousPct, aggressivePct };
+}
+
+/** Whole percentages that add up to 100: what rounding down leaves over goes to the largest remainders. */
+function shares(counts: number[], total: number): number[] {
+  const exact = counts.map(n => (n * 100) / total);
+  const result = exact.map(Math.floor);
+  const left = 100 - result.reduce((sum, n) => sum + n, 0);
+  exact
+    .map((value, i) => ({ i, rest: value - result[i] }))
+    .sort((a, b) => b.rest - a.rest)
+    .slice(0, left)
+    .forEach(({ i }) => { result[i] += 1; });
+  return result;
 }

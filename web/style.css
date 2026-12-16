@@ -1531,6 +1531,10 @@ tr:last-child td { border-bottom: none; }
 .dash-home-list { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14.5px; }
 .dash-home-list li { padding: 6px 0; border-top: 1px solid var(--border); }
 .dash-home-list li:first-child { border-top: 0; }
+/* A row is one sentence: .dash-card-meta is a flex block elsewhere and broke it into three lines. */
+.dash-home-list .dash-card-meta { display: inline; }
+.dash-home-list a { color: var(--green); font-weight: 600; }
+.dash-home > .dash-card-meta { margin: -6px 0 14px; }
 .dash-home-good { color: #166534; }
 .dash-home-warn { color: #b45309; }
 .dash-home-bad { color: #b91c1c; }
