@@ -16,6 +16,7 @@ import { chromium } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { capture } from './web-screenshot-capture.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -29,22 +30,11 @@ fs.mkdirSync(OUT, { recursive: true });
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 async function shot(page, name) {
-  const file = path.join(OUT, `${name}.png`);
-  await page.screenshot({ path: file, fullPage: false });
-  console.log('✓', name);
+  await capture(page, name, path.join(OUT, `${name}.png`));
 }
 
 async function shotElement(page, name, selector) {
-  const file = path.join(OUT, `${name}.png`);
-  try {
-    const el = page.locator(selector).first();
-    await el.waitFor({ state: 'visible', timeout: 5_000 });
-    await el.screenshot({ path: file });
-    console.log('✓', name, '(element)');
-  } catch {
-    await page.screenshot({ path: file });
-    console.log('✓', name, '(fallback)');
-  }
+  await capture(page, name, path.join(OUT, `${name}.png`), { selector });
 }
 
 // The newer screens are best effort: one that cannot be reached is reported and skipped, so the
