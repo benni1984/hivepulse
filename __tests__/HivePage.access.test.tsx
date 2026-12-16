@@ -44,6 +44,7 @@ vi.mock('@/hooks/useDashboardAuth', () => ({
 }));
 
 vi.mock('@/lib/api', () => ({
+  getApiary: vi.fn().mockResolvedValue({ id: 'apiary-1', name: 'Home Orchard' }),
   getHive: mockGetHive,
   getHives: vi.fn().mockResolvedValue({ items: [{ id: 'hive-1', name: 'Hive Alpha' }, { id: 'hive-2', name: 'Hive Beta' }] }),
   getHiveStats: vi.fn().mockResolvedValue({
@@ -68,6 +69,13 @@ describe('what each kind of access sees on a hive', () => {
     mockGetHive.mockReset();
     mockGetInspections.mockReset();
     mockGetInspections.mockResolvedValue(page([]));
+  });
+
+  it('names the apiary on the link that leads back to it', async () => {
+    mockGetHive.mockResolvedValue({ ...hive, access: 'owner' });
+    render(<HivePage />);
+    const back = await screen.findByRole('link', { name: '← Home Orchard' });
+    expect(back.getAttribute('href')).toBe('/dashboard/apiary/apiary-1');
   });
 
   it('the owner can share and delete the hive', async () => {
