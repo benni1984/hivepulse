@@ -14,8 +14,10 @@ neither of which was listed: the whatsnew files were raised to 1.0.5, the plist 
 These tests read the filters as data, so a new path added to one list and forgotten in the
 other fails here rather than in a release.
 """
+import ast
 import fnmatch
 import pathlib
+import re
 
 import pytest
 
@@ -121,8 +123,8 @@ def test_the_pipeline_itself_still_re_runs_every_suite():
 def test_the_backend_suite_runs_when_the_ios_project_file_changes():
     """test_ios_device_family.py and test_testflight_signing.py both read ios/project.yml.
 
-    It is the only file outside backend/ whose *contents* those guards assert on, and it sits
-    under ios/, which the backend filter deliberately does not cover wholesale.
+    It is named here on its own because a regression in it once went green; the wider paths are
+    covered by test_the_backend_suite_runs_for_everything_its_tests_read.
     """
     assert covers(filters()["backend"], "ios/project.yml"), (
         "ios/project.yml is read by backend guards but does not run them"
@@ -161,3 +163,55 @@ def test_the_ios_jobs_run_when_the_sdk_guard_changes(name):
     assert covers(filters()[name], "scripts/check_ios_sdk.sh"), (
         f"{name} does not re-run when the SDK check it depends on is edited"
     )
+
+
+def paths_read_by_the_backend_tests() -> set[str]:
+    """Every repository path outside backend/ that a backend test names.
+
+    Read from the test sources: `REPO / "ios" / "project.yml"` chains and "docs/x.md" literals.
+    """
+    top = {p.name for p in REPO.iterdir()} - {"backend", ".git", "node_modules"}
+    found: set[str] = set()
+
+    def chain(node):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            return chain(node.left) + chain(node.right)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return [node.value]
+        return []
+
+    for source in (REPO / "backend/tests").glob("*.py"):
+        for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.BinOp):
+                path = "/".join(chain(node))
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str) and "/" in node.value:
+                path = node.value
+            else:
+                continue
+            path = path.strip("/")
+            if re.fullmatch(r"[\w.\-/\[\]]+", path) and path.split("/")[0] in top and (REPO / path).exists():
+                found.add(f"{path}/any" if (REPO / path).is_dir() else path)
+    return found
+
+
+def test_the_backend_suite_runs_for_everything_its_tests_read():
+    """A guard that is skipped when the thing it guards changes reports green about nothing."""
+    globs = filters()["backend"]
+    missing = sorted(p for p in paths_read_by_the_backend_tests() if not covers(globs, p))
+    assert not missing, f"read by backend tests but a change does not run them: {missing}"
+
+
+@pytest.mark.parametrize("path", [
+    "e2e/pages.spec.ts",
+    "playwright.config.ts",
+    "playwright.staging.config.ts",
+    "vitest.config.ts",
+    "eslint.config.mjs",
+    "tsconfig.json",
+    "docs/store-listing.md",
+    "scripts/web-screenshots.mjs",
+    "scripts/android-screenshots.py",
+    "scripts/make_store_graphics.py",
+])
+def test_the_web_suite_runs_for_its_tests_and_their_configuration(path):
+    assert covers(filters()["web"], path), f"a change to {path} does not run the web job"
