@@ -400,6 +400,12 @@ the branch head, because a superseded job that never got a runner looks exactly 
 failure below. `backend/tests/test_ci_superseded_runs.py` holds all of it. What it does not do is
 make a push cheap: gather the work and push once.
 
+**A red job on main stays owed.** The path filters see only the last push, so `scripts/owed_jobs.py`
+also runs every component whose job went red on main and has not really passed since (a skip notice
+does not count), and deploys again after a failed deploy. A job that stays red therefore runs on
+every merge until it is fixed, iOS included. One gap remains: a job still running when the next
+merge starts is not yet owed.
+
 **Push to main**, in order:
 1. **Quality gates** — TypeScript (through `next build`), ESLint, `npm test`, `pytest`, the
    app suites. The lint step is new as of #466: before it there was none, and the `lint`

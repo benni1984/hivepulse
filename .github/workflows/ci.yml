@@ -49,6 +49,10 @@ jobs:
   changes:
     name: Detect changed paths
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     outputs:
       backend:     ${{ steps.resolve.outputs.backend }}
       android:     ${{ steps.resolve.outputs.android }}
@@ -81,6 +85,25 @@ jobs:
               # test_ios_device_family.py and test_testflight_signing.py read this, and a guard
               # that stays green while the thing it guards is reverted is the #459 hole again.
               - 'ios/project.yml'
+              # The guards also read sources, strings and texts of the apps and the website.
+              # A guard that does not run when those change is green about nothing;
+              # test_ci_path_filters.py collects the paths from the tests and checks this list.
+              - 'android/**'
+              - 'ios/**'
+              - 'lib/**'
+              - 'messages/**'
+              - 'public/**'
+              - 'docs/**'
+              - 'distribution/**'
+              - 'eslint.config.mjs'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'requirements.txt'
+              - 'app/**'
+              - 'components/**'
+              - 'web/**'
+              - 'e2e/**'
+              - '.github/**'
             android:
               - 'android/**'
               - '.github/workflows/ci.yml'
@@ -136,6 +159,17 @@ jobs:
               - 'distribution/whatsnew/**'
               - 'ios/HivePulse/Resources/Info.plist'
               - '.github/workflows/ci.yml'
+              # The tests the job runs, their configuration, and what they read.
+              - 'e2e/**'
+              - 'playwright.config.ts'
+              - 'playwright.staging.config.ts'
+              - 'vitest.config.ts'
+              - 'eslint.config.mjs'
+              - 'tsconfig.json'
+              - 'docs/store-listing.md'
+              - 'scripts/web-screenshots.mjs'
+              - 'scripts/android-screenshots.py'
+              - 'scripts/make_store_graphics.py'
             # What the hosting platform actually serves. Deliberately without
             # '.github/workflows/ci.yml': a change to the pipeline has to re-run the tests,
             # but it does not change the site, and Vercel's free tier allows 100 deployments
@@ -156,10 +190,27 @@ jobs:
               - 'vercel.json'
               - 'package.json'
               - 'package-lock.json'
+              - 'tsconfig.json'
+      # The filter above only sees this push. Whatever went red on main before stays owed
+      # until it has run and passed, or a failed merge is never tested or deployed again.
+      - name: Carry over what main still owes
+        id: owed
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/owed_jobs.py | tee -a "$GITHUB_OUTPUT"
+
       - name: Resolve what to run
         id: resolve
         env:
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          OWED_backend: ${{ steps.owed.outputs.backend }}
+          OWED_android: ${{ steps.owed.outputs.android }}
+          OWED_ios: ${{ steps.owed.outputs.ios }}
+          OWED_web: ${{ steps.owed.outputs.web }}
+          OWED_deployable: ${{ steps.owed.outputs.deployable }}
+          OWED_ios_hornets: ${{ steps.owed.outputs.ios_hornets }}
+          OWED_android_hornets: ${{ steps.owed.outputs.android_hornets }}
         run: |
           for name in backend android ios web deployable ios_hornets android_hornets; do
             case "$name" in
@@ -171,7 +222,8 @@ jobs:
               ios_hornets)     detected="${{ steps.filter.outputs.ios_hornets }}";;
               android_hornets) detected="${{ steps.filter.outputs.android_hornets }}";;
             esac
-            if [ "$MANUAL" = "true" ]; then detected=true; fi
+            owed="OWED_$name"
+            if [ "$MANUAL" = "true" ] || [ "${!owed}" = "true" ]; then detected=true; fi
             echo "$name=${detected:-false}" >> "$GITHUB_OUTPUT"
             echo "$name=${detected:-false}"
           done
