@@ -61,3 +61,9 @@ def test_the_web_script_takes_every_picture_through_it():
     source = SCRIPT.read_text(encoding="utf-8")
     assert "from './web-screenshot-capture.mjs'" in source
     assert ".screenshot(" not in source
+
+
+def test_the_dashboard_picture_waits_for_the_summary():
+    source = SCRIPT.read_text(encoding="utf-8")
+    picture = source.index("shot(page, 'dashboard-apiary-list')")
+    assert "getByTestId('home-summary').waitFor(" in source[:picture]
