@@ -619,17 +619,15 @@ jobs:
 
       - name: Install dependencies
         if: needs.changes.outputs.web == 'true'
-        # The lock file is generated on Windows. It is no longer as bare as this comment used to
-        # claim: it now carries @next/swc-linux-*, @parcel/watcher-linux-x64-glibc and
-        # @rollup/rollup-linux-x64-gnu, 123 linux entries in all. What is still missing is
-        # sharp's linux variant -- @img has only sharp-win32-x64 -- and this job runs
-        # `npm run build`, so it is the one that would notice.
-        #
-        # So the deletion stays here while the E2E job below moved to `npm ci` (#513): that job
-        # builds nothing and does not need any of this. Making the lock file complete is the
-        # actual fix and is its own piece of work; `npm install --package-lock-only
-        # --os=linux --cpu=x64` was tried and changes nothing on npm 10.9.
-        run: rm -f package-lock.json && npm install
+        # `npm ci` from the lock file (#518). This job used to delete the lock first because it was
+        # written on Windows and was thought to lack the Linux binaries. It does not: it carries
+        # @next/swc-linux-x64-gnu, @parcel/watcher-linux-x64-glibc, @rollup/rollup-linux-x64-gnu and,
+        # which was the last one missing, @img/sharp-linux-x64 with its libvips, all with `resolved`
+        # and `integrity`. `npm ci --dry-run` against package.json passes. This job runs `npm run
+        # build`, so it is the one that would notice a lock without sharp, and it runs on every
+        # pull request, which is why it goes first. The two deploy jobs below still delete the lock
+        # and move one at a time, after this one has been green on main.
+        run: npm ci
 
       # There was no lint step here at all, while the root CLAUDE.md listed lint among the
       # quality gates and `npm run lint` had been a broken command since the Next 16 upgrade
