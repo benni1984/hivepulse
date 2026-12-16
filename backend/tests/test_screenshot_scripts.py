@@ -519,9 +519,9 @@ def test_the_bound_sits_in_the_helper_so_a_fourth_waiting_loop_inherits_it():
     # Every place that hands time back for a dismissal, and nothing else, so this test fails if
     # a loop grows its own private counter instead.
     assert helper.count("deadline = max(deadline") == 3
-    # The store script has two: the wait for the first screen and the email-form wait (both
-    # call the bounded helper, so neither carries a count of its own).
-    assert store.count("deadline = max(deadline") == 2
+    # The store script has four: the wait for the first screen, the email-form wait, the first
+    # look in login() and wait_for_label (all call the bounded helper, none counts for itself).
+    assert store.count("deadline = max(deadline") == 4
     assert "SYSTEM_DIALOG_MAX_DISMISSALS" not in store, (
         "the store script reads the budget through the shared helper, not a copy of it")
 
