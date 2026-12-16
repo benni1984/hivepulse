@@ -49,6 +49,7 @@ vi.mock('@/hooks/useDashboardAuth', () => ({
 }));
 
 vi.mock('@/lib/api', () => ({
+  getApiary: vi.fn().mockResolvedValue({ id: 'apiary-1', name: 'Home Orchard' }),
   getHive: mockGetHive,
   getHiveStats: mockGetHiveStats,
   getInspections: mockGetInspections,
