@@ -44,6 +44,28 @@ describe('HomePage (landing)', () => {
     expect(screen.getByText('hero.subtitle')).toBeTruthy();
   });
 
+  // #474: the hero is the LCP element of the public page. It used to ship the two app screens as
+  // raw PNGs (603x1311 and 1080x2400) into a ~230px frame; through next/image they are resized and
+  // served as WebP/AVIF at the size they are drawn.
+  describe('hero pictures', () => {
+    it('go through the image optimiser, not as the raw PNG', () => {
+      const { container } = render(<HomePage />);
+      const imgs = container.querySelectorAll('.hero-phone img');
+      expect(imgs).toHaveLength(2);
+      imgs.forEach((img) => {
+        expect(img.getAttribute('src')).toMatch(/^\/_next\/image\?url=/);
+        expect(img.getAttribute('srcset') ?? '').toContain('/_next/image?url=');
+      });
+    });
+
+    it('are preloaded with high priority, being the first thing a visitor sees', () => {
+      const { container } = render(<HomePage />);
+      container.querySelectorAll('.hero-phone img').forEach((img) => {
+        expect(img.getAttribute("fetchpriority")).toBe("high");
+      });
+    });
+  });
+
   it('renders the live stats component', async () => {
     render(<HomePage />);
     await waitFor(() => expect(screen.getByTestId('live-stats')).toBeTruthy());
