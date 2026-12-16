@@ -30,9 +30,11 @@ on:
     types: [completed]
     branches: [main]
 
+# A merge queues the next run behind a capture that is going; it does not cancel it. GitHub keeps one
+# pending run per group, the newest, and staleness is computed when it starts, so nothing is lost.
 concurrency:
   group: screenshots
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -69,10 +71,15 @@ jobs:
         with:
           # The commit CI just tested, so the pictures and the manifest describe the same thing.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      # Pictures already waiting in the open pull request are not taken again.
+      - name: Count what the open pull request already holds
+        run: python scripts/carry_open_screenshot_pr.py origin/chore/auto-screenshots
 
       - name: Which sets no longer match the interface
         id: stale
@@ -277,10 +284,15 @@ jobs:
           # from firing other workflows' pull_request events.
           token: ${{ secrets.SCREENSHOT_PAT }}
           ref: ${{ needs.plan.outputs.ref }}
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      # The pull request is rebuilt from main each time, so what it already held has to come along.
+      - name: Keep what the open pull request already holds
+        run: python3 scripts/carry_open_screenshot_pr.py origin/chore/auto-screenshots
 
       - name: Download web screenshots
         if: needs.web.result == 'success'

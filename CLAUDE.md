@@ -310,13 +310,11 @@ rule is written down, and it is about **state, not about promises**:
   does not block a merge either.
 - **A CI run on main starts a Mac-runner run by itself.** *Update help page screenshots* is
   triggered by `workflow_run` when the whole `CI` workflow on main, iOS jobs included, has completed,
-  and does its work after a success. Its concurrency group `screenshots` has `cancel-in-progress:
-  true` at workflow level: it cancels any screenshot run still going, manual or automatic, and
-  probably also when that CI ended red or was cancelled, because GitHub evaluates the concurrency
-  group before a job's `if` (not seen on a run yet, so treat it as the cautious reading). So a merge
-  is also the start of a Mac-runner run roughly an iOS job later, and a merge that lands while a
-  screenshot run is going can end that run (it did twice on 2026-12-15). Say which run a merge would
-  cancel before making it.
+  and does its work after a success. Its concurrency group `screenshots` does **not** cancel: a
+  merge during a capture queues the next run behind it. GitHub keeps one pending run per group, the
+  newest, so a manual run that is still waiting can be replaced; start it again then. A merge is
+  still the start of a Mac-runner run roughly an iOS job later. The run takes over what the open
+  `chore/auto-screenshots` pull request already holds, so only what changed since is retaken.
 - **One merge at a time, and a merge waits for the run it starts.** Merges go in the order they became
   ready. The next one goes in when the previous main run's `backend` and `web` jobs have passed — the
   two the deploy jobs wait for — or together with it in one combined merge (the Vercel limit says the
