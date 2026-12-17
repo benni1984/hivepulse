@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.settings
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -26,6 +27,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import com.hivepulse.app.BuildConfig
 import com.hivepulse.app.R
+import com.hivepulse.app.ui.common.asErrorText
 import com.hivepulse.app.data.local.AppLanguage
 import com.hivepulse.app.monitoring.CrashReporting
 import com.hivepulse.app.ui.common.NumberStepper
@@ -90,7 +92,7 @@ class SettingsViewModel @Inject constructor(
             val apiaries = apiaryRepo.list()
             _state.update { it.copy(isLoading = false, user = user, apiaries = apiaries) }
         }.onFailure { e ->
-            _state.update { it.copy(isLoading = false, error = e.message) }
+            _state.update { it.copy(isLoading = false, error = e.displayMessage()) }
         }
         loadReminderSettings()
         tryRegisterFcmToken()
@@ -110,7 +112,7 @@ class SettingsViewModel @Inject constructor(
         _state.update { it.copy(isSavingReminder = true, reminderSaved = false) }
         runCatching { repo.updateReminderSettings(update) }
             .onSuccess { r -> _state.update { it.copy(isSavingReminder = false, reminderSettings = r, reminderSaved = true) } }
-            .onFailure { e -> _state.update { it.copy(isSavingReminder = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isSavingReminder = false, error = e.displayMessage()) } }
     }
 
     fun clearReminderSaved() = _state.update { it.copy(reminderSaved = false) }
@@ -127,34 +129,34 @@ class SettingsViewModel @Inject constructor(
         _state.update { it.copy(isSaving = true) }
         runCatching { repo.updateMe(name, null) }
             .onSuccess { u -> _state.update { it.copy(isSaving = false, user = u) } }
-            .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.displayMessage()) } }
     }
 
     fun updateLocale(locale: String) = viewModelScope.launch {
         runCatching { repo.updateMe(null, locale) }
             .onSuccess { u -> _state.update { it.copy(user = u) } }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun changePassword(currentPassword: String, newPassword: String) = viewModelScope.launch {
         _state.update { it.copy(isChangingPassword = true, error = null, passwordChanged = false) }
         runCatching { repo.changePassword(currentPassword, newPassword) }
             .onSuccess { _state.update { it.copy(isChangingPassword = false, passwordChanged = true) } }
-            .onFailure { e -> _state.update { it.copy(isChangingPassword = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isChangingPassword = false, error = e.displayMessage()) } }
     }
 
     fun deleteAccount() = viewModelScope.launch {
         _state.update { it.copy(isDeleting = true, error = null) }
         runCatching { repo.deleteAccount() }
             .onSuccess { _state.update { it.copy(isDeleting = false, deleted = true) } }
-            .onFailure { e -> _state.update { it.copy(isDeleting = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isDeleting = false, error = e.displayMessage()) } }
     }
 
     fun exportApiary(apiary: ApiaryOut, format: String) = viewModelScope.launch {
         _state.update { it.copy(isExporting = true, exportMessage = null) }
         runCatching { exportRepo.exportApiary(apiary.id, apiary.name, format) }
             .onSuccess { name -> _state.update { it.copy(isExporting = false, exportMessage = name) } }
-            .onFailure { e -> _state.update { it.copy(isExporting = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isExporting = false, error = e.displayMessage()) } }
     }
 
     fun logout() = viewModelScope.launch {
@@ -262,7 +264,7 @@ fun SettingsScreen(
             ) {
                 state.error?.let {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                        Text(it, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                        Text(it.asErrorText(), Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
                     }
                 }
 

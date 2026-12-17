@@ -99,3 +99,31 @@ extension APIClientTests {
         XCTAssertNotEqual(APIError.unauthorized.errorDescription, "Invalid email or password.")
     }
 }
+
+// MARK: - A missing connection is said calmly (#704)
+//
+// Reported on an Android phone with neither mobile data nor Wi-Fi: the page showed the system's own
+// sentence, with the host name in it, in a red banner. APIError.network is the one place every
+// iOS screen's `error.localizedDescription` goes through.
+final class OfflineNoticeTests: XCTestCase {
+
+    func test_aMissingConnectionReadsAsTheOfflineNotice() {
+        let notice = NSLocalizedString("offline.notice", comment: "")
+        XCTAssertNotEqual(notice, "offline.notice", "the string is missing from the strings file")
+        for code in [URLError.Code.notConnectedToInternet, .cannotFindHost, .timedOut, .networkConnectionLost] {
+            let error = APIError.network(URLError(code))
+            XCTAssertEqual(error.localizedDescription, notice, "\(code) should read as being offline")
+        }
+    }
+
+    func test_theNoticeDoesNotNameTheServer() {
+        let text = APIError.network(URLError(.cannotFindHost)).localizedDescription
+        XCTAssertFalse(text.contains("multihead"), text)
+        XCTAssertFalse(text.lowercased().contains("hostname"), text)
+    }
+
+    func test_anAnswerFromTheServerKeepsItsOwnMessage() {
+        XCTAssertEqual(APIError.conflict("already invited").localizedDescription, "already invited")
+        XCTAssertEqual(APIError.notFound("gone").localizedDescription, "gone")
+    }
+}

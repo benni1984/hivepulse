@@ -112,7 +112,8 @@ struct HiveDetailView: View {
             }
 
             Section(NSLocalizedString("section.inspections", comment: "")) {
-                if inspectionVM.inspections.isEmpty && !inspectionVM.isLoading {
+                // A failed load is not "no inspections yet" (#704).
+                if inspectionVM.inspections.isEmpty && !inspectionVM.isLoading && inspectionVM.errorMessage == nil {
                     Text(NSLocalizedString("empty.inspections", comment: ""))
                         .foregroundColor(.secondary)
                 } else {

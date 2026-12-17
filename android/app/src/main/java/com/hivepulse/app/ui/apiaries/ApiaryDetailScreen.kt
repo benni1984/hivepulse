@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.apiaries
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -67,7 +68,7 @@ class ApiaryDetailViewModel @Inject constructor(
             val apiary = apiaryRepo.get(apiaryId)
             val hives  = hiveRepo.listForApiary(apiaryId)
             _state.update { it.copy(isLoading = false, apiaryName = apiary.name, apiary = apiary, hives = hives) }
-        }.onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+        }.onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     /** A hive made by hand; a refusal (the server words it) shows as the banner and keeps the list as it was. */
@@ -85,13 +86,13 @@ class ApiaryDetailViewModel @Inject constructor(
                     _state.update { it.copy(hives = it.hives + created) }
                     onDone()
                 }
-                .onFailure { e -> _state.update { it.copy(error = e.message ?: e.cause?.message) } }
+                .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
         }
 
     fun deleteHive(id: String) = viewModelScope.launch {
         runCatching { hiveRepo.delete(id) }
             .onSuccess { _state.update { it.copy(hives = it.hives.filter { h -> h.id != id }) } }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     /** Saves name, description, address and public-map visibility; keeps the stored coordinates. */
@@ -110,7 +111,7 @@ class ApiaryDetailViewModel @Inject constructor(
                     _state.update { it.copy(apiary = updated, apiaryName = updated.name) }
                     onDone()
                 }
-                .onFailure { e -> _state.update { it.copy(error = e.message) } }
+                .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
         }
 
     fun clearError() = _state.update { it.copy(error = null) }
@@ -197,7 +198,7 @@ fun ApiaryDetailScreen(
             state.isLoading -> LoadingScreen()
             else -> LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
                 state.error?.takeIf { !showNewHive && !showEdit }?.let { item { ErrorBanner(it) { vm.clearError() } } }
-                if (state.hives.isEmpty()) {
+                if (state.hives.isEmpty() && state.apiary != null) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
                             Text(stringResource(R.string.empty_hives_title))

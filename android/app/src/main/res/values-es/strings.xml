@@ -312,6 +312,7 @@
     <string name="action_increase_weight">Aumentar el peso</string>
     <string name="offline_pending_upload">Pendiente de subir</string>
     <string name="offline_saved_locally">Registrado sin conexión. Se sube solo en cuanto vuelvas a tener red.</string>
+    <string name="offline_notice">Estás sin conexión. La app sigue funcionando; las revisiones que registres se enviarán en cuanto vuelvas a tener conexión.</string>
 
     <!-- Diagnostics -->
     <string name="section_diagnostics">Diagnóstico</string>

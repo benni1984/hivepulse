@@ -33,7 +33,9 @@ enum APIError: LocalizedError {
         case .tooManyRequests(let m): return m
         case .validation(let m):return m
         case .server(let m):    return m
-        case .network(let e):   return e.localizedDescription
+        // No connection is not a fault, and the system's own sentence for it (on a phone without a
+        // signal: the host name and "No address associated with hostname") reads like one (#704).
+        case .network(let e):   return isOffline ? NSLocalizedString("offline.notice", comment: "") : e.localizedDescription
         case .decoding(let e):  return "Decode error: \(e.localizedDescription)"
         }
     }

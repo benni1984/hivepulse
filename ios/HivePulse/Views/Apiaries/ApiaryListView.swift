@@ -170,7 +170,8 @@ struct ApiaryListView: View {
         Group {
             if apiaryVM.isLoading && apiaryVM.apiaries.isEmpty {
                 ProgressView()
-            } else if apiaryVM.apiaries.isEmpty && invitationsVM.invitations.isEmpty {
+            // A failed load is not "no apiaries yet" (#704).
+            } else if apiaryVM.apiaries.isEmpty && invitationsVM.invitations.isEmpty && apiaryVM.errorMessage == nil {
                 VStack(spacing: 8) {
                     if #available(iOS 17, *) {
                         ContentUnavailableView(

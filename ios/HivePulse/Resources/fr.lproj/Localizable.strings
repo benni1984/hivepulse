@@ -414,6 +414,7 @@
 "screen.hiveStats" = "Statistiques de la ruche";
 "offline.pendingUpload" = "En attente d’envoi";
 "offline.savedLocally" = "Saisi sans connexion. L’envoi se fait tout seul dès que vous êtes en ligne.";
+"offline.notice" = "Vous êtes hors ligne. L’app reste utilisable ; les visites que vous saisissez sont envoyées dès que vous êtes de nouveau en ligne.";
 /* Diagnostics */
 "diagnostics.title" = "Diagnostic";
 "diagnostics.version" = "Version %@ (%@)";

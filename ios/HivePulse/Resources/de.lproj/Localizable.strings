@@ -414,6 +414,7 @@
 "screen.hiveStats" = "Statistik des Volks";
 "offline.pendingUpload" = "Wartet auf Upload";
 "offline.savedLocally" = "Ohne Verbindung erfasst. Wird von selbst hochgeladen, sobald du online bist.";
+"offline.notice" = "Du bist offline. Die App funktioniert weiter; Kontrollen, die du erfasst, werden gesendet, sobald du wieder online bist.";
 
 /* Diagnostics */
 "diagnostics.title" = "Diagnose";
