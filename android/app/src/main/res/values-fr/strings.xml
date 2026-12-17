@@ -345,6 +345,7 @@
     <string name="action_increase_weight">Augmenter le poids</string>
     <string name="offline_pending_upload">En attente d’envoi</string>
     <string name="offline_saved_locally">Saisi sans connexion. L’envoi se fait tout seul dès que vous êtes en ligne.</string>
+    <string name="offline_notice">Vous êtes hors ligne. L’app reste utilisable ; les visites que vous saisissez sont envoyées dès que vous êtes de nouveau en ligne.</string>
 
     <!-- Diagnostics -->
     <string name="section_diagnostics">Diagnostic</string>

@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hivepulse.app.R
+import com.hivepulse.app.ui.common.asErrorText
 import com.hivepulse.app.data.api.HiveOut
 import com.hivepulse.app.ui.moves.DateField
 
@@ -94,7 +95,7 @@ fun HiveEditDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                    Text(it.asErrorText(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.testTag("dialogError"))
                 }
             }

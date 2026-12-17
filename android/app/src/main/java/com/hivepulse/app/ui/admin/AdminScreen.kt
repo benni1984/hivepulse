@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hivepulse.app.R
+import com.hivepulse.app.ui.common.asErrorText
 import com.hivepulse.app.data.api.AdminApiary
 import com.hivepulse.app.data.api.AdminUserOut
 
@@ -615,7 +616,7 @@ private fun ErrorBanner(message: String, onDismiss: () -> Unit) {
             Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(message, Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer)
+            Text(message.asErrorText(), Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer)
             IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, null) }
         }
     }

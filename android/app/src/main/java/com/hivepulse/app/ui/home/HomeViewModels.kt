@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.home
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -63,7 +64,7 @@ class HomeSummaryViewModel @Inject constructor(
         _state.update { it.copy(error = null) }
         runCatching { treatmentRepo.markDone(treatment.id) }
             .onSuccess { load() }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }
@@ -118,7 +119,7 @@ class TreatmentsViewModel @Inject constructor(
         runCatching { repo.open(hiveId, apiaryId) to repo.done(hiveId, apiaryId) }
             // Each screen lists the treatments of its own target, and the last few that were done.
             .onSuccess { (open, done) -> _state.update { it.copy(isLoading = false, open = open, done = done.take(5)) } }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun setProduct(value: String) = _state.update { it.copy(product = value) }
@@ -146,7 +147,7 @@ class TreatmentsViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { exportRepo.downloadTreatmentRecord(apiary, _state.value.recordYear) }
                 .onSuccess { f -> _state.update { it.copy(isMakingRecord = false, recordFile = f) } }
-                .onFailure { e -> _state.update { it.copy(isMakingRecord = false, error = e.message ?: e.cause?.message) } }
+                .onFailure { e -> _state.update { it.copy(isMakingRecord = false, error = e.displayMessage()) } }
         }
     }
 
@@ -178,7 +179,7 @@ class TreatmentsViewModel @Inject constructor(
                     load()
                 }
                 // The server words the reason (only the owner may plan for an apiary, ...) in the user's language.
-                .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.message) } }
+                .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.displayMessage()) } }
         }
     }
 
@@ -190,6 +191,6 @@ class TreatmentsViewModel @Inject constructor(
         _state.update { it.copy(error = null) }
         runCatching { action() }
             .onSuccess { load() }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 }

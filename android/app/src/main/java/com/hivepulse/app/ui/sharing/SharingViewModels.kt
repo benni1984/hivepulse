@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.sharing
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,7 +45,7 @@ class SharingViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true) }
         runCatching { repo.shares(target) }
             .onSuccess { list -> _state.update { it.copy(isLoading = false, shares = list) } }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     /** Sends the invitation; [onSent] runs when the server took it, so the screen can clear the field. */
@@ -59,7 +60,7 @@ class SharingViewModel @Inject constructor(
                     onSent()
                 }
                 // The server words the reason (already invited, your own address, ...) in the user's language.
-                .onFailure { e -> _state.update { it.copy(isInviting = false, error = e.message) } }
+                .onFailure { e -> _state.update { it.copy(isInviting = false, error = e.displayMessage()) } }
         }
     }
 
@@ -67,7 +68,7 @@ class SharingViewModel @Inject constructor(
         _state.update { it.copy(error = null) }
         runCatching { repo.remove(share.id) }
             .onSuccess { _state.update { s -> s.copy(shares = s.shares.filterNot { it.id == share.id }) } }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }
@@ -115,7 +116,7 @@ class InvitationsViewModel @Inject constructor(private val repo: SharingReposito
                 _state.update { s -> s.copy(invitations = s.invitations.filterNot { it.id == invitation.id }) }
                 onAccepted()
             }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     /**
@@ -132,7 +133,7 @@ class InvitationsViewModel @Inject constructor(private val repo: SharingReposito
         viewModelScope.launch {
             runCatching { repo.acceptByToken(token) }
                 .onSuccess { onRedeemed() }
-                .onFailure { e -> _state.update { it.copy(error = e.message) } }
+                .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
         }
     }
 
@@ -140,7 +141,7 @@ class InvitationsViewModel @Inject constructor(private val repo: SharingReposito
         _state.update { it.copy(error = null) }
         runCatching { repo.decline(invitation.id) }
             .onSuccess { _state.update { s -> s.copy(invitations = s.invitations.filterNot { it.id == invitation.id }) } }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null, linkInvalid = false) }

@@ -345,6 +345,7 @@
     <string name="action_increase_weight">Gewicht erhöhen</string>
     <string name="offline_pending_upload">Wartet auf Upload</string>
     <string name="offline_saved_locally">Ohne Verbindung erfasst. Wird von selbst hochgeladen, sobald du online bist.</string>
+    <string name="offline_notice">Du bist offline. Die App funktioniert weiter; Kontrollen, die du erfasst, werden gesendet, sobald du wieder online bist.</string>
 
     <!-- Diagnostics -->
     <string name="section_diagnostics">Diagnose</string>

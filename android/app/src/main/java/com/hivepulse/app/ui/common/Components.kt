@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
@@ -41,15 +42,19 @@ import com.hivepulse.app.ui.theme.Stone900
 
 @Composable
 fun ErrorBanner(message: String, onDismiss: (() -> Unit)? = null) {
+    // No connection is not an error: a calm card, not the red one (#704).
+    val offline = message.isOfflineError
+    val container = if (offline) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer
+    val content = if (offline) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onErrorContainer
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+        colors = CardDefaults.cardColors(containerColor = container),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag(if (offline) "offlineNotice" else "errorBanner")
     ) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+            Icon(if (offline) Icons.Default.Info else Icons.Default.Warning, contentDescription = null, tint = content)
             Spacer(Modifier.width(8.dp))
-            Text(message, modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onErrorContainer,
+            Text(message.asErrorText(), modifier = Modifier.weight(1f),
+                color = content,
                 style = MaterialTheme.typography.bodyMedium)
             if (onDismiss != null) TextButton(onClick = onDismiss) { Text("✕") }
         }

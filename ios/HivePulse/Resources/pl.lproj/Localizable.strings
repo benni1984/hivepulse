@@ -415,6 +415,7 @@
 "screen.hiveStats" = "Statystyki rodziny";
 "offline.pendingUpload" = "Czeka na przesłanie";
 "offline.savedLocally" = "Zapisano bez połączenia. Prześle się samo, gdy tylko będziesz online.";
+"offline.notice" = "Jesteś offline. Aplikacja nadal działa; przeglądy, które zapiszesz, zostaną wysłane, gdy tylko wrócisz online.";
 
 /* Diagnostics */
 "diagnostics.title" = "Diagnostyka";

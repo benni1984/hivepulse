@@ -347,6 +347,7 @@
     <string name="action_increase_weight">Zwiększ wagę</string>
     <string name="offline_pending_upload">Czeka na przesłanie</string>
     <string name="offline_saved_locally">Zapisano bez połączenia. Prześle się samo, gdy tylko będziesz online.</string>
+    <string name="offline_notice">Jesteś offline. Aplikacja nadal działa; przeglądy, które zapiszesz, zostaną wysłane, gdy tylko wrócisz online.</string>
 
     <!-- Diagnostics -->
     <string name="section_diagnostics">Diagnostyka</string>

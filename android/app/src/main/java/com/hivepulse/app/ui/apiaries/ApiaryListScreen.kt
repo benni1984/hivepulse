@@ -99,7 +99,8 @@ fun ApiaryListScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 state.isLoading && state.apiaries.isEmpty() -> LoadingScreen()
-                state.apiaries.isEmpty() && invitations.invitations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                // A failed load is not "no apiaries yet": the banner below says what happened (#704).
+                state.apiaries.isEmpty() && state.error == null && invitations.invitations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
