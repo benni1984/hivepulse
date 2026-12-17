@@ -130,7 +130,9 @@ class SettingsScreenTest {
         composeRule.waitUntil(5_000) {
             composeRule.onAllNodesWithText("Update failed").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Update failed").assertIsDisplayed()
+        // The banner is the first row of a scrolling column, and typing in the name and pressing
+        // Save have scrolled it away -- further the more rows there are above Save (News, #736).
+        composeRule.onNodeWithText("Update failed").performScrollTo().assertIsDisplayed()
     }
 
     @Test
