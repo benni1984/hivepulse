@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
@@ -187,10 +188,14 @@ fun SettingsScreen(
     onCustomFieldsClick: () -> Unit = {},
     onSupporterClick: () -> Unit = {},
     onToursClick: () -> Unit = {},
+    onNewsClick: () -> Unit = {},
     vm: SettingsViewModel = hiltViewModel(),
+    newsVm: com.hivepulse.app.ui.news.NewsViewModel = hiltViewModel(),
     regionVm: com.hivepulse.app.ui.calendar.RegionViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsState()
+    val news by newsVm.state.collectAsState()
+    LaunchedEffect(Unit) { newsVm.load() }
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(state.loggedOut) { if (state.loggedOut) onLogout() }
     LaunchedEffect(state.deleted)   { if (state.deleted) onLogout() }
@@ -294,6 +299,21 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+
+                    // News (#736): right under Supporter, the same place on the iPhone. The dot says
+                    // there is something this device has not opened yet.
+                    OutlinedButton(
+                        onClick  = onNewsClick,
+                        modifier = Modifier.fillMaxWidth().testTag("newsButton")
+                    ) {
+                        Icon(Icons.Default.Notifications, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.news_title))
+                        if (news.unseenCount > 0) {
+                            Spacer(Modifier.width(8.dp))
+                            Badge(modifier = Modifier.testTag("newsUnreadDot")) { Text("${news.unseenCount}") }
+                        }
+                    }
 
                     // Account info
                     Text(stringResource(R.string.section_account), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)

@@ -99,6 +99,7 @@ fun ApiaryTwoPane(
                 onMovesClick    = onMovesClick,
                 onCalendarClick = onCalendarClick,
                 onHiveClick     = openHive,
+                onNewsClick     = { navController.navigate(com.hivepulse.app.ui.navigation.Routes.NEWS) },
                 selectedId      = selectedApiary,
             )
         }

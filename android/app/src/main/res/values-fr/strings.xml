@@ -598,4 +598,14 @@
     <string name="last_visit_title">Dernière visite</string>
     <string name="inspection_form_page_now">Cette visite</string>
     <string name="inspection_form_page_history">Visites précédentes</string>
+    <string name="news_title">Actualités</string>
+    <string name="news_load_failed">Impossible de charger les actualités.</string>
+    <string name="news_empty">Rien de nouveau pour l’instant.</string>
+    <string name="news_new">NOUVEAU</string>
+    <string name="news_dismiss">Fermer</string>
+    <string name="news_tag_feature">Nouveauté</string>
+    <string name="news_tag_fix">Correction</string>
+    <string name="news_tag_design">Design</string>
+    <string name="news_tag_release">Lancement</string>
+    <string name="news_tag_privacy">Confidentialité</string>
 </resources>

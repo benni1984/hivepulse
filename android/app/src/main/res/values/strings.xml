@@ -600,4 +600,14 @@
     <string name="last_visit_title">Last visit</string>
     <string name="inspection_form_page_now">This visit</string>
     <string name="inspection_form_page_history">Earlier visits</string>
+    <string name="news_title">News</string>
+    <string name="news_load_failed">Could not load the news.</string>
+    <string name="news_empty">Nothing new yet.</string>
+    <string name="news_new">NEW</string>
+    <string name="news_dismiss">Dismiss</string>
+    <string name="news_tag_feature">Feature</string>
+    <string name="news_tag_fix">Fix</string>
+    <string name="news_tag_design">Design</string>
+    <string name="news_tag_release">Release</string>
+    <string name="news_tag_privacy">Privacy</string>
 </resources>

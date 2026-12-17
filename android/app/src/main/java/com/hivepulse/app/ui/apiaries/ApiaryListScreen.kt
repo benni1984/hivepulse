@@ -46,20 +46,23 @@ fun ApiaryListScreen(
     onMovesClick: () -> Unit = {},
     onCalendarClick: () -> Unit = {},
     onHiveClick: (String) -> Unit = {},
+    onNewsClick: () -> Unit = {},
     /** The apiary open in the detail pane of a tablet, marked in the list. */
     selectedId: String? = null,
     vm: ApiaryViewModel = hiltViewModel(),
     invitationsVm: InvitationsViewModel = hiltViewModel(),
     homeVm: HomeSummaryViewModel = hiltViewModel(),
     feedbackVm: FeedbackPromptViewModel = hiltViewModel(),
+    newsVm: com.hivepulse.app.ui.news.NewsViewModel = hiltViewModel(),
 ) {
+    val news by newsVm.state.collectAsState()
     val state by vm.state.collectAsState()
     val home by homeVm.state.collectAsState()
     val invitations by invitationsVm.state.collectAsState()
     var showCreate by remember { mutableStateOf(false) }
     var showRedeem by remember { mutableStateOf(false) }
     // Coming back from another screen is when an invitation may have arrived.
-    LaunchedEffect(Unit) { invitationsVm.load(); homeVm.load(); feedbackVm.refresh() }
+    LaunchedEffect(Unit) { invitationsVm.load(); homeVm.load(); feedbackVm.refresh(); newsVm.load() }
 
     Scaffold(
         topBar = {
@@ -111,6 +114,9 @@ fun ApiaryListScreen(
                         // Here too, and not only over a full list: somebody who has kept the app
                         // for three days without naming a single colony is exactly the person
                         // worth asking why (#546).
+                        news.banner?.let { entry ->
+                            com.hivepulse.app.ui.news.NewsBannerCard(entry, onOpen = onNewsClick, onDismiss = { newsVm.dismissBanner(entry.id) })
+                        }
                         if (feedbackVm.visible) {
                             FeedbackPromptCard(onAnswered = { feedbackVm.answered() })
                         }
@@ -131,6 +137,13 @@ fun ApiaryListScreen(
                         onAccept  = { invitation -> invitationsVm.accept(invitation) { vm.load() } },
                         onDecline = { invitation -> invitationsVm.decline(invitation) },
                     )
+                    // An important announcement (#736), above the question: it is news the
+                    // beekeeper should read, the card below is only us asking.
+                    news.banner?.let { entry ->
+                        item {
+                            com.hivepulse.app.ui.news.NewsBannerCard(entry, onOpen = onNewsClick, onDismiss = { newsVm.dismissBanner(entry.id) })
+                        }
+                    }
                     // Above the summary and below an invitation: an invitation is somebody
                     // waiting on an answer, this is only us asking for one (#546).
                     if (feedbackVm.visible) {

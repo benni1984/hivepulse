@@ -600,4 +600,14 @@
     <string name="last_visit_title">Ostatni przegląd</string>
     <string name="inspection_form_page_now">Ten przegląd</string>
     <string name="inspection_form_page_history">Poprzednie przeglądy</string>
+    <string name="news_title">Aktualności</string>
+    <string name="news_load_failed">Nie udało się wczytać aktualności.</string>
+    <string name="news_empty">Na razie nic nowego.</string>
+    <string name="news_new">NOWE</string>
+    <string name="news_dismiss">Zamknij</string>
+    <string name="news_tag_feature">Nowość</string>
+    <string name="news_tag_fix">Poprawka</string>
+    <string name="news_tag_design">Design</string>
+    <string name="news_tag_release">Premiera</string>
+    <string name="news_tag_privacy">Prywatność</string>
 </resources>
