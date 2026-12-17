@@ -466,26 +466,6 @@ jobs:
           echo "Found simulator: $UDID"
           echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
-      - name: Build & test
-        if: needs.changes.outputs.ios == 'true'
-        run: |
-          # ScreenshotUITests writes design-review PNGs here (TEST_RUNNER_ vars are forwarded to the test runner)
-          mkdir -p "$GITHUB_WORKSPACE/ios-screenshots"
-          # Retry only failing tests once (UI tests flake on CI runners); a genuinely broken
-          # test fails both iterations and still fails the job.
-          TEST_RUNNER_SCREENSHOT_DIR="$GITHUB_WORKSPACE/ios-screenshots" xcodebuild test \
-            -project ios/HivePulse.xcodeproj \
-            -scheme HivePulse \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -retry-tests-on-failure \
-            -test-iterations 2 \
-            -resultBundlePath TestResults
-
-      # The iPad run is deliberately not the whole suite a second time: this job already takes
-      # close to forty minutes, and the rest of the suite says the same thing on both devices.
-      # What a device family change actually breaks is the app not launching and anything
-      # measured against an iPhone's geometry, and that is what IPadLayoutUITests covers. The
-      # class skips itself on an iPhone, so the run above does not pay for it either (#581).
       - name: Resolve iPad simulator
         if: needs.changes.outputs.ios == 'true'
         run: |
@@ -507,12 +487,46 @@ jobs:
           echo "Found iPad simulator: $UDID"
           echo "IPAD_SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
+      # One build for both devices: the app and its tests compile once and the two test runs below
+      # only run them (about ten minutes of the hour went on compiling twice, step 2.4 of the CI
+      # plan). The products are the same for an iPhone and an iPad simulator.
+      - name: Build for testing
+        if: needs.changes.outputs.ios == 'true'
+        run: |
+          xcodebuild build-for-testing \
+            -project ios/HivePulse.xcodeproj \
+            -scheme HivePulse \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -derivedDataPath DerivedData
+
+      - name: Build & test
+        if: needs.changes.outputs.ios == 'true'
+        run: |
+          # ScreenshotUITests writes design-review PNGs here (TEST_RUNNER_ vars are forwarded to the test runner)
+          mkdir -p "$GITHUB_WORKSPACE/ios-screenshots"
+          # Retry only failing tests once (UI tests flake on CI runners); a genuinely broken
+          # test fails both iterations and still fails the job.
+          TEST_RUNNER_SCREENSHOT_DIR="$GITHUB_WORKSPACE/ios-screenshots" xcodebuild test-without-building \
+            -project ios/HivePulse.xcodeproj \
+            -scheme HivePulse \
+            -derivedDataPath DerivedData \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -retry-tests-on-failure \
+            -test-iterations 2 \
+            -resultBundlePath TestResults
+
+      # The iPad run is deliberately not the whole suite a second time: this job already takes
+      # close to forty minutes, and the rest of the suite says the same thing on both devices.
+      # What a device family change actually breaks is the app not launching and anything
+      # measured against an iPhone's geometry, and that is what IPadLayoutUITests covers. The
+      # class skips itself on an iPhone, so the run above does not pay for it either (#581).
       - name: Test on iPad
         if: needs.changes.outputs.ios == 'true'
         run: |
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project ios/HivePulse.xcodeproj \
             -scheme HivePulse \
+            -derivedDataPath DerivedData \
             -destination "platform=iOS Simulator,id=$IPAD_SIMULATOR_UDID" \
             -only-testing:HivePulseUITests/IPadLayoutUITests \
             -only-testing:HivePulseTests \
