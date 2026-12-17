@@ -111,10 +111,14 @@ def covers(globs: list[str], path: str) -> bool:
 def test_the_pipeline_itself_still_re_runs_every_suite():
     """A change to ci.yml has to run everything; only `deployable` leaves it out, on purpose."""
     found = filters()
-    for name in ("web", "backend", "android", "ios"):
+    for name in ("web", "backend", "android"):
         assert covers(found[name], ".github/workflows/ci.yml"), (
             f"{name} no longer re-runs when the pipeline changes"
         )
+    # The iOS jobs are the exception, on purpose: an hour of macOS for an edit of a Gradle step.
+    # They re-run when the part of ci.yml they are made of changes (test_ci_mac_filter.py).
+    for name in ("ios", "ios_hornets"):
+        assert not covers(found[name], ".github/workflows/ci.yml")
     assert not covers(found["deployable"], ".github/workflows/ci.yml"), (
         "a pipeline change would now spend a Vercel deployment — that exclusion is deliberate"
     )

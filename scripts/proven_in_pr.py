@@ -28,11 +28,21 @@ owed_jobs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(owed_jobs)
 
 # filter output -> (job name in ci.yml, the paths its filter in ci.yml looks at).
-# backend/tests/test_ci_proven_in_pr.py keeps these lists equal to the filters.
+# backend/tests/test_ci_proven_in_pr.py keeps these lists equal to the filters, plus ci.yml
+# itself, which a proof compares as a whole file (stricter than the filters).
 MAC_JOBS = {
     "ios": (
         "iOS build & test",
-        ["ios", ".github/workflows/ci.yml", "scripts/check_ios_sdk.sh"],
+        [
+            "ios/HivePulse",
+            "ios/HivePulseTests",
+            "ios/HivePulseUITests",
+            "ios/HivePulse.xcodeproj",
+            "ios/Packages",
+            "ios/project.yml",
+            ".github/workflows/ci.yml",
+            "scripts/check_ios_sdk.sh",
+        ],
     ),
     "ios_hornets": (
         "iOS Hornet Tracker build & test",
