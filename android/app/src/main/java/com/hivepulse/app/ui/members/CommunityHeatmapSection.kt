@@ -26,6 +26,7 @@ import com.hivepulse.app.ui.common.InfoRow
 import com.hivepulse.app.ui.theme.Stone200
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Polygon
@@ -117,14 +118,25 @@ private fun HeatmapMap(
             setMultiTouchControls(true)
             minZoomLevel = 3.0
             maxZoomLevel = 10.0
-            controller.setZoom(4.0)
-            controller.setCenter(GeoPoint(51.0, 10.0))
             // Stop the surrounding scroll column from stealing pan/zoom gestures
             setOnTouchListener { view, event ->
                 if (event.action == MotionEvent.ACTION_DOWN) view.parent?.requestDisallowInterceptTouchEvent(true)
                 false
             }
         }
+    }
+    // The view has no size until it is laid out: a zoom or centre set before that is lost, and the map
+    // opened on Africa with every patch off screen. Once per answer, so that changing the layer keeps
+    // where the reader has moved to.
+    LaunchedEffect(mapView, heatmap) {
+        val box = heatBounds(heatmap.features.mapNotNull {
+            blobFor(it.geometry.coordinates.firstOrNull() ?: emptyList())
+        }) ?: return@LaunchedEffect
+        val show = {
+            mapView.zoomToBoundingBox(BoundingBox(box[0], box[1], box[2], box[3]), false, 40)
+        }
+        if (mapView.width > 0 && mapView.height > 0) show()
+        else mapView.addOnFirstLayoutListener { _, _, _, _, _ -> show() }
     }
     DisposableEffect(mapView) {
         mapView.onResume()

@@ -720,6 +720,7 @@
     "apiaries": {
       "title": "Mes ruchers",
       "empty": "Aucun rucher pour l'instant.",
+      "hiveCount": "{count, plural, one {# ruche} other {# ruches}}",
       "hives": "ruches",
       "public": "Public",
       "private": "Privé",

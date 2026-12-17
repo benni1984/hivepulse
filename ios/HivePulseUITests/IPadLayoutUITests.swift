@@ -187,6 +187,17 @@ final class IPadLayoutUITests: XCTestCase {
                            in: app, on: "the apiary list")
     }
 
+    /// The list column is narrow and its icons fill the bar: the title read "Api…" (#712).
+    func test_theApiaryListTitleIsNotCutOff() {
+        let app = launch("-mockApiaryWithHive")
+        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+                      "the apiary list did not come up" + "\n" + app.debugDescription)
+
+        let title = app.navigationBars.staticTexts["Apiaries"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertGreaterThan(title.frame.width, 100, app.debugDescription)
+    }
+
     /// A wide iPad shows the apiary list and the open apiary side by side (#662): nothing chosen
     /// says so, a tap fills the right column, and the list stays where it was on the left.
     func test_theOpenApiaryStandsBesideTheList() {

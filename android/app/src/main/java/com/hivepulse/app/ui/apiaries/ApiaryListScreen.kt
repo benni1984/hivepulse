@@ -266,7 +266,7 @@ private fun ApiaryCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(apiary.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${apiary.hiveCount} ${stringResource(R.string.label_hives)}",
+                    Text("${apiary.hiveCount} ${stringResource(if (apiary.hiveCount == 1) R.string.label_hive else R.string.label_hives)}",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     apiary.address?.let {
                         Text("· $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

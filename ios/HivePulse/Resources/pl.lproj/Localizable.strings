@@ -74,6 +74,7 @@
 "section.weight" = "Waga";
 
 /* Labels */
+"label.hive" = "rodz.";
 "label.hives" = "rodz.";
 "label.neverInspected" = "Nigdy nie przeglądana";
 "label.queenSeen" = "Matka widziana";

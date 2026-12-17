@@ -720,6 +720,7 @@
     "apiaries": {
       "title": "Meine Bienenstände",
       "empty": "Noch keine Bienenstände.",
+      "hiveCount": "{count, plural, one {# Volk} other {# Völker}}",
       "hives": "Völker",
       "public": "Öffentlich",
       "private": "Privat",

@@ -67,3 +67,13 @@ fun circlePoints(blob: HeatBlob, scale: Double, steps: Int = 36): List<DoubleArr
         )
     }
 }
+
+/** The smallest box holding every patch whole, as `[north, east, south, west]`; null without a single one. */
+fun heatBounds(blobs: List<HeatBlob>): DoubleArray? {
+    if (blobs.isEmpty()) return null
+    val points = blobs.flatMap { circlePoints(it, 1.0, steps = 4) }
+    return doubleArrayOf(
+        points.maxOf { it[0] }, points.maxOf { it[1] },
+        points.minOf { it[0] }, points.minOf { it[1] },
+    )
+}

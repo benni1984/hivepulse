@@ -163,6 +163,7 @@
 
     <!-- Labels -->
     <string name="label_not_recorded">Nie zapisano</string>
+    <string name="label_hive">rodz.</string>
     <string name="label_hives">rodz.</string>
     <string name="label_last_inspection">Ostatni: %1$s</string>
     <string name="label_never_inspected">Nigdy nie przeglądana</string>

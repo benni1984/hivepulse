@@ -720,6 +720,7 @@
     "apiaries": {
       "title": "Moje pasieki",
       "empty": "Nie ma jeszcze żadnych pasiek.",
+      "hiveCount": "{count, plural, one {# rodz.} other {# rodz.}}",
       "hives": "rodz.",
       "public": "Publiczna",
       "private": "Prywatna",

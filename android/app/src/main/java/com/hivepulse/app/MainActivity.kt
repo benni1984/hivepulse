@@ -73,11 +73,20 @@ import com.hivepulse.app.data.local.OnboardingStore
  * back out of Compose's own text layout.
  */
 @Composable
-private fun TabLabel(@StringRes id: Int) = Text(
-    text     = stringResource(id),
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis,
-)
+private fun TabLabel(@StringRes id: Int) {
+    val text = stringResource(id)
+    // A word longer than its tab gets smaller letters before it gets cut off.
+    var scale by remember(text) { mutableFloatStateOf(1f) }
+    val style = LocalTextStyle.current
+    Text(
+        text          = text,
+        maxLines      = 1,
+        softWrap      = false,
+        overflow      = TextOverflow.Ellipsis,
+        style         = style.copy(fontSize = style.fontSize * scale, letterSpacing = style.letterSpacing * scale),
+        onTextLayout  = { if (it.hasVisualOverflow && scale > 0.7f) scale -= 0.05f },
+    )
+}
 
 private class MainTab(
     val selected: Boolean,

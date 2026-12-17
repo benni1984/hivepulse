@@ -235,6 +235,9 @@ struct ApiaryListView: View {
             }
         }
         .navigationTitle(NSLocalizedString("screen.apiaries", comment: ""))
+        // Beside the open apiary the column is narrow and the icons fill its bar: the title gets a
+        // line of its own, or it reads "Api…".
+        .navigationBarTitleDisplayMode(onSelect != nil ? .large : .automatic)
         .hpScreenBackground()
         // A tour that lives inside an apiary opens the first one for the beekeeper (#449).
         .tourDepth(0, open: $tourOpensApiary, canOpen: !apiaryVM.apiaries.isEmpty,
@@ -345,7 +348,7 @@ private struct ApiaryRow: View {
                     .font(.dmSans(17, weight: .bold, relativeTo: .headline))
                     .foregroundColor(.hpStone900)
                 HStack(spacing: 6) {
-                    Text("\(apiary.hiveCount) \(NSLocalizedString("label.hives", comment: ""))")
+                    Text(hiveCountText(apiary.hiveCount))
                     if let addr = apiary.address {
                         Text("·")
                         Text(addr).lineLimit(1)
@@ -362,4 +365,10 @@ private struct ApiaryRow: View {
         }
         .padding(.vertical, 6)
     }
+}
+
+/// "1 hive", "2 hives": the one case the plural word does not fit.
+func hiveCountText(_ count: Int, bundle: Bundle = .main) -> String {
+    let key = count == 1 ? "label.hive" : "label.hives"
+    return "\(count) \(NSLocalizedString(key, bundle: bundle, comment: ""))"
 }

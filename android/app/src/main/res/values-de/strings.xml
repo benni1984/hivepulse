@@ -173,6 +173,7 @@
 
     <!-- Labels -->
     <string name="label_not_recorded">Nicht erfasst</string>
+    <string name="label_hive">Volk</string>
     <string name="label_hives">Völker</string>
     <string name="label_last_inspection">Zuletzt: %1$s</string>
     <string name="label_never_inspected">Noch nie kontrolliert</string>

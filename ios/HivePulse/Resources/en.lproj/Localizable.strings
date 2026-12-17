@@ -74,6 +74,7 @@
 "section.weight" = "Weight";
 
 /* Labels */
+"label.hive" = "hive";
 "label.hives" = "hives";
 "label.neverInspected" = "Never inspected";
 "label.queenSeen" = "Queen seen";

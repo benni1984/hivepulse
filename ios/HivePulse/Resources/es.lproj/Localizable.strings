@@ -74,6 +74,7 @@
 "section.weight" = "Peso";
 
 /* Labels */
+"label.hive" = "colmena";
 "label.hives" = "colmenas";
 "label.neverInspected" = "Nunca inspeccionada";
 "label.queenSeen" = "Reina vista";

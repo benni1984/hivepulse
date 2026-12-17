@@ -57,6 +57,9 @@ struct HivePulseApp: App {
             if args.contains("-mockHomeSummary") { handlers = MockURLProtocol.homeSummaryHandlers + handlers }
             if args.contains("-mockNewTools") { handlers = MockURLProtocol.newToolsHandlers + handlers }
             if args.contains("-mockStoreData") { handlers = MockURLProtocol.storeDataHandlers + handlers }
+            if args.contains("-mockStoreData") {
+                handlers = MockStoreText.localize(handlers, language: Locale.preferredLanguages.first ?? "en")
+            }
             MockURLProtocol.configure(handlers)
             APIClient.shared = .forUITesting()
         } else if args.contains("-mockSessionExpired") {
