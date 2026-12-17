@@ -676,3 +676,13 @@
 "lastVisit.title" = "Última revisión";
 "inspectionForm.pageNow" = "Esta revisión";
 "inspectionForm.pageHistory" = "Revisiones anteriores";
+"news.title" = "Novedades";
+"news.loadFailed" = "No se pudieron cargar las novedades.";
+"news.empty" = "Todavía no hay novedades.";
+"news.new" = "NUEVO";
+"news.dismiss" = "Cerrar";
+"news.tag.feature" = "Novedad";
+"news.tag.fix" = "Corrección";
+"news.tag.design" = "Diseño";
+"news.tag.release" = "Lanzamiento";
+"news.tag.privacy" = "Privacidad";

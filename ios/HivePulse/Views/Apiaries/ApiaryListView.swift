@@ -33,6 +33,9 @@ struct ApiaryListView: View {
     var onOpenPage: ((ApiaryListPage) -> Void)? = nil
     @StateObject private var invitationsVM = InvitationsViewModel()
     @StateObject private var homeVM = HomeSummaryViewModel()
+    /// Important announcements (#736), shown above the list until dismissed.
+    @StateObject private var newsVM = NewsViewModel()
+    @State private var showNews = false
     @State private var showCreate = false
     /// Asked once, three days in (#546). `false` until the store has been read in `.task`, so
     /// the card never flashes at somebody who has already answered.
@@ -62,6 +65,13 @@ struct ApiaryListView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(NSLocalizedString("invitation.redeemTitle", comment: ""))
         .accessibilityIdentifier("redeemInvitationButton")
+    }
+
+    @ViewBuilder private var newsBanner: some View {
+        if let entry = newsVM.banner {
+            NewsBannerCard(entry: entry, onOpen: { showNews = true },
+                           onDismiss: { newsVM.dismissBanner(entry.id) })
+        }
     }
 
     /// Both buttons end it, for good, on this device.
@@ -178,6 +188,8 @@ struct ApiaryListView: View {
                     }
                     // Here too, and not only over a full list: somebody who has kept the app for
                     // three days without naming a single colony is exactly who to ask why.
+                    newsBanner
+                        .padding(.horizontal)
                     if askForFeedback {
                         FeedbackPromptCard(onAnswered: answeredFeedback)
                             .padding(.horizontal)
@@ -185,6 +197,11 @@ struct ApiaryListView: View {
                 }
             } else {
                 List {
+                    if newsVM.banner != nil {
+                        // An important announcement above the question: it is news the beekeeper
+                        // should read, the card below is only us asking.
+                        Section { newsBanner }
+                    }
                     if askForFeedback {
                         Section { FeedbackPromptCard(onAnswered: answeredFeedback) }
                     }
@@ -283,6 +300,10 @@ struct ApiaryListView: View {
             askForFeedback = onboarding.shouldAskForFeedback()
             await invitationsVM.load()
             await homeVM.load()
+            await newsVM.load()
+        }
+        .sheet(isPresented: $showNews) {
+            NavigationStack { NewsView(onClose: { showNews = false }) }
         }
         .refreshable {
             await apiaryVM.load()
