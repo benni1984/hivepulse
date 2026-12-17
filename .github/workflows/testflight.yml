@@ -35,8 +35,32 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  # App Store Connect refuses a build whose version is not higher than the newest approved one,
+  # and said so only after the macOS job had archived and signed (five failed runs in a week).
+  # Linux asks first. It fails only when it is sure; unknown means the upload goes ahead
+  # (scripts/check_testflight_version.py).
+  version:
+    name: Check the version is still open
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the plist version against App Store Connect
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ]; then
+            echo "::notice title=Version not checked::App Store Connect secrets are not configured."
+            exit 0
+          fi
+          pip install --quiet pyjwt cryptography
+          python3 scripts/check_testflight_version.py com.hivepulse.app
+
   upload:
     name: Build & upload to TestFlight
+    needs: version
     runs-on: macos-latest
     timeout-minutes: 45
     env:
