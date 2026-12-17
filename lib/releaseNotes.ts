@@ -57,6 +57,28 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    date: '2026-12-17',
+    title: t(
+      'The menu stays with you',
+      'Das Menü bleibt bei dir',
+      'Le menu reste avec vous',
+      'El menú te acompaña',
+      'Menu zawsze pod ręką',
+    ),
+    items: [
+      {
+        kind: 'changed',
+        text: t(
+          'When you are signed in, the left-hand menu is now on every page of the website – live map, hornet tracker, news, help – not only inside the dashboard. Its sections are easier to tell apart.',
+          'Wenn du angemeldet bist, steht das linke Menü jetzt auf jeder Seite der Website – Live-Karte, Hornissen-Tracker, Neuigkeiten, Hilfe – und nicht nur im Dashboard. Die Bereiche sind besser zu unterscheiden.',
+          'Une fois connecté, le menu de gauche apparaît sur chaque page du site – carte en direct, suivi du frelon asiatique, actualités, aide – et plus seulement dans le tableau de bord. Ses sections se distinguent mieux.',
+          'Con la sesión iniciada, el menú de la izquierda aparece en todas las páginas del sitio – mapa en vivo, rastreador de avispa asiática, noticias, ayuda – y no solo en el panel. Sus secciones se distinguen mejor.',
+          'Po zalogowaniu menu po lewej jest na każdej stronie serwisu – mapa na żywo, tropiciel szerszenia azjatyckiego, aktualności, pomoc – a nie tylko w panelu. Sekcje są lepiej widoczne.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-16',
     title: t(
       'Small fixes',
