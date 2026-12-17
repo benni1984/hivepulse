@@ -43,7 +43,8 @@ def test_it_runs_after_ci_and_only_when_ci_did_not_pass(workflow):
     triggers = _triggers(workflow)
     assert "workflow_run" in triggers, "nothing would start it"
     assert triggers["workflow_run"]["workflows"] == [
-        "CI", "Hornet Tracker iOS Store Screenshots", "Update help page screenshots"]
+        "CI", "Hornet Tracker iOS Store Screenshots", "Update help page screenshots",
+        "iOS Store Screenshots", "TestFlight", "Hornet Tracker TestFlight"]
     assert "completed" in triggers["workflow_run"]["types"]
 
     guard = workflow["jobs"]["retry"]["if"]
@@ -63,10 +64,34 @@ def test_a_job_that_actually_ran_is_never_re_run(body):
     assert '(.runner_name // "") == ""' in body, "a job with a runner name got a machine"
 
 
-def test_it_gives_up_after_one_retry(body):
+def test_it_gives_up_after_a_few_retries(body):
     """Without this the workflow restarts its own failure for as long as the pool is empty."""
-    assert 'if [ "$ATTEMPT" != "1" ]' in body
+    assert 'if [ "$ATTEMPT" -gt "$MAX_RETRIES" ]' in body
     assert "github.event.workflow_run.run_attempt" in body
+    assert 'MAX_RETRIES: 3' in body, "a stranded run is retried three times, then left to a person"
+
+
+def test_a_later_retry_waits_before_asking_the_same_pool_again(body):
+    """Asking for a machine again in the same minute meets the same empty pool."""
+    assert 'RETRY_PAUSE_SECONDS: 600' in body
+    assert 'if [ "$ATTEMPT" -gt 1 ]' in body
+    assert body.index('sleep "$RETRY_PAUSE_SECONDS"') < body.index("superseded, not stranded"), (
+        "the replaced-run checks must come after the pause, or a run replaced while waiting is retried")
+    assert body.index('sleep "$RETRY_PAUSE_SECONDS"') < body.index("rerun-failed-jobs")
+
+
+def test_the_watched_workflows_are_the_names_that_exist():
+    watched = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8")).get("on", {}) or yaml.safe_load(
+        WORKFLOW.read_text(encoding="utf-8")).get(True)
+    names = {yaml.safe_load(f.read_text(encoding="utf-8"))["name"] for f in (ROOT / ".github/workflows").glob("*.yml")}
+    for name in watched["workflow_run"]["workflows"]:
+        assert name in names, f"{name!r} is watched but no workflow is called that"
+
+
+def test_a_replaced_testflight_upload_is_not_retried(body):
+    """TestFlight starts on every push to main; an older upload retried behind a newer one is waste."""
+    assert 'WORKFLOW_NAME" != "CI"' in body
+    assert '[ "$EVENT" = "push" ]' in body
 
 
 def test_it_may_restart_jobs_and_nothing_more(workflow):
