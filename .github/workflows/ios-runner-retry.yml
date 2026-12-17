@@ -32,12 +32,19 @@ name: iOS runner retry
 #
 # Several stranded jobs in one run: see the comment above the re-run (HTTP 403 "already running").
 #
-# `run_attempt == 1` is the loop guard: if the second attempt is stranded too, the run stays red
-# and a person looks at it.
+# The loop guard is the attempt number: a run is started again up to MAX_RETRIES times, and a run
+# that is stranded after that stays red for a person. A stranded job waited about fifteen minutes
+# for a machine, so from the second retry on there is a pause first (RETRY_PAUSE_SECONDS) instead
+# of asking the same crowded minute again. One retry was too few on the days the pool is empty:
+# run 50003117660 of "Update help page screenshots" needed a fourth attempt, started by hand.
+#
+# The TestFlight workflows and the store-picture run are watched too, so a stranded upload or a
+# stranded leg of a hand-started run no longer waits for somebody to notice.
 
 on:
   workflow_run:
-    workflows: ['CI', 'Hornet Tracker iOS Store Screenshots', 'Update help page screenshots']
+    workflows: ['CI', 'Hornet Tracker iOS Store Screenshots', 'Update help page screenshots',
+                'iOS Store Screenshots', 'TestFlight', 'Hornet Tracker TestFlight']
     types: [completed]
 
 permissions:
@@ -59,12 +66,22 @@ jobs:
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          MAX_RETRIES: 3
+          RETRY_PAUSE_SECONDS: 600
         run: |
           set -euo pipefail
 
-          if [ "$ATTEMPT" != "1" ]; then
-            echo "Attempt $ATTEMPT -- already retried once; leaving it red for a person (#603)."
+          if [ "$ATTEMPT" -gt "$MAX_RETRIES" ]; then
+            echo "Attempt $ATTEMPT -- already retried $MAX_RETRIES times; leaving it red for a person (#603)."
             exit 0
+          fi
+
+          # Every check below is judged after the pause, because a newer run or push may have
+          # replaced this one while it waited.
+          if [ "$ATTEMPT" -gt 1 ]; then
+            echo "Attempt $ATTEMPT was stranded too -- waiting $RETRY_PAUSE_SECONDS s before asking for a machine again."
+            sleep "$RETRY_PAUSE_SECONDS"
           fi
 
           # A pull request run that a newer push replaced was cancelled by `ci.yml`'s
@@ -85,7 +102,11 @@ jobs:
           # cancels an older run when a newer one begins. Such a run has the three marks below
           # without being stranded, and starting its jobs again would photograph a commit that
           # is no longer main. Only the newest run of the workflow is retried.
-          if [ "$EVENT" = "workflow_dispatch" ] || [ "$EVENT" = "workflow_run" ]; then
+          # A TestFlight upload (a push to main) is judged the same way: a newer one is already on
+          # its way, and the older build would only be uploaded behind it. CI on main is not,
+          # because its runs are never cancelled and what it leaves red stays owed.
+          if [ "$EVENT" = "workflow_dispatch" ] || [ "$EVENT" = "workflow_run" ] \
+             || { [ "$EVENT" = "push" ] && [ "$WORKFLOW_NAME" != "CI" ]; }; then
             newest=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?per_page=1" --jq '.workflow_runs[0].id')
             if [ "$newest" != "$RUN_ID" ]; then
               echo "Run $RUN_ID is not the newest of its workflow ($newest is) -- superseded, not stranded; leaving it."
