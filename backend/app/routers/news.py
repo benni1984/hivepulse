@@ -38,12 +38,14 @@ class NewsIn(BaseModel):
     tag: Literal["feature", "fix", "design", "release", "privacy"]
     text: NewsTexts
     published: bool = False
+    important: bool = False
 
 
 class NewsOut(BaseModel):
     id: str
     date: date
     tag: str
+    important: bool = False
     text: NewsTexts
 
 
@@ -79,12 +81,13 @@ def _get(db, news_id: str) -> NewsEntry:
 @public_router.get("", response_model=List[NewsOut])
 def published_news(db: DB):
     entries = _newest_first(db.query(NewsEntry).filter(NewsEntry.published.is_(True))).all()
-    return [NewsOut(id=e.id, date=e.date, tag=e.tag, text=e.text) for e in entries]
+    return [NewsOut(id=e.id, date=e.date, tag=e.tag, important=e.important, text=e.text) for e in entries]
 
 
 def _admin_out(e: NewsEntry) -> AdminNewsOut:
     return AdminNewsOut(
-        id=e.id, date=e.date, tag=e.tag, text=e.text, published=e.published, updated_at=e.updated_at,
+        id=e.id, date=e.date, tag=e.tag, important=e.important, text=e.text,
+        published=e.published, updated_at=e.updated_at,
     )
 
 
@@ -96,7 +99,10 @@ def all_news(admin: CurrentAdmin, db: DB):
 @admin_router.post("", response_model=AdminNewsOut, status_code=status.HTTP_201_CREATED)
 def create_news(body: NewsIn, admin: CurrentAdmin, db: DB):
     _require_complete(body)
-    entry = NewsEntry(date=body.date, tag=body.tag, text=body.text.model_dump(), published=body.published)
+    entry = NewsEntry(
+        date=body.date, tag=body.tag, text=body.text.model_dump(),
+        published=body.published, important=body.important,
+    )
     db.add(entry)
     db.commit()
     db.refresh(entry)
@@ -152,6 +158,7 @@ def update_news(news_id: str, body: NewsIn, admin: CurrentAdmin, db: DB):
     entry.tag = body.tag
     entry.text = body.text.model_dump()
     entry.published = body.published
+    entry.important = body.important
     db.commit()
     db.refresh(entry)
     return _admin_out(entry)

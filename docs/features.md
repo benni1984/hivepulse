@@ -55,6 +55,7 @@ The announcement card is text the server sends (`announcement_*` settings); ther
 | A photograph of the job -- the plant in flower, a capped queen cell, the mite on a bee -- in both views, with its author and licence | Beekeeping year | ✔ | ✔ | ✔ | — |
 | Questionnaire: rate all 38 entries for your own place, without an account -- it fits, later here, earlier here, not done here, with a size in days and a note. Unrated entries are not sent | `/year-feedback`; both apps link to it from the year screen | ✔ | | | Beekeeping Year |
 | Ratings grouped per entry and region (150 km, at least 5 beekeepers, the median correction), offered to an admin with the spread, the verdict split and the notes; only an approval moves a date | Dashboard → Admin → Year proposals | ✔ | | | Admin |
+| News in the apps: Settings → News in your language, unread count, and a dismissible banner on the apiary list for entries marked important (#736) | Settings → News | | ✔ | ✔ | News |
 | News editor: write an entry in all five languages, save a draft, publish without a deployment (#614) | Dashboard → Admin → News | ✔ | | | News |
 
 The content is `backend/app/beekeeping_year.py` (dates for central Germany), the arithmetic `backend/app/season.py`.

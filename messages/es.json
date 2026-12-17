@@ -711,6 +711,7 @@
         "confirmDelete": "¿Eliminar esta noticia definitivamente?",
         "publishedOk": "Publicada. Ya está en la página de noticias.",
         "draftOk": "Borrador guardado. Solo lo ven los administradores.",
+        "important": "Importante: mostrar también como aviso en las apps",
         "incomplete": "Para publicar, cada idioma necesita un titular y un texto.",
         "loadFailed": "No se han podido cargar las noticias.",
         "saveFailed": "No se ha podido guardar la noticia.",
