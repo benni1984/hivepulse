@@ -127,6 +127,13 @@ export default function AccountContent({ Screenshot }: { Screenshot: typeof Help
           Ein so angelegtes Konto hat kein Passwort, deshalb wird <em>Passwort ändern</em> dafür nicht angezeigt. Das E-Mail-Formular bleibt als unauffälliger Link unter den Knöpfen erreichbar.
         </p>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">Neuigkeiten in der App</h2>
+        <p>
+          Die News der Webseite gibt es auch in den Apps. Öffne <strong>Einstellungen → Neuigkeiten</strong> (Android und iPhone): Die Einträge erscheinen in der Sprache der App, die neuesten oben, und eine Zahl neben der Zeile sagt, wie viele du noch nicht geöffnet hast. Eine Mitteilung, die das Team als wichtig markiert, erscheint außerdem einmal über der Liste der Bienenstände; <em>Schließen</em> blendet sie aus, ein Tipp darauf öffnet die ganze Liste. Was du gelesen und weggeklickt hast, merkt sich nur dieses Gerät.
+        </p>
+      </section>
     </>
   );
 }

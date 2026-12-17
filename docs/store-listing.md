@@ -404,6 +404,8 @@ without losing anything.
 Fixed: after about a month the app could get stuck behind a message about sign-in details. The
 session had simply run out; it now signs you back in instead of talking about tokens. And at the bottom left of the apiary list, redeeming an invitation link is a round amber
 button with an icon rather than a text link that grew into the button beside it.
+
+News in the app: Settings → News shows what the website's news page shows, in your language, with a mark for what you have not read. An important announcement appears once above the list of apiaries.
 ```
 (2584))
 
@@ -450,6 +452,8 @@ hängenbleiben. Die Sitzung war schlicht abgelaufen; jetzt meldet sie dich wiede
 Tokens zu reden. Und unten links in der Bienenstandsliste ist das Einlösen eines
 Einladungslinks ein runder bernsteinfarbener Knopf mit Symbol statt eines Textlinks, der in
 den Knopf daneben hineinwuchs.
+
+Neuigkeiten in der App: Einstellungen → Neuigkeiten zeigt, was die News-Seite der Webseite zeigt, in deiner Sprache und mit einer Markierung für Ungelesenes. Eine wichtige Mitteilung erscheint einmal über der Liste der Bienenstände.
 ```
 (2842))
 
@@ -495,6 +499,8 @@ les identifiants. La session avait simplement expiré ; elle vous reconnecte dé
 parler de jetons. Et en bas à gauche de la liste des ruchers, utiliser un lien
 d'invitation est un bouton ambre rond avec une icône, et non plus un lien texte qui empiétait
 sur le bouton voisin.
+
+Les actualités dans l'app : Réglages → Actualités affiche ce que montre la page d'actualités du site, dans votre langue, avec une marque pour ce que vous n'avez pas lu. Une annonce importante s'affiche une fois au-dessus de la liste des ruchers.
 ```
 (2840))
 
@@ -539,6 +545,8 @@ las credenciales. La sesión simplemente había caducado; ahora vuelve a iniciar
 hablar de tokens. Y abajo a la izquierda de la lista de colmenares, canjear un enlace
 de invitación es un botón ámbar redondo con un icono, en lugar de un enlace de texto que se
 metía en el botón de al lado.
+
+Novedades en la app: Ajustes → Novedades muestra lo que muestra la página de novedades de la web, en tu idioma, con una marca para lo que no has leído. Un aviso importante aparece una vez sobre la lista de colmenares.
 ```
 (2703))
 
@@ -581,6 +589,8 @@ Poprawione: po około miesiącu aplikacja potrafiła utknąć za komunikatem o d
 Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokenach. A w lewym dolnym narożniku listy pasiek
 wykorzystanie linku zaproszenia to okrągły bursztynowy przycisk z ikoną, a nie link tekstowy,
 który wchodził w przycisk obok.
+
+Aktualności w aplikacji: Ustawienia → Aktualności pokazują to, co strona z aktualnościami, w Twoim języku, ze znacznikiem nieprzeczytanych. Ważny komunikat pojawia się raz nad listą pasiek.
 ```
 (2485))
 

@@ -127,6 +127,13 @@ export default function AccountContent({ Screenshot }: { Screenshot: typeof Help
           An account made this way has no password, so <em>Change password</em> is not shown for it. The e-mail form stays available as a quiet link under the buttons.
         </p>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">News in the app</h2>
+        <p>
+          The news from the website are in the apps as well. Open <strong>Settings → News</strong> (Android and iPhone): the entries are shown in the language of the app, newest first, and a number beside the row says how many you have not opened yet. An announcement the team marks as important also appears once above the list of apiaries; <em>Dismiss</em> hides it, and tapping it opens the whole list. What you have read and dismissed is only remembered on this device.
+        </p>
+      </section>
     </>
   );
 }
