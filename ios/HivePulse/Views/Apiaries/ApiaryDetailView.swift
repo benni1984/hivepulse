@@ -79,7 +79,8 @@ struct ApiaryDetailView: View {
         Group {
             if hiveVM.isLoading && hiveVM.hives.isEmpty {
                 ProgressView()
-            } else if hiveVM.hives.isEmpty {
+            // A failed load is not "no hives yet" (#704).
+            } else if hiveVM.hives.isEmpty && hiveVM.errorMessage == nil {
                 if #available(iOS 17, *) {
                     ContentUnavailableView(
                         NSLocalizedString("empty.hives.title", comment: ""),

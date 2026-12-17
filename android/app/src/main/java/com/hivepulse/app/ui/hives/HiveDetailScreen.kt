@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.hives
 
+import com.hivepulse.app.ui.common.displayMessage
 import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -73,13 +74,13 @@ class HiveDetailViewModel @Inject constructor(
             val hive  = hiveRepo.get(hiveId)
             val insps = inspRepo.list(hiveId).items
             _state.update { it.copy(isLoading = false, hive = hive, inspections = insps) }
-        }.onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+        }.onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun deleteInspection(id: String) = viewModelScope.launch {
         runCatching { inspRepo.delete(id) }
             .onSuccess { _state.update { it.copy(inspections = it.inspections.filter { i -> i.id != id }) } }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     /** Saves the edited hive details (PUT /hives/{id}); blank notes clear them. */
@@ -94,7 +95,7 @@ class HiveDetailViewModel @Inject constructor(
                 notes = notes?.trim() ?: "", customFields = null,
             ))
         }.onSuccess { hive -> _state.update { it.copy(hive = hive) } }
-         .onFailure { e -> _state.update { it.copy(error = e.message) } }
+         .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }
@@ -259,7 +260,9 @@ fun HiveDetailScreen(
                 }
 
                 item { SectionHeader(stringResource(R.string.section_inspections)) }
-                if (state.inspections.isEmpty()) {
+                // Not before the hive has loaded: a failed load is not "no inspections yet" (#704).
+                if (state.hive == null) {
+                } else if (state.inspections.isEmpty()) {
                     item {
                         Text(stringResource(R.string.empty_inspections),
                             Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

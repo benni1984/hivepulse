@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.auth
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hivepulse.app.data.api.UserOut
@@ -36,21 +37,21 @@ class AuthViewModel @Inject constructor(private val repo: AuthRepository) : View
         _state.update { it.copy(isLoading = true, error = null) }
         runCatching { repo.login(email, password) }
             .onSuccess { user -> _state.update { it.copy(isLoading = false, success = true, user = user) } }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message ?: e.cause?.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun register(email: String, password: String, name: String, locale: String) = viewModelScope.launch {
         _state.update { it.copy(isLoading = true, error = null) }
         runCatching { repo.register(email, password, name, locale) }
             .onSuccess { user -> _state.update { it.copy(isLoading = false, success = true, user = user) } }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message ?: e.cause?.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun signInWithGoogle(idToken: String) = viewModelScope.launch {
         _state.update { it.copy(isLoading = true, error = null) }
         runCatching { repo.signInWithGoogle(idToken) }
             .onSuccess { user -> _state.update { it.copy(isLoading = false, success = true, user = user) } }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message ?: e.cause?.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     /** Asks the server what it accepts. Silence on failure: the password form is still

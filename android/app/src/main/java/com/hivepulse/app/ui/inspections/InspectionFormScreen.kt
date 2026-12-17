@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.inspections
 
+import com.hivepulse.app.ui.common.displayMessage
 import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -97,7 +98,7 @@ class InspectionFormViewModel @Inject constructor(
             if (saved.isPending()) syncScheduler.requestSync()
             _state.update { it.copy(isLoading = false, saved = true, queuedOffline = saved.isPending()) }
         }
-        .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+        .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }

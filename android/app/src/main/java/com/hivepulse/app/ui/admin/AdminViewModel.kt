@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.admin
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hivepulse.app.data.api.*
@@ -37,7 +38,7 @@ class AdminStatsViewModel @Inject constructor(
         }.onSuccess { (s, t) ->
             _state.update { it.copy(isLoading = false, stats = s, tokenStats = t) }
         }.onFailure { e ->
-            _state.update { it.copy(isLoading = false, error = e.message) }
+            _state.update { it.copy(isLoading = false, error = e.displayMessage()) }
         }
     }
 
@@ -77,7 +78,7 @@ class AdminUsersViewModel @Inject constructor(
         }.onSuccess { resp ->
             _state.update { it.copy(isLoading = false, users = resp.items, pages = resp.pages) }
         }.onFailure { e ->
-            _state.update { it.copy(isLoading = false, error = e.message) }
+            _state.update { it.copy(isLoading = false, error = e.displayMessage()) }
         }
     }
 
@@ -103,18 +104,18 @@ class AdminUsersViewModel @Inject constructor(
             .onSuccess { updated ->
                 _state.update { s -> s.copy(users = s.users.map { if (it.id == updated.id) updated else it }) }
             }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun revokeTokens(userId: String) = viewModelScope.launch {
         runCatching { repo.revokeTokens(userId) }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun deleteUser(userId: String) = viewModelScope.launch {
         runCatching { repo.deleteUser(userId) }
             .onSuccess { _state.update { it.copy(users = it.users.filter { u -> u.id != userId }) } }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }
@@ -148,7 +149,7 @@ class AdminMapViewModel @Inject constructor(
         }.onSuccess { resp ->
             _state.update { it.copy(isLoading = false, apiaries = resp.items, pages = resp.pages) }
         }.onFailure { e ->
-            _state.update { it.copy(isLoading = false, error = e.message) }
+            _state.update { it.copy(isLoading = false, error = e.displayMessage()) }
         }
     }
 
@@ -172,7 +173,7 @@ class AdminMapViewModel @Inject constructor(
     fun setPrivate(apiary: AdminApiary) = viewModelScope.launch {
         runCatching { repo.setPrivate(apiary.id) }
             .onSuccess { _state.update { it.copy(apiaries = it.apiaries.filter { a -> a.id != apiary.id }) } }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }
@@ -208,7 +209,7 @@ class AdminHealthViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true, error = null) }
         runCatching { repo.getHealthSummary() }
             .onSuccess { s -> _state.update { it.copy(isLoading = false, summary = s) } }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun toggleDetail(detail: HealthDetail) = viewModelScope.launch {
@@ -232,7 +233,7 @@ class AdminHealthViewModel @Inject constructor(
                     _state.update { it.copy(zeroInspectionHives = resp.items) }
                 }
             }
-        }.onFailure { e -> _state.update { it.copy(error = e.message) } }
+        }.onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
         _state.update { it.copy(isDrillLoading = false) }
     }
 
@@ -250,7 +251,7 @@ class AdminHealthViewModel @Inject constructor(
                     )
                 }
             }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
         _state.update { it.copy(isDrillLoading = false) }
     }
 

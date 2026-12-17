@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.members
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -56,7 +57,7 @@ class MembersViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true) }
         runCatching { repo.getMe() }
             .onSuccess { user -> _state.update { it.copy(user = user) } }
-            .onFailure { e  -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e  -> _state.update { it.copy(error = e.displayMessage()) } }
         runCatching { statsRepo.getPublicStats() }
             .onSuccess { stats -> _state.update { it.copy(publicStats = stats) } }
         // Supporter/admin only — the endpoint answers 403 for everyone else, so don't ask
