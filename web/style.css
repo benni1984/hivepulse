@@ -1430,7 +1430,31 @@ tr:last-child td { border-bottom: none; }
 .dash-profile-danger-actions { display: flex; gap: 8px; }
 
 /* ── Admin dashboard ─────────────────────────────────────────────────────────── */
-.dash-nav-section { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--tertiary); padding: 18px 10px 6px; }
+/* Section headings of the menu: amber like the "Pulse" of the wordmark, bold, with a small hexagon
+   and a rule, so the groups read as groups and not as grey captions between the links. */
+.dash-nav-section {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-brand); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--amber-dark);
+  margin-top: 14px; padding: 14px 10px 6px; border-top: 1px solid var(--amber-line);
+}
+.dash-nav > .dash-nav-section:first-child { margin-top: 0; border-top: 0; padding-top: 6px; }
+.dash-nav-section::before {
+  content: ''; width: 9px; height: 10px; flex-shrink: 0; background: var(--amber);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* The menu of a signed-in person beside the public pages (components/SiteFrame.tsx). The top bar is
+   fixed and 71px tall, the pages already leave room for it in their own first section, so only the
+   menu starts below it. */
+.site-frame { display: flex; align-items: flex-start; }
+.site-frame > .dash-sidebar { margin-top: 71px; }
+.site-frame-main { flex: 1; min-width: 0; }
+@media (max-width: 768px) {
+  .site-frame { flex-direction: column; align-items: stretch; }
+  .site-frame > .dash-sidebar { margin-top: 71px; }
+  .site-frame-main { width: 100%; }
+}
 .dash-admin-preset-row { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
 .dash-admin-preset-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--body-text); font-size: 13.5px; font-family: inherit; cursor: pointer; }
 .dash-admin-preset-btn:hover { background: #f7f6f4; }

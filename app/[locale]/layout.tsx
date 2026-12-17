@@ -6,7 +6,7 @@ import Script from 'next/script';
 import { routing } from '@/i18n/routing';
 import { isStaging, tabIcon } from '@/lib/appEnv';
 import Nav from '@/components/Nav';
-import Footer from '@/components/Footer';
+import SiteFrame from '@/components/SiteFrame';
 import AosInit from '@/components/AosInit';
 import { TourProvider } from '@/components/GuidedTour';
 import 'aos/dist/aos.css';
@@ -62,8 +62,7 @@ export default async function LocaleLayout({
           */}
           <TourProvider>
             <Nav locale={locale} />
-            {children}
-            <Footer />
+            <SiteFrame>{children}</SiteFrame>
           </TourProvider>
         </NextIntlClientProvider>
         <AosInit />
