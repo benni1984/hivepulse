@@ -448,6 +448,14 @@ request that was behind main when it merged usually differs in `ios/` and is run
 the safe side. An owed job (see above) and a manual run are never skipped by a proof, and anything
 that cannot be established means "run". `backend/tests/test_ci_proven_in_pr.py` holds it.
 
+**The two macOS jobs start only for what they are made of.** `ios` (HivePulse) names its own folders
+(`HivePulse`, `HivePulseTests`, `HivePulseUITests`, `Packages`, the project) and not
+`ios/HornetTracker/**`, so a change that touches only the Hornet Tracker runs the Hornet job alone. Neither
+filter names `ci.yml` any more: `scripts/ci_mac_section_changed.py` compares the top of the file and the two
+jobs with the base commit, so editing a Gradle step or a deploy no longer costs two hours of macOS. When it
+cannot tell, the jobs run. A new folder under `ios/` has to be named in the `ios` filter or in `HORNET_ONLY`
+of `backend/tests/test_ci_mac_filter.py`, which fails otherwise.
+
 **Actions → CI → Run workflow** deploys whatever main currently is — needed because the
 deploy jobs are gated on changed paths, so a fix that unblocks a deploy does not itself
 trigger one.

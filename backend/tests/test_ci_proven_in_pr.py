@@ -24,7 +24,10 @@ def filter_paths(name: str) -> list[str]:
 
 def test_the_paths_compared_are_the_paths_the_filter_looks_at():
     for name, (job_name, paths) in proven_in_pr.MAC_JOBS.items():
-        assert sorted(paths) == sorted(filter_paths(name)), f"{name}: the proof compares other files than the filter"
+        # ci.yml is no longer in the filters (scripts/ci_mac_section_changed.py decides that), but a
+        # proof still compares the whole file: stricter, so never wrong.
+        assert sorted(paths) == sorted({*filter_paths(name), ".github/workflows/ci.yml"}), (
+            f"{name}: the proof compares other files than the filter")
         assert f"    name: {job_name}\n" in CI
 
 
