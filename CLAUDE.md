@@ -440,6 +440,14 @@ Do not read such a job as a red suite, and do not read the green checks around i
 iOS was tested: the last time the real suite ran on `main` for `ios/` code is the one to quote
 (`48035384272`, commit `00a7f57`, 2796 s).
 
+**A merge does not repeat a Mac job its pull request already ran.** On a push to main, `changes`
+runs `scripts/proven_in_pr.py`: when the squashed pull request's own CI run had `iOS build & test`
+(or the Hornet job) really pass, and every path that job's filter looks at is byte-for-byte the
+same in the pull request's head commit and in the merge, the job reports its skip notice. A pull
+request that was behind main when it merged usually differs in `ios/` and is run again, which is
+the safe side. An owed job (see above) and a manual run are never skipped by a proof, and anything
+that cannot be established means "run". `backend/tests/test_ci_proven_in_pr.py` holds it.
+
 **Actions → CI → Run workflow** deploys whatever main currently is — needed because the
 deploy jobs are gated on changed paths, so a fix that unblocks a deploy does not itself
 trigger one.

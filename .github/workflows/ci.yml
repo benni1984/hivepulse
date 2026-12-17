@@ -200,10 +200,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/owed_jobs.py | tee -a "$GITHUB_OUTPUT"
 
+      # A merge repeated the Mac jobs on files its pull request had just tested. When the pull
+      # request's own run had the job really pass on byte-for-byte these paths, main skips it.
+      # An owed job still runs, because a proof does not pay a debt, and so does anything that
+      # cannot be established (scripts/proven_in_pr.py).
+      - name: Find what the pull request already proved
+        id: proven
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/proven_in_pr.py | tee -a "$GITHUB_OUTPUT"
+
       - name: Resolve what to run
         id: resolve
         env:
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          PROVEN_ios: ${{ steps.proven.outputs.ios }}
+          PROVEN_ios_hornets: ${{ steps.proven.outputs.ios_hornets }}
           OWED_backend: ${{ steps.owed.outputs.backend }}
           OWED_android: ${{ steps.owed.outputs.android }}
           OWED_ios: ${{ steps.owed.outputs.ios }}
@@ -223,7 +236,13 @@ jobs:
               android_hornets) detected="${{ steps.filter.outputs.android_hornets }}";;
             esac
             owed="OWED_$name"
-            if [ "$MANUAL" = "true" ] || [ "${!owed}" = "true" ]; then detected=true; fi
+            proven="PROVEN_$name"
+            if [ "$MANUAL" = "true" ] || [ "${!owed}" = "true" ]; then
+              detected=true
+            elif [ "${!proven}" = "true" ]; then
+              detected=false
+              echo "$name was already tested by its pull request on these files."
+            fi
             echo "$name=${detected:-false}" >> "$GITHUB_OUTPUT"
             echo "$name=${detected:-false}"
           done
@@ -409,7 +428,7 @@ jobs:
 
       - name: Skip notice
         if: needs.changes.outputs.ios != 'true'
-        run: echo "iOS unchanged — reporting success without running tests."
+        run: echo "iOS unchanged, or already tested by its pull request on these files — reporting success without running tests."
 
       - name: Select Xcode
         if: needs.changes.outputs.ios == 'true'
@@ -578,7 +597,7 @@ jobs:
 
       - name: Skip notice
         if: needs.changes.outputs.ios_hornets != 'true'
-        run: echo "ios-hornets unchanged — reporting success without running tests."
+        run: echo "ios-hornets unchanged, or already tested by its pull request on these files — reporting success without running tests."
 
       - name: Select Xcode
         if: needs.changes.outputs.ios_hornets == 'true'
