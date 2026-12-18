@@ -9,10 +9,13 @@ name: Android release smoke test
 # storage are exercised). The pictures are thrown away; what counts is that the run finishes.
 #
 # It starts by itself when a pull request touches the R8 rules, the build script or the API
-# classes, and by hand before a release goes to a track: Actions → "Android release smoke test".
+# classes, before android-release.yml uploads to a track, and by hand: Actions → "Android release
+# smoke test".
 
 on:
   workflow_dispatch:
+  # android-release.yml runs this before it uploads to a track.
+  workflow_call:
   pull_request:
     paths:
       - 'android/app/proguard-rules.pro'
@@ -22,7 +25,8 @@ on:
       - 'scripts/android-screenshots.py'
 
 concurrency:
-  group: android-release-smoke-${{ github.ref }}
+  # github.workflow is the caller's name, so a release is not cancelled by a run of this file.
+  group: android-release-smoke-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

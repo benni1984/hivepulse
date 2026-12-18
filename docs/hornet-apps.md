@@ -54,7 +54,9 @@ Nothing here is done by a workflow yet.
 2. **Google:** create the app in Play Console with `com.hivepulse.hornets` (fixed for good), Data safety
    (approximate and precise location, photos, no account), content rating. A personal developer account
    needs the closed test again: 12 testers for 14 days **per app**.
-3. **Pipelines (built, never run):** both are started by hand and publish nothing on a push.
+3. **Pipelines (built, never run):** both are started by hand and publish nothing on a push. Before
+   an upload both check that CI passed on the commit for that app (#766). There is no R8 smoke test
+   for the tracker.
    - **iPhone:** Actions → "Hornet Tracker TestFlight" → version. Same six Apple secrets as
      `testflight.yml` (one account, one certificate, one API key); `fastlane sigh` creates the profile
      for `com.hivepulse.hornets`, so the App ID must exist first. Tags the commit `hornets-ios-v<version>`.

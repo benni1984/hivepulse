@@ -1,0 +1,63 @@
+name: Expiry watch
+
+# Once a week, on a cheap runner: when do the certificate, the upload key and the tokens the
+# other workflows use run out? One issue is opened while something needs a person, and closed
+# again when nothing does. Names and dates only; no value is printed.
+
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: expiry-watch
+
+jobs:
+  check:
+    name: Certificates and tokens
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check expiry dates
+        id: check
+        env:
+          IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          IOS_DIST_CERT_P12_PASSWORD: ${{ secrets.IOS_DIST_CERT_P12_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SCREENSHOT_PAT: ${{ secrets.SCREENSHOT_PAT }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          REPORT: ${{ runner.temp }}/expiry.md
+        run: |
+          if python3 scripts/check_expiry.py; then
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DUE: ${{ steps.check.outputs.due }}
+          REPORT: ${{ runner.temp }}/expiry.md
+        run: |
+          # A script that died before writing its report must not close the issue.
+          test -s "$REPORT" || { echo "::error::no report was written"; exit 1; }
+          title="A certificate or token needs renewing"
+          number=$(gh issue list --state open --label console-step --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$DUE" = "true" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file "$REPORT"
+            else
+              gh issue create --title "$title" --label console-step --body-file "$REPORT"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Nothing is due any more."
+          fi

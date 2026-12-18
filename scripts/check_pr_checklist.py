@@ -8,6 +8,7 @@ fit a change is answered with one line in the description, with a reason:
 
     Release notes: skip - a typo in a label
     Docs: skip - no new feature
+    News: skip - nothing a beekeeper would notice
     Other platform: skip - the iPhone has no such screen
     Issue: none - the screenshot bot
 
@@ -29,6 +30,7 @@ USER_TEXT = (
     "ios/HivePulse/Resources/en.lproj/Localizable.strings",
 )
 RELEASE_NOTES = "lib/releaseNotes.ts"
+NEWS_DRAFTS = "docs/news-drafts/"
 DOCS = ("docs/features.md", "app/[locale]/help/")
 ANDROID = "android/app/src/main/"
 IOS = "ios/HivePulse/"
@@ -61,6 +63,13 @@ def problems(title: str, body: str, author: str, labels: set[str], files: list[s
         found.append(
             "A feature needs a row in docs/features.md or a help page. Add it, or write "
             "`Docs: skip - <reason>`."
+        )
+
+    drafted = any(f.startswith(NEWS_DRAFTS) and f.endswith(".json") for f in files)
+    if RELEASE_NOTES in files and not drafted and not skipped(body, "News"):
+        found.append(
+            f"A release note without a news entry. Add a file to {NEWS_DRAFTS} (see its README), "
+            "or write `News: skip - <reason>`."
         )
 
     android = [f for f in files if f.startswith(ANDROID) and "/test/" not in f]

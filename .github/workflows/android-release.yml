@@ -39,8 +39,33 @@ on:
         type: boolean
 
 jobs:
+  # Before anything reaches Play. A build with track "none" uploads nothing.
+  gate:
+    name: Wait for CI on this commit
+    if: inputs.track != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse a commit CI has not passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_commit_green.py "Android unit tests" "Android UI tests (emulator)" "Backend (pytest)"
+
+  # The release build is the only one R8 shrinks; CI never walks through it.
+  smoke:
+    name: Release smoke test
+    if: inputs.track != 'none'
+    uses: ./.github/workflows/android-release-smoke.yml
+
   bundle:
     name: Build signed app bundle
+    needs: [gate, smoke]
+    # Both are skipped for track "none"; a red one still stops this job.
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Only for the tag at the end; everything else here reads.

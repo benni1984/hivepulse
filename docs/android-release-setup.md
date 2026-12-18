@@ -109,9 +109,15 @@ nobody noticed until the release was looked for on the closed track. The combina
 through for a closed-test release is `track: alpha`, `status: completed`,
 `changes_not_sent_for_review: false`.
 
-The release is shrunk and obfuscated by R8 (Play Console flags a release without it). Before a
-build goes to a track, run **Actions → "Android release smoke test"**: it installs that same
-variant on an emulator and walks the screens against staging. The debug build the tests use
+**An upload to a track waits and checks first (#766).** The commit has to have passed
+`Android unit tests`, `Android UI tests (emulator)` and `Backend (pytest)` in CI; if CI is still
+running, the workflow waits for it. The two iPhone uploads do the same with their iOS job, and
+TestFlight, which starts on the same push as CI, therefore arrives that much later.
+
+The release is shrunk and obfuscated by R8 (Play Console flags a release without it). Before the
+upload, the workflow runs the **"Android release smoke test"**: it installs that same
+variant on an emulator and walks the screens against staging (about half an hour; it can also be
+started by hand). The debug build the tests use
 never runs R8, so this is the only check that a keep rule is missing. The mapping file is inside
 the `.aab`; Play Console uses it to read crash reports.
 

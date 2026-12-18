@@ -58,9 +58,24 @@ jobs:
           pip install --quiet pyjwt cryptography
           python3 scripts/check_testflight_version.py com.hivepulse.app
 
+  # This starts on the same push as CI, so it waits for it here, on Linux.
+  gate:
+    name: Wait for CI on this commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse a commit CI has not passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_commit_green.py "iOS build & test" "Backend (pytest)"
+
   upload:
     name: Build & upload to TestFlight
-    needs: version
+    needs: [version, gate]
     runs-on: macos-latest
     timeout-minutes: 45
     env:

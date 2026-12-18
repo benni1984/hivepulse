@@ -77,7 +77,7 @@ def test_a_sure_refusal_fails_the_job(monkeypatch, capsys):
 def test_the_mac_job_waits_for_the_check():
     wf = yaml.safe_load((ROOT / ".github/workflows/testflight.yml").read_text(encoding="utf-8"))
     assert wf["jobs"]["version"]["runs-on"] == "ubuntu-latest", "the point is to not spend a Mac on it"
-    assert wf["jobs"]["upload"]["needs"] == "version"
+    assert "version" in wf["jobs"]["upload"]["needs"]
     body = (ROOT / ".github/workflows/testflight.yml").read_text(encoding="utf-8")
     assert "scripts/check_testflight_version.py" in body
 

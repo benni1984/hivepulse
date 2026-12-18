@@ -13,6 +13,7 @@ spec.loader.exec_module(check)
 EN = "messages/en.json"
 ANDROID = "android/app/src/main/java/app/hivepulse/Screen.kt"
 IOS = "ios/HivePulse/Views/Screen.swift"
+DRAFT = "docs/news-drafts/2026-12-18-x.json"
 
 
 def run(files, body="Fixes #1", title="Something", author="benni1984", labels=()):
@@ -20,7 +21,7 @@ def run(files, body="Fixes #1", title="Something", author="benni1984", labels=()
 
 
 def test_a_complete_change_is_quiet():
-    assert run([EN, "lib/releaseNotes.ts", ANDROID, IOS]) == []
+    assert run([EN, "lib/releaseNotes.ts", DRAFT, ANDROID, IOS]) == []
 
 
 def test_no_issue_is_reported_and_an_exception_with_a_reason_answers_it():
@@ -42,7 +43,14 @@ def test_the_screenshot_bot_needs_no_issue():
 def test_changed_user_text_needs_release_notes_or_a_reason():
     assert any("release-notes" in p for p in run([EN]))
     assert run([EN], body="Fixes #1\nRelease notes: skip - a typo in a label") == []
-    assert run([EN, "lib/releaseNotes.ts"]) == []
+    assert run([EN, "lib/releaseNotes.ts", DRAFT]) == []
+
+
+def test_a_release_note_needs_a_news_draft_or_a_reason():
+    assert any("news entry" in p for p in run(["lib/releaseNotes.ts"]))
+    assert any("news entry" in p for p in run(["lib/releaseNotes.ts", "docs/news-drafts/README.md"]))
+    assert run(["lib/releaseNotes.ts", DRAFT]) == []
+    assert run(["lib/releaseNotes.ts"], body="Fixes #1\nNews: skip - nothing to tell") == []
 
 
 def test_other_languages_alone_do_not_ask_for_release_notes():
