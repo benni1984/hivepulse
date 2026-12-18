@@ -73,6 +73,8 @@ jobs:
               - 'backend/**'
               # test_appstore_metadata.py and test_play_metadata.py read these, so a
               # listing-only edit has to run the suite that parses it (#459).
+              # test_notifications.py reads the cron schedule.
+              - 'vercel.json'
               # test_merge_lane_hook.py reads the hook entry.
               - '.claude/settings.json'
               # test_news_draft_files.py reads the entries a merge would file.
@@ -853,6 +855,10 @@ jobs:
               ;;
           esac
           (cd backend && alembic upgrade head)
+
+      # vercel.json is shared with production, whose cron sends the inspection reminders (#768).
+      - name: No cron jobs on staging
+        run: jq 'del(.crons)' vercel.json > vercel.staging.json && mv vercel.staging.json vercel.json
 
       - name: Build
         env:

@@ -295,3 +295,78 @@ def test_a_failing_push_does_not_stop_the_run(auth_client, db_session, monkeypat
 
     assert r.status_code == 200
     assert r.json()["sent"] == 1
+
+
+# ---------------------------------------------------------------------------
+# The daily run from Vercel Cron, and once per morning (#768)
+# ---------------------------------------------------------------------------
+
+
+def _bearer(secret=SECRET):
+    return {"Authorization": f"Bearer {secret}"}
+
+
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer wrong"}, {"Authorization": SECRET},
+                                     {"X-Cron-Secret": SECRET}])
+def test_the_cron_call_needs_the_bearer_secret(client, headers):
+    assert client.get(ENDPOINT, headers=headers).status_code == 401
+
+
+def test_the_cron_call_is_refused_without_a_configured_secret(client, monkeypatch):
+    import app.config as cfg
+
+    monkeypatch.setattr(cfg.settings, "cron_secret", "")
+    assert client.get(ENDPOINT, headers={"Authorization": "Bearer "}).status_code == 401
+
+
+def test_the_cron_call_checks_in_with_sentry_and_the_run_by_hand_does_not(client, monkeypatch):
+    import contextlib
+    import sentry_sdk.crons
+
+    checked_in = []
+
+    def monitor(monitor_slug, monitor_config):
+        checked_in.append((monitor_slug, monitor_config["schedule"]["value"]))
+        return contextlib.nullcontext()
+
+    monkeypatch.setattr(sentry_sdk.crons, "monitor", monitor)
+    assert client.post(ENDPOINT, headers=_cron_headers()).status_code == 200
+    assert checked_in == []
+    assert client.get(ENDPOINT, headers=_bearer()).status_code == 200
+    assert checked_in == [("send-reminders", "0 6 * * *")]
+
+
+def test_a_second_run_does_not_remind_again_until_the_next_morning(auth_client, db_session, monkeypatch):
+    from app.models import User
+    from app.routers import notifications
+
+    _overdue_user_with_tokens(db_session)
+    pushes = []
+    monkeypatch.setattr(notifications, "_send_push", lambda user, **_: pushes.append(user.id))
+
+    assert auth_client.get(ENDPOINT, headers=_bearer()).json()["sent"] == 1
+    assert auth_client.get(ENDPOINT, headers=_bearer()).json()["sent"] == 0
+    assert len(pushes) == 1
+
+    user = db_session.query(User).filter(User.email == "test@example.com").first()
+    db_session.refresh(user)
+    user.reminded_at = user.reminded_at - timedelta(hours=23)
+    db_session.commit()
+    assert auth_client.get(ENDPOINT, headers=_bearer()).json()["sent"] == 1
+
+
+def test_vercel_calls_it_every_morning_and_only_in_production():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    crons = json.loads((root / "vercel.json").read_text(encoding="utf-8"))["crons"]
+    assert crons == [{"path": ENDPOINT, "schedule": "0 6 * * *"}]
+
+    ci = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    staging = ci[ci.index("  deploy-staging:"):ci.index("  e2e-staging:")]
+    assert staging.index("jq 'del(.crons)'") < staging.index("vercel build")
+    assert "del(.crons)" not in ci[ci.index("  e2e-staging:"):]
+
+    by_hand = (root / ".github/workflows/send-reminders.yml").read_text(encoding="utf-8")
+    assert "schedule:" not in by_hand

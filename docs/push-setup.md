@@ -54,6 +54,8 @@ which is why the old stub could never have worked.
 
 - Android: install a build made with the real `google-services.json`, sign in, and look for
   `push_token_fcm` on your user (`GET /users/me` or the admin user list).
+- The daily run is Vercel Cron's (`vercel.json`, 06:00 UTC); a missed morning shows up as the
+  Sentry cron monitor `send-reminders`.
 - Trigger a run by hand: **GitHub → Actions → "Send Inspection Reminders" → Run workflow**,
   or `POST /api/v1/notifications/send-reminders` with the `X-Cron-Secret` header.
 - The response counts how many users were notified. Server logs name the channel that
