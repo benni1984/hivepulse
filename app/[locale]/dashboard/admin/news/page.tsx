@@ -29,11 +29,12 @@ interface Draft {
   tag: NewsTag;
   text: Record<NewsLocale, NewsText>;
   published: boolean;
+  important: boolean;
 }
 
 function emptyDraft(): Draft {
   const text = Object.fromEntries(LOCALES.map(l => [l, { title: '', body: '' }])) as Record<NewsLocale, NewsText>;
-  return { date: todayLocal(), tag: 'feature', text, published: false };
+  return { date: todayLocal(), tag: 'feature', text, published: false, important: false };
 }
 
 const complete = (text: NewsText) => text.title.trim() !== '' && text.body.trim() !== '';
@@ -71,7 +72,7 @@ export default function AdminNewsPage() {
 
   function edit(entry: AdminNewsEntry) {
     setDraft({
-      id: entry.id, date: entry.date, tag: entry.tag, published: entry.published,
+      id: entry.id, date: entry.date, tag: entry.tag, published: entry.published, important: entry.important ?? false,
       text: { ...emptyDraft().text, ...entry.text },
     });
     setMessage(null);
@@ -132,6 +133,14 @@ export default function AdminNewsPage() {
             <select value={draft.tag} onChange={e => setDraft({ ...draft, tag: e.target.value as NewsTag })}>
               {TAGS.map(tag => <option key={tag} value={tag}>{tTags(tag)}</option>)}
             </select>
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={draft.important}
+              onChange={e => setDraft({ ...draft, important: e.target.checked })}
+            />{' '}
+            {t('important')}
           </label>
         </div>
 

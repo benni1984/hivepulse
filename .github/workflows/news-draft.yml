@@ -1,0 +1,55 @@
+name: News draft
+
+# A merged pull request that added a file to docs/news-drafts/ gets it filed as an unpublished
+# news draft. A person publishes it; the token cannot.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/news-drafts/*.json'
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'File one entry again, e.g. docs/news-drafts/2026-12-18-name.json'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  file:
+    name: File the draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: File every added entry
+        env:
+          NEWS_API_URL: https://hivepulse.multihead.de/api/v1
+          NEWS_DRAFT_TOKEN: ${{ secrets.NEWS_DRAFT_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          ONE: ${{ inputs.file }}
+        run: |
+          if [ -n "$ONE" ]; then
+            files="$ONE"
+          else
+            files=$(git diff --name-only --diff-filter=A "$BEFORE" "$AFTER" -- 'docs/news-drafts/*.json')
+          fi
+          if [ -z "$files" ]; then
+            echo "No entry was added."
+            exit 0
+          fi
+          if [ -z "$NEWS_DRAFT_TOKEN" ]; then
+            echo "::error title=News draft::The secret NEWS_DRAFT_TOKEN is not set; nothing was filed: $files"
+            exit 1
+          fi
+          failed=0
+          while IFS= read -r file; do
+            python3 scripts/news_draft.py "$file" || { echo "::error title=News draft::not filed: $file"; failed=1; }
+          done <<< "$files"
+          exit $failed

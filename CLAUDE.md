@@ -84,7 +84,7 @@ the other in the same PR.
   which meant scrolling past every apiary to reach a rare recovery action and arriving in the few
   points between the create button and the bottom bar. Both ways of getting an apiary into the
   list belong on one line.
-- **Settings order:** custom fields, **supporter**, profile (email, name, language), change password, reminders, region, export, admin,
+- **Settings order:** custom fields, **supporter**, **news** (Settings → News, with the unread count; #736), profile (email, name, language), change password, reminders, region, export, admin,
   help, feedback and tour, diagnostics, log out, danger zone. **Feedback** goes to the Play Store page on
   Android (the only route whose answers reach the Play Console's testing feedback page) and to a mail with
   the build in the subject on iPhone and web. **Supporter** sits that high on purpose: a store

@@ -27,6 +27,23 @@ def test_a_published_entry_is_public(admin_client):
     assert "published" not in entry
 
 
+def test_an_entry_is_ordinary_until_marked_important(admin_client):
+    admin_client.post("/api/v1/admin/news", json=_entry())
+    admin_client.post("/api/v1/admin/news", json=_entry(date="2026-12-11", important=True))
+
+    admin_client.headers.pop("Authorization")
+    newest, older = admin_client.get("/api/v1/public/news").json()
+    assert newest["important"] is True
+    assert older["important"] is False
+
+
+def test_the_draft_token_cannot_mark_an_entry_important(client, monkeypatch):
+    _with_token(monkeypatch)
+    body = {**_draft(), "important": True}
+    response = client.post("/api/v1/admin/news/draft", json=body, headers={"X-News-Token": TOKEN})
+    assert response.status_code == 422
+
+
 def test_a_draft_may_be_incomplete_and_is_not_public(admin_client):
     draft = _entry(published=False, text={"de": {"title": "Entwurf", "body": ""}})
     assert admin_client.post("/api/v1/admin/news", json=draft).status_code == 201

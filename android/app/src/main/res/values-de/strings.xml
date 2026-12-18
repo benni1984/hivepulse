@@ -599,4 +599,14 @@
     <string name="last_visit_title">Letzte Kontrolle</string>
     <string name="inspection_form_page_now">Diese Kontrolle</string>
     <string name="inspection_form_page_history">Frühere Kontrollen</string>
+    <string name="news_title">Neuigkeiten</string>
+    <string name="news_load_failed">Die Neuigkeiten konnten nicht geladen werden.</string>
+    <string name="news_empty">Noch nichts Neues.</string>
+    <string name="news_new">NEU</string>
+    <string name="news_dismiss">Schließen</string>
+    <string name="news_tag_feature">Neu</string>
+    <string name="news_tag_fix">Fehlerbehebung</string>
+    <string name="news_tag_design">Design</string>
+    <string name="news_tag_release">Start</string>
+    <string name="news_tag_privacy">Datenschutz</string>
 </resources>

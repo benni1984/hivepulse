@@ -58,6 +58,7 @@ object Routes {
     const val MOVES_OVERVIEW     = "moves_overview"
     const val BEEKEEPING_YEAR    = "beekeeping_year"
     const val TOURS              = "tours"
+    const val NEWS               = "news"
     const val TREATMENTS         = "treatments/{type}/{id}"
 }
 
@@ -132,7 +133,8 @@ fun HivePulseNavGraph(
                 onStatsClick    = { navController.navigate(Routes.STATS_OVERVIEW) },
                 onMovesClick    = { navController.navigate(Routes.MOVES_OVERVIEW) },
                 onCalendarClick = { navController.navigate(Routes.BEEKEEPING_YEAR) },
-                onHiveClick     = { id -> navController.navigate("hive_detail/$id") }
+                onHiveClick     = { id -> navController.navigate("hive_detail/$id") },
+                onNewsClick     = { navController.navigate(Routes.NEWS) }
             )
         }
         composable(Routes.STATS_OVERVIEW) {
@@ -279,8 +281,12 @@ fun HivePulseNavGraph(
                 onAdminClick = { navController.navigate(Routes.ADMIN) },
                 onCustomFieldsClick = { navController.navigate("field_definitions?apiaryId=") },
                 onSupporterClick = { navController.navigate(Routes.SUPPORTER) },
-                onToursClick = { navController.navigate(Routes.TOURS) }
+                onToursClick = { navController.navigate(Routes.TOURS) },
+                onNewsClick  = { navController.navigate(Routes.NEWS) }
             )
+        }
+        composable(Routes.NEWS) {
+            com.hivepulse.app.ui.news.NewsScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.TOURS) {
             TourListScreen(

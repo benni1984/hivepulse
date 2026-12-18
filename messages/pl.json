@@ -712,6 +712,7 @@
         "confirmDelete": "Usunąć tę wiadomość na stałe?",
         "publishedOk": "Opublikowano. Jest już na stronie aktualności.",
         "draftOk": "Szkic zapisany. Widzą go tylko administratorzy.",
+        "important": "Ważne: pokaż także jako baner w aplikacjach",
         "incomplete": "Aby opublikować, każdy język musi mieć nagłówek i treść.",
         "loadFailed": "Nie udało się wczytać wiadomości.",
         "saveFailed": "Nie udało się zapisać wiadomości.",

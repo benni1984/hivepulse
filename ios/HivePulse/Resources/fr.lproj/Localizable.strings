@@ -680,3 +680,13 @@
 "lastVisit.title" = "Dernière visite";
 "inspectionForm.pageNow" = "Cette visite";
 "inspectionForm.pageHistory" = "Visites précédentes";
+"news.title" = "Actualités";
+"news.loadFailed" = "Impossible de charger les actualités.";
+"news.empty" = "Rien de nouveau pour l’instant.";
+"news.new" = "NOUVEAU";
+"news.dismiss" = "Fermer";
+"news.tag.feature" = "Nouveauté";
+"news.tag.fix" = "Correction";
+"news.tag.design" = "Design";
+"news.tag.release" = "Lancement";
+"news.tag.privacy" = "Confidentialité";
