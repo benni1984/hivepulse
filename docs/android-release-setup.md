@@ -109,6 +109,14 @@ nobody noticed until the release was looked for on the closed track. The combina
 through for a closed-test release is `track: alpha`, `status: completed`,
 `changes_not_sent_for_review: false`.
 
+**The closed test is fed by itself (#772).** *Android nightly upload* runs at 01:17 UTC (GitHub
+often starts it later). If the app or `hornetkit` changed since the last `play-alpha-<code>` tag, it
+starts this workflow with `track: alpha`, `status: completed`, the version from the first line of
+`distribution/whatsnew/whatsnew-en-US`, and the run number as version code. A failure opens the
+issue *The automatic Android upload failed*. To pause it, disable the workflow under Actions.
+A version code typed by hand that is higher than the run number would make the next nightly upload
+fail, so leave that field empty. The Hornet tracker app is not uploaded automatically.
+
 **An upload to a track waits and checks first (#766).** The commit has to have passed
 `Android unit tests`, `Android UI tests (emulator)` and `Backend (pytest)` in CI; if CI is still
 running, the workflow waits for it. The two iPhone uploads do the same with their iOS job, and
