@@ -255,7 +255,7 @@ stored credentials is the only way to tell.
 
 ## Git & PR Workflow
 
-Push branch → open PR immediately → merge once all CI checks are green (no confirmation needed). **Never push directly to main** — branch protection is enforced; bypassing it skips required CI checks.
+Push branch → open PR immediately → merge once all CI checks are green **and the user has said so** (see "Merging to main and the Mac runners": one session's or one earlier "yes" is never the approval for another merge). **Never push directly to main** — branch protection is enforced; bypassing it skips required CI checks.
 
 ### Parallel sessions — one worktree each — IMPORTANT
 
