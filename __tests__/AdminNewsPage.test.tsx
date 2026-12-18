@@ -64,6 +64,20 @@ describe('AdminNewsPage', () => {
     expect(input.text.pl).toEqual({ title: 'Title Polski', body: 'Body Polski' });
   });
 
+  it('marks an entry important only when the box is ticked', async () => {
+    render(<AdminNewsPage />);
+    openTab('Deutsch');
+    type('Titel', '');
+    fireEvent.click(screen.getByRole('button', { name: 'saveDraft' }));
+    await waitFor(() => expect(adminSaveNews).toHaveBeenCalledTimes(1));
+    expect(adminSaveNews.mock.calls[0][0].important).toBe(false);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /important/ }));
+    fireEvent.click(screen.getByRole('button', { name: /saveDraft|unpublish/ }));
+    await waitFor(() => expect(adminSaveNews).toHaveBeenCalledTimes(2));
+    expect(adminSaveNews.mock.calls[1][0].important).toBe(true);
+  });
+
   it('saves a half written draft', async () => {
     render(<AdminNewsPage />);
     openTab('Deutsch');

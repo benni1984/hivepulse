@@ -712,6 +712,7 @@
         "confirmDelete": "Supprimer définitivement cette actualité ?",
         "publishedOk": "Publiée. Elle est sur la page des actualités.",
         "draftOk": "Brouillon enregistré. Seuls les administrateurs le voient.",
+        "important": "Important : afficher aussi comme bannière dans les apps",
         "incomplete": "Pour publier, chaque langue a besoin d’un titre et d’un texte.",
         "loadFailed": "Impossible de charger les actualités.",
         "saveFailed": "Impossible d’enregistrer l’actualité.",

@@ -4,6 +4,7 @@ import UIKit
 struct SettingsView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @State private var showLogoutConfirm = false
+    @StateObject private var newsVM = NewsViewModel()
     /// Only to warn before deleting: a subscription this app cannot cancel (#494).
     @State private var subscription: SubscriptionOut?
     @State private var name = ""
@@ -83,6 +84,30 @@ struct SettingsView: View {
                 // Says which it is without a second request: the flag is already on the account.
                 Text(NSLocalizedString(isSupporter ? "supporter.settings.active"
                                                    : "supporter.settings.inactive", comment: ""))
+            }
+
+            // MARK: - News (#736)
+            // Right under Supporter, the same place on Android. The count says there is
+            // something this device has not opened yet.
+            Section {
+                NavigationLink {
+                    NewsView()
+                } label: {
+                    HStack {
+                        Label(NSLocalizedString("news.title", comment: ""), systemImage: "bell")
+                        if newsVM.unseenCount > 0 {
+                            Spacer()
+                            Text("\(newsVM.unseenCount)")
+                                .font(.caption.weight(.bold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 7).padding(.vertical, 2)
+                                .background(Color.hpAmberDark)
+                                .clipShape(Capsule())
+                                .accessibilityIdentifier("newsUnreadDot")
+                        }
+                    }
+                }
+                .accessibilityIdentifier("settingsNews")
             }
 
             // MARK: - Profile
@@ -309,6 +334,7 @@ struct SettingsView: View {
             }
         }
         .navigationTitle(NSLocalizedString("tab.settings", comment: ""))
+        .task { await newsVM.load() }
         .hpScreenBackground()
         .task {
             name   = authVM.currentUser?.name ?? ""

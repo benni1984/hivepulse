@@ -715,5 +715,7 @@ class NewsEntry(Base):
     # {"en": {"title": ..., "body": ...}, ...} for all five locales; a draft may leave some empty.
     text = Column(JSON, nullable=False)
     published = Column(Boolean, nullable=False, default=False, index=True)
+    # An important entry is also shown once as a dismissible banner in the apps (#736).
+    important = Column(Boolean, nullable=False, default=False, server_default="0")
     created_at = Column(DateTime, default=now_utc, nullable=False)
     updated_at = Column(DateTime, default=now_utc, onupdate=now_utc, nullable=False)
