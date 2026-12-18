@@ -267,6 +267,15 @@ jobs:
           whatsNewDirectory: distribution/whatsnew
           changesNotSentForReview: ${{ inputs.changes_not_sent_for_review }}
 
+      # What android-nightly.yml compares main with (#772).
+      - name: Mark what the closed test has
+        if: inputs.track == 'alpha'
+        env:
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          git tag "play-alpha-$CODE"
+          git push origin "play-alpha-$CODE"
+
       # Until now the version existed only as the string somebody typed into this form. Nothing in
       # the repository said which commit was 1.0.4, and six releases had gone out that way before
       # anybody noticed (#463). The tag is written here, after Play has accepted the upload, so a
@@ -308,3 +317,27 @@ jobs:
             echo "A draft still has to be rolled out in the console. Play reviews every"
             echo "release, including closed tests, so being uploaded is not being available."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Nobody is watching a run the night started, and GitHub mails its failure to a bot.
+  alarm:
+    name: Say that the nightly upload failed
+    needs: [gate, smoke, bundle]
+    if: ${{ failure() && github.actor == 'github-actions[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or extend the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="The automatic Android upload failed"
+          number=$(gh issue list --state open --label console-step --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "Failed again: $RUN"
+          else
+            gh issue create --title "$title" --label console-step --body "The closed test did not get tonight's build: $RUN"
+          fi
