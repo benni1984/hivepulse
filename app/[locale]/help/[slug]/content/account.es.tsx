@@ -127,6 +127,13 @@ export default function AccountContent({ Screenshot }: { Screenshot: typeof Help
           Una cuenta creada así no tiene contraseña, por eso no se muestra <em>Cambiar contraseña</em>. El formulario de correo sigue disponible como un enlace discreto bajo los botones.
         </p>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">Novedades en la app</h2>
+        <p>
+          Las novedades de la web también están en las apps. Abre <strong>Ajustes → Novedades</strong> (Android e iPhone): las entradas aparecen en el idioma de la app, las más recientes primero, y un número junto a la fila indica cuántas no has abierto aún. Un aviso que el equipo marca como importante aparece además una vez sobre la lista de colmenares; <em>Cerrar</em> lo oculta y al tocarlo se abre toda la lista. Lo que has leído y cerrado solo lo recuerda este dispositivo.
+        </p>
+      </section>
     </>
   );
 }

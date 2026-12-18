@@ -682,3 +682,13 @@
 "lastVisit.title" = "Ostatni przegląd";
 "inspectionForm.pageNow" = "Ten przegląd";
 "inspectionForm.pageHistory" = "Poprzednie przeglądy";
+"news.title" = "Aktualności";
+"news.loadFailed" = "Nie udało się wczytać aktualności.";
+"news.empty" = "Na razie nic nowego.";
+"news.new" = "NOWE";
+"news.dismiss" = "Zamknij";
+"news.tag.feature" = "Nowość";
+"news.tag.fix" = "Poprawka";
+"news.tag.design" = "Design";
+"news.tag.release" = "Premiera";
+"news.tag.privacy" = "Prywatność";

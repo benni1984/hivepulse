@@ -566,4 +566,14 @@
     <string name="last_visit_title">Última revisión</string>
     <string name="inspection_form_page_now">Esta revisión</string>
     <string name="inspection_form_page_history">Revisiones anteriores</string>
+    <string name="news_title">Novedades</string>
+    <string name="news_load_failed">No se pudieron cargar las novedades.</string>
+    <string name="news_empty">Todavía no hay novedades.</string>
+    <string name="news_new">NUEVO</string>
+    <string name="news_dismiss">Cerrar</string>
+    <string name="news_tag_feature">Novedad</string>
+    <string name="news_tag_fix">Corrección</string>
+    <string name="news_tag_design">Diseño</string>
+    <string name="news_tag_release">Lanzamiento</string>
+    <string name="news_tag_privacy">Privacidad</string>
 </resources>

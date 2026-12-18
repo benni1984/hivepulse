@@ -712,6 +712,7 @@
         "confirmDelete": "Delete this entry for good?",
         "publishedOk": "Published. It is on the news page now.",
         "draftOk": "Draft saved. Only admins can see it.",
+        "important": "Important: also show as a banner in the apps",
         "incomplete": "To publish, every language needs a headline and a text.",
         "loadFailed": "The news could not be loaded.",
         "saveFailed": "The entry could not be saved.",

@@ -217,6 +217,10 @@ interface ApiService {
     @GET("subscriptions/me")
     suspend fun mySubscription(): SubscriptionOut
 
+    /** The published news, newest first (#736). The same entries as the website's news page. */
+    @GET("public/news")
+    suspend fun news(): List<NewsEntryOut>
+
     /** Asks the server to re-read this account from the provider now, instead of waiting for the
      *  webhook. Called right after a purchase and after a restore, so the unlock is immediate
      *  rather than webhook-fast -- the webhook stays the authority either way (#17). */
