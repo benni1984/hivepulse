@@ -488,12 +488,20 @@ Registers or replaces a device push token.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/notifications/send-reminders` | Trigger inspection reminder push notifications (cron) |
+| GET | `/notifications/send-reminders` | The daily run (Vercel Cron) |
+| POST | `/notifications/send-reminders` | The same run by hand |
 
 ### POST `/notifications/send-reminders`
 
-Protected by `X-Cron-Secret` header. Called daily by GitHub Actions at 06:00 UTC.
-Returns 401 if the header is missing or incorrect.
+Protected by `X-Cron-Secret` header. The run by hand (GitHub → Actions → "Send Inspection
+Reminders"). Returns 401 if the header is missing or incorrect.
+
+`GET` on the same path is what Vercel Cron calls daily at 06:00 UTC (`vercel.json`, production
+only), with `Authorization: Bearer <CRON_SECRET>`; same work, same response. It checks in with the
+Sentry cron monitor `send-reminders`, which raises an issue when a morning is missed.
+
+An account is reminded at most once in 20 hours, however often the run is started; `sent` counts
+only those reminded by this run.
 
 For each eligible user (enabled, in season, has overdue hives) with a registered push token, sends a push notification (currently stubbed — see `_send_push` — until Firebase/APNs credentials are configured). Independently, for each eligible user with `reminder_email_enabled = true`, sends a real email via Resend regardless of push-token state. A user with both a push token and `reminder_email_enabled = true` receives both.
 
