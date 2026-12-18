@@ -1,7 +1,7 @@
 """Notification router — inspection reminder push + email notifications.
 
-The POST /send-reminders endpoint is protected by X-Cron-Secret and called
-daily at 06:00 UTC by GitHub Actions. Push delivery is stubbed until Firebase
+/send-reminders runs daily at 06:00 UTC: Vercel Cron calls it with GET and
+`Authorization: Bearer CRON_SECRET` (vercel.json). POST with X-Cron-Secret is the run by hand. Push delivery is stubbed until Firebase
 credentials are configured via the FIREBASE_SERVER_KEY environment variable.
 Email delivery (opt-in via reminder_email_enabled) is fully functional today
 via Resend, the same provider already used for password-reset emails -- it's
@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
+from sqlalchemy import or_
 
 from typing import Optional
 
@@ -29,6 +30,18 @@ from app.schemas import ReminderSendResult
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 logger = logging.getLogger(__name__)
+
+#: Vercel may deliver one cron event twice, and somebody may run it by hand. Shorter than a day,
+#: so that a morning run which started a little earlier than yesterday's still reminds.
+REMIND_GAP = timedelta(hours=20)
+
+#: Sentry raises an issue when the morning run does not check in.
+MONITOR = {
+    "schedule": {"type": "crontab", "value": "0 6 * * *"},
+    "timezone": "UTC",
+    "checkin_margin": 60,
+    "max_runtime": 10,
+}
 
 
 # ---------------------------------------------------------------------------
@@ -126,6 +139,27 @@ def _get_overdue_hive_count(user: User, interval_days: int, db) -> int:
     return never_inspected + overdue
 
 
+def _claim(db, user_id: str) -> bool:
+    """Marks the account as reminded now; False when it already was. One statement, so two runs
+    at the same moment cannot both win."""
+    now = datetime.now(timezone.utc)
+    claimed = (
+        db.query(User)
+        .filter(User.id == user_id, or_(User.reminded_at.is_(None), User.reminded_at < now - REMIND_GAP))
+        .update({User.reminded_at: now}, synchronize_session=False)
+    )
+    db.commit()
+    return claimed == 1
+
+
+def _require_secret(incoming: str) -> None:
+    # Protect against empty cron_secret in dev by requiring non-empty match
+    if not settings.cron_secret or not secrets.compare_digest(
+        incoming.encode(), settings.cron_secret.encode()
+    ):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+
 # ---------------------------------------------------------------------------
 # Endpoint
 # ---------------------------------------------------------------------------
@@ -133,18 +167,31 @@ def _get_overdue_hive_count(user: User, interval_days: int, db) -> int:
 
 @router.post("/send-reminders", response_model=ReminderSendResult)
 def send_reminders(request: Request, db: DB) -> ReminderSendResult:
-    """Cron endpoint — check all users and send overdue inspection reminders.
+    """The run by hand — same work as the cron, protected by the X-Cron-Secret header."""
+    _require_secret(request.headers.get("X-Cron-Secret", ""))
+    return _run(db)
 
-    Protected by X-Cron-Secret header (constant-time comparison).
-    Called daily at 06:00 UTC via GitHub Actions.
-    """
-    incoming_secret = request.headers.get("X-Cron-Secret", "")
-    # Protect against empty cron_secret in dev by requiring non-empty match
-    if not settings.cron_secret or not secrets.compare_digest(
-        incoming_secret, settings.cron_secret
-    ):
-        raise HTTPException(status_code=401, detail="Unauthorized")
 
+@router.get("/send-reminders", response_model=ReminderSendResult, include_in_schema=False)
+def send_reminders_cron(request: Request, db: DB) -> ReminderSendResult:
+    """What Vercel Cron calls. Only this one checks in with Sentry, so a run by hand cannot
+    hide a morning that was missed."""
+    scheme, _, token = request.headers.get("Authorization", "").partition(" ")
+    _require_secret(token if scheme == "Bearer" else "")
+
+    import sentry_sdk
+    from sentry_sdk.crons import monitor
+
+    try:
+        with monitor(monitor_slug="send-reminders", monitor_config=MONITOR):
+            return _run(db)
+    finally:
+        # The function is frozen once it has answered, with the check-in still in the queue.
+        sentry_sdk.flush(timeout=2)
+
+
+def _run(db) -> ReminderSendResult:
+    """Check all users and send overdue inspection reminders."""
     current_month = datetime.now(timezone.utc).month
     users = db.query(User).all()
 
@@ -176,7 +223,7 @@ def send_reminders(request: Request, db: DB) -> ReminderSendResult:
             continue
 
         overdue = _get_overdue_hive_count(user, user.reminder_interval_days, db)
-        if overdue > 0:
+        if overdue > 0 and _claim(db, user.id):
             # Independent channels -- a user with both a push token and
             # reminder_email_enabled gets both, not one-or-the-other.
             if has_push_token:
