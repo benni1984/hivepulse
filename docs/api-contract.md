@@ -2584,7 +2584,9 @@ again at the next recompute.
 ## News
 
 The public news page of the website shows the entries written in the admin editor together with
-the older ones that are part of the website's source (`lib/news.ts`). Web only.
+the older ones that are part of the website's source (`lib/news.ts`). The apps show the entries
+of `GET /public/news` too (#736): Settings → News, plus a banner for important entries. The older
+entries of `lib/news.ts` are not in the apps. What was considered and left out: `docs/news-in-apps.md`.
 
 An entry:
 
@@ -2593,6 +2595,7 @@ An entry:
   "id": "uuid",
   "date": "2026-12-10",
   "tag": "fix",
+  "important": false,
   "text": {
     "en": { "title": "...", "body": "..." },
     "de": { "title": "...", "body": "..." },
@@ -2606,9 +2609,18 @@ An entry:
 `tag` is one of `feature`, `fix`, `design`, `release`, `privacy`. `body` is plain text; blank
 lines separate paragraphs. `title` is at most 200 characters, `body` at most 20000.
 
+`important` (default `false`) marks an entry the apps also show **once** as a dismissible banner on
+the apiary list, above the list. Only the admin editor sets it: the draft token cannot (a body with
+`important` is a 422 there, like `published`).
+
+**What the apps do with it** (identical on Android and iPhone): they fetch `GET /public/news`, show
+`text[<app language>]` and fall back to `en`. The unread dot on Settings → News and the dismissed
+banner are remembered on the device only (last-seen date, dismissed entry ids); the server stores
+nothing per user.
+
 ### GET `/public/news` — **public**
 
-The published entries, newest `date` first.
+The published entries, newest `date` first. Each carries `important`.
 
 ### GET `/admin/news`
 
@@ -2616,7 +2628,7 @@ All entries including drafts, newest first. Each also has `published` and `updat
 
 ### POST `/admin/news`
 
-Body: `date`, `tag`, `text`, `published` (default `false`). Returns 201 and the entry.
+Body: `date`, `tag`, `text`, `published` (default `false`), `important` (default `false`). Returns 201 and the entry.
 
 A draft may leave languages empty. With `published: true`, every one of the five languages needs
 a title and a body, otherwise 422 `NEWS_INCOMPLETE`.

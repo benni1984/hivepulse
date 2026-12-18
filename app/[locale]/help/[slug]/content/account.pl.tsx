@@ -127,6 +127,13 @@ export default function AccountContent({ Screenshot }: { Screenshot: typeof Help
           Konto założone w ten sposób nie ma hasła, dlatego nie widać opcji <em>Zmień hasło</em>. Formularz e-mail nadal jest dostępny jako dyskretny link pod przyciskami.
         </p>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">Aktualności w aplikacji</h2>
+        <p>
+          Aktualności ze strony są też w aplikacjach. Otwórz <strong>Ustawienia → Aktualności</strong> (Android i iPhone): wpisy pojawiają się w języku aplikacji, najnowsze na górze, a liczba obok wiersza mówi, ilu jeszcze nie otworzyłeś. Komunikat oznaczony przez zespół jako ważny pojawia się też raz nad listą pasiek; <em>Zamknij</em> go ukrywa, a dotknięcie otwiera całą listę. To, co przeczytałeś i zamknąłeś, zapamiętuje tylko to urządzenie.
+        </p>
+      </section>
     </>
   );
 }

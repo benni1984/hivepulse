@@ -681,3 +681,13 @@
 "lastVisit.title" = "Letzte Kontrolle";
 "inspectionForm.pageNow" = "Diese Kontrolle";
 "inspectionForm.pageHistory" = "Frühere Kontrollen";
+"news.title" = "Neuigkeiten";
+"news.loadFailed" = "Die Neuigkeiten konnten nicht geladen werden.";
+"news.empty" = "Noch nichts Neues.";
+"news.new" = "NEU";
+"news.dismiss" = "Schließen";
+"news.tag.feature" = "Neu";
+"news.tag.fix" = "Fehlerbehebung";
+"news.tag.design" = "Design";
+"news.tag.release" = "Start";
+"news.tag.privacy" = "Datenschutz";

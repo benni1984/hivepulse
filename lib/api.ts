@@ -1775,9 +1775,9 @@ export async function downloadInvoicingFile(id: string, kind: 'pdf' | 'xml'): Pr
 
 // ── News (written in the admin editor) ───────────────────────────────────────
 
-export interface RemoteNewsEntry extends NewsEntry { id: string; }
+export interface RemoteNewsEntry extends NewsEntry { id: string; important?: boolean; }
 export interface AdminNewsEntry extends RemoteNewsEntry { published: boolean; updated_at: string; }
-export type NewsInput = NewsEntry & { published: boolean };
+export type NewsInput = NewsEntry & { published: boolean; important?: boolean };
 
 export async function getPublicNews(): Promise<RemoteNewsEntry[]> {
   const res = await fetch(`${BASE}/public/news`, {

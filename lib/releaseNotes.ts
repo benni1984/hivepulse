@@ -37,6 +37,28 @@ export const RELEASES: Release[] = [
   {
     date: '2026-12-17',
     title: t(
+      'News in the apps',
+      'Neuigkeiten in den Apps',
+      'Les actualités dans les apps',
+      'Novedades en las apps',
+      'Aktualności w aplikacjach',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'The news from the website now appear in the Android and iPhone apps too: Settings → News, in your language, with a mark for what you have not read yet. Important announcements also show once above the list of apiaries.',
+          'Die News von der Webseite gibt es jetzt auch in der Android- und iPhone-App: Einstellungen → Neuigkeiten, in deiner Sprache, mit einer Markierung für Ungelesenes. Wichtige Mitteilungen erscheinen außerdem einmal über der Liste der Bienenstände.',
+          'Les actualités du site sont maintenant aussi dans les apps Android et iPhone : Réglages → Actualités, dans votre langue, avec une marque pour ce que vous n’avez pas encore lu. Les annonces importantes s’affichent aussi une fois au-dessus de la liste des ruchers.',
+          'Las novedades de la web ya están también en las apps de Android e iPhone: Ajustes → Novedades, en tu idioma, con una marca para lo que aún no has leído. Los avisos importantes aparecen además una vez sobre la lista de colmenares.',
+          'Aktualności ze strony są teraz także w aplikacjach na Androida i iPhone’a: Ustawienia → Aktualności, w Twoim języku, ze znacznikiem nieprzeczytanych. Ważne komunikaty pojawiają się też raz nad listą pasiek.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-17',
+    title: t(
       'The menu stays with you',
       'Das Menü bleibt bei dir',
       'Le menu reste avec vous',
