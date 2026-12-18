@@ -32,3 +32,8 @@ def test_the_workflow_files_added_entries_only_and_cannot_publish():
     assert "--diff-filter=A" in workflow
     assert "scripts/news_draft.py" in workflow
     assert "pull_request" not in workflow
+
+
+def test_claude_md_says_how_a_draft_travels():
+    rules = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "docs/news-drafts/<date>-<change>.json" in rules

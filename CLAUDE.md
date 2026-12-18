@@ -537,8 +537,9 @@ Besides the code and its tests, every user-visible feature gets: a line in `lib/
 (`RELEASES`, and `FEATURES` when it is new — the page `/release-notes` and the apps' Settings → Release
 notes show it), a help page or a new section in `app/[locale]/help/[slug]/content/` (5 languages), a News
 entry (written in the editor under Dashboard → Admin → News, which needs no deployment, #614 —
-an assistant files it as a **draft** with `scripts/news_draft.py` and the `NEWS_DRAFT_TOKEN`
-from its environment, and a person publishes it there;
+an assistant brings it in the pull request as `docs/news-drafts/<date>-<change>.json` (format in the
+README there), which is filed as an unpublished **draft** after the merge; `scripts/news_draft.py`
+with `NEWS_DRAFT_TOKEN` still files one by hand. A person publishes it in the editor;
 `lib/news.ts` only holds the older ones), and a row in `docs/features.md`. German is Bienenstand / Volk / Kontrolle /
 QR-Batch, French rucher / ruche / visite, Spanish colmenar / colmena / revisión, Polish pasieka / rodzina pszczela / przegląd
 (hive type: typ ula).
