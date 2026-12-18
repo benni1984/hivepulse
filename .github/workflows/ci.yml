@@ -73,6 +73,8 @@ jobs:
               - 'backend/**'
               # test_appstore_metadata.py and test_play_metadata.py read these, so a
               # listing-only edit has to run the suite that parses it (#459).
+              # test_news_draft_files.py reads the entries a merge would file.
+              - 'docs/news-drafts/**'
               # test_claude_md_merge_rule.py pins what CLAUDE.md says about merging.
               - 'CLAUDE.md'
               - 'docs/store-listing.md'
