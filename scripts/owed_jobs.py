@@ -76,8 +76,8 @@ def api(path: str) -> dict:
 def earlier_runs(repo: str, this_run: int):
     listed = api(f"repos/{repo}/actions/workflows/ci.yml/runs?branch=main&per_page=50")["workflow_runs"]
     for run in sorted(listed, key=lambda r: r["id"], reverse=True):
-        # A fork's branch may be called main too: only pushes and manual runs of this repository.
-        if run["id"] < this_run and run["event"] in ("push", "workflow_dispatch"):
+        # A fork's branch may be called main too: only this repository's own runs of main.
+        if run["id"] < this_run and run["event"] in ("push", "workflow_dispatch", "schedule"):
             yield api(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=50")["jobs"]
 
 
