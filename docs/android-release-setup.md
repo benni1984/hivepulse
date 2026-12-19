@@ -339,3 +339,10 @@ tests run against. The bundle is larger than it needs to be; that is a worthwhil
 until the release build has been smoke-tested on a real device. `isMinifyEnabled` in
 `android/app/build.gradle.kts` is the one line to flip, and the first thing to re-test
 afterwards is anything that reads JSON.
+
+## The weekly listing check (#774)
+
+*Play listing drift* runs on Monday mornings, reads title, short and full description of all five
+languages from Play and compares them with `docs/store-listing.md`. It changes nothing in Play.
+While they differ, the issue *The Play listing differs from docs/store-listing.md* is open.
+Pictures and the Hornet tracker listing are not compared.
