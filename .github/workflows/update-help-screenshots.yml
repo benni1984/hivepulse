@@ -211,7 +211,11 @@ jobs:
           done
           exit 1
 
+      # The emulator of a hosted runner sometimes never gets going: a hung launcher or an adb daemon
+      # that cannot be reached (#752). One more try on the same runner, and it says that it did.
       - name: Run Android screenshot capture in emulator
+        id: emulator
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
@@ -231,6 +235,30 @@ jobs:
           disable-animations: true
           script: python3 -u scripts/android-screenshots.py
 
+      - name: Say that the first try failed
+        if: steps.emulator.outcome == 'failure'
+        run: echo "::warning::The first emulator try failed, trying once more (#752)"
+
+      - name: Run Android screenshot capture in emulator (second try)
+        if: steps.emulator.outcome == 'failure'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          heap-size: 512M
+          disk-size: 4096M
+          # 4 cores and 4 GB, not the action's 2 and 2048M: on a Pixel 6 image with software
+          # graphics the launcher answered too slowly and Android showed "Pixel Launcher isn't
+          # responding" again and again, so the app never reached its login screen (runs
+          # 49161457426, 49517322042). The hosted runner has 4 cores and 16 GB, so this takes
+          # nothing from the build, which ran in the step before.
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: python3 -u scripts/android-screenshots.py
       - name: Upload Android screenshots artifact
         uses: actions/upload-artifact@v4
         with:
