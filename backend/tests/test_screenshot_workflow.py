@@ -511,3 +511,35 @@ def test_the_android_screenshot_emulators_get_more_than_the_actions_two_cores_an
         cores = int(re.search(r"^\s+cores:\s*(\d+)", text, re.M).group(1))
         ram = int(re.search(r"^\s+ram-size:\s*(\d+)M", text, re.M).group(1))
         assert cores >= 4 and ram >= 4096, (name, cores, ram)
+
+
+# --- Web and Android do not wait for the iPhone (#779) --------------------------------------
+
+
+def test_ci_starts_web_and_android_without_waiting_for_the_ios_job():
+    job = _workflow("ci")["jobs"]["early-screenshots"]
+
+    assert "ios" not in job["needs"], "it would wait for the job it exists to get ahead of"
+    assert {"web", "android-unit", "android-ui", "e2e-staging"} <= set(job["needs"])
+    assert job["permissions"] == {"actions": "write"}
+    run = job["steps"][0]["run"]
+    assert "platform=early" in run and 'sha="$GITHUB_SHA"' in run
+
+
+def test_the_early_start_only_follows_a_green_merge_that_runs_the_ios_job():
+    condition = _workflow("ci")["jobs"]["early-screenshots"]["if"]
+
+    assert "github.event_name == 'push' && github.ref == 'refs/heads/main'" in condition
+    assert "needs.changes.outputs.ios == 'true'" in condition
+    assert "!contains(needs.*.result, 'failure')" in condition
+    # A failed deploy leaves the E2E job skipped, not failed, so the deploy is asked itself.
+    assert "deploy-staging" in _workflow("ci")["jobs"]["early-screenshots"]["needs"]
+
+
+def test_the_early_run_leaves_the_iphone_to_the_run_after_ci():
+    workflow = _workflow("update-help-screenshots")
+
+    assert "early" in _triggers(workflow)["workflow_dispatch"]["inputs"]["platform"]["options"]
+    decide = next(s for s in workflow["jobs"]["plan"]["steps"] if s.get("name") == "Decide")
+    assert 'early) if [ "$platform" = "ios" ]; then value=false' in decide["run"]
+    assert "ref: ${{ inputs.sha ||" in _text("update-help-screenshots")

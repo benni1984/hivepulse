@@ -1041,3 +1041,24 @@ jobs:
             exit 0
           fi
           vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+  # Web and Android pictures do not wait for the iOS job (#779). Only when this run has one: without it
+  # the whole run ends soon enough, and the screenshot workflow starts by itself then.
+  early-screenshots:
+    name: Start web and Android screenshots
+    needs: [changes, backend, web, android-unit, android-ui, deploy-staging, e2e-staging]
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.changes.outputs.ios == 'true'
+      && (needs.changes.outputs.web == 'true' || needs.changes.outputs.android == 'true')
+      && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the screenshot workflow for web and Android
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh workflow run update-help-screenshots.yml --repo "$GITHUB_REPOSITORY" --ref main
+          -f platform=early -f sha="$GITHUB_SHA"
