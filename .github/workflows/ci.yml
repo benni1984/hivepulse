@@ -185,6 +185,8 @@ jobs:
               - 'playwright.staging.config.ts'
               - 'vitest.config.ts'
               - 'eslint.config.mjs'
+              # ESLint reads these too; a .cjs script once broke it unnoticed (#784).
+              - 'scripts/**/*.{js,cjs,mjs,ts}'
               - 'tsconfig.json'
               - 'docs/store-listing.md'
               - 'scripts/web-screenshots.mjs'
