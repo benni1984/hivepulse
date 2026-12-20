@@ -107,7 +107,50 @@ jobs:
           done
           exit 1
 
+      # The emulator of a hosted runner sometimes never gets going: a hung launcher or an adb daemon
+      # that cannot be reached (#752). One more try on the same runner, and it says that it did.
       - name: Capture
+        id: emulator
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          SCREENSHOT_LANG: ${{ matrix.language }}
+          SCREENSHOT_DIR: store-screenshots
+          # Not the demo account: the staging E2E suite signs in as demo and leaves its
+          # apiaries behind, so its list reads "e2e-apiary-1790951543272" seven times over.
+          # These accounts are seeded for this purpose and nothing else writes to them.
+          DEMO_EMAIL: screenshots-${{ matrix.language }}@apiscan.app
+          # Not a secret and deliberately not STAGING_DEMO_PASSWORD: these accounts are
+          # created by the seed with this literal, and pointing at a secret that may have
+          # been rotated made all four languages fail with "login failed" while the account
+          # itself was fine. The value lives in seed_staging.py; a test keeps the two equal.
+          DEMO_PASSWORD: demo1234
+        with:
+          # API 34: per-app languages need Android 13 or newer, and the help-page capture
+          # already runs reliably on this image.
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          heap-size: 512M
+          disk-size: 4096M
+          # 4 cores and 4 GB, not the action's 2 and 2048M: on a Pixel 6 image with software
+          # graphics the launcher answered too slowly and Android showed "Pixel Launcher isn't
+          # responding" again and again, so the app never reached its login screen (runs
+          # 49161457426, 49517322042). The hosted runner has 4 cores and 16 GB, so this takes
+          # nothing from the build, which ran in the step before.
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: python3 -u scripts/android-store-screenshots.py
+
+      - name: Say that the first try failed
+        if: steps.emulator.outcome == 'failure'
+        run: echo "::warning::The first emulator try failed, trying once more (#752)"
+
+      - name: Capture (second try)
+        if: steps.emulator.outcome == 'failure'
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         env:
           SCREENSHOT_LANG: ${{ matrix.language }}
@@ -187,7 +230,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload capture diagnostics
-        if: failure()
+        if: failure() || steps.emulator.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: play-screenshot-diagnostics-${{ matrix.language }}

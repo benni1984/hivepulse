@@ -495,6 +495,7 @@ def install_in_language():
     so a locale set afterwards would only take effect on the next start.
     """
     print(f"Installing and setting the app language to {LANG}", flush=True)
+    A.quiet_system_dialogs()
     A.adb("install", "-r", A.APK_PATH)
     set_app_language()
     time.sleep(1)

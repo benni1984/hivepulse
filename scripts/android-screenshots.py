@@ -390,7 +390,18 @@ def tap_editable_field(index=0):
 
 # ── Setup ─────────────────────────────────────────────────────────────────────
 
+def quiet_system_dialogs():
+    """Stop Android from showing "isn't responding" and crash dialogs at all (#752).
+
+    A hung launcher is then restarted without a dialog over the app. Dismissing dialogs, below,
+    stays for the one that was already open. A crash of our own app still fails the capture: the
+    screen it waits for never comes, and the diagnostics hold the logcat.
+    """
+    shell("settings", "put", "global", "hide_error_dialogs", "1")
+
+
 def install_and_launch():
+    quiet_system_dialogs()
     print("Installing APK…", flush=True)
     adb("install", "-r", APK_PATH)
     print("Launching app…", flush=True)
