@@ -20,6 +20,10 @@ on:
   # changed paths, so a fix that unblocks a deploy — a corrected e2e expectation, say — does
   # not itself trigger one, and Vercel's own Redeploy is rate limited on this plan.
   workflow_dispatch:
+  # Once a week every test job runs, whatever changed. It cannot deploy: the deploy jobs name
+  # push and workflow_dispatch.
+  schedule:
+    - cron: '23 1 * * 0'
 
 # A new push to a pull request makes the run of the previous push worthless, and until now it
 # kept going anyway: the macOS runner for iOS is the expensive part (about 45 minutes), and
@@ -65,7 +69,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
         id: filter
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
         with:
           base: ${{ github.event.before }}
           filters: |
@@ -231,13 +235,13 @@ jobs:
       # They now run for ci.yml only when the top of the file or their own job changed.
       - name: Did the part of ci.yml the Mac jobs are made of change?
         id: macci
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
         run: python3 scripts/ci_mac_section_changed.py "${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}" | tee -a "$GITHUB_OUTPUT"
 
       - name: Resolve what to run
         id: resolve
         env:
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
           MAC_CI_CHANGED: ${{ steps.macci.outputs.changed }}
           PROVEN_ios: ${{ steps.proven.outputs.ios }}
           PROVEN_ios_hornets: ${{ steps.proven.outputs.ios_hornets }}
@@ -1062,3 +1066,34 @@ jobs:
         run: >-
           gh workflow run update-help-screenshots.yml --repo "$GITHUB_REPOSITORY" --ref main
           -f platform=early -f sha="$GITHUB_SHA"
+
+  # The path filters test a component when its files change, so a break from outside (runner image,
+  # Xcode, a dependency) waits for somebody's unrelated pull request. The weekly run finds it (#781).
+  weekly-report:
+    name: Report the weekly full run
+    needs: [backend, i18n, android-unit, android-ui, ios, android-hornets, ios-hornets, web]
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="The weekly full run failed"
+          red=$(echo "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success") | "- \(.key): \(.value.result)"')
+          number=$(gh issue list --state open --label bug --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$red" ]; then
+            body=$(printf 'Not green in %s\n\n%s\n' "$RUN_URL" "$red")
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body "$body"
+            else
+              gh issue create --title "$title" --label bug --body "$body"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Green again: $RUN_URL"
+          fi
