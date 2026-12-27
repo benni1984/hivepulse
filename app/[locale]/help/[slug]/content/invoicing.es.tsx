@@ -18,7 +18,7 @@ export default function InvoicingContentEs({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">1</span>
             <div className="help-step-body">
               <strong>Rellenar la pestaña Empresa</strong>
-              <p>El nombre, la dirección y el SIRET son obligatorios antes de la primera factura; el número de IVA, los datos bancarios, un logo y los colores son opcionales. Si no cobras IVA (franchise en base de TVA), marca la casilla y todos los precios se toman tal cual. Cambiar estos datos después nunca modifica las facturas ya hechas.</p>
+              <p>El nombre, la dirección y el SIRET son obligatorios antes de la primera factura; el número de IVA, los datos bancarios, un logo y los colores son opcionales. Si no cobras IVA (franchise en base de TVA), marca la casilla y todos los precios se toman tal cual. Aquí eliges también la numeración: prefijo, empezar cada año o correlativa, número de cifras y, si ya has emitido facturas en otro sitio, el primer número. En cuanto hay una factura del año, el formato se mantiene hasta el año siguiente. Cambiar estos datos después nunca modifica las facturas ya hechas.</p>
             </div>
           </li>
           <li>
@@ -52,7 +52,7 @@ export default function InvoicingContentEs({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Añadir las líneas</strong>
-              <p>Elige un producto o escribe una línea con cantidad, unidad, tipo de IVA y precio. El IVA se calcula por tipo sobre la suma de las líneas, para que los totales no se desvíen por un céntimo.</p>
+              <p>Elige un producto o escribe una línea con cantidad, unidad, tipo de IVA y precio. El IVA se calcula por tipo sobre la suma de las líneas, para que los totales no se desvíen por un céntimo. El tipo lo escribes tú; debe estar admitido por las reglas francesas de factura electrónica. Una línea al 0 % necesita el motivo de la exención. Los números siguen las fechas: una factura no puede tener fecha anterior a la última ni futura.</p>
             </div>
           </li>
           <li>
@@ -74,7 +74,7 @@ export default function InvoicingContentEs({ Screenshot }: { Screenshot: typeof 
 
       <section className="help-section">
         <h2 className="help-section-title">Corregir un error</h2>
-        <p>Una factura emitida <strong>nunca se modifica ni se borra</strong>, y hay una sola numeración por año para facturas y abonos juntos. Un error se corrige con un abono (avoir), numerado AV-… .</p>
+        <p>Una factura emitida <strong>nunca se modifica ni se borra</strong>, y hay una sola numeración para facturas y abonos juntos. Un error se corrige con un abono (avoir), numerado AV-… .</p>
         <ol className="help-steps">
           <li>
             <span className="help-step-num">1</span>

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import InvoicingFrame from '@/components/invoicing/InvoicingFrame';
-import { VAT_RATES } from '@/lib/invoicing';
+import VatRateField from '@/components/invoicing/VatRateField';
 import {
   createInvoicingProduct, deleteInvoicingProduct, getInvoicingCompany, getInvoicingProducts,
   getInvoicingStatus, updateInvoicingProduct, type InvoicingProduct, type InvoicingProductInput,
@@ -63,10 +63,7 @@ export default function ProductsPage() {
           <div className="dash-form-group"><label htmlFor="pr-unit">{t('unit')}</label>
             <input id="pr-unit" value={form.data.unit} onChange={e => set({ unit: e.target.value })} /></div>
           {!exempt && (
-            <div className="dash-form-group"><label htmlFor="pr-vat">{t('vatRate')}</label>
-              <select id="pr-vat" value={form.data.vat_rate} onChange={e => set({ vat_rate: e.target.value })}>
-                {VAT_RATES.map(r => <option key={r} value={r}>{r}</option>)}
-              </select></div>
+            <VatRateField id="pr-vat" value={form.data.vat_rate} onChange={vat_rate => set({ vat_rate })} />
           )}
           <div className="dash-form-group"><label htmlFor="pr-ht">{t('priceHt')}</label>
             <input id="pr-ht" inputMode="decimal" value={form.data.price_ht ?? ''}

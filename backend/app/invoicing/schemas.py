@@ -34,6 +34,11 @@ class CompanyIn(BaseModel):
     late_rate: str = _text(200, "3 x le taux d'intérêt légal")
     prefix: str = _text(10, "FA")
     footer: str = _text(500)
+    # The number format: count from 1 again each year or run on, how many digits, and the number of
+    # the very first invoice (for somebody who has already issued some elsewhere).
+    number_reset: Literal["yearly", "continuous"] = "yearly"
+    number_digits: int = Field(default=4, ge=3, le=8)
+    number_start: int = Field(default=1, ge=1, le=900000)
     color: Optional[str] = None
     accent: Optional[str] = None
 
@@ -59,6 +64,10 @@ class CompanyOut(CompanyIn):
     logo_data_url: Optional[str] = None
     #: Name, address and SIRET are what an invoice cannot be issued without.
     complete: bool = False
+    #: An invoice exists for this year, so the number format cannot change until the next one.
+    numbering_locked: bool = False
+    #: The latest date on an invoice or credit note; the next one cannot be earlier.
+    last_issue_date: Optional[str] = None
 
 
 class CustomerIn(BaseModel):
@@ -95,9 +104,10 @@ class ProductIn(BaseModel):
     @field_validator("vat_rate")
     @classmethod
     def _rate(cls, v: str) -> str:
-        if v not in calc.VAT_RATES:
-            raise ValueError("unknown VAT rate")
-        return v
+        rate = calc.vat_rate(v)
+        if rate is None:
+            raise ValueError("not a VAT rate the French e-invoicing rules accept")
+        return rate
 
     @model_validator(mode="after")
     def _price(self):
@@ -130,9 +140,10 @@ class LineIn(BaseModel):
     @field_validator("vat")
     @classmethod
     def _rate(cls, v: str) -> str:
-        if v not in calc.VAT_RATES:
-            raise ValueError("unknown VAT rate")
-        return v
+        rate = calc.vat_rate(v)
+        if rate is None:
+            raise ValueError("not a VAT rate the French e-invoicing rules accept")
+        return rate
 
     @model_validator(mode="after")
     def _check(self):
@@ -153,6 +164,9 @@ class InvoiceIn(BaseModel):
     operation: str = _text(100, "Livraison de biens")
     payment_method: str = _text(60)
     notes: str = _text(2000)
+    # Why no VAT is charged on the 0 % lines. Required when there is one and the seller is not
+    # exempt altogether (that case has its own legal sentence).
+    vat_exemption: str = _text(200)
     lines: list[LineIn] = Field(min_length=1, max_length=100)
 
 

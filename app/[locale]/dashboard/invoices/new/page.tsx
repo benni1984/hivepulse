@@ -5,7 +5,8 @@ import { useRouter } from '@/i18n/navigation';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import InvoicingFrame from '@/components/invoicing/InvoicingFrame';
 import { todayLocal } from '@/lib/dates';
-import { VAT_RATES } from '@/lib/invoicing';
+import { earliestIssueDate } from '@/lib/invoicing';
+import VatRateField from '@/components/invoicing/VatRateField';
 import {
   createInvoicingInvoice, getInvoicingCompany, getInvoicingCustomers, getInvoicingProducts, getInvoicingStatus,
   type InvoicingCustomer, type InvoicingCustomerInput, type InvoicingLineInput, type InvoicingProduct,
@@ -37,6 +38,8 @@ export default function NewInvoicePage() {
   const [payment, setPayment] = useState('virement bancaire');
   const [notes, setNotes] = useState('');
   const [lines, setLines] = useState<InvoicingLineInput[]>([{ ...NEW_LINE }]);
+  const [exemption, setExemption] = useState('');
+  const [count, setCount] = useState<{ last: string | null; reset: 'yearly' | 'continuous' }>({ last: null, reset: 'yearly' });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -45,9 +48,16 @@ export default function NewInvoicePage() {
       if (!on) return;
       getInvoicingCustomers().then(setCustomers).catch(() => {});
       getInvoicingProducts().then(setProducts).catch(() => {});
-      getInvoicingCompany().then(c => setExempt(c.tva_exempt)).catch(() => {});
+      getInvoicingCompany().then(c => {
+        setExempt(c.tva_exempt);
+        setCount({ last: c.last_issue_date, reset: c.number_reset });
+      }).catch(() => {});
     });
   }, []);
+
+  const needsReason = !exempt && lines.some(l => l.name.trim() && l.vat.trim() !== '' && Number(l.vat.replace(',', '.')) === 0);
+
+  const earliest = earliestIssueDate(count.last, count.reset, issue);
 
   const setLine = (i: number, patch: Partial<InvoicingLineInput>) =>
     setLines(ls => ls.map((l, k) => (k === i ? { ...l, ...patch } : l)));
@@ -70,6 +80,7 @@ export default function NewInvoicePage() {
         delivery_date: delivery || undefined, due_date: due || undefined,
         operation, payment_method: payment, notes,
         lines: lines.filter(l => l.name.trim()),
+        vat_exemption: needsReason ? exemption : '',
       });
       router.push(`/dashboard/invoices/${invoice.id}`);
     } catch (err) {
@@ -130,10 +141,7 @@ export default function NewInvoicePage() {
             <div className="dash-form-group"><label htmlFor={`ln-unit-${i}`}>{t('unit')}</label>
               <input id={`ln-unit-${i}`} value={l.unit} onChange={e => setLine(i, { unit: e.target.value })} /></div>
             {!exempt && (
-              <div className="dash-form-group"><label htmlFor={`ln-vat-${i}`}>{t('vatRate')}</label>
-                <select id={`ln-vat-${i}`} value={l.vat} onChange={e => setLine(i, { vat: e.target.value })}>
-                  {VAT_RATES.map(r => <option key={r} value={r}>{r}</option>)}
-                </select></div>
+              <VatRateField id={`ln-vat-${i}`} value={l.vat} onChange={vat => setLine(i, { vat })} />
             )}
             <div className="dash-form-group"><label htmlFor={`ln-ht-${i}`}>{t('priceHt')}</label>
               <input id={`ln-ht-${i}`} inputMode="decimal" value={l.price_ht ?? ''}
@@ -152,9 +160,17 @@ export default function NewInvoicePage() {
         ))}
         <button type="button" className="dash-cancel-btn" onClick={() => setLines(ls => [...ls, { ...NEW_LINE }])}>{t('addLine')}</button>
 
+        {needsReason && (
+          <div className="dash-form-group" style={{ marginTop: 16 }}><label htmlFor="in-exemption">{t('vatExemption')}</label>
+            <input id="in-exemption" required maxLength={200} value={exemption} onChange={e => setExemption(e.target.value)} />
+            <small>{t('vatExemptionHint')}</small></div>
+        )}
+
         <h2 style={{ marginTop: 16 }}>{t('kindInvoice')}</h2>
         <div className="dash-form-group"><label htmlFor="in-issue">{t('issueDate')}</label>
-          <input id="in-issue" type="date" required value={issue} onChange={e => setIssue(e.target.value)} /></div>
+          <input id="in-issue" type="date" required min={earliest} max={todayLocal()} value={issue}
+            onChange={e => setIssue(e.target.value)} />
+          <small>{earliest ? t('issueDateAfter', { date: earliest }) : t('issueDateHint')}</small></div>
         <div className="dash-form-group"><label htmlFor="in-delivery">{t('deliveryDate')}</label>
           <input id="in-delivery" type="date" value={delivery} onChange={e => setDelivery(e.target.value)} /></div>
         <div className="dash-form-group"><label htmlFor="in-due">{t('dueDate')}</label>

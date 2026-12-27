@@ -18,7 +18,7 @@ export default function InvoicingContentPl({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">1</span>
             <div className="help-step-body">
               <strong>Wypełnij kartę Firma</strong>
-              <p>Nazwa, adres i SIRET są wymagane przed pierwszą fakturą; numer VAT, dane bankowe, logo i kolory są opcjonalne. Jeśli nie naliczasz VAT (franchise en base de TVA), zaznacz pole, a wszystkie ceny liczą się tak, jak są. Późniejsza zmiana tych danych nigdy nie zmienia faktur już wystawionych.</p>
+              <p>Nazwa, adres i SIRET są wymagane przed pierwszą fakturą; numer VAT, dane bankowe, logo i kolory są opcjonalne. Jeśli nie naliczasz VAT (franchise en base de TVA), zaznacz pole, a wszystkie ceny liczą się tak, jak są. Tutaj wybierasz też numerację: prefiks, od nowa co roku albo ciągłą, liczbę cyfr i, jeśli wystawiałeś już faktury gdzie indziej, pierwszy numer. Gdy w danym roku jest już faktura, format zostaje do następnego roku. Późniejsza zmiana tych danych nigdy nie zmienia faktur już wystawionych.</p>
             </div>
           </li>
           <li>
@@ -52,7 +52,7 @@ export default function InvoicingContentPl({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Dodaj pozycje</strong>
-              <p>Wybierz produkt albo wpisz pozycję z ilością, jednostką, stawką VAT i ceną. VAT liczy się osobno dla każdej stawki od sumy pozycji, więc sumy nie rozjeżdżają się o grosz.</p>
+              <p>Wybierz produkt albo wpisz pozycję z ilością, jednostką, stawką VAT i ceną. VAT liczy się osobno dla każdej stawki od sumy pozycji, więc sumy nie rozjeżdżają się o grosz. Stawkę wpisujesz sam; musi być dopuszczona przez francuskie zasady e-faktur. Pozycja 0 % wymaga podania podstawy zwolnienia. Numery idą zgodnie z datami: faktura nie może mieć daty wcześniejszej niż ostatnia ani z przyszłości.</p>
             </div>
           </li>
           <li>
@@ -74,7 +74,7 @@ export default function InvoicingContentPl({ Screenshot }: { Screenshot: typeof 
 
       <section className="help-section">
         <h2 className="help-section-title">Popraw błąd</h2>
-        <p>Wystawionej faktury <strong>nigdy się nie zmienia ani nie usuwa</strong>, a faktury i faktury korygujące mają wspólną numerację na rok. Błąd poprawia faktura korygująca (avoir), numerowana AV-… .</p>
+        <p>Wystawionej faktury <strong>nigdy się nie zmienia ani nie usuwa</strong>, a faktury i faktury korygujące mają wspólną numerację. Błąd poprawia faktura korygująca (avoir), numerowana AV-… .</p>
         <ol className="help-steps">
           <li>
             <span className="help-step-num">1</span>

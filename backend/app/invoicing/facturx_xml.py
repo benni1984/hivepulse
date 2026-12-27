@@ -136,10 +136,16 @@ def build_xml(inv):
     tx = _el(root, "rsm:SupplyChainTradeTransaction")
 
     # Steuerkategorie je Satz
+    reasons = list(dict.fromkeys(l["exemption"] for l in inv["lines"] if l.get("exemption")))
+    reason = "TVA non applicable, art. 293 B du CGI" if exempt else " ; ".join(reasons)
+
     def cat(rate):
         if exempt:
             return "E"
-        return "Z" if D(rate) == 0 else "S"
+        if D(rate) != 0:
+            return "S"
+        # Invoices issued before a reason was asked for keep "zero rated".
+        return "E" if reason else "Z"
 
     by_rate = {}
     for i, l in enumerate(inv["lines"], 1):
@@ -193,8 +199,8 @@ def build_xml(inv):
         t = _el(se, "ram:ApplicableTradeTax")
         _el(t, "ram:CalculatedAmount", amt(tax_amt))
         _el(t, "ram:TypeCode", "VAT")
-        if exempt:
-            _el(t, "ram:ExemptionReason", "TVA non applicable, art. 293 B du CGI")
+        if cat(rate) == "E":
+            _el(t, "ram:ExemptionReason", reason)
         _el(t, "ram:BasisAmount", amt(base))
         _el(t, "ram:CategoryCode", cat(rate))
         _el(t, "ram:RateApplicablePercent", f"{D(rate).normalize():f}")
