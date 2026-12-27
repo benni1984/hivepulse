@@ -1449,6 +1449,10 @@
         "title": "Exporting your data",
         "desc": "Download all inspection records for an apiary as JSON or CSV to share with your veterinarian, researcher, or national beekeeping authority."
       },
+      "invoicing": {
+        "title": "Invoices for French sales",
+        "desc": "Write French invoices and credit notes on the website and download them as Factur-X, then upload the file to your own approved e-invoicing platform. Web only."
+      },
       "hive-stats": {
         "title": "Hive statistics",
         "desc": "Understand your hive health over time with varroa trend charts, mood distribution, queen-seen rate, brood frame counts, and inspection intervals."

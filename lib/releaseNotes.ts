@@ -291,6 +291,38 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    date: '2026-12-04',
+    title: t(
+      'Invoices for French sales, on the website',
+      'Rechnungen für Verkäufe in Frankreich, auf der Webseite',
+      'Des factures pour vos ventes en France, sur le site',
+      'Facturas para ventas en Francia, en la web',
+      'Faktury dla sprzedaży we Francji, w serwisie',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'Dashboard → Invoices: write invoices and credit notes for the shop, the market or the cooperative you sell to, and download them as Factur-X, the PDF with the electronic invoice inside. Your company details and logo, customers and products (honey by jar size, wax, swarms) are saved once. It is for France only, and only on the website: an invoice is made at a desk, not in front of a hive.',
+          'Dashboard → Rechnungen: Schreibe Rechnungen und Gutschriften für den Laden, den Markt oder die Genossenschaft, an die du verkaufst, und lade sie als Factur-X herunter, das PDF mit der elektronischen Rechnung darin. Deine Firmendaten und das Logo, Kunden und Produkte (Honig nach Glasgröße, Wachs, Schwärme) speicherst du einmal. Es gilt nur für Frankreich und nur auf der Webseite: Eine Rechnung schreibt man am Schreibtisch, nicht am Bienenstand.',
+          'Tableau de bord → Factures : établissez des factures et des avoirs pour le magasin, le marché ou la coopérative à qui vous vendez, et téléchargez-les au format Factur-X, le PDF qui contient la facture électronique. Vos coordonnées et votre logo, vos clients et vos produits (miel par taille de pot, cire, essaims) sont enregistrés une fois. Uniquement pour la France, et uniquement sur le site : une facture se fait au bureau, pas devant la ruche.',
+          'Panel → Facturas: escribe facturas y abonos para la tienda, el mercado o la cooperativa a la que vendes, y descárgalos como Factur-X, el PDF con la factura electrónica dentro. Los datos de tu empresa y el logo, los clientes y los productos (miel por tamaño de tarro, cera, enjambres) se guardan una vez. Solo para Francia y solo en la web: una factura se hace en el escritorio, no delante de la colmena.',
+          'Panel → Faktury: wystawiaj faktury i faktury korygujące dla sklepu, targu lub spółdzielni, której sprzedajesz, i pobieraj je jako Factur-X, czyli PDF z elektroniczną fakturą w środku. Dane firmy i logo, klienci oraz produkty (miód według rozmiaru słoika, wosk, roje) zapisują się raz. Tylko dla Francji i tylko w serwisie: fakturę wystawia się przy biurku, nie przy ulu.',
+        ),
+      },
+      {
+        kind: 'added',
+        text: t(
+          'HivePulse makes the file but does not send it: upload the PDF to your own approved e-invoicing platform or give it to your accountant. An issued invoice is never changed or deleted; a mistake is corrected with a credit note. A ZIP backup of everything can be downloaded and imported again.',
+          'HivePulse erstellt die Datei, versendet sie aber nicht: Lade das PDF auf deiner eigenen zugelassenen Plattform für elektronische Rechnungen hoch oder gib es deiner Buchhaltung. Eine ausgestellte Rechnung wird nie geändert oder gelöscht; einen Fehler korrigiert eine Gutschrift. Eine ZIP-Sicherung von allem lässt sich herunterladen und wieder einspielen.',
+          'HivePulse produit le fichier mais ne l’envoie pas : déposez le PDF sur votre propre plateforme agréée de facturation électronique ou remettez-le à votre comptable. Une facture émise n’est jamais modifiée ni supprimée ; une erreur se corrige par un avoir. Une sauvegarde ZIP de l’ensemble peut être téléchargée puis réimportée.',
+          'HivePulse crea el archivo pero no lo envía: sube el PDF a tu propia plataforma homologada de facturación electrónica o entrégaselo a tu gestor. Una factura emitida nunca se modifica ni se borra; un error se corrige con un abono. Se puede descargar una copia de seguridad en ZIP de todo y volver a importarla.',
+          'HivePulse tworzy plik, ale go nie wysyła: wgraj PDF na własną zatwierdzoną platformę faktur elektronicznych albo przekaż go księgowemu. Wystawionej faktury nigdy się nie zmienia ani nie usuwa; błąd poprawia faktura korygująca. Kopię zapasową wszystkiego w ZIP można pobrać i wczytać z powrotem.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-03',
     title: t(
       'The iPhone app runs on the iPad',
@@ -1670,6 +1702,26 @@ export const FEATURES: FeatureGroup[] = [
         'Acheté sur le site, sur iPhone ou sur Android, au choix. Il appartient au compte et non à un appareil : il vaut donc sur les trois à la fois, et « Restaurer l’achat » dans les applications récupère un achat en magasin après un changement de téléphone.',
         'Comprada en la web, en el iPhone o en Android, como prefieras. Pertenece a la cuenta y no a un dispositivo, así que vale en las tres a la vez, y «Restaurar la compra» en las apps recupera una compra de tienda tras cambiar de móvil.',
         'Kupiony w serwisie, na iPhonie albo na Androidzie — jak wygodniej. Należy do konta, a nie do urządzenia, więc działa na wszystkich trzech jednocześnie, a „Przywróć zakup" w aplikacjach odzyskuje zakup ze sklepu po zmianie telefonu.',
+      ),
+    ],
+  },
+  {
+    id: 'invoices',
+    title: t('Invoices (website, France)', 'Rechnungen (Webseite, Frankreich)', 'Factures (site, France)', 'Facturas (web, Francia)', 'Faktury (serwis, Francja)'),
+    items: [
+      t(
+        'Invoices and credit notes with your company details, customers and products, a live preview and a download as Factur-X (PDF with the electronic invoice inside).',
+        'Rechnungen und Gutschriften mit deinen Firmendaten, Kunden und Produkten, einer Live-Vorschau und dem Download als Factur-X (PDF mit der elektronischen Rechnung darin).',
+        'Des factures et des avoirs avec vos coordonnées, vos clients et vos produits, un aperçu en direct et un téléchargement au format Factur-X (PDF contenant la facture électronique).',
+        'Facturas y abonos con los datos de tu empresa, clientes y productos, una vista previa en directo y la descarga como Factur-X (PDF con la factura electrónica dentro).',
+        'Faktury i faktury korygujące z danymi firmy, klientami i produktami, podglądem na żywo i pobraniem jako Factur-X (PDF z elektroniczną fakturą w środku).',
+      ),
+      t(
+        'Invoices are never changed or deleted, a mistake is a credit note; one number sequence per year; a ZIP backup you can import again. HivePulse does not send e-invoices, you upload the file to your own platform.',
+        'Rechnungen werden nie geändert oder gelöscht, ein Fehler ist eine Gutschrift; eine Nummernfolge pro Jahr; eine ZIP-Sicherung, die du wieder einspielen kannst. HivePulse versendet keine E-Rechnungen, du lädst die Datei auf deiner eigenen Plattform hoch.',
+        'Les factures ne sont jamais modifiées ni supprimées, une erreur est un avoir ; une seule suite de numéros par an ; une sauvegarde ZIP réimportable. HivePulse n’envoie pas les factures électroniques, vous déposez le fichier sur votre propre plateforme.',
+        'Las facturas nunca se modifican ni se borran, un error es un abono; una sola numeración por año; una copia de seguridad en ZIP que puedes volver a importar. HivePulse no envía facturas electrónicas, subes el archivo a tu propia plataforma.',
+        'Faktur nigdy się nie zmienia ani nie usuwa, błąd to faktura korygująca; jedna numeracja na rok; kopia zapasowa w ZIP, którą można wczytać z powrotem. HivePulse nie wysyła faktur elektronicznych, plik wgrywasz na własną platformę.',
       ),
     ],
   },

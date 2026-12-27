@@ -104,7 +104,15 @@ export const HELP_TOPICS: HelpTopic[] = [
     icon: 'fa-file-export',
     platforms: ['web', 'ios', 'android'],
     group: 'Inspections & data',
+  },  {
+    slug: 'invoicing',
+    title: 'Invoices for French sales',
+    description: 'Write French invoices and credit notes on the website and download them as Factur-X, then upload the file to your own approved e-invoicing platform. Web only.',
+    icon: 'fa-file-invoice',
+    platforms: ['web'],
+    group: 'Inspections & data',
   },
+
   {
     slug: 'hive-stats',
     title: 'Hive statistics',

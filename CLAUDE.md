@@ -187,6 +187,20 @@ rule **do not** extend to admin screens. A new admin capability is web work, and
 apps have an admin statistics section the web does not, the web has a user list the iPhone does
 not. Do not level them out without asking.
 
+### Invoicing is a desk place too — decided, not a gap (#567)
+
+**The invoicing area (`/dashboard/invoices`, `/invoicing/*`) is web-only on purpose**, for the same
+reason as the admin area: an invoice is made at a desk, not with gloves on in front of a hive. The
+apps have no invoicing screen, and "every change lands on all three clients" does not extend to it.
+Do not add one without asking.
+
+Two things about it that are easy to get wrong. **HivePulse is not a *plateforme de dématérialisation
+partenaire*:** it produces the Factur-X file (PDF with the EN 16931 XML), it does not send it, and
+that was said in the public announcement of 2026-11-27, so it has to stay true. And **it is on for
+everybody only during the closed test** (`INVOICES_ENABLED`, default on): before a public launch it is
+switched off or the legal questions are answered (see the comment in `backend/app/config.py`).
+Invoices are never changed or deleted; a mistake is a credit note.
+
 ## API Contract
 
 Source of truth for all endpoints, shapes, and enums: `docs/api-contract.md`. Update it first before adding any endpoint.
