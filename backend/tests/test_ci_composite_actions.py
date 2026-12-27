@@ -94,6 +94,28 @@ def action_problems(name: str, spec: dict, text: str) -> list[str]:
     return out
 
 
+def unlisted_in_triggers(spec: dict, name: str) -> list[str]:
+    """Events with a `paths:` filter, in a workflow that calls local actions, that omit the action.
+
+    A pull request that changes only the action would otherwise not start the workflow that
+    uses it, and the change would meet its first run after the merge.
+    """
+    # PyYAML reads the key `on` as the boolean True.
+    triggers = spec.get("on", spec.get(True)) or {}
+    if not isinstance(triggers, dict):
+        return []
+    out = []
+    used = {action for _, action, _ in local_uses(spec)}
+    for event, config in triggers.items():
+        paths = (config or {}).get("paths") if isinstance(config, dict) else None
+        if not paths:
+            continue
+        for action in sorted(used):
+            if not covers(paths, f".github/actions/{action}/action.yml"):
+                out.append(f"{name}: `{event}` has a paths filter that does not list the action {action}")
+    return out
+
+
 def all_texts() -> dict[str, str]:
     texts = {w.name: w.read_text(encoding="utf-8") for w in sorted(WORKFLOWS.glob("*.yml"))}
     texts.update({f"actions/{a.parent.name}": a.read_text(encoding="utf-8") for a in action_files()})
@@ -122,6 +144,24 @@ def test_every_action_is_composite_documented_and_without_secrets():
 def test_a_step_that_calls_an_action_is_gated_by_a_filter_that_names_it():
     spec = yaml.safe_load((WORKFLOWS / "ci.yml").read_text(encoding="utf-8"))
     assert unfiltered_calls(spec, filters()) == []
+
+
+def test_a_workflow_with_a_paths_trigger_lists_the_actions_it_calls():
+    problems = []
+    for workflow in sorted(WORKFLOWS.glob("*.yml")):
+        problems += unlisted_in_triggers(yaml.safe_load(workflow.read_text(encoding="utf-8")), workflow.name)
+    assert problems == []
+
+
+def test_the_java_and_gradle_pair_is_written_once_outside_ci_yml():
+    """setup-java next to setup-gradle is the action `setup-android-build`; a copy drifts from it."""
+    copies = []
+    for workflow in sorted(WORKFLOWS.glob("*.yml")):
+        if workflow.name == "ci.yml":
+            continue  # its jobs gate each step and cache differently; stage 4.1 leaves it as it is
+        if "actions/setup-java" in workflow.read_text(encoding="utf-8"):
+            copies.append(workflow.name)
+    assert copies == []
 
 
 # --- the guards themselves: each one is seen to fail ---------------------------------------
@@ -161,3 +201,16 @@ def test_a_filter_that_does_not_name_the_action_it_gates_is_found():
 def test_a_step_without_a_path_gate_needs_no_filter():
     spec = {"jobs": {"backend": {"steps": [{"uses": "./.github/actions/setup-python"}]}}}
     assert unfiltered_calls(spec, {}) == []
+
+
+def test_a_paths_trigger_that_leaves_out_the_action_is_found():
+    spec = {
+        "on": {"pull_request": {"paths": ["android/**"]}},
+        "jobs": {"smoke": {"steps": [{"uses": "./.github/actions/setup-android-build"}]}},
+    }
+    assert unlisted_in_triggers(spec, "smoke.yml") == [
+        "smoke.yml: `pull_request` has a paths filter that does not list the action setup-android-build"
+    ]
+    spec["on"]["pull_request"]["paths"].append(".github/actions/setup-android-build/**")
+    assert unlisted_in_triggers(spec, "smoke.yml") == []
+    assert unlisted_in_triggers({"on": {"workflow_dispatch": None}, "jobs": spec["jobs"]}, "x.yml") == []

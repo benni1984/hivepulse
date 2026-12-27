@@ -1,0 +1,11 @@
+name: Set up the Android build
+description: Java 17 (Temurin) and Gradle, the pair every Android workflow outside ci.yml starts with. One place for the Java version and the pinned Gradle action.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: temurin
+
+    - uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3
