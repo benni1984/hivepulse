@@ -305,6 +305,20 @@ fourth piece of work. Nothing was lost, only because each of them looked before 
   expensive part (see "CI/CD Pipeline"). Gather the work, run what can run locally, and push
   once rather than after every edit.
 
+### Session titles — IMPORTANT
+
+Every session title starts with two brackets, **issues first, pull requests second**, then a short
+topic, so the user can tell the sessions apart at a glance:
+
+`[#786][#791] CI shared actions`
+
+- The order never changes and neither bracket is left out. A missing number is `#---`:
+  `[#786][#---]`, `[#---][#---]`.
+- Several numbers are separated by commas: `[#786][#791,#794]`. Name the ones being worked on now,
+  not every merged one, because the sidebar cuts long titles off.
+- A session renames itself (`set_session_title` with `"self"`) when its work is known, and again when
+  an issue or pull request is opened or the work moves to another one.
+
 ### Merging to main and the Mac runners — one lane — IMPORTANT
 
 A merge to main starts the whole pipeline, and every iOS job, every screenshot, TestFlight, store and
