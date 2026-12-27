@@ -82,32 +82,16 @@ jobs:
       - name: Install Pillow
         run: pip install pillow
 
-      - name: Enable KVM (speeds up the emulator about tenfold)
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+      - uses: ./.github/actions/enable-kvm
 
-      # sdkmanager sometimes gets a broken zip and carries on, and the emulator then never boots
-      # (run 49833064436). Fetching the image here, with retries, leaves the action nothing to download.
-      - name: Download the emulator system image
-        run: |
-          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$sdkmanager" --licenses > /dev/null || true
-          for attempt in 1 2 3; do
-            "$sdkmanager" --install 'system-images;android-34;google_apis;x86_64' --channel=0 > /dev/null || true
-            test -f "$ANDROID_HOME/system-images/android-34/google_apis/x86_64/system.img" && exit 0
-            echo "::warning::System image download failed (attempt $attempt of 3)"
-            sleep 30
-          done
-          exit 1
+      - uses: ./.github/actions/android-system-image
 
       # The emulator of a hosted runner sometimes never gets going: a hung launcher or an adb daemon
       # that cannot be reached (#752). One more try on the same runner, and it says that it did.
       - name: Capture
         id: emulator
         continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        uses: ./.github/actions/run-android-emulator
         env:
           SCREENSHOT_LANG: ${{ matrix.language }}
           SCREENSHOT_DIR: store-screenshots
@@ -121,23 +105,6 @@ jobs:
           # itself was fine. The value lives in seed_staging.py; a test keeps the two equal.
           DEMO_PASSWORD: demo1234
         with:
-          # API 34: per-app languages need Android 13 or newer, and the help-page capture
-          # already runs reliably on this image.
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          heap-size: 512M
-          disk-size: 4096M
-          # 4 cores and 4 GB, not the action's 2 and 2048M: on a Pixel 6 image with software
-          # graphics the launcher answered too slowly and Android showed "Pixel Launcher isn't
-          # responding" again and again, so the app never reached its login screen (runs
-          # 49161457426, 49517322042). The hosted runner has 4 cores and 16 GB, so this takes
-          # nothing from the build, which ran in the step before.
-          cores: 4
-          ram-size: 4096M
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          disable-animations: true
           script: python3 -u scripts/android-store-screenshots.py
 
       - name: Say that the first try failed
@@ -146,7 +113,7 @@ jobs:
 
       - name: Capture (second try)
         if: steps.emulator.outcome == 'failure'
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        uses: ./.github/actions/run-android-emulator
         env:
           SCREENSHOT_LANG: ${{ matrix.language }}
           SCREENSHOT_DIR: store-screenshots
@@ -160,23 +127,6 @@ jobs:
           # itself was fine. The value lives in seed_staging.py; a test keeps the two equal.
           DEMO_PASSWORD: demo1234
         with:
-          # API 34: per-app languages need Android 13 or newer, and the help-page capture
-          # already runs reliably on this image.
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          heap-size: 512M
-          disk-size: 4096M
-          # 4 cores and 4 GB, not the action's 2 and 2048M: on a Pixel 6 image with software
-          # graphics the launcher answered too slowly and Android showed "Pixel Launcher isn't
-          # responding" again and again, so the app never reached its login screen (runs
-          # 49161457426, 49517322042). The hosted runner has 4 cores and 16 GB, so this takes
-          # nothing from the build, which ran in the step before.
-          cores: 4
-          ram-size: 4096M
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          disable-animations: true
           script: python3 -u scripts/android-store-screenshots.py
 
       - name: Check the images are a size Play accepts
