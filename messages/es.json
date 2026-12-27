@@ -1449,6 +1449,10 @@
         "title": "Exportar sus datos",
         "desc": "Descargue todos los registros de revisión de un colmenar en JSON o CSV para compartirlos con su veterinario, investigador o autoridad apícola nacional."
       },
+      "invoicing": {
+        "title": "Facturas para ventas en Francia",
+        "desc": "Escribir facturas y abonos franceses en la web y descargarlos como Factur-X, y luego subir el archivo a tu propia plataforma homologada de facturación electrónica. Solo en la web."
+      },
       "hive-stats": {
         "title": "Estadísticas de la colmena",
         "desc": "Entienda la salud de su colmena a lo largo del tiempo con gráficos de tendencia de varroa, distribución del humor, tasa de avistamiento de la reina y frecuencia de revisión."

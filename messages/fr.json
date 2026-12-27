@@ -1449,6 +1449,10 @@
         "title": "Exporter vos données",
         "desc": "Télécharger tous les relevés de visite d'un rucher en JSON ou CSV pour les partager avec votre vétérinaire, chercheur ou autorité apicole nationale."
       },
+      "invoicing": {
+        "title": "Factures pour vos ventes en France",
+        "desc": "Établir des factures et des avoirs français sur le site, les télécharger au format Factur-X, puis déposer le fichier sur votre propre plateforme agréée de facturation électronique. Web uniquement."
+      },
       "hive-stats": {
         "title": "Statistiques de la ruche",
         "desc": "Comprendre la santé de votre ruche dans le temps grâce aux graphiques de tendance varroa, à la distribution de l'humeur, au taux d'observation de la reine et aux intervalles de visite."
