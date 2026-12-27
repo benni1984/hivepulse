@@ -35,6 +35,28 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-27',
+    title: t(
+      'Invoices: your own numbering and VAT rate',
+      'Rechnungen: eigene Nummerierung und eigener MwSt.-Satz',
+      'Factures : votre numérotation et votre taux de TVA',
+      'Facturas: tu numeración y tu tipo de IVA',
+      'Faktury: własna numeracja i stawka VAT',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'Choose how your invoice numbers look: prefix, starting again each year or running on, the number of digits and the first number. And type the VAT rate yourself; any rate the French e-invoicing rules accept is possible, and a 0 % line asks for the reason.',
+          'Lege fest, wie deine Rechnungsnummern aussehen: Präfix, jedes Jahr neu oder durchlaufend, Stellenzahl und erste Nummer. Und tippe den MwSt.-Satz selbst ein; jeder von den französischen E-Rechnungsregeln zugelassene Satz geht, eine Position mit 0 % fragt nach dem Grund.',
+          'Choisissez la forme de vos numéros de facture : préfixe, reprise chaque année ou suite continue, nombre de chiffres et premier numéro. Et saisissez vous-même le taux de TVA : tout taux accepté par les règles françaises de facturation électronique est possible, et une ligne à 0 % demande le motif.',
+          'Elige cómo son tus números de factura: prefijo, empezar cada año o correlativa, número de cifras y primer número. Y escribe tú el tipo de IVA: vale cualquier tipo admitido por las reglas francesas de factura electrónica, y una línea al 0 % pide el motivo.',
+          'Wybierz wygląd numerów faktur: prefiks, od nowa co roku albo ciągle, liczbę cyfr i pierwszy numer. Stawkę VAT wpisujesz sam: możliwa jest każda stawka dopuszczona przez francuskie zasady e-faktur, a pozycja 0 % pyta o podstawę zwolnienia.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-17',
     title: t(
       'News in the apps',
@@ -1717,11 +1739,11 @@ export const FEATURES: FeatureGroup[] = [
         'Faktury i faktury korygujące z danymi firmy, klientami i produktami, podglądem na żywo i pobraniem jako Factur-X (PDF z elektroniczną fakturą w środku).',
       ),
       t(
-        'Invoices are never changed or deleted, a mistake is a credit note; one number sequence per year; a ZIP backup you can import again. HivePulse does not send e-invoices, you upload the file to your own platform.',
-        'Rechnungen werden nie geändert oder gelöscht, ein Fehler ist eine Gutschrift; eine Nummernfolge pro Jahr; eine ZIP-Sicherung, die du wieder einspielen kannst. HivePulse versendet keine E-Rechnungen, du lädst die Datei auf deiner eigenen Plattform hoch.',
-        'Les factures ne sont jamais modifiées ni supprimées, une erreur est un avoir ; une seule suite de numéros par an ; une sauvegarde ZIP réimportable. HivePulse n’envoie pas les factures électroniques, vous déposez le fichier sur votre propre plateforme.',
-        'Las facturas nunca se modifican ni se borran, un error es un abono; una sola numeración por año; una copia de seguridad en ZIP que puedes volver a importar. HivePulse no envía facturas electrónicas, subes el archivo a tu propia plataforma.',
-        'Faktur nigdy się nie zmienia ani nie usuwa, błąd to faktura korygująca; jedna numeracja na rok; kopia zapasowa w ZIP, którą można wczytać z powrotem. HivePulse nie wysyła faktur elektronicznych, plik wgrywasz na własną platformę.',
+        'Invoices are never changed or deleted, a mistake is a credit note; one number sequence, per year or running on; a ZIP backup you can import again. HivePulse does not send e-invoices, you upload the file to your own platform.',
+        'Rechnungen werden nie geändert oder gelöscht, ein Fehler ist eine Gutschrift; eine Nummernfolge, pro Jahr oder durchlaufend; eine ZIP-Sicherung, die du wieder einspielen kannst. HivePulse versendet keine E-Rechnungen, du lädst die Datei auf deiner eigenen Plattform hoch.',
+        'Les factures ne sont jamais modifiées ni supprimées, une erreur est un avoir ; une seule suite de numéros, par an ou continue ; une sauvegarde ZIP réimportable. HivePulse n’envoie pas les factures électroniques, vous déposez le fichier sur votre propre plateforme.',
+        'Las facturas nunca se modifican ni se borran, un error es un abono; una sola numeración, anual o correlativa; una copia de seguridad en ZIP que puedes volver a importar. HivePulse no envía facturas electrónicas, subes el archivo a tu propia plataforma.',
+        'Faktur nigdy się nie zmienia ani nie usuwa, błąd to faktura korygująca; jedna numeracja, roczna lub ciągła; kopia zapasowa w ZIP, którą można wczytać z powrotem. HivePulse nie wysyła faktur elektronicznych, plik wgrywasz na własną platformę.',
       ),
     ],
   },

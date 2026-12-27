@@ -2972,7 +2972,7 @@ switched off again, or the legal questions answered, before a public launch. All
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/invoicing/status` | `{"enabled": bool}` for this user. **Never a 404**: the website asks it to decide whether to show the menu entry. |
-| GET / PUT | `/invoicing/company` | The seller's details (name, legal form, capital, address, SIRET, VAT number, RCS, IBAN, BIC, `tva_exempt`, `payment_days`, `late_rate`, number `prefix`, footer, colours). `complete` is true once name, address and SIRET are set. |
+| GET / PUT | `/invoicing/company` | The seller's details (name, legal form, capital, address, SIRET, VAT number, RCS, IBAN, BIC, `tva_exempt`, `payment_days`, `late_rate`, footer, colours, and the number format: `prefix`, `number_reset` `yearly` \| `continuous`, `number_digits` 3–8, `number_start`). `complete` is true once name, address and SIRET are set; `numbering_locked` once an invoice exists for this year. |
 | PUT / DELETE | `/invoicing/company/logo` | Upload (multipart, at most 2 MB, resized to a small PNG) or remove the logo. |
 | GET / POST | `/invoicing/company/preview.pdf` | A sample PDF with the given or stored layout. Nothing is stored. |
 | GET / POST | `/invoicing/customers` | The customer list (at most 2000). |
@@ -2993,15 +2993,23 @@ switched off again, or the legal questions answered, before a public launch. All
 - **Invoices are never changed or deleted.** There is no PUT or DELETE for them. A mistake is corrected by a
   credit note; a credit note repeats lines of the invoice with a negative quantity and may never take back more
   than what is left of it (`INVOICE_CREDIT_INVALID`). A credit note cannot be credited again.
-- **One number sequence per user and year**, shared by invoices and credit notes: `<prefix>-<year>-<seq>` with
-  `seq` padded to four digits (`FA-2026-0001`), the prefix being the company's own (`FA` by default) and `AV`
-  for a credit note. The database enforces it; a collision is retried with
-  the next number, and after five attempts the answer is `INVOICE_NUMBER_CONFLICT` (409, try again).
+- **One number sequence per user**, shared by invoices and credit notes: `<prefix>-<year>-<seq>` when
+  `number_reset` is `yearly` (`FA-2026-0001`, the default), `<prefix>-<seq>` when it is `continuous`. `seq` is
+  padded to `number_digits` digits; the prefix is the company's own (`FA` by default) and `AV` for a credit
+  note. `number_start` is the number of the **account's very first** invoice, for somebody who has issued some
+  elsewhere. Numbers cannot be typed by hand. The database enforces uniqueness; a collision is retried with the
+  next number, and after five attempts the answer is `INVOICE_NUMBER_CONFLICT` (409, try again).
+- **The format is fixed once the year has an invoice.** Changing `prefix`, `number_reset`, `number_digits` or
+  `number_start` then answers `INVOICE_NUMBERING_LOCKED` (409); a backup import keeps the stored format.
 - **A copy, not a link.** An invoice stores the seller and the customer as they were on the day, so editing the
   company or a customer never rewrites an invoice that was issued.
 - **Money is text, never a float.** A line total is rounded to two decimals; VAT is worked out **per rate on the
-  sum** of the lines at that rate, then rounded. Rates: `5.5`, `20`, `10`, `2.1`, `0`. A seller with `tva_exempt`
-  has every rate forced to `0` and prices taken net.
+  sum** of the lines at that rate, then rounded. The seller types the rate; accepted
+  are the ones the French e-invoicing rules (BR-FR-16) accept: `20`, `10`, `5.5`, `2.1`, `0`, `8.5`, `13`, `19.6`,
+  `7`, `20.6`, `1.05`, `0.9`, `1.75`, `9.2`, `9.6`. Anything else is 422. A seller with `tva_exempt` has every rate forced to `0` and prices taken net.
+- **A 0 % line needs a reason** (unless the seller is `tva_exempt`): `vat_exemption` on the invoice, at most 200
+  characters, else `INVOICE_VAT_EXEMPTION_REQUIRED` (422). It is stored on the 0 % lines, printed on the PDF
+  and sent in the XML as category `E` with that reason.
 - **An invoice needs the company's name, address and SIRET** (`INVOICE_COMPANY_INCOMPLETE`, 422).
 
 ### POST `/invoicing/invoices`
@@ -3017,6 +3025,7 @@ switched off again, or the legal questions answered, before a public launch. All
   "operation": "Livraison de biens",
   "payment_method": "Virement",
   "notes": "",
+  "vat_exemption": "",
   "lines": [{"name": "Miel de fleurs 500 g", "desc": "", "qty": "24", "unit": "pot", "vat": "5.5",
              "price_basis": "ht", "price_ht": "4.50", "price_ttc": null}]
 }
@@ -3167,6 +3176,8 @@ protected no matter how many addresses the requests come from.
 | `INVOICE_LOGO_INVALID` | 422 | The logo is not an image; the same code comes with 413 when the file is larger than 2 MB |
 | `INVOICE_BACKUP_INVALID` | 422 | The file is not a HivePulse invoice backup |
 | `INVOICE_NUMBER_CONFLICT` | 409 | Five attempts to take the next number collided; try again |
+| `INVOICE_NUMBERING_LOCKED` | 409 | The number format was changed although the year already has an invoice |
+| `INVOICE_VAT_EXEMPTION_REQUIRED` | 422 | A 0 % line without the reason why no VAT is charged |
 | `INVALID_SIGHTING_STATUS` | 422 | `status` must be `confirmed` or `rejected` |
 | `WEBHOOK_UNAUTHORIZED` | 401 | Subscription webhook called without the shared secret |
 | `WEB_CHECKOUT_UNCONFIGURED` | 503 | No web purchase link is configured on this deployment |

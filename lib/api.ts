@@ -1625,7 +1625,8 @@ export interface InvoicingCompany {
   country: string; siret: string; tva_number: string; rcs: string; email: string; phone: string;
   iban: string; bic: string; tva_exempt: boolean; payment_days: number; late_rate: string;
   prefix: string; footer: string; color: string | null; accent: string | null;
-  has_logo: boolean; logo_data_url: string | null; complete: boolean;
+  number_reset: 'yearly' | 'continuous'; number_digits: number; number_start: number;
+  has_logo: boolean; logo_data_url: string | null; complete: boolean; numbering_locked: boolean;
 }
 
 export interface InvoicingCustomerInput {
@@ -1650,7 +1651,7 @@ export interface InvoicingLineInput {
 export interface InvoicingInvoiceInput {
   customer: InvoicingCustomerInput; save_customer: boolean; issue_date: string;
   delivery_date?: string; due_date?: string; operation: string; payment_method: string;
-  notes: string; lines: InvoicingLineInput[];
+  notes: string; lines: InvoicingLineInput[]; vat_exemption?: string;
 }
 export interface InvoicingSummary {
   id: string; number: string; kind: 'invoice' | 'credit'; year: number; issue_date: string;

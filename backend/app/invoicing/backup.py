@@ -31,7 +31,7 @@ from PIL import Image
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy.exc import IntegrityError
 
-from app.clock import now_utc
+from app.clock import now_utc, today_utc
 from app.invoicing import calc
 from app.invoicing.facturx_xml import build_facturx, build_xml
 from app.invoicing.pdf import build_pdf
@@ -54,7 +54,7 @@ MAX_PRODUCTS = 500
 COMPANY_FIELDS = (
     "name", "legal_form", "capital", "address", "zip", "city", "country", "siret", "tva_number", "rcs",
     "email", "phone", "iban", "bic", "tva_exempt", "payment_days", "late_rate", "prefix", "footer",
-    "color", "accent",
+    "color", "accent", "number_reset", "number_digits", "number_start",
 )
 
 
@@ -234,6 +234,11 @@ class _InvoiceIn(BaseModel):
                 if not isinstance(val, str) or len(val) > 500:
                     raise ValueError("line")
                 row[key] = val
+            why = line.get("exemption")
+            if why is not None:
+                if not isinstance(why, str) or len(why) > 200:
+                    raise ValueError("line")
+                row["exemption"] = why
             idx = line.get("ref_idx")
             if idx is not None:
                 if not isinstance(idx, int) or isinstance(idx, bool) or not 0 <= idx < 100:
@@ -241,7 +246,7 @@ class _InvoiceIn(BaseModel):
                 row["ref_idx"] = idx
             for key in ("qty", "price", "vat", "total"):
                 _num(row[key])
-            if _num(row["vat"]) not in {Decimal(r) for r in calc.VAT_RATES}:
+            if calc.vat_rate(row["vat"]) is None:
                 raise ValueError("unknown VAT rate")
             clean.append(row)
         return clean
@@ -334,6 +339,11 @@ def _restore(db, user: User, backup: dict, overwrite_company: bool) -> dict:
         if existing_company is None:
             existing_company = InvoiceCompany(user_id=user.id)
             db.add(existing_company)
+        this_year = db.query(Invoice.id).filter(Invoice.user_id == user.id, Invoice.year == today_utc().year)
+        if this_year.first() is not None:
+            # The year has started: the number format stays as it is.
+            for key in ("prefix", "number_reset", "number_digits", "number_start"):
+                data.pop(key)
         for key, value in data.items():
             setattr(existing_company, key, value)
         existing_company.logo = logo
@@ -359,8 +369,8 @@ def _restore(db, user: User, backup: dict, overwrite_company: bool) -> dict:
     for raw in backup["products"]:
         name = str(raw.get("name", "")).strip()[:200]
         price = calc.price_str(calc.q4(calc.D(str(raw.get("price_ht", "")))))
-        rate = str(raw.get("vat_rate", "5.5"))
-        if not name or rate not in calc.VAT_RATES:
+        rate = calc.vat_rate(raw.get("vat_rate", "5.5"))
+        if not name or rate is None:
             raise BackupError("bad product")
         if (name, price) in have_products:
             continue

@@ -200,6 +200,20 @@ MESSAGES = {
         "es": "No se ha podido leer esta copia de seguridad. Usa un archivo ZIP creado por HivePulse.",
         "pl": "Nie udało się odczytać tej kopii. Użyj pliku ZIP utworzonego przez HivePulse.",
     },
+    "INVOICE_VAT_EXEMPTION_REQUIRED": {
+        "en": "A line has 0 % VAT: please give the reason why no VAT is charged.",
+        "fr": "Une ligne est à 0 % de TVA : indiquez le motif de l’exonération.",
+        "de": "Eine Position hat 0 % MwSt.: Bitte den Grund für die Befreiung angeben.",
+        "es": "Una línea tiene un 0 % de IVA: indica el motivo de la exención.",
+        "pl": "Pozycja ma 0 % VAT: podaj podstawę zwolnienia.",
+    },
+    "INVOICE_NUMBERING_LOCKED": {
+        "en": "The number format cannot change once an invoice exists for this year.",
+        "fr": "Le format de numérotation ne peut plus changer dès qu’une facture existe pour cette année.",
+        "de": "Das Nummernformat kann nicht mehr geändert werden, sobald es für dieses Jahr eine Rechnung gibt.",
+        "es": "El formato de numeración no se puede cambiar cuando ya hay una factura de este año.",
+        "pl": "Formatu numeracji nie można zmienić, gdy istnieje już faktura z tego roku.",
+    },
     "INVOICE_LIMIT_REACHED": {
         "en": "You have reached the limit for this list.",
         "fr": "Vous avez atteint la limite de cette liste.",

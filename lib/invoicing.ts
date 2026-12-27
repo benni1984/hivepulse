@@ -1,5 +1,15 @@
-/** The VAT rates French beekeepers meet: honey 5.5 %, wax and candles 20 %, and the rest. */
-export const VAT_RATES = ['5.5', '20', '10', '2.1', '0'];
+/** Offered as one tap: honey 5.5 %, wax and candles 20 %, and the rest a beekeeper meets. */
+export const COMMON_VAT_RATES = ['5.5', '20', '10', '2.1', '0'];
+
+/** Everything that may be typed: the rates the French e-invoicing rules accept (BR-FR-16). The
+ * server holds the same list (`backend/app/invoicing/calc.py`); a platform rejects any other. */
+export const VAT_RATES = [...COMMON_VAT_RATES, '8.5', '13', '19.6', '7', '20.6', '1.05', '0.9', '1.75', '9.2', '9.6'];
+
+/** The number as it will look, the same way the server writes it. */
+export function exampleNumber(prefix: string, year: number, seq: number, reset: 'yearly' | 'continuous', digits: number) {
+  const middle = reset === 'continuous' ? '' : `${year}-`;
+  return `${prefix || 'FA'}-${middle}${String(seq).padStart(digits, '0')}`;
+}
 
 /** Hands a blob to the browser as a download. */
 export function saveBlob(blob: Blob, name: string) {

@@ -18,7 +18,7 @@ export default function InvoicingContentEn({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">1</span>
             <div className="help-step-body">
               <strong>Fill in the Company tab</strong>
-              <p>Name, address and SIRET are required before the first invoice; add the VAT number, bank details, a logo and the colours if you like. If you do not charge VAT (franchise en base de TVA), tick that box and every price is taken as it is. Changing these details later never changes invoices you already made.</p>
+              <p>Name, address and SIRET are required before the first invoice; add the VAT number, bank details, a logo and the colours if you like. If you do not charge VAT (franchise en base de TVA), tick that box and every price is taken as it is. Here you also choose the invoice numbers: prefix, a count that starts again each year or runs on, the number of digits and, if you already issued invoices elsewhere, the first number. Once the year has an invoice, the format stays until next year. Changing these details later never changes invoices you already made.</p>
             </div>
           </li>
           <li>
@@ -52,7 +52,7 @@ export default function InvoicingContentEn({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Add the lines</strong>
-              <p>Choose a product or type a line, with quantity, unit, VAT rate and price. VAT is worked out per rate on the sum of the lines, so totals do not drift by a cent.</p>
+              <p>Choose a product or type a line, with quantity, unit, VAT rate and price. VAT is worked out per rate on the sum of the lines, so totals do not drift by a cent. You type the rate yourself; it must be one the French e-invoicing rules accept. A 0 % line needs the reason why no VAT is charged.</p>
             </div>
           </li>
           <li>
@@ -74,7 +74,7 @@ export default function InvoicingContentEn({ Screenshot }: { Screenshot: typeof 
 
       <section className="help-section">
         <h2 className="help-section-title">Correct a mistake</h2>
-        <p>An issued invoice is <strong>never changed or deleted</strong>, and there is one number sequence per year for invoices and credit notes together. A mistake is corrected with a credit note (avoir), numbered AV-… .</p>
+        <p>An issued invoice is <strong>never changed or deleted</strong>, and there is one number sequence for invoices and credit notes together. A mistake is corrected with a credit note (avoir), numbered AV-… .</p>
         <ol className="help-steps">
           <li>
             <span className="help-step-num">1</span>

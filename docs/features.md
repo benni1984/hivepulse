@@ -167,7 +167,9 @@ businesses too.
 - **HivePulse produces the file; it does not send it.** It is not a *plateforme de dématérialisation partenaire*.
   The beekeeper uploads the PDF to their own approved platform or hands it to the accountant. The page says so.
 - **Invoices are never changed or deleted** — a mistake is corrected by a credit note. One number sequence per
-  year, shared by invoices and credit notes (`FA-2026-0001`, credit notes `AV-…`). An invoice keeps the seller and
+  seller, shared by invoices and credit notes (`FA-2026-0001`, credit notes `AV-…`). The seller chooses prefix,
+  yearly or running count, digits and the first number; the format is fixed once the year has an invoice. The VAT
+  rate is typed, limited to what BR-FR-16 accepts; a 0 % line needs a reason. An invoice keeps the seller and
   the customer as they were on the day.
 - **A ZIP backup** (every invoice and credit note as PDF and XML, plus the file the import reads) and an import of it.
   Deleting the account asks for a backup first, because the legal retention period (usually ten years in France) is
@@ -178,9 +180,7 @@ businesses too.
 - Contract: "Invoicing" in `docs/api-contract.md`. Tests: `backend/tests/test_invoices.py` (including the schematron
   check of the XML) and `test_invoice_backup.py`. Help page: `invoicing`.
 
-Open from the issue and not decided in code: whether invoicing belongs to the supporter subscription or to the
-second tier above, and which VAT cases beyond the standard rates and the franchise en base must be handled
-(régime agricole). They are for the readers of the French page to answer.
+Decided on 2026-12-27 (#567): invoicing is free, not part of the supporter subscription.
 
 ## What the supporter subscription includes
 

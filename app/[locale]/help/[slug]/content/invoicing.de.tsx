@@ -18,7 +18,7 @@ export default function InvoicingContentDe({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">1</span>
             <div className="help-step-body">
               <strong>Den Reiter Firma ausfüllen</strong>
-              <p>Name, Adresse und SIRET sind vor der ersten Rechnung Pflicht; USt-Nummer, Bankdaten, Logo und Farben sind optional. Wenn Sie keine Mehrwertsteuer berechnen (franchise en base de TVA), setzen Sie den Haken, dann zählen alle Preise, wie sie sind. Spätere Änderungen verändern bereits erstellte Rechnungen nie.</p>
+              <p>Name, Adresse und SIRET sind vor der ersten Rechnung Pflicht; USt-Nummer, Bankdaten, Logo und Farben sind optional. Wenn Sie keine Mehrwertsteuer berechnen (franchise en base de TVA), setzen Sie den Haken, dann zählen alle Preise, wie sie sind. Hier wählen Sie auch die Rechnungsnummern: Präfix, jedes Jahr neu oder durchlaufend, die Stellenzahl und, falls Sie schon anderswo Rechnungen ausgestellt haben, die erste Nummer. Sobald es für das Jahr eine Rechnung gibt, bleibt das Format bis zum nächsten Jahr. Spätere Änderungen verändern bereits erstellte Rechnungen nie.</p>
             </div>
           </li>
           <li>
@@ -52,7 +52,7 @@ export default function InvoicingContentDe({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Die Positionen hinzufügen</strong>
-              <p>Wählen Sie ein Produkt oder tippen Sie eine Position mit Menge, Einheit, Steuersatz und Preis. Die Steuer wird je Satz auf die Summe der Positionen gerechnet, damit die Summen nicht um einen Cent abweichen.</p>
+              <p>Wählen Sie ein Produkt oder tippen Sie eine Position mit Menge, Einheit, Steuersatz und Preis. Die Steuer wird je Satz auf die Summe der Positionen gerechnet, damit die Summen nicht um einen Cent abweichen. Den Steuersatz tippen Sie selbst ein; er muss von den französischen E-Rechnungsregeln zugelassen sein. Eine Position mit 0 % braucht den Grund der Befreiung.</p>
             </div>
           </li>
           <li>
@@ -74,7 +74,7 @@ export default function InvoicingContentDe({ Screenshot }: { Screenshot: typeof 
 
       <section className="help-section">
         <h2 className="help-section-title">Einen Fehler korrigieren</h2>
-        <p>Eine ausgestellte Rechnung wird <strong>nie geändert oder gelöscht</strong>, und es gibt eine Nummernfolge pro Jahr für Rechnungen und Gutschriften zusammen. Ein Fehler wird mit einer Gutschrift (avoir) korrigiert, nummeriert AV-… .</p>
+        <p>Eine ausgestellte Rechnung wird <strong>nie geändert oder gelöscht</strong>, und es gibt eine gemeinsame Nummernfolge für Rechnungen und Gutschriften. Ein Fehler wird mit einer Gutschrift (avoir) korrigiert, nummeriert AV-… .</p>
         <ol className="help-steps">
           <li>
             <span className="help-step-num">1</span>
