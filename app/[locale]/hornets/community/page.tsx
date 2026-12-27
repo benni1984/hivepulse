@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { getHornetSightings, submitHornetSighting, voteOnSighting } from '@/lib/api';
+import { getHornetSightings, reportHornetSighting, submitHornetSighting, voteOnSighting } from '@/lib/api';
 import type { HornetSighting } from '@/lib/api';
 
 export default function HornetCommunityPage() {
@@ -12,6 +12,7 @@ export default function HornetCommunityPage() {
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [voting, setVoting] = useState<string | null>(null);
+  const [reportNote, setReportNote] = useState<Record<string, string>>({});
 
   // Submit form
   const [showForm, setShowForm] = useState(false);
@@ -42,6 +43,14 @@ export default function HornetCommunityPage() {
     } catch {} finally {
       setVoting(null);
     }
+  }
+
+  async function report(id: string) {
+    try {
+      const result = await reportHornetSighting(id);
+      setReportNote(n => ({ ...n, [id]: t(result === 'reported' ? 'community.reportThanks' : 'community.reportAgain') }));
+      if (result === 'reported') load(page);
+    } catch {}
   }
 
   async function uploadPhoto(file: File) {
@@ -166,6 +175,13 @@ export default function HornetCommunityPage() {
                       ✗ {t('community.vote.no')} ({s.no_votes})
                     </button>
                   </div>
+                  {reportNote[s.id] ? (
+                    <p className="hornets-card-reporter" role="status">{reportNote[s.id]}</p>
+                  ) : (
+                    <button type="button" className="hornets-report-link" onClick={() => report(s.id)}>
+                      {t('community.reportPhoto')}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

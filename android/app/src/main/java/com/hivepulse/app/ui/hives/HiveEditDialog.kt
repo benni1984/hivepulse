@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,7 +20,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hivepulse.app.R
+import com.hivepulse.app.ui.common.asErrorText
 import com.hivepulse.app.data.api.HiveOut
+import com.hivepulse.app.ui.moves.DateField
 
 /** Hive types the API accepts, in the same order as the create form. */
 internal val HIVE_TYPES = listOf("langstroth", "dadant", "top_bar", "warre", "other")
@@ -37,24 +40,21 @@ internal fun hiveTypeLabelRes(value: String): Int = when (value) {
     else -> R.string.hive_type_other
 }
 
-/** An acquisition date is optional; when given it must be YYYY-MM-DD. */
-internal fun isValidAcquisitionDate(value: String): Boolean =
-    value.isBlank() || Regex("""\d{4}-\d{2}-\d{2}""").matches(value.trim())
-
 /** Edits a hive's name, type, acquisition date and notes, or collects them for a new one when no hive is given. */
 @Composable
 fun HiveEditDialog(
     hive: HiveOut?,
     onDismiss: () -> Unit,
     onSave: (name: String, hiveType: String, acquisitionDate: String?, notes: String?) -> Unit,
+    /** Why the last save was refused, shown inside the dialog that covers the banner (#652). */
+    error: String? = null,
 ) {
     var name by remember { mutableStateOf(hive?.name ?: "") }
     var hiveType by remember { mutableStateOf(hive?.hiveType?.takeIf { it in HIVE_TYPES } ?: if (hive == null) "langstroth" else "other") }
     var acquisitionDate by remember { mutableStateOf(hive?.acquisitionDate ?: "") }
     var notes by remember { mutableStateOf(hive?.notes ?: "") }
 
-    val dateValid = isValidAcquisitionDate(acquisitionDate)
-    val canSave = name.isNotBlank() && dateValid
+    val canSave = name.isNotBlank()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -77,14 +77,14 @@ fun HiveEditDialog(
                     selectedIndex = HIVE_TYPES.indexOf(hiveType),
                     onSelect = { hiveType = HIVE_TYPES[it] },
                 )
-                OutlinedTextField(
-                    value = acquisitionDate,
-                    onValueChange = { acquisitionDate = it },
-                    label = { Text(stringResource(R.string.field_acquisition_date)) },
-                    placeholder = { Text(stringResource(R.string.hint_acquisition_date)) },
-                    isError = !dateValid,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                // Chosen from a calendar, never typed: a hand-written date has to be in one
+                // spelling (2025-03-01) and a beekeeper in France writes 01/03/2025 (#647).
+                DateField(
+                    label = stringResource(R.string.field_acquisition_date),
+                    value = acquisitionDate.ifBlank { null },
+                    onChange = { acquisitionDate = it ?: "" },
+                    modifier = Modifier.testTag("hiveEditDate"),
+                    clearable = true,
                 )
                 OutlinedTextField(
                     value = notes,
@@ -94,6 +94,10 @@ fun HiveEditDialog(
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                error?.let {
+                    Text(it.asErrorText(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("dialogError"))
+                }
             }
         },
         confirmButton = {

@@ -13,6 +13,8 @@ import com.hivepulse.app.ui.inspections.*
 import com.hivepulse.app.ui.qr.*
 import com.hivepulse.app.ui.admin.*
 import com.hivepulse.app.ui.hornet.HornetHomeScreen
+import com.hivepulse.hornetkit.HornetAnchorHost
+import com.hivepulse.app.ui.onboarding.tourAnchor
 import com.hivepulse.app.ui.fields.FieldDefinitionsScreen
 import com.hivepulse.app.ui.members.MembersScreen
 import com.hivepulse.app.ui.settings.SettingsScreen
@@ -56,6 +58,7 @@ object Routes {
     const val MOVES_OVERVIEW     = "moves_overview"
     const val BEEKEEPING_YEAR    = "beekeeping_year"
     const val TOURS              = "tours"
+    const val NEWS               = "news"
     const val TREATMENTS         = "treatments/{type}/{id}"
 }
 
@@ -113,13 +116,25 @@ fun HivePulseNavGraph(
             )
         }
         composable(Routes.APIARY_LIST) {
+          // A window wide enough for the rail holds the list and the open apiary side by side.
+          if (com.hivepulse.app.ui.common.usesSideRail(
+                  androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)) {
+            ApiaryTwoPane(
+                navController   = navController,
+                onBatchClick    = { navController.navigate(Routes.QR_BATCH_LIST) },
+                onStatsClick    = { navController.navigate(Routes.STATS_OVERVIEW) },
+                onMovesClick    = { navController.navigate(Routes.MOVES_OVERVIEW) },
+                onCalendarClick = { navController.navigate(Routes.BEEKEEPING_YEAR) },
+            )
+          } else
             ApiaryListScreen(
                 onApiaryClick = { id -> navController.navigate("apiary_detail/$id") },
                 onBatchClick  = { navController.navigate(Routes.QR_BATCH_LIST) },
                 onStatsClick    = { navController.navigate(Routes.STATS_OVERVIEW) },
                 onMovesClick    = { navController.navigate(Routes.MOVES_OVERVIEW) },
                 onCalendarClick = { navController.navigate(Routes.BEEKEEPING_YEAR) },
-                onHiveClick     = { id -> navController.navigate("hive_detail/$id") }
+                onHiveClick     = { id -> navController.navigate("hive_detail/$id") },
+                onNewsClick     = { navController.navigate(Routes.NEWS) }
             )
         }
         composable(Routes.STATS_OVERVIEW) {
@@ -266,8 +281,12 @@ fun HivePulseNavGraph(
                 onAdminClick = { navController.navigate(Routes.ADMIN) },
                 onCustomFieldsClick = { navController.navigate("field_definitions?apiaryId=") },
                 onSupporterClick = { navController.navigate(Routes.SUPPORTER) },
-                onToursClick = { navController.navigate(Routes.TOURS) }
+                onToursClick = { navController.navigate(Routes.TOURS) },
+                onNewsClick  = { navController.navigate(Routes.NEWS) }
             )
+        }
+        composable(Routes.NEWS) {
+            com.hivepulse.app.ui.news.NewsScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.TOURS) {
             TourListScreen(
@@ -301,7 +320,10 @@ fun HivePulseNavGraph(
             AdminHealthScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.HORNET_HOME) {
-            HornetHomeScreen()
+            // The hornet tracker is a library; the tours reach its trap controls through this hook.
+            HornetAnchorHost(apply = { modifier, id -> modifier.tourAnchor(id) }) {
+                HornetHomeScreen()
+            }
         }
         composable(Routes.MEMBERS) {
             MembersScreen(onBecomeSupporter = { navController.navigate(Routes.SUPPORTER) })

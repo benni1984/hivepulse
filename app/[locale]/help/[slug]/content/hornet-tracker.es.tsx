@@ -112,6 +112,13 @@ export default function HornetTrackerContent({ Screenshot }: { Screenshot: typeo
               <p>Toque el botón +, suba una foto y agregue datos de ubicación opcionales.</p>
             </div>
           </li>
+          <li>
+            <span className="help-step-num">5</span>
+            <div className="help-step-body">
+              <strong>Denunciar una foto</strong>
+              <p>Bajo cada foto hay «Denunciar la foto». Úsalo para una imagen equivocada, algo ofensivo o spam; «no es un avispón» es cosa de la votación. Una foto denunciada por tres personas distintas se oculta hasta que un administrador la revise.</p>
+            </div>
+          </li>
         </ol>
         <Screenshot src="/docs/screenshots/android-hornet-community.png" caption="Feed de avistamientos comunitarios mostrando tarjetas de fotos con recuentos de votos" />
       </section>

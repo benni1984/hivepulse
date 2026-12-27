@@ -1,6 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { formatDay } from '@/lib/dates';
 import { useSearchParams } from 'next/navigation';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import DashboardShell from '@/components/DashboardShell';
@@ -91,8 +92,7 @@ function Subscription() {
 
   const active = sub ? grantsAccess(sub) : false;
   const endsOn = sub?.current_period_end
-    ? new Date(sub.current_period_end).toLocaleDateString(undefined,
-        { year: 'numeric', month: 'long', day: 'numeric' })
+    ? formatDay(sub.current_period_end, locale, 'long')
     : null;
 
   return (

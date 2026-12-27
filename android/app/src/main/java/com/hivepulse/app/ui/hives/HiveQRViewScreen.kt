@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.hives
 
+import com.hivepulse.app.ui.common.displayMessage
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -52,7 +53,7 @@ class HiveQRViewModel @Inject constructor(
             val hive = hiveRepo.get(hiveId)
             val png = hiveRepo.getQrPng(hiveId)
             _state.update { it.copy(isLoading = false, hiveName = hive.name, qrPngBytes = png) }
-        }.onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+        }.onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }

@@ -50,6 +50,19 @@ const { mockMap, mockGroup, mockCircle, mockLayerGroup, circles, mockL } = vi.ho
 
 vi.mock('leaflet', () => ({ default: mockL }));
 vi.mock('leaflet/dist/leaflet.css', () => ({}));
+// The English strings of the real catalogue, so the tests read like the page.
+const lang = vi.hoisted(() => ({ current: 'en' }));
+vi.mock('next-intl', async () => {
+  type Cat = { dash: { community: Record<string, string> } };
+  const cats: Record<string, Cat> = {
+    en: (await import('@/messages/en.json')).default as Cat,
+    de: (await import('@/messages/de.json')).default as Cat,
+  };
+  return {
+    useTranslations: () => (key: string, values?: Record<string, string | number>) =>
+      (cats[lang.current].dash.community[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(values?.[k])),
+  };
+});
 
 import CommunityMap from '@/components/CommunityMap';
 
@@ -100,6 +113,23 @@ describe('CommunityMap', () => {
     expect(screen.getByText('Colony Mood')).toBeTruthy();
     expect(screen.getByText('Swarm Pressure')).toBeTruthy();
     expect(screen.getByText('Brood Health')).toBeTruthy();
+  });
+
+  it('shows the buttons, the legend and the tooltip in the reader\'s language', async () => {
+    lang.current = 'de';
+    try {
+      render(<CommunityMap data={heatmap} />);
+      expect(screen.getByText('Varroa-Risiko')).toBeTruthy();
+      expect(screen.getByText('Volksstimmung')).toBeTruthy();
+      expect(screen.getByText('Schwarmdruck')).toBeTruthy();
+      expect(screen.getByText('Brutgesundheit')).toBeTruthy();
+      expect(screen.queryByText('Brood Health')).toBeNull();
+      expect(screen.getByText('Keine Daten')).toBeTruthy();
+      await waitFor(() => expect(circles.some(c => c.tooltip)).toBe(true));
+      expect(circles.find(c => c.tooltip)?.tooltip).toContain('3 Bienenstände');
+    } finally {
+      lang.current = 'en';
+    }
   });
 
   it('initializes the leaflet map and draws the cells on mount', async () => {

@@ -91,9 +91,41 @@ Release notes come from `distribution/whatsnew/whatsnew-<locale>`, one file per 
 language. The workflow refuses to upload when one is missing or over 500 characters, because
 a rejected upload burns the version code: the next attempt needs a higher one.
 
-The release is shrunk and obfuscated by R8 (Play Console flags a release without it). Before a
-build goes to a track, run **Actions → "Android release smoke test"**: it installs that same
-variant on an emulator and walks the screens against staging. The debug build the tests use
+**They come from the commit the run checks out, and nothing warns you.** The workflow only
+checks that the five files exist and fit in 500 characters — never that they describe the
+version being uploaded. On 9 December a run started five minutes before the pull request
+carrying the 1.1.1 notes was merged, so a bundle calling itself 1.1.1 handed Play the full
+1.1.0 feature text, and the mistake is invisible until somebody opens the store listing. So:
+merge the notes first, then run this, and check the run's commit (`gh run view <id>
+--json headSha`) before believing the upload. `android-release.yml` is also the **only**
+workflow that sends `distribution/whatsnew/` to Play — "Play Metadata" uploads the store
+listing and never touches release notes, so there is no second chance to correct them except
+another upload with a higher version code.
+
+**`alpha` is the closed test.** The track names in the dropdown are Play's API names, not the
+console's labels: `alpha` is "Geschlossener Test", `beta` is the open test, `internal` is the
+internal track. The same 9 December run went to `internal`, where none of the testers are, and
+nobody noticed until the release was looked for on the closed track. The combination that goes
+through for a closed-test release is `track: alpha`, `status: completed`,
+`changes_not_sent_for_review: false`.
+
+**The closed test is fed by itself (#772).** *Android nightly upload* runs at 01:17 UTC (GitHub
+often starts it later). If the app or `hornetkit` changed since the last `play-alpha-<code>` tag, it
+starts this workflow with `track: alpha`, `status: completed`, the version from the first line of
+`distribution/whatsnew/whatsnew-en-US`, and the run number as version code. A failure opens the
+issue *The automatic Android upload failed*. To pause it, disable the workflow under Actions.
+A version code typed by hand that is higher than the run number would make the next nightly upload
+fail, so leave that field empty. The Hornet tracker app is not uploaded automatically.
+
+**An upload to a track waits and checks first (#766).** The commit has to have passed
+`Android unit tests`, `Android UI tests (emulator)` and `Backend (pytest)` in CI; if CI is still
+running, the workflow waits for it. The two iPhone uploads do the same with their iOS job, and
+TestFlight, which starts on the same push as CI, therefore arrives that much later.
+
+The release is shrunk and obfuscated by R8 (Play Console flags a release without it). Before the
+upload, the workflow runs the **"Android release smoke test"**: it installs that same
+variant on an emulator and walks the screens against staging (about half an hour; it can also be
+started by hand). The debug build the tests use
 never runs R8, so this is the only check that a keep rule is missing. The mapping file is inside
 the `.aab`; Play Console uses it to read crash reports.
 
@@ -307,3 +339,10 @@ tests run against. The bundle is larger than it needs to be; that is a worthwhil
 until the release build has been smoke-tested on a real device. `isMinifyEnabled` in
 `android/app/build.gradle.kts` is the one line to flip, and the first thing to re-test
 afterwards is anything that reads JSON.
+
+## The weekly listing check (#774)
+
+*Play listing drift* runs on Monday mornings, reads title, short and full description of all five
+languages from Play and compares them with `docs/store-listing.md`. It changes nothing in Play.
+While they differ, the issue *The Play listing differs from docs/store-listing.md* is open.
+Pictures and the Hornet tracker listing are not compared.

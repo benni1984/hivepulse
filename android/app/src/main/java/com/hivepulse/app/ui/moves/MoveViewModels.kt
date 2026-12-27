@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.moves
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -102,7 +103,7 @@ class MoveHivesViewModel @Inject constructor(
                 hives = hiveList,
                 selected = if (it.selected.isEmpty() && preselected != null && hiveList.any { h -> h.id == preselected }) setOf(preselected) else it.selected,
                 targets = targets,
-                error = (hives.exceptionOrNull() ?: apiaries.exceptionOrNull())?.message,
+                error = (hives.exceptionOrNull() ?: apiaries.exceptionOrNull())?.displayMessage(),
             )
         }
         // Only a shortcut: without the history the form works as it did.
@@ -147,7 +148,7 @@ class MoveHivesViewModel @Inject constructor(
                     onMoved(result)
                 }
                 // The server words the reason (only the owner may move, nothing to move, ...) in the user's language.
-                .onFailure { e -> _state.update { it.copy(isSubmitting = false, error = e.message) } }
+                .onFailure { e -> _state.update { it.copy(isSubmitting = false, error = e.displayMessage()) } }
         }
     }
 }
@@ -211,7 +212,7 @@ class MovesOverviewViewModel @Inject constructor(private val repo: MoveRepositor
             .onSuccess { moves ->
                 _state.update { it.copy(isLoading = false, moves = moves, routes = MoveRoutes.build(moves)) }
             }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }

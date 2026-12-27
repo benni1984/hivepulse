@@ -181,6 +181,16 @@ android {
         buildConfig = true
     }
 
+    // Play builds a device-specific install from the bundle and, by default, leaves out every language the
+    // phone is not set to. The app switches its own language (Settings, and the per-app list in Android's
+    // settings), so a phone set to German would never receive the French, Spanish and Polish texts and
+    // choosing them would change nothing (#651). All five are a few hundred kilobytes.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     packaging {
         resources {
             excludes += setOf(
@@ -196,6 +206,9 @@ android {
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.04.01")
     implementation(composeBom)
+
+    // The hornet tracker, shared with the Asian Hornet Tracker app (:hornets).
+    implementation(project(":hornetkit"))
 
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")

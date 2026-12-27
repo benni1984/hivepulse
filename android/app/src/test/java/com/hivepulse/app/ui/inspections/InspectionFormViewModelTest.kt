@@ -108,6 +108,34 @@ class InspectionFormViewModelTest {
         assertEquals("i42", vm.inspectionId)
     }
 
+    @Test
+    fun `a new inspection loads the earlier visits for its second page`() = runTest {
+        coEvery { repo.list("h1") } returns
+            com.hivepulse.app.data.api.PaginatedResponse(listOf(inspection("i2"), inspection("i1")), 2, 1, 1)
+
+        val vm = vmForNew()
+
+        assertEquals(listOf("i2", "i1"), vm.state.value.history.map { it.id })
+    }
+
+    @Test
+    fun `editing a visit loads no history and does not ask for it`() = runTest {
+        val vm = vmForEdit("i1")
+
+        assertTrue(vm.state.value.history.isEmpty())
+        coVerify(exactly = 0) { repo.list(any(), any()) }
+    }
+
+    @Test
+    fun `a history that cannot be loaded leaves the form as it was`() = runTest {
+        coEvery { repo.list("h1") } throws RuntimeException("no route")
+
+        val vm = vmForNew()
+
+        assertTrue(vm.state.value.history.isEmpty())
+        assertNull(vm.state.value.error)
+    }
+
     private fun vmForNew() = InspectionFormViewModel(
         SavedStateHandle(mapOf("hiveId" to "h1", "inspectionId" to "")), repo, hiveRepo, apiaryRepo, syncScheduler
     )

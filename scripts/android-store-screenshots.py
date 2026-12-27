@@ -28,6 +28,9 @@ from pathlib import Path
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_distinct_pictures import identical_pictures  # noqa: E402
+
 REPO = Path(__file__).resolve().parent.parent
 LANG = os.environ.get("SCREENSHOT_LANG", "en")
 OUT_DIR = Path(os.environ.get("SCREENSHOT_DIR", REPO / "store-screenshots")) / LANG
@@ -130,9 +133,17 @@ def label_in(dump: str, key: str) -> str | None:
 def wait_for_label(key: str, timeout: int = 30) -> str:
     deadline = time.time() + timeout
     while time.time() < deadline:
-        found = label_in(A.get_ui_dump(), key)
+        dump = A.get_ui_dump()
+        found = label_in(dump, key)
         if found:
             return found
+        # The launcher can hang at any point of a run, not only at start-up, and its dialog
+        # covers whatever is waited for (run 49833064436, fr and pl). Bounded by the helper,
+        # which raises once one dialog has had its budget (#608).
+        dismissed = A.dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            deadline = max(deadline, time.time() + timeout)
         time.sleep(1)
     raise TimeoutError(f"{key} ({S(key)!r}) never appeared within {timeout}s")
 
@@ -170,6 +181,15 @@ def reveal_email_form(timeout=12, attempts=4):
             break
         if label_in(dump, "action_login"):
             return  # No link anywhere: the form is already open and nothing is tucked away.
+        # The launcher hangs under load and its "isn't responding" dialog covers the link for
+        # these twelve seconds (runs 49161457426 de and es, 49122119749). The app underneath is
+        # healthy. Dismiss the dialog and give the time back; the helper is bounded (#608), so
+        # this cannot loop for ever.
+        dismissed = A.dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            deadline = max(deadline, time.time() + timeout)
+            continue
         time.sleep(1)
 
     if not toggle:
@@ -182,6 +202,11 @@ def reveal_email_form(timeout=12, attempts=4):
 
     for attempt in range(1, attempts + 1):
         dump = A.get_ui_dump()
+        # A dialog over the screen hides the link too, and that is not an open form.
+        dismissed = A.dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            dump = A.get_ui_dump()
         found = label_in(dump, "action_sign_in_with_email")
         if not found:
             # Gone from the screen: the form is open, or opening.
@@ -190,7 +215,11 @@ def reveal_email_form(timeout=12, attempts=4):
         # Short, because this is a check and not the wait: the caller has a long one.
         for _ in range(6):
             time.sleep(1)
-            if label_in(A.get_ui_dump(), "action_login"):
+            opened = A.get_ui_dump()
+            # The link has to be gone: in French, Spanish and Polish its own text contains
+            # the login label, so a tap that missed would look like an open form (#717).
+            if (label_in(opened, "action_login")
+                    and not label_in(opened, "action_sign_in_with_email")):
                 if attempt > 1:
                     print(f"  the email form opened on attempt {attempt}", flush=True)
                 return
@@ -198,6 +227,29 @@ def reveal_email_form(timeout=12, attempts=4):
     raise TimeoutError(
         f"the email form did not open after {attempts} taps on {toggle!r}"
     )
+
+
+LOGIN_ATTEMPTS = 3
+
+
+def reach_the_email_form(attempts=LOGIN_ATTEMPTS):
+    """Open the email form, and recover when the emulator was too slow or hung.
+
+    One miss used to fail the whole language: "neither the login form nor the link to it
+    appeared" (run 49161457426, de and es, behind the launcher's ANR dialog). The app is healthy
+    underneath, so on a timeout it is brought back to the front and looked at again, as the help
+    page capture does (#660). Only the timeouts are retried; the last one is raised unchanged.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            reveal_email_form()
+            return
+        except TimeoutError as error:
+            if attempt == attempts:
+                raise
+            print(f"  [login] attempt {attempt}/{attempts} failed ({error}) -- "
+                  f"bringing the app back to the front and looking again", flush=True)
+            A.bring_the_app_to_the_front()
 
 
 def login():
@@ -208,8 +260,10 @@ def login():
         dump = A.get_ui_dump()
         if label_in(dump, "action_login") or label_in(dump, "action_sign_in_with_email"):
             break
+        if A.dismiss_blocking_system_dialog(dump):
+            deadline = max(deadline, time.time() + 60)
         time.sleep(1)
-    reveal_email_form()
+    reach_the_email_form()
     wait_for_label("action_login", timeout=60)
     time.sleep(1.5)
 
@@ -294,9 +348,18 @@ def capture_hive_detail():
     time.sleep(1)
 
     A.tap_first_content_item()
-    A.wait_for(S("section_inspections"), timeout=25)
+    # The picture is of the card at the top of the page (#656): the last visit with its notes
+    # and the queen seen. Wait for that, not for the list below it, which a short screen pushes
+    # out of the dump.
+    A.wait_for(S("last_visit_title"), timeout=25)
     time.sleep(0.5)
     screenshot("2-hive-detail")
+    # The next step taps "new inspection" from the list of visits, so make sure the list is
+    # there; a short screen needs a nudge, the picture has been taken by now.
+    if S("section_inspections") not in A.get_ui_dump():
+        A.swipe(540, 1600, 540, 900)
+        time.sleep(1)
+    A.wait_for(S("section_inspections"), timeout=25)
 
 
 def capture_inspection_form():
@@ -432,6 +495,7 @@ def install_in_language():
     so a locale set afterwards would only take effect on the next start.
     """
     print(f"Installing and setting the app language to {LANG}", flush=True)
+    A.quiet_system_dialogs()
     A.adb("install", "-r", A.APK_PATH)
     set_app_language()
     time.sleep(1)
@@ -463,6 +527,8 @@ def install_in_language():
             dismissed = A.dismiss_blocking_system_dialog(dump)
             if dismissed:
                 print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+                # Bounded by A.dismiss_blocking_system_dialog, which raises once one dialog
+                # has eaten its budget -- this loop held a runner for 47 minutes (#608).
                 deadline = max(deadline, time.time() + 60)
                 continue
             time.sleep(2)
@@ -530,6 +596,11 @@ def main():
         # Half a set passed silently once already, because nothing counted them.
         print(f"Expected 8 screenshots, got {len(captured)} — the listing needs all eight.",
               flush=True)
+        return 1
+    # A swipe that did not move leaves two pictures of one screen (check_distinct_pictures.py).
+    twins = identical_pictures(OUT_DIR)
+    if twins:
+        print(f"Identical pictures: {twins}", flush=True)
         return 1
     if _reported_gaps:
         print(f"\nShown in English because {LANG} has no translation: "

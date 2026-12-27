@@ -4,7 +4,7 @@ The full list of what HivePulse does today, where to find it, and which document
 The same list is shown to users at `/release-notes` on the website (source: `lib/releaseNotes.ts`), and
 the apps open that page from **Settings → Release notes**. Keep the three in step: when a feature ships,
 add it to `lib/releaseNotes.ts` (a line in `RELEASES`, and in `FEATURES` if it is new), write or extend its
-help page in `app/[locale]/help/[slug]/content/`, add a News entry in `lib/news.ts`, and update this file.
+help page in `app/[locale]/help/[slug]/content/`, publish a News entry in the editor (Dashboard → Admin → News), and update this file.
 
 Platforms: **W** website, **I** iPhone app, **A** Android app. The iPhone app installs on an
 iPad as well (#581) and shows the same screens there, so an **I** means both.
@@ -31,6 +31,7 @@ iPad as well (#581) and shows the same screens there, so an **I** means both.
 |---------|-------|:-:|:-:|:-:|----------|
 | Record varroa, temper, queen, brood and honey frames, weight, treatments applied, notes | Hive page → new inspection | ✔ | ✔ | ✔ | Inspections |
 | Glove-friendly input: large buttons, words instead of numbers | Inspection form | | ✔ | ✔ | |
+| Last visit card on the hive page; swipe or tap between the form and an "Earlier visits" page while recording (state kept) | Hive page; new inspection | | ✔ | ✔ | Inspections, tour "Look back while you record" |
 | Works without a connection; uploaded later (`client_id` makes a repeat harmless) | Both apps | | ✔ | ✔ | Inspections |
 
 ## Home screen, treatments and reminders
@@ -54,6 +55,8 @@ The announcement card is text the server sends (`announcement_*` settings); ther
 | A photograph of the job -- the plant in flower, a capped queen cell, the mite on a bee -- in both views, with its author and licence | Beekeeping year | ✔ | ✔ | ✔ | — |
 | Questionnaire: rate all 38 entries for your own place, without an account -- it fits, later here, earlier here, not done here, with a size in days and a note. Unrated entries are not sent | `/year-feedback`; both apps link to it from the year screen | ✔ | | | Beekeeping Year |
 | Ratings grouped per entry and region (150 km, at least 5 beekeepers, the median correction), offered to an admin with the spread, the verdict split and the notes; only an approval moves a date | Dashboard → Admin → Year proposals | ✔ | | | Admin |
+| News in the apps: Settings → News in your language, unread count, and a dismissible banner on the apiary list for entries marked important (#736) | Settings → News | | ✔ | ✔ | News |
+| News editor: write an entry in all five languages, save a draft, publish without a deployment (#614) | Dashboard → Admin → News | ✔ | | | News |
 
 The content is `backend/app/beekeeping_year.py` (dates for central Germany), the arithmetic `backend/app/season.py`.
 The ribbon's arithmetic is `lib/yearRibbon.ts`, ported to `YearRibbon.kt` and `YearRibbon.swift`; the three
@@ -103,6 +106,10 @@ in the Members tab, drawn as soft round patches that blend into each other — t
 See the help pages `hive-stats`, `community-stats`,
 `data-export`, `hornet-tracker`, `hornet-traps`.
 
+**A hornet photo can be reported** (#661): every photo in the community has a "Report photo" link on web, iPhone and
+Android (`POST /hornets/sightings/{id}/report`). One report per client and photo; the third report hides it until
+an admin decides (`GET /admin/hornets/sightings`). Both stores require this for public user photos.
+
 **The nest map opens where the beekeeper is** (#555), close enough to tell one village from the
 next, and shows their own region even when nothing has been reported in it — that is an answer too.
 It raises no permission prompt of its own: it asks only where permission is already granted
@@ -144,6 +151,36 @@ is exactly what somebody may need to show.
 The PDF is typeset with DM Sans, which lives in `backend/app/assets/fonts/` because ReportLab's
 own fonts cannot draw `ą ę ż ś ń ź` — four languages would have looked perfect while Polish
 quietly fell apart.
+
+## Invoices (web only, #567)
+
+A French invoicing area for beekeepers who sell to shops, markets, restaurants or a cooperative: **Dashboard →
+Invoices**. The seller's details with logo and colours, customers, products (honey by container size, wax, swarms,
+pollination), the invoice with a live preview, **credit notes**, and a PDF in **Factur-X** — the readable invoice
+and the EN 16931 XML in one file. The reform makes this the format of an electronic invoice: since 1 September 2026
+every French business must be able to *receive* one, and from 1 September 2027 the duty to *issue* them reaches small
+businesses too.
+
+- **Web only, on purpose.** An invoice is made at a desk, not in front of a hive. Like the admin area (#441) this is an
+  explicit exception to "every change lands on all three clients"; the apps have no invoicing screen and nobody should
+  add one without asking.
+- **HivePulse produces the file; it does not send it.** It is not a *plateforme de dématérialisation partenaire*.
+  The beekeeper uploads the PDF to their own approved platform or hands it to the accountant. The page says so.
+- **Invoices are never changed or deleted** — a mistake is corrected by a credit note. One number sequence per
+  year, shared by invoices and credit notes (`FA-2026-0001`, credit notes `AV-…`). An invoice keeps the seller and
+  the customer as they were on the day.
+- **A ZIP backup** (every invoice and credit note as PDF and XML, plus the file the import reads) and an import of it.
+  Deleting the account asks for a backup first, because the legal retention period (usually ten years in France) is
+  the beekeeper's, not ours.
+- **On for everybody during the closed test** (`INVOICES_ENABLED`, default on). Before a public launch it is switched
+  off or the open legal questions are answered; the terms and the privacy text already say that it is for France
+  only, no tax or legal advice, no e-invoice delivery and no certified archive.
+- Contract: "Invoicing" in `docs/api-contract.md`. Tests: `backend/tests/test_invoices.py` (including the schematron
+  check of the XML) and `test_invoice_backup.py`. Help page: `invoicing`.
+
+Open from the issue and not decided in code: whether invoicing belongs to the supporter subscription or to the
+second tier above, and which VAT cases beyond the standard rates and the franchise en base must be handled
+(régime agricole). They are for the readers of the French page to answer.
 
 ## What the supporter subscription includes
 
@@ -333,10 +370,16 @@ notes, diagnostics, log out, danger zone. See `CLAUDE.md`.
 **On an iPad it is the same navigation again** (#581): the same five tabs in the same order, the
 amber create button at the bottom right, every screen where it is on the phone. iPadOS puts the
 tabs along the top of the window rather than the bottom, which is Apple's placement and not a
-layout of ours. No sidebar, no list and detail side by side, nothing that appears when the iPad
-is turned. A split view would be a layout of its
-own and is a decision nobody has taken yet; what this is is the iPhone app on a screen big enough
-to do the paperwork on.
+layout of ours. The tabs stay on top; there is no sidebar there (`.sidebarAdaptable` was tried and
+taken out: it pushed the centred group off by 56 pt and folded the toolbar icons into "More").
+
+**Tablets and wide windows** (#659, #662, #672): the content of every screen is capped at 640 dp / pt
+and centred (`ContentWidth.kt`, `ReadableWidth.swift`); the camera and the maps use the whole screen.
+Android shows the five places in a rail on the left from 840 dp (`usesSideRail`), phones keep the
+bottom bar. The apiary list shows the open apiary beside it (`ApiaryTwoPane` on Android from 840 dp,
+`ApiarySplitView` on a wide iPad); an apiary deleted in the list leaves the pane (`paneSelectionGone`).
+Tests: `ContentWidthTest`, `ApiaryTwoPaneTest`, `ApiaryTwoPaneScreenTest`, `ReadableWidthTests`,
+`ApiarySplitViewTests`, `IPadLayoutUITests`.
 
 ## Wording
 

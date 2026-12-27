@@ -17,7 +17,7 @@ from enum import Enum
 from typing import Optional
 
 import httpx
-from jose import jwt
+import jwt
 
 from app.config import settings
 
@@ -82,7 +82,8 @@ def _google_access_token() -> Optional[str]:
         },
         account["private_key"],
         algorithm="RS256",
-        headers={"kid": account.get("private_key_id")},
+        # PyJWT refuses a "kid" that is not a string, so a key file without an ID sends none.
+        headers={"kid": account["private_key_id"]} if account.get("private_key_id") else None,
     )
     try:
         response = httpx.post(

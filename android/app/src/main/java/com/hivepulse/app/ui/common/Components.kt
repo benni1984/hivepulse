@@ -12,11 +12,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,7 +31,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import com.hivepulse.app.R
 import com.hivepulse.app.ui.theme.Amber500
 import com.hivepulse.app.ui.theme.Stone200
@@ -35,15 +42,19 @@ import com.hivepulse.app.ui.theme.Stone900
 
 @Composable
 fun ErrorBanner(message: String, onDismiss: (() -> Unit)? = null) {
+    // No connection is not an error: a calm card, not the red one (#704).
+    val offline = message.isOfflineError
+    val container = if (offline) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer
+    val content = if (offline) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onErrorContainer
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+        colors = CardDefaults.cardColors(containerColor = container),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag(if (offline) "offlineNotice" else "errorBanner")
     ) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+            Icon(if (offline) Icons.Default.Info else Icons.Default.Warning, contentDescription = null, tint = content)
             Spacer(Modifier.width(8.dp))
-            Text(message, modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onErrorContainer,
+            Text(message.asErrorText(), modifier = Modifier.weight(1f),
+                color = content,
                 style = MaterialTheme.typography.bodyMedium)
             if (onDismiss != null) TextButton(onClick = onDismiss) { Text("✕") }
         }
@@ -198,6 +209,34 @@ fun NumberChoiceGrid(
     }
 }
 
+/** Room a choice button leaves around its label. Material's default is 24 dp a side, which in a row of four
+ *  on a phone left room for two letters ("Aucune" read "Au", #649). */
+private val ChoiceButtonPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+
+/** The smallest a label is shrunk to before it is allowed to be cut. */
+private const val MIN_CHOICE_LABEL_SP = 9f
+
+/**
+ * A label that is made smaller until it fits its button instead of being clipped. Wrapping would split
+ * a word in the middle, and cutting it leaves "Au / Fai / Mo / Éle" (#649); a slightly smaller word is
+ * the one version of this that can still be read with a glove on.
+ */
+@Composable
+private fun ChoiceLabel(text: String) {
+    val style = MaterialTheme.typography.labelLarge
+    val start = if (style.fontSize.isSpecified) style.fontSize.value else 14f
+    var size by remember(text, start) { mutableStateOf(start) }
+    Text(
+        text,
+        style = style,
+        fontSize = size.sp,
+        maxLines = 1,
+        softWrap = false,
+        textAlign = TextAlign.Center,
+        onTextLayout = { if (it.didOverflowWidth && size > MIN_CHOICE_LABEL_SP) size = (size - 1f).coerceAtLeast(MIN_CHOICE_LABEL_SP) },
+    )
+}
+
 /**
  * Glove-friendly horizontal toggle button group.
  * Replaces ExposedDropdownMenu and FilterChip rows.
@@ -222,14 +261,16 @@ fun ToggleButtonGroup(
                         modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                         colors   = ButtonDefaults.buttonColors(containerColor = Amber500, contentColor = Color(0xFF1C1917)),
                         shape    = MaterialTheme.shapes.medium,
-                    ) { Text(option, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+                        contentPadding = ChoiceButtonPadding,
+                    ) { ChoiceLabel(option) }
                 } else {
                     OutlinedButton(
                         onClick  = { onSelect(index) },
                         modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                         shape    = MaterialTheme.shapes.medium,
                         border   = BorderStroke(1.5.dp, Stone200),
-                    ) { Text(option, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+                        contentPadding = ChoiceButtonPadding,
+                    ) { ChoiceLabel(option) }
                 }
             }
         }

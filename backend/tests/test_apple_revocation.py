@@ -6,10 +6,10 @@ signed and checked for real; only the HTTP call to Apple is replaced. Whether th
 token itself checks out is covered in test_social_sign_in.py, so verification is stubbed here.
 """
 import httpx
+import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from jose import jwt
 
 from app.config import settings
 from app.models import User

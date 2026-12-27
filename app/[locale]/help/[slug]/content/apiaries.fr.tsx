@@ -114,6 +114,14 @@ export default function AviariesContent({ Screenshot }: { Screenshot: typeof Hel
           <p>La suppression d'un rucher est permanente — toutes les ruches et leur historique de visite seront perdus. Exportez vos données d'abord si vous avez besoin d'une copie.</p>
         </div>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">Téléphone, tablette et grands écrans</h2>
+        <p>Sur une tablette ou dans une fenêtre large, HivePulse n’étire pas chaque écran jusqu’aux bords. Le contenu reste dans une colonne lisible, centrée, d’au plus 640 points, pour que formulaires et listes ressemblent à ceux du téléphone.</p>
+        <p>Sur une tablette Android (à partir de 840 dp de large), les cinq endroits — Ruchers, Scan, Frelons, Membres, Réglages — se trouvent dans une barre à gauche au lieu de la barre du bas. Sur un iPad, la rangée d’onglets reste en haut de la fenêtre, là où iPadOS la place.</p>
+        <p>Sur une grande tablette, un rucher touché dans la liste s’ouvre <strong>à côté de la liste</strong> au lieu de la remplacer. Tant que vous n’en touchez aucun, la partie droite affiche « Choisissez un rucher ». Si vous supprimez le rucher ouvert, la partie droite revient à ce message.</p>
+        <p>L’appareil photo et les cartes occupent tout l’écran. Sur un téléphone, rien ne change.</p>
+      </section>
     </>
   );
 }

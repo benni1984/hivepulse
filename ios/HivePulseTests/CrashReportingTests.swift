@@ -30,6 +30,18 @@ final class CrashReportingTests: XCTestCase {
         XCTAssertFalse(CrashReporting.start(dsn: ""))
     }
 
+    func test_onlyAnAdminIsOfferedTheTestReportButton() {
+        let dsn = "https://key@o1.ingest.sentry.io/42"
+        XCTAssertTrue(CrashReporting.offersTestReport(dsn: dsn, isAdmin: true))
+        // A tester took the button for the feedback button and filled the Sentry dashboard.
+        XCTAssertFalse(CrashReporting.offersTestReport(dsn: dsn, isAdmin: false))
+    }
+
+    func test_anAdminIsNotOfferedTheButtonWhenReportingIsOff() {
+        XCTAssertFalse(CrashReporting.offersTestReport(dsn: nil, isAdmin: true))
+        XCTAssertFalse(CrashReporting.offersTestReport(dsn: "$(SENTRY_DSN)", isAdmin: true))
+    }
+
     func test_theTestReportSaysNothingWasSentWhenReportingIsOff() async {
         // The SDK is never started in the test suite, so this is the state a build without a
         // DSN is in. Returning nil here is what lets the settings screen say "switched off"

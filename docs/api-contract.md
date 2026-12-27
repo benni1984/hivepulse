@@ -34,10 +34,12 @@ validation answered before the dependency ran; a client refreshing on 401 sailed
 17. [Public Dashboard](#public-dashboard)
 18. [Hornet Tracker](#hornet-tracker)
 19. [Admin](#admin)
-20. [Subscriptions](#subscriptions)
-21. [Beta Programme](#beta-programme)
-22. [Object Reference](#object-reference)
-23. [Error Codes](#error-codes)
+20. [News](#news)
+21. [Subscriptions](#subscriptions)
+22. [Invoicing](#invoicing)
+23. [Beta Programme](#beta-programme)
+24. [Object Reference](#object-reference)
+25. [Error Codes](#error-codes)
 
 ---
 
@@ -487,12 +489,20 @@ Registers or replaces a device push token.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/notifications/send-reminders` | Trigger inspection reminder push notifications (cron) |
+| GET | `/notifications/send-reminders` | The daily run (Vercel Cron) |
+| POST | `/notifications/send-reminders` | The same run by hand |
 
 ### POST `/notifications/send-reminders`
 
-Protected by `X-Cron-Secret` header. Called daily by GitHub Actions at 06:00 UTC.
-Returns 401 if the header is missing or incorrect.
+Protected by `X-Cron-Secret` header. The run by hand (GitHub → Actions → "Send Inspection
+Reminders"). Returns 401 if the header is missing or incorrect.
+
+`GET` on the same path is what Vercel Cron calls daily at 06:00 UTC (`vercel.json`, production
+only), with `Authorization: Bearer <CRON_SECRET>`; same work, same response. It checks in with the
+Sentry cron monitor `send-reminders`, which raises an issue when a morning is missed.
+
+An account is reminded at most once in 20 hours, however often the run is started; `sent` counts
+only those reminded by this run.
 
 For each eligible user (enabled, in season, has overdue hives) with a registered push token, sends a push notification (currently stubbed — see `_send_push` — until Firebase/APNs credentials are configured). Independently, for each eligible user with `reminder_email_enabled = true`, sends a real email via Resend regardless of push-token state. A user with both a push token and `reminder_email_enabled = true` receives both.
 
@@ -1850,6 +1860,7 @@ They allow any citizen (no account needed) to report Asian hornet (*Vespa veluti
 | POST | `/hornets/sightings` | Public | Submit a photo sighting |
 | POST | `/hornets/sightings/{id}/vote` | Public | Vote yes/no on a sighting |
 | POST | `/hornets/sightings/{id}/report` | Public | Report a sighting as objectionable |
+| GET | `/admin/hornets/sightings` | Admin | Reported sightings, hidden ones included |
 | PUT | `/admin/hornets/sightings/{id}/status` | Admin | Override sighting status |
 | GET | `/hornets/traps` | Auth | List traps owned by the current user |
 | POST | `/hornets/traps` | Public (optional auth) | Create a named trap |
@@ -2054,7 +2065,9 @@ is not one: "this is not a hornet" and "this photo does not belong here" are dif
 statements.
 
 Public and unauthenticated, like voting, because the community page can be read without an
-account. Rate limited per client (10 per hour) so one person cannot bury a sighting.
+account. Rate limited per client (10 per hour), and a client counts **once per sighting**: a second
+report of the same photo from the same address within six hours is answered `429 RATE_LIMITED`
+and does not raise `report_count`, so one person cannot reach three alone in an afternoon.
 
 **No request body.**
 
@@ -2079,6 +2092,16 @@ any photo.
 **Response 404** — `HORNET_SIGHTING_NOT_FOUND`
 
 **Response 429** — `RATE_LIMITED`
+
+**Hidden sightings are not in `GET /hornets/sightings`** and are not counted in the
+`pending_sightings` / `confirmed_sightings` of `GET /hornets/stats`.
+
+### GET `/admin/hornets/sightings`
+
+Admin only. Sightings that have been reported, newest first, so a hidden photo can be looked at and
+decided on. Query: `hidden=true` limits the list to the hidden ones; `page`, `per_page` as elsewhere.
+
+**Response 200** — a paginated list of the HornetSighting object plus `report_count` and `hidden`.
 
 ---
 
@@ -2314,6 +2337,7 @@ All endpoints in this section require `Authorization: Bearer <access_token>` for
 | GET | `/admin/tokens/stats` | Active session counts |
 | GET | `/admin/users/{user_id}/tokens` | Active sessions for one user |
 | DELETE | `/admin/users/{user_id}/tokens` | Revoke all sessions for one user |
+| GET | `/admin/hornets/sightings` | Reported hornet sightings, hidden ones included |
 | PUT | `/admin/hornets/sightings/{id}/status` | Override a hornet sighting status |
 | POST | `/admin/self-test/error` | Send a deliberate test error to the crash reporter |
 | GET | `/admin/health/configuration` | What the running server actually received — environment, signing key, reporting |
@@ -2565,6 +2589,78 @@ from. Positive moves the entry later. Returns the proposal.
 An approved proposal takes effect immediately for every caller of `GET /calendar` whose position is
 inside its radius. Rejecting is not deleting: the proposal stays, so the same group is not offered
 again at the next recompute.
+
+## News
+
+The public news page of the website shows the entries written in the admin editor together with
+the older ones that are part of the website's source (`lib/news.ts`). The apps show the entries
+of `GET /public/news` too (#736): Settings → News, plus a banner for important entries. The older
+entries of `lib/news.ts` are not in the apps. What was considered and left out: `docs/news-in-apps.md`.
+
+An entry:
+
+```json
+{
+  "id": "uuid",
+  "date": "2026-12-10",
+  "tag": "fix",
+  "important": false,
+  "text": {
+    "en": { "title": "...", "body": "..." },
+    "de": { "title": "...", "body": "..." },
+    "fr": { "title": "...", "body": "..." },
+    "es": { "title": "...", "body": "..." },
+    "pl": { "title": "...", "body": "..." }
+  }
+}
+```
+
+`tag` is one of `feature`, `fix`, `design`, `release`, `privacy`. `body` is plain text; blank
+lines separate paragraphs. `title` is at most 200 characters, `body` at most 20000.
+
+`important` (default `false`) marks an entry the apps also show **once** as a dismissible banner on
+the apiary list, above the list. Only the admin editor sets it: the draft token cannot (a body with
+`important` is a 422 there, like `published`).
+
+**What the apps do with it** (identical on Android and iPhone): they fetch `GET /public/news`, show
+`text[<app language>]` and fall back to `en`. The unread dot on Settings → News and the dismissed
+banner are remembered on the device only (last-seen date, dismissed entry ids); the server stores
+nothing per user.
+
+### GET `/public/news` — **public**
+
+The published entries, newest `date` first. Each carries `important`.
+
+### GET `/admin/news`
+
+All entries including drafts, newest first. Each also has `published` and `updated_at`.
+
+### POST `/admin/news`
+
+Body: `date`, `tag`, `text`, `published` (default `false`), `important` (default `false`). Returns 201 and the entry.
+
+A draft may leave languages empty. With `published: true`, every one of the five languages needs
+a title and a body, otherwise 422 `NEWS_INCOMPLETE`.
+
+### POST `/admin/news/draft` — **draft token**
+
+Files an entry as an **unpublished draft**, authorised by the header `X-News-Token` instead of an
+admin login, so an assistant can capture an entry for a person to read and publish. Body: `date`,
+`tag`, `text` — and nothing else; a body that contains `published` is a 422, so nobody believes it
+went live. Returns 201 and the entry (`published: false`).
+
+The token is `NEWS_DRAFT_TOKEN` on the server and opens exactly this route: it cannot publish, list,
+change or delete. Unset, shorter than 32 characters, missing or wrong all give the same 403
+`FORBIDDEN`, so the answer does not say which. `scripts/news_draft.py` is the client.
+
+### PUT `/admin/news/{id}`
+
+Replaces the entry; same body and rules as POST. `published: false` takes it off the page.
+404 `NEWS_NOT_FOUND`.
+
+### DELETE `/admin/news/{id}`
+
+204. 404 `NEWS_NOT_FOUND`.
 
 ## Subscriptions
 
@@ -2857,6 +2953,90 @@ the right answer. `PUT /admin/users/{id}/supporter` is unchanged and writes a `m
 
 ---
 
+## Invoicing
+
+**Web only, on purpose** (#567). An invoice is made at a desk, not with gloves on in front of a hive, so the
+apps have no invoicing screen and the rule "every change lands on all three clients" does not extend to it
+(same decision as the admin area, #441). It is French law for now: invoices and credit notes as **Factur-X**
+(readable PDF with the EN 16931 XML inside).
+
+**HivePulse is not a *plateforme de dématérialisation partenaire*.** The file is produced here; sending it goes
+through the beekeeper's own approved platform or accountant. The XML of an invoice and of a credit note is
+checked against the official EN 16931 and BR-FR schematron rules in `backend/tests/test_invoices.py`.
+
+**Behind `INVOICES_ENABLED`** (on by default **for the closed test only**, because the product is not public yet;
+`0` switches it off, then only an admin gets through and everybody else gets `INVOICING_NOT_AVAILABLE`). It has to be
+switched off again, or the legal questions answered, before a public launch. All paths are under `/invoicing`, need `Authorization: Bearer`, and
+**everything is filtered by the caller**: an id of somebody else's is a 404, the same as one that does not exist.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/invoicing/status` | `{"enabled": bool}` for this user. **Never a 404**: the website asks it to decide whether to show the menu entry. |
+| GET / PUT | `/invoicing/company` | The seller's details (name, legal form, capital, address, SIRET, VAT number, RCS, IBAN, BIC, `tva_exempt`, `payment_days`, `late_rate`, number `prefix`, footer, colours). `complete` is true once name, address and SIRET are set. |
+| PUT / DELETE | `/invoicing/company/logo` | Upload (multipart, at most 2 MB, resized to a small PNG) or remove the logo. |
+| GET / POST | `/invoicing/company/preview.pdf` | A sample PDF with the given or stored layout. Nothing is stored. |
+| GET / POST | `/invoicing/customers` | The customer list (at most 2000). |
+| PUT / DELETE | `/invoicing/customers/{id}` | Change or delete a stored customer. Invoices already issued keep their own copy. |
+| GET / POST | `/invoicing/products` | The product list (at most 500). Prices are stored net with up to four decimals; the gross price is derived. |
+| PUT / DELETE | `/invoicing/products/{id}` | — |
+| GET | `/invoicing/invoices` | Invoices and credit notes, newest first. `?year=` limits to one year. |
+| POST | `/invoicing/invoices` | Issue an invoice. 201 with the stored invoice. |
+| GET | `/invoicing/invoices/{id}` | One invoice or credit note, with `creditable` (what is left to credit per line) and `credits`. |
+| GET | `/invoicing/invoices/{id}/pdf` | The Factur-X PDF, made from the stored data when asked; nothing is stored. |
+| GET | `/invoicing/invoices/{id}/xml` | The EN 16931 XML on its own. |
+| POST | `/invoicing/invoices/{id}/credit` | Issue a credit note for lines of an invoice. 201. |
+| GET | `/invoicing/backup.zip` | Every invoice and credit note as PDF and XML plus the file the import reads. `?year=` limits it. |
+| POST | `/invoicing/backup/import` | Multipart `file` (and `overwrite_company`). Adds what the backup has and the account does not; nothing that exists is changed, a number already taken is skipped. Answers what was added and what was skipped. |
+
+**The rules, each with a test:**
+
+- **Invoices are never changed or deleted.** There is no PUT or DELETE for them. A mistake is corrected by a
+  credit note; a credit note repeats lines of the invoice with a negative quantity and may never take back more
+  than what is left of it (`INVOICE_CREDIT_INVALID`). A credit note cannot be credited again.
+- **One number sequence per user and year**, shared by invoices and credit notes: `<prefix>-<year>-<seq>` with
+  `seq` padded to four digits (`FA-2026-0001`), the prefix being the company's own (`FA` by default) and `AV`
+  for a credit note. The database enforces it; a collision is retried with
+  the next number, and after five attempts the answer is `INVOICE_NUMBER_CONFLICT` (409, try again).
+- **A copy, not a link.** An invoice stores the seller and the customer as they were on the day, so editing the
+  company or a customer never rewrites an invoice that was issued.
+- **Money is text, never a float.** A line total is rounded to two decimals; VAT is worked out **per rate on the
+  sum** of the lines at that rate, then rounded. Rates: `5.5`, `20`, `10`, `2.1`, `0`. A seller with `tva_exempt`
+  has every rate forced to `0` and prices taken net.
+- **An invoice needs the company's name, address and SIRET** (`INVOICE_COMPANY_INCOMPLETE`, 422).
+
+### POST `/invoicing/invoices`
+
+```json
+{
+  "customer": {"name": "Épicerie du Marché", "address": "1 rue Haute", "zip": "67000", "city": "Strasbourg",
+               "country": "France", "siret": "", "tva_number": "", "email": "", "is_business": true},
+  "save_customer": true,
+  "issue_date": "2026-12-27",
+  "delivery_date": null,
+  "due_date": null,
+  "operation": "Livraison de biens",
+  "payment_method": "Virement",
+  "notes": "",
+  "lines": [{"name": "Miel de fleurs 500 g", "desc": "", "qty": "24", "unit": "pot", "vat": "5.5",
+             "price_basis": "ht", "price_ht": "4.50", "price_ttc": null}]
+}
+```
+
+`delivery_date` defaults to the issue date, `due_date` to the issue date plus the company's `payment_days`.
+At most 100 lines. Answer: `InvoiceOut` — `id`, `number`, `kind` (`invoice` | `credit`), `year`, `seq`, the dates,
+`seller`, `customer`, `lines` (each with `name`, `desc`, `qty`, `unit`, `price`, `vat`, `total`), `total_ht`,
+`total_tva`, `total_ttc`, and for a credit note `ref_id`, `ref_number`, `ref_date` and `reason`.
+
+### POST `/invoicing/invoices/{id}/credit`
+
+```json
+{"reason": "Pots cassés", "issue_date": null, "lines": [{"index": 0, "qty": "3"}]}
+```
+
+`index` is the position of the line in the invoice, `qty` how much to take back. `issue_date` defaults to today.
+
+---
+
 ## Beta Programme
 
 Public — no `Authorization` header. One endpoint, used by `/beta` on the website to recruit the
@@ -2977,6 +3157,16 @@ protected no matter how many addresses the requests come from.
 | `HORNET_SIGHTING_NOT_FOUND` | 404 | — |
 | `HORNET_NEST_NOT_FOUND` | 404 | — |
 | `INVALID_VOTE` | 422 | `vote` must be `yes` or `no` |
+| `INVOICING_NOT_AVAILABLE` | 404 | Invoicing is switched off (`INVOICES_ENABLED=0`) and the caller is not an admin |
+| `INVOICE_NOT_FOUND` | 404 | Not found, or belongs to somebody else |
+| `INVOICE_CUSTOMER_NOT_FOUND` | 404 | — |
+| `INVOICE_PRODUCT_NOT_FOUND` | 404 | — |
+| `INVOICE_COMPANY_INCOMPLETE` | 422 | Name, address and SIRET are needed before an invoice can be issued |
+| `INVOICE_CREDIT_INVALID` | 422 | The credit note takes back more than what is left, or is made for a credit note |
+| `INVOICE_LIMIT_REACHED` | 422 | 2000 customers or 500 products |
+| `INVOICE_LOGO_INVALID` | 422 | The logo is not an image; the same code comes with 413 when the file is larger than 2 MB |
+| `INVOICE_BACKUP_INVALID` | 422 | The file is not a HivePulse invoice backup |
+| `INVOICE_NUMBER_CONFLICT` | 409 | Five attempts to take the next number collided; try again |
 | `INVALID_SIGHTING_STATUS` | 422 | `status` must be `confirmed` or `rejected` |
 | `WEBHOOK_UNAUTHORIZED` | 401 | Subscription webhook called without the shared secret |
 | `WEB_CHECKOUT_UNCONFIGURED` | 503 | No web purchase link is configured on this deployment |

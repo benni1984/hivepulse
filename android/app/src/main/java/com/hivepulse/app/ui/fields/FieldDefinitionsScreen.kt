@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.fields
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -76,7 +77,7 @@ class FieldDefinitionsViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true, error = null) }
         runCatching { repo.list(apiaryId) }
             .onSuccess { f -> _state.update { it.copy(isLoading = false, fields = f) } }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message ?: e.cause?.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun create(name: String, target: String, type: String, optionsText: String, required: Boolean, onDone: () -> Unit = {}) =
@@ -95,7 +96,7 @@ class FieldDefinitionsViewModel @Inject constructor(
                     _state.update { it.copy(isSaving = false, fields = it.fields + fd, message = FieldMessage.CREATED) }
                     onDone()
                 }
-                .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.message ?: e.cause?.message) } }
+                .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.displayMessage()) } }
         }
 
     /** Target and type are fixed after creation (the API only accepts name, options and required). */
@@ -118,13 +119,13 @@ class FieldDefinitionsViewModel @Inject constructor(
                     }
                     onDone()
                 }
-                .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.message ?: e.cause?.message) } }
+                .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.displayMessage()) } }
         }
 
     fun delete(id: String) = viewModelScope.launch {
         runCatching { repo.delete(apiaryId, id) }
             .onSuccess { _state.update { s -> s.copy(fields = s.fields.filter { it.id != id }) } }
-            .onFailure { e -> _state.update { it.copy(error = e.message ?: e.cause?.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }

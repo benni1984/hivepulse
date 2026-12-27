@@ -3,7 +3,7 @@ from datetime import date
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey,
-    Integer, LargeBinary, String, Text, JSON, UniqueConstraint, Enum as SAEnum
+    Integer, LargeBinary, String, Text, JSON, UniqueConstraint, Enum as SAEnum, false
 )
 from sqlalchemy.orm import backref, relationship
 
@@ -44,6 +44,8 @@ class User(Base):
     reminder_email_enabled = Column(Boolean, default=False, nullable=False)
     push_token_apns = Column(String, nullable=True)
     push_token_fcm = Column(String, nullable=True)
+    # When the last inspection reminder went out, so that nobody gets two for one morning (#768).
+    reminded_at = Column(DateTime, nullable=True)
     # Where the beekeeper keeps bees, for the beekeeper's year (see "Beekeeping Year" in the API contract).
     # The postal code is looked up once; only the position is used afterwards.
     country = Column(String(2), nullable=True)
@@ -389,6 +391,10 @@ class HornetSighting(Base):
     )
     yes_votes = Column(Integer, default=0, nullable=False)
     no_votes = Column(Integer, default=0, nullable=False)
+    # Reports of the photo as objectionable (not "this is no hornet": that is a vote). The third
+    # report hides the sighting until an admin decides; see POST /hornets/sightings/{id}/report.
+    report_count = Column(Integer, default=0, nullable=False, server_default="0")
+    hidden = Column(Boolean, default=False, nullable=False, server_default=false())
     created_at = Column(DateTime, default=now_utc)
 
 
@@ -694,3 +700,24 @@ class Invoice(Base):
     ref_date = Column(String(10), nullable=True)
     reason = Column(Text, nullable=True)
     created_at = Column(DateTime, default=now_utc, nullable=False)
+
+
+class NewsEntry(Base):
+    """One entry of the public news page, written in the admin editor (#614).
+
+    Entries published before the editor existed stay in `lib/news.ts` in the website;
+    the page shows both.
+    """
+
+    __tablename__ = "news_entries"
+
+    id = Column(String, primary_key=True, default=_uuid)
+    date = Column(Date, nullable=False)
+    tag = Column(String(10), nullable=False)
+    # {"en": {"title": ..., "body": ...}, ...} for all five locales; a draft may leave some empty.
+    text = Column(JSON, nullable=False)
+    published = Column(Boolean, nullable=False, default=False, index=True)
+    # An important entry is also shown once as a dismissible banner in the apps (#736).
+    important = Column(Boolean, nullable=False, default=False, server_default="0")
+    created_at = Column(DateTime, default=now_utc, nullable=False)
+    updated_at = Column(DateTime, default=now_utc, onupdate=now_utc, nullable=False)

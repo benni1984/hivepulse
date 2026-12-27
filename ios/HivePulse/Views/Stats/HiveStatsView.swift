@@ -180,17 +180,26 @@ struct TrendChartCard: View {
     }
 
     private var chart: some View {
-        Chart(points) { p in
+        Chart(Self.plotted(points), id: \.id) { p in
             LineMark(
-                x: .value("Date", p.date),
+                x: .value("Date", p.day),
                 y: .value("Value", numericValue(p.value))
             )
             .foregroundStyle(color)
             PointMark(
-                x: .value("Date", p.date),
+                x: .value("Date", p.day),
                 y: .value("Value", numericValue(p.value))
             )
             .foregroundStyle(color)
+        }
+        // The axis labels follow the language the app is shown in, like every other day (#726).
+        .environment(\.locale, Locale(identifier: BeekeepingYear.appLanguage))
+    }
+
+    /// The points with their day as a date: plotted as text, the axis showed "2026-05-12" (#726).
+    static func plotted(_ points: [TrendPoint]) -> [(id: String, day: Date, value: JSONValue)] {
+        points.compactMap { point in
+            DayFormat.date(from: point.date).map { (id: point.id, day: $0, value: point.value) }
         }
     }
 

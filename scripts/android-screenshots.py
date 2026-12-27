@@ -90,6 +90,8 @@ def wait_for(text, timeout=25):
         dismissed = dismiss_blocking_system_dialog(dump)
         if dismissed:
             print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            # Giving the time back cannot extend for ever any more: the helper raises
+            # once one dialog has eaten its budget (#608).
             deadline = max(deadline, time.time() + timeout)
         time.sleep(1)
     raise TimeoutError(f"Timed out waiting for: {text!r}")
@@ -128,6 +130,60 @@ SYSTEM_DIALOG_MARKERS = ("isn't responding", "keeps stopping", "has stopped", "N
 # offers when there is no Wait.
 SYSTEM_DIALOG_BUTTONS = ("Wait", "Close app", "Close", "OK", "Got it")
 
+# How much of one run a single system dialog may eat (#608). Dismissing the launcher's ANR is
+# right -- it does hang on a cold hosted emulator and it does not go away by itself -- but the
+# loop that did it had no upper bound at all. In run 48287871119 the launcher hung again every
+# seven seconds, the same line was printed for 47 minutes, the job walked into its
+# `timeout-minutes: 60`, and GitHub then reported that as `cancelled` -- which reads like
+# somebody pressed a button. A fast red carrying the dialog's own words is worth more than an
+# hour of silence.
+# How often the same dialog is answered with "Wait" before "Close app" is tried instead.
+SYSTEM_DIALOG_WAITS = 2
+SYSTEM_DIALOG_MAX_DISMISSALS = 12
+SYSTEM_DIALOG_BUDGET_SECONDS = 120
+# A dialog that comes back once per language, twenty minutes apart, is not a storm: the store
+# captures relaunch the app once per listing language, and each of those cold starts may
+# legitimately hang the launcher once. A dialog unseen for this long starts a new burst, so the
+# budget above measures a burst and never a whole run.
+SYSTEM_DIALOG_FORGET_SECONDS = 300
+
+
+class SystemDialogStorm(RuntimeError):
+    """A system dialog that will not stay dismissed (#608).
+
+    Raised instead of tapping at it for ever, and deliberately caught nowhere: the point is that
+    the run dies in about ninety seconds naming the dialog, instead of holding a runner until a
+    timeout turns the job into an ambiguous `cancelled`.
+    """
+
+
+# message -> {"count": int, "first": float, "last": float}
+_system_dialog_bursts = {}
+
+
+def note_system_dialog(message, *, now=None):
+    """Count one sighting of `message` against its budget, and raise when that is spent.
+
+    Returns how often this dialog has now been seen in the current burst. Separate from the
+    dismissing so a test can spend a budget without an emulator and without twelve real taps.
+    """
+    now = time.time() if now is None else now
+    burst = _system_dialog_bursts.get(message)
+    if burst is None or now - burst["last"] > SYSTEM_DIALOG_FORGET_SECONDS:
+        burst = {"count": 0, "first": now, "last": now}
+
+    waited = now - burst["first"]
+    if burst["count"] >= SYSTEM_DIALOG_MAX_DISMISSALS or waited > SYSTEM_DIALOG_BUDGET_SECONDS:
+        raise SystemDialogStorm(
+            f"{message!r} was dismissed {burst['count']} times in {waited:.0f}s and keeps "
+            f"coming back -- giving up rather than holding the runner until this job's timeout "
+            f"(#608). The emulator's launcher is hanging, not the app: re-run the job.")
+
+    burst["count"] += 1
+    burst["last"] = now
+    _system_dialog_bursts[message] = burst
+    return burst["count"]
+
 
 def dismiss_blocking_system_dialog(dump):
     """Tap away an ANR or crash dialog sitting over the app. Returns its text, or None.
@@ -143,6 +199,9 @@ def dismiss_blocking_system_dialog(dump):
     Deliberately narrow: it only fires on a dialog that says something is not responding, and it
     only taps a button whose label is one of a handful. A helper that dismissed anything it
     found would quietly tap through a real failure and leave a screenshot of the wrong screen.
+    
+    Raises `SystemDialogStorm` when one dialog has used up its budget -- see the constants
+    above and #608.
     """
     root = ET.fromstring(dump)
     texts = [node.get("text", "") for node in root.iter("node")]
@@ -150,7 +209,18 @@ def dismiss_blocking_system_dialog(dump):
     if message is None:
         return None
 
-    for label in SYSTEM_DIALOG_BUTTONS:
+    # Counted here and not at the three waiting loops, so a fourth loop cannot be written
+    # without the bound. Raises SystemDialogStorm once this dialog has had its budget (#608).
+    seen = note_system_dialog(message)
+
+    # "Wait" leaves a hung process alone, which is right the first times. When the same dialog
+    # keeps coming back it only comes back again (run 48997061408: every seven seconds until the
+    # storm limit), so from then on "Close app" restarts the hung launcher -- not our app.
+    buttons = SYSTEM_DIALOG_BUTTONS
+    if seen > SYSTEM_DIALOG_WAITS:
+        buttons = ("Close app",) + tuple(b for b in buttons if b != "Close app")
+
+    for label in buttons:
         for node in root.iter("node"):
             if node.get("text") != label or node.get("clickable") != "true":
                 continue
@@ -234,15 +304,27 @@ def tap_first_apiary(scrolls=4):
     tap_first_content_item()
 
 
-def tap_first_content_item(min_y=220, max_y_offset=220):
+def tap_first_content_item(min_y=220, max_y_offset=220, attempts=20):
     """
     Tap the first clickable list-item node in the main content area.
 
     Excludes FABs and navigation elements by content-desc, and skips nodes
     whose height is very small (icon buttons) or whose width spans the full
     screen (likely a nav bar).
+
+    Looks again once a second while there is none: the lists come from the server, and a
+    screen that is still loading shows a spinner and the create button, nothing to tap.
     """
-    dump = get_ui_dump()
+    for attempt in range(attempts):
+        if _tap_content_item(get_ui_dump(), min_y, max_y_offset):
+            return
+        if attempt < attempts - 1:
+            time.sleep(1)
+    raise RuntimeError("No content-area list item found (all clickables matched exclusions)")
+
+
+def _tap_content_item(dump, min_y, max_y_offset):
+    """Tap the first list item in this dump; False when none is on screen."""
     root = ET.fromstring(dump)
 
     screen_h = 2400
@@ -276,8 +358,8 @@ def tap_first_content_item(min_y=220, max_y_offset=220):
             continue
         if min_y < cy < max_y:
             swipe_tap(cx, cy)
-            return
-    raise RuntimeError("No content-area list item found (all clickables matched exclusions)")
+            return True
+    return False
 
 # ── Screenshot helper ─────────────────────────────────────────────────────────
 
@@ -308,7 +390,18 @@ def tap_editable_field(index=0):
 
 # ── Setup ─────────────────────────────────────────────────────────────────────
 
+def quiet_system_dialogs():
+    """Stop Android from showing "isn't responding" and crash dialogs at all (#752).
+
+    A hung launcher is then restarted without a dialog over the app. Dismissing dialogs, below,
+    stays for the one that was already open. A crash of our own app still fails the capture: the
+    screen it waits for never comes, and the diagnostics hold the logcat.
+    """
+    shell("settings", "put", "global", "hide_error_dialogs", "1")
+
+
 def install_and_launch():
+    quiet_system_dialogs()
     print("Installing APK…", flush=True)
     adb("install", "-r", APK_PATH)
     print("Launching app…", flush=True)
@@ -368,6 +461,8 @@ def wait_for_the_login_screen(timeout=90):
         dismissed = dismiss_blocking_system_dialog(dump)
         if dismissed:
             print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            # Giving the time back cannot extend for ever any more: the helper raises
+            # once one dialog has eaten its budget (#608).
             deadline = max(deadline, time.time() + 60)
             continue
         time.sleep(1)
@@ -401,6 +496,14 @@ def reveal_email_form(timeout=12):
             break
         if "Sign In" in dump:
             return  # No link anywhere: the form is already open.
+        # The launcher can hang again in these twelve seconds (run 48570768756): the dialog
+        # covers the link, nothing here dismissed it and the run died on a healthy app. The
+        # helper is bounded (#608), so this cannot loop for ever; the time it eats is given back.
+        dismissed = dismiss_blocking_system_dialog(dump)
+        if dismissed:
+            print(f"  dismissed a system dialog: {dismissed!r}", flush=True)
+            deadline = max(deadline, time.time() + 12)
+            continue
         time.sleep(1)
 
     if not seen_toggle:
@@ -425,6 +528,44 @@ def reveal_email_form(timeout=12):
     raise TimeoutError(f"the email form did not open after 4 taps on {EMAIL_TOGGLE!r}")
 
 
+LOGIN_ATTEMPTS = 3
+
+
+def bring_the_app_to_the_front():
+    """Home, then the app's own activity again.
+
+    A hung launcher or a stuck window leaves our activity resumed but not drawn. Going home and
+    asking for MainActivity once more redraws it without reinstalling or clearing anything, so
+    this is safe to do on a screen that was merely late.
+    """
+    keyevent("KEYCODE_HOME")
+    time.sleep(2)
+    shell("am", "start", "-n", MAIN_ACTIVITY)
+    time.sleep(5)
+
+
+def reach_the_login_form(attempts=LOGIN_ATTEMPTS):
+    """Get to the open email form, and recover when the emulator was too slow or hung.
+
+    One miss used to fail the whole run -- "neither the login form nor the link to it appeared"
+    (runs 48570768756 and 48594523744, the launcher's ANR on a cold hosted emulator). The app
+    is healthy underneath, so on a timeout it is brought back to the front and looked at again.
+    Only the timeouts are retried; the last one is raised, with its own words.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            wait_for_the_login_screen()
+            reveal_email_form()
+            return
+        except TimeoutError as error:
+            if attempt == attempts:
+                raise
+            print(f"  [login] attempt {attempt}/{attempts} failed ({error}) -- "
+                  f"bringing the app back to the front and looking again", flush=True)
+            dump_failure_diagnostics(f"login-recover-{attempt}")
+            bring_the_app_to_the_front()
+
+
 def login():
     # In CI the app is installed fresh every time, so it always starts signed out. Locally it
     # does not: a second run on the same emulator opens straight into the apiary list, and
@@ -434,8 +575,7 @@ def login():
         return
 
     print("Logging in…", flush=True)
-    wait_for_the_login_screen()
-    reveal_email_form()
+    reach_the_login_form()
     wait_for("Sign In", timeout=30)
     time.sleep(1.5)  # let fields finish rendering
 

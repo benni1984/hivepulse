@@ -3,5 +3,20 @@
     "vercel@claude-plugins-official": true,
     "kotlin-lsp@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/scripts/merge_lane_hook.py\"; [ -f \"$f\" ] || exit 0; \"$(command -v python || command -v python3)\" \"$f\"",
+            "timeout": 90
+          }
+        ]
+      }
+    ]
   }
 }

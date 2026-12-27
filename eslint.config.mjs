@@ -48,6 +48,9 @@ const config = [
   ...next,
   ...nextTypescript,
   {
+    // The files Next's configs register their plugins for. Without this the block also applies to a
+    // .cjs script, where "react-hooks" is unknown, and ESLint stops before it lints anything (#784).
+    files: ['**/*.{js,jsx,mjs,ts,tsx,mts,cts}'],
     rules: {
       /**
        * Off, and not as a shortcut.
@@ -102,6 +105,11 @@ const config = [
         ignoreRestSiblings: true,
       }],
     },
+  },
+  {
+    // A .cjs file is CommonJS: require() is how it imports.
+    files: ['**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
 ];
 

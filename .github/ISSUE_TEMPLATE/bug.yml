@@ -1,0 +1,27 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did you see it?
+      description: A bug seen on one platform is checked on all three before it is fixed.
+      multiple: true
+      options: [Web, Android, iPhone, Backend, Hornet Tracker]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence (screenshot, run id, Sentry link)

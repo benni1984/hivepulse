@@ -49,6 +49,19 @@ class OnboardingStore @Inject constructor(@ApplicationContext context: Context) 
         get() = prefs.getBoolean(KEY_FEEDBACK_ASKED, false)
         set(value) { prefs.edit().putBoolean(KEY_FEEDBACK_ASKED, value).apply() }
 
+    /**
+     * News this device has opened, and important ones whose banner was dismissed (#736). Null
+     * until the first fetch: that one records what exists as read, so a new install does not
+     * start with a dot and a banner for last year's news.
+     */
+    var newsSeenIds: Set<String>?
+        get() = prefs.getStringSet(KEY_NEWS_SEEN, null)
+        set(value) { prefs.edit().putStringSet(KEY_NEWS_SEEN, value).apply() }
+
+    var newsDismissedIds: Set<String>
+        get() = prefs.getStringSet(KEY_NEWS_DISMISSED, emptySet()) ?: emptySet()
+        set(value) { prefs.edit().putStringSet(KEY_NEWS_DISMISSED, value).apply() }
+
     /** Records the first launch once; later calls leave the original date alone. */
     fun noteLaunch(now: Long = System.currentTimeMillis()) {
         if (firstLaunchAt == 0L) firstLaunchAt = now
@@ -78,5 +91,7 @@ class OnboardingStore @Inject constructor(@ApplicationContext context: Context) 
         private const val KEY_TOURS_DONE = "tours_finished"
         private const val KEY_FIRST_LAUNCH = "first_launch_at"
         private const val KEY_FEEDBACK_ASKED = "feedback_asked"
+        private const val KEY_NEWS_SEEN = "news_seen_ids"
+        private const val KEY_NEWS_DISMISSED = "news_dismissed_ids"
     }
 }

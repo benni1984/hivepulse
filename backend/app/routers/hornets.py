@@ -13,6 +13,7 @@ from app.schemas import (
     HornetNestOut,
     HornetSightingCreate,
     HornetSightingOut,
+    HornetSightingReportOut,
     HornetStatsOut,
     HornetVote,
     HornetTrapCreate,
@@ -53,12 +54,12 @@ def get_stats(db: DB) -> HornetStatsOut:
     )
     pending_sightings = (
         db.query(func.count(HornetSighting.id))
-        .filter(HornetSighting.status == "pending")
+        .filter(HornetSighting.status == "pending", HornetSighting.hidden.is_(False))
         .scalar() or 0
     )
     confirmed_sightings = (
         db.query(func.count(HornetSighting.id))
-        .filter(HornetSighting.status == "confirmed")
+        .filter(HornetSighting.status == "confirmed", HornetSighting.hidden.is_(False))
         .scalar() or 0
     )
     total_traps = db.query(func.count(HornetTrap.id)).scalar() or 0
@@ -157,7 +158,11 @@ def list_sightings(
     user-opted-in attribution shown on the community page — but coordinates
     are fuzzed since they're never actually displayed, only ever fetched.
     """
-    base = db.query(HornetSighting).order_by(HornetSighting.created_at.desc())
+    base = (
+        db.query(HornetSighting)
+        .filter(HornetSighting.hidden.is_(False))
+        .order_by(HornetSighting.created_at.desc())
+    )
     total = base.count()
     items = base.offset((page - 1) * per_page).limit(per_page).all()
     out_items = [
@@ -189,6 +194,34 @@ def submit_sighting(body: HornetSightingCreate, request: Request, db: DB) -> Hor
     db.commit()
     db.refresh(sighting)
     return HornetSightingOut.model_validate(sighting)
+
+
+# A photo disappears from the public list at the third report, until an admin decides.
+_REPORTS_TO_HIDE = 3
+
+
+@router.post("/sightings/{sighting_id}/report")
+def report_sighting(sighting_id: str, request: Request, db: DB) -> HornetSightingReportOut:
+    """Report a photo as objectionable. Public, like voting: the community page needs no account."""
+    sighting = db.get(HornetSighting, sighting_id)
+    if sighting is None or sighting.hidden:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "HORNET_SIGHTING_NOT_FOUND", "message": "Sighting not found."},
+        )
+    enforce_rate_limit(db, request, "hornet_sighting_report", limit=10, window_minutes=60)
+    # One report per client and sighting: without it three clicks by one person would hide any photo.
+    # The rate limiter keeps a hit for six hours at most, which is the window this holds for.
+    enforce_rate_limit(
+        db, request, f"hornet_sighting_report_once:{sighting_id}", limit=1, window_minutes=360
+    )
+    sighting.report_count += 1
+    if sighting.report_count >= _REPORTS_TO_HIDE:
+        sighting.hidden = True
+    db.commit()
+    return HornetSightingReportOut(
+        id=sighting.id, report_count=sighting.report_count, hidden=sighting.hidden
+    )
 
 
 @router.post("/sightings/{sighting_id}/vote", status_code=status.HTTP_204_NO_CONTENT)

@@ -103,7 +103,8 @@ def test_the_release_workflow_passes_the_token_to_the_build():
 # --------------------------------------------------------------------------------------------
 
 def _testflight_job() -> str:
-    return next(iter(_workflow("testflight")["jobs"]))
+    # By name, not "the first job": a small check job (the version check) may come before it.
+    return "upload"
 
 
 def test_the_dsyms_are_uploaded_from_the_archive_that_was_shipped():

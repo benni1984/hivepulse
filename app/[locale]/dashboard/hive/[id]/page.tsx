@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { Link, useRouter } from '@/i18n/navigation';
 import dynamic from 'next/dynamic';
@@ -12,8 +12,8 @@ import HiveMovesSection from '@/components/HiveMovesSection';
 import MoveHivesPanel from '@/components/MoveHivesPanel';
 import TreatmentsPanel from '@/components/TreatmentsPanel';
 import { useDashboardReady } from '@/hooks/useDashboardAuth';
-import { getHive, getHives, getHiveStats, getInspections, updateHive, deleteHive, createInspection, updateInspection, deleteInspection, getUserFieldDefs, getApiaryFieldDefs, exportHiveInspections, type Hive, type HiveStats, type MoveResult, type Inspection, type InspectionInput, type FieldDefinition } from '@/lib/api';
-import { todayLocal } from '@/lib/dates';
+import { getApiary, getHive, getHives, getHiveStats, getInspections, updateHive, deleteHive, createInspection, updateInspection, deleteInspection, getUserFieldDefs, getApiaryFieldDefs, exportHiveInspections, type Hive, type HiveStats, type MoveResult, type Inspection, type InspectionInput, type FieldDefinition } from '@/lib/api';
+import { todayLocal, formatDay } from '@/lib/dates';
 import { moodPct } from '@/lib/mood';
 
 const VarroaChart = dynamic(() => import('@/components/VarroaChart'), { ssr: false });
@@ -26,6 +26,7 @@ const VARROA_LEVELS = [0, 1, 2, 3] as const;
 export default function HivePage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations('dash');
+  const locale = useLocale();
   const tht = useTranslations('hiveTypes');
   const router = useRouter();
   const ready = useDashboardReady();
@@ -33,6 +34,15 @@ export default function HivePage() {
   const [hive, setHive] = useState<Hive | null>(null);
   // the tab carries the hive's own name, which exists only after the fetch
   useDocumentTitle(hive?.name);
+  // the back link names where it leads: the apiary, not the hive
+  const [apiaryName, setApiaryName] = useState<string | null>(null);
+  const apiaryId = hive?.apiary_id;
+  useEffect(() => {
+    if (!apiaryId) return;
+    let current = true;
+    getApiary(apiaryId).then(a => { if (current) setApiaryName(a.name); }).catch(() => {});
+    return () => { current = false; };
+  }, [apiaryId]);
   const [stats, setStats] = useState<HiveStats | null>(null);
   const [inspections, setInspections] = useState<Inspection[]>([]);
   const [loading, setLoading] = useState(true);
@@ -286,7 +296,7 @@ export default function HivePage() {
   return (
     <DashboardShell>
       {hive && (
-        <Link href={`/dashboard/apiary/${hive.apiary_id}`} className="dash-back">← {hive.name}</Link>
+        <Link href={`/dashboard/apiary/${hive.apiary_id}`} className="dash-back">← {apiaryName ?? hive.name}</Link>
       )}
       {loading && <div className="spinner" />}
       {!loading && hive && (
@@ -509,7 +519,7 @@ export default function HivePage() {
                     {inspections.map(ins => (
                       <tr key={ins.id}>
                         <td>
-                          {new Date(ins.date).toLocaleDateString()}
+                          {formatDay(ins.date, locale)}
                           {ins.created_by_name && (
                             <div style={{ fontSize: '.75rem', color: 'var(--muted)' }}>
                               {t('hive.recordedBy', { name: ins.created_by_name })}
@@ -517,7 +527,7 @@ export default function HivePage() {
                           )}
                         </td>
                         <td>{ins.varroa_level != null ? t(`hive.varroaLevel${ins.varroa_level}` as never) : '—'}</td>
-                        <td>{ins.mood ?? '—'}</td>
+                        <td>{ins.mood ? t(`hive.mood${ins.mood[0].toUpperCase()}${ins.mood.slice(1)}` as never) : '—'}</td>
                         <td>{ins.queen_seen == null ? '—' : ins.queen_seen ? t('hive.yes') : t('hive.no')}</td>
                         <td>{ins.brood_frames ?? '—'}</td>
                         <td>

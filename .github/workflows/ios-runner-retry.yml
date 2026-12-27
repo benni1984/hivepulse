@@ -1,0 +1,153 @@
+name: iOS runner retry
+
+# Starts an iOS job again when GitHub never gave it a machine (#603).
+#
+# The failure it answers has one exact signature, and our own runs show it eight times:
+# `conclusion: cancelled`, **zero recorded steps**, and an **empty `runner_name`**. In run
+# 48332873157 one of the two iOS jobs got a runner (`GitHub Actions 1000012573`, 12 steps) while
+# the other got none, in the same run, in the same minute -- which rules out anything in
+# `ci.yml`. It is GitHub's hosted macOS pool: a queued request that finds no machine is
+# terminated after about fifteen minutes. Every one of ours lasted 15 minutes, one 20.
+#
+# GitHub's documentation names no such limit, so this is observed behaviour and not a promise.
+# That is also why the fix is a retry and not a workaround: there is nothing on our side to
+# configure, and a person re-running the job by hand is what has unstuck it every time so far.
+#
+# **What it must never do is re-run a job that actually ran.** A failing iOS suite has to stay
+# red. The filter therefore demands all three marks of a job that never started -- cancelled,
+# no steps, no runner name. Run 46994530588 is the case this protects: cancelled *with* 16 steps
+# after 28 minutes, which is a job that ran into a limit and has something to say.
+#
+# A run that a newer push to the same pull request replaced is not retried: `ci.yml` cancels it
+# on purpose, and from the outside it looks the same. See the superseded check below.
+#
+# The hornet store-picture workflow is watched too (it asks for ten Mac machines and two of its
+# legs were stranded twice in run 49556067583). It is started by hand, so it has no pull request
+# and the superseded check does not apply to it.
+#
+# "Update help page screenshots" is watched for the same reason (run 49577214308: six of its ten
+# iPhone and iPad legs never got a machine). Its concurrency group cancels an older run when a
+# newer one starts, on purpose, and that looks the same from outside. So for a run that was not
+# started by a pull request or a push, only the newest run of its workflow is retried.
+#
+# Several stranded jobs in one run: see the comment above the re-run (HTTP 403 "already running").
+#
+# The loop guard is the attempt number: a run is started again up to MAX_RETRIES times, and a run
+# that is stranded after that stays red for a person. A stranded job waited about fifteen minutes
+# for a machine, so from the second retry on there is a pause first (RETRY_PAUSE_SECONDS) instead
+# of asking the same crowded minute again. One retry was too few on the days the pool is empty:
+# run 50003117660 of "Update help page screenshots" needed a fourth attempt, started by hand.
+#
+# The TestFlight workflows and the store-picture run are watched too, so a stranded upload or a
+# stranded leg of a hand-started run no longer waits for somebody to notice.
+
+on:
+  workflow_run:
+    workflows: ['CI', 'Hornet Tracker iOS Store Screenshots', 'Update help page screenshots',
+                'iOS Store Screenshots', 'TestFlight', 'Hornet Tracker TestFlight']
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    name: Re-run iOS jobs that never got a runner
+    if: github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find and re-run the stranded jobs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          MAX_RETRIES: 3
+          RETRY_PAUSE_SECONDS: 600
+        run: |
+          set -euo pipefail
+
+          if [ "$ATTEMPT" -gt "$MAX_RETRIES" ]; then
+            echo "Attempt $ATTEMPT -- already retried $MAX_RETRIES times; leaving it red for a person (#603)."
+            exit 0
+          fi
+
+          # Every check below is judged after the pause, because a newer run or push may have
+          # replaced this one while it waited.
+          if [ "$ATTEMPT" -gt 1 ]; then
+            echo "Attempt $ATTEMPT was stranded too -- waiting $RETRY_PAUSE_SECONDS s before asking for a machine again."
+            sleep "$RETRY_PAUSE_SECONDS"
+          fi
+
+          # A pull request run that a newer push replaced was cancelled by `ci.yml`'s
+          # concurrency group, and a job of it that was still queued for a macOS machine has
+          # all three marks below. Starting it again would run code that is no longer the
+          # branch, on the most expensive runner there is. Only a run whose commit is still
+          # the branch head can be stranded in the sense of #603. A branch that no longer
+          # exists (the pull request was merged and deleted) has nothing left to retry.
+          if [ "$EVENT" = "pull_request" ]; then
+            current=$(gh api "repos/$REPO/git/ref/heads/$BRANCH" --jq .object.sha 2>/dev/null || true)
+            if [ -z "$current" ] || [ "$current" != "$HEAD_SHA" ]; then
+              echo "Run $RUN_ID is for $HEAD_SHA, the branch is at ${current:-gone} -- superseded, not stranded; leaving it."
+              exit 0
+            fi
+          fi
+
+          # The screenshot workflows are started by hand or after CI, and their concurrency group
+          # cancels an older run when a newer one begins. Such a run has the three marks below
+          # without being stranded, and starting its jobs again would photograph a commit that
+          # is no longer main. Only the newest run of the workflow is retried.
+          # A TestFlight upload (a push to main) is judged the same way: a newer one is already on
+          # its way, and the older build would only be uploaded behind it. CI on main is not,
+          # because its runs are never cancelled and what it leaves red stays owed.
+          if [ "$EVENT" = "workflow_dispatch" ] || [ "$EVENT" = "workflow_run" ] \
+             || { [ "$EVENT" = "push" ] && [ "$WORKFLOW_NAME" != "CI" ]; }; then
+            newest=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?per_page=1" --jq '.workflow_runs[0].id')
+            if [ "$newest" != "$RUN_ID" ]; then
+              echo "Run $RUN_ID is not the newest of its workflow ($newest is) -- superseded, not stranded; leaving it."
+              exit 0
+            fi
+          fi
+
+          # All three marks together. Anything that ran, however badly, is not touched.
+          stranded=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --paginate \
+            --jq '.jobs[]
+                  | select(.conclusion == "cancelled")
+                  | select(.steps | length == 0)
+                  | select((.runner_name // "") == "")
+                  | "\(.id)\t\(.name)"')
+
+          if [ -z "$stranded" ]; then
+            echo "No job was stranded without a runner in run $RUN_ID. Nothing to do."
+            exit 0
+          fi
+
+          # GitHub lets a run have ONE single-job re-run while it is running again: the first
+          # POST to /jobs/<id>/rerun starts the run over, and every further one answers
+          # "already running" (HTTP 403). With `set -e` that aborted the loop, so in run
+          # 49612666582 only iPad es came back and iPhone es and fr never did.
+          #
+          # So: when every job that is not green is a stranded one, start them all at once with
+          # /rerun-failed-jobs. When something also genuinely failed, that endpoint would
+          # photograph it again and hide the failure, so one stranded job goes back through the
+          # single-job endpoint and the others are named in the log for a person.
+          not_green=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --paginate \
+            --jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")] | length')
+          stranded_count=$(echo "$stranded" | wc -l)
+
+          echo "$stranded" | while IFS=$'\t' read -r job_id job_name; do
+            echo "::warning::'$job_name' never got a runner (GitHub's macOS pool, #603) -- starting it again."
+          done
+
+          if [ "$not_green" -eq "$stranded_count" ]; then
+            gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          else
+            first=$(echo "$stranded" | head -n 1 | cut -f1)
+            gh api -X POST "repos/$REPO/actions/jobs/$first/rerun"
+            echo "::warning::$((not_green - stranded_count)) job(s) failed for real, so only one stranded job was restarted; the other stranded ones stay red for a person."
+          fi

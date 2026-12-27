@@ -1,3 +1,4 @@
+import HornetKit
 import SwiftUI
 
 struct MainTabView: View {
@@ -5,14 +6,31 @@ struct MainTabView: View {
     @StateObject private var apiaryVM = ApiaryViewModel()
     /// Kept by the app root: choosing a language rebuilds this view, and the beekeeper stays on the tab they were on.
     @Binding var selection: Int
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// A wide iPad shows the apiary list and the open apiary side by side.
+    private var twoColumns: Bool {
+        ToolbarSplit.splits(idiom: UIDevice.current.userInterfaceIdiom,
+                            horizontalSizeClass: horizontalSizeClass)
+    }
 
     var body: some View {
         // Same order as Android's bottom bar: apiaries, scan, hornets, members, settings.
         TabView(selection: $selection) {
-            NavigationStack {
-                ApiaryListView()
-                    .environmentObject(apiaryVM)
+            Group {
+                if twoColumns {
+                    ApiarySplitView()
+                        .environmentObject(apiaryVM)
+                } else {
+                    NavigationStack {
+                        ApiaryListView()
+                            .environmentObject(apiaryVM)
+                    }
+                }
             }
+            // No .readableWidth() on this tab: a frame around a NavigationStack narrows its
+            // navigation bar too, and the toolbar icons of the apiary list, apiary and hive then
+            // fold into "More" (IPadLayoutUITests, run 49012795507). A wide iPad gets the split view.
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.apiaries", comment: ""), systemImage: "hexagon")
@@ -30,6 +48,7 @@ struct MainTabView: View {
             .tag(1)
 
             HornetView()
+            .environment(\.hornetAnchorApplier, hornetTourAnchorApplier)
             .tabItem {
                 Label {
                     Text(NSLocalizedString("tab.hornets", comment: ""))
@@ -43,6 +62,7 @@ struct MainTabView: View {
                 MembersView()
                     .environmentObject(authVM)
             }
+            .readableWidth()
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.members", comment: ""), systemImage: "person.3")
@@ -53,6 +73,7 @@ struct MainTabView: View {
                 SettingsView()
                     .environmentObject(authVM)
             }
+            .readableWidth()
             .tint(.hpAmberDark)
             .tabItem {
                 Label(NSLocalizedString("tab.settings", comment: ""), systemImage: "gear")

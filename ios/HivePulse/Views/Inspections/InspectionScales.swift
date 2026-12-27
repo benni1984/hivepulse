@@ -15,6 +15,25 @@ enum InspectionScale {
     }
 }
 
+/// What was fed. The API stores these English values (as the Android app does), the beekeeper reads
+/// them in their own language (#649). Anything else a colony was ever given, typed into an older build,
+/// is shown as it was written and kept when the visit is saved again.
+enum FeedingType {
+    static let all = ["sugar syrup", "fondant", "pollen substitute", "other"]
+
+    static func label(_ value: String) -> String {
+        let key: String
+        switch value.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "sugar syrup": key = "feedingType.sugarSyrup"
+        case "fondant": key = "feedingType.fondant"
+        case "pollen substitute": key = "feedingType.pollenSubstitute"
+        case "other": key = "feedingType.other"
+        default: return value
+        }
+        return NSLocalizedString(key, comment: "")
+    }
+}
+
 /// Glove-friendly number picker: every value of a small range is its own large button,
 /// so a value is one tap away instead of many taps on the tiny system stepper.
 /// Tapping the selected number again clears the field.

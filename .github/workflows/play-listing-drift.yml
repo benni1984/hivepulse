@@ -1,0 +1,83 @@
+name: Play listing drift
+
+# Once a week: does the Play Console still say what docs/store-listing.md says? Reads only.
+# One issue is open while they differ, and it closes itself when they match again.
+
+on:
+  schedule:
+    # Opening an API edit can discard the one a release is filling; see the first step.
+    - cron: '41 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+concurrency:
+  # Shared with "Play Metadata": a new edit would discard the one it is filling.
+  group: play-metadata
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: Compare the listing texts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # GitHub starts schedules hours late, so the time above does not keep this clear of a release.
+      - name: Is a release uploading right now?
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          busy=$(gh run list --workflow android-release.yml --limit 10 --json status \
+            --jq '[.[] | select(.status != "completed")] | length')
+          echo "busy=$busy" >> "$GITHUB_OUTPUT"
+          [ "$busy" = "0" ] || echo "::notice::A release is running; not comparing this time."
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        if: steps.release.outputs.busy == '0'
+        with:
+          python-version: '3.12'
+
+      - name: Install the Play API client
+        if: steps.release.outputs.busy == '0'
+        run: pip install --quiet google-api-python-client google-auth
+
+      - name: Compare
+        id: compare
+        if: steps.release.outputs.busy == '0'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          REPORT: ${{ runner.temp }}/drift.md
+        run: |
+          code=0
+          python scripts/check_play_listing.py || code=$?
+          case "$code" in
+            0) echo "differs=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "differs=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$code" ;;
+          esac
+
+      - name: Open, update or close the issue
+        if: steps.release.outputs.busy == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIFFERS: ${{ steps.compare.outputs.differs }}
+          REPORT: ${{ runner.temp }}/drift.md
+        run: |
+          title="The Play listing differs from docs/store-listing.md"
+          number=$(gh issue list --state open --label console-step --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$DIFFERS" = "true" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file "$REPORT"
+            else
+              gh issue create --title "$title" --label console-step --body-file "$REPORT"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "They match again."
+          fi

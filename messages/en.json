@@ -56,11 +56,11 @@
     "q2title": "What does it cost, and is tax included?",
     "q2body": "{price} a year for an account, including VAT where it applies. There is no monthly plan: beekeeping runs in seasons, and a monthly subscription would mostly bill people for the winter.",
     "q3title": "How do I cancel?",
-    "q3body": "On the subscription page of your account, with no notice period. The subscription then runs to the end of the year you paid for and simply does not renew. Your colonies stay; only adding more than ten stops again.",
+    "q3body": "Where you bought it. Bought on this website: on the Subscription page of your account. Bought in the app: in the App Store or on Google Play. There is no notice period. The subscription runs to the end of the year you paid for and simply does not renew. Your colonies stay; only adding more than ten stops again.",
     "q4title": "Can I get my money back?",
     "q4body": "Yes. As a consumer in the European Union you have fourteen days to withdraw from an online purchase without giving a reason. The refund policy says who refunds it and how.",
     "q5title": "Where do I buy it?",
-    "q5body": "On this website, signed in to your account — the subscription belongs to the account and not to a device, so it counts on the website, on Android and on the iPhone at the same time. The apps do not sell it.",
+    "q5body": "On this website, signed in to your account, or in the app under Settings → Supporter. The subscription belongs to the account and not to a device, so wherever you buy it, it counts on the website, on Android and on the iPhone at the same time.",
     "q6title": "What stays free, whatever I do?",
     "q6body": "The Asian hornet tracker, the beekeeping year, QR codes, inspections recorded without a signal, the community map and the export of your own data. They are free on purpose, and not as a trial.",
     "legal": "The terms of use, the refund policy and the privacy policy apply to every purchase.",
@@ -149,7 +149,7 @@
     "sub": "We're honest about what's shipped and what's planned. Here's where we're heading.",
     "launch": {
       "title": "App Store & Google Play Launch",
-      "desc": "Publishing the iOS and Android apps to the App Store and Google Play, so anyone can install HivePulse without building from source."
+      "desc": "The iPhone and iPad app is in the App Store. The Android app is being tested and follows on Google Play."
     },
     "remind": {
       "title": "Inspection Reminders",
@@ -213,9 +213,10 @@
     "tag": "Get Started Today",
     "title": "Download HivePulse — it's free",
     "sub": "Available on iOS and Android. Scan your first hive in under two minutes.",
+    "subIos": "Now in the App Store for iPhone and iPad. Android is coming to Google Play — until then you can join the test or use HivePulse in your browser.",
     "subSoon": "Coming soon to the App Store and Google Play — until then, HivePulse runs right in your browser.",
     "soon": "Coming soon",
-    "beta": "Join the beta test"
+    "beta": "Join the Android test"
   },
   "map": {
     "hero": {
@@ -467,6 +468,7 @@
     "nav": {
       "sectionBeekeeping": "Beekeeping",
       "sectionCommunity": "Community",
+      "sectionAccount": "Account",
       "apiaries": "My Apiaries",
       "stats": "My Statistics",
       "qrBatches": "QR Batches",
@@ -576,7 +578,8 @@
         "users": "Users",
         "map": "Map",
         "health": "Health",
-        "yearProposals": "Year proposals"
+        "yearProposals": "Year proposals",
+        "news": "News"
       },
       "stats": {
         "title": "Platform Statistics",
@@ -686,11 +689,40 @@
         "reject": "Reject",
         "wasApproved": "Approved — in effect for this region.",
         "wasRejected": "Rejected — this group is not offered again."
+      },
+      "news": {
+        "title": "News",
+        "lead": "Write an entry in all five languages and publish it. It appears on the news page at once.",
+        "date": "Date",
+        "tag": "Category",
+        "headline": "Headline",
+        "body": "Text (a blank line starts a new paragraph)",
+        "publish": "Publish",
+        "saveChanges": "Save changes",
+        "saveDraft": "Save draft",
+        "unpublish": "Take offline",
+        "new": "New entry",
+        "entries": "All entries",
+        "empty": "No entries yet.",
+        "published": "Published",
+        "draft": "Draft",
+        "untitled": "Untitled",
+        "edit": "Edit",
+        "delete": "Delete",
+        "confirmDelete": "Delete this entry for good?",
+        "publishedOk": "Published. It is on the news page now.",
+        "draftOk": "Draft saved. Only admins can see it.",
+        "important": "Important: also show as a banner in the apps",
+        "incomplete": "To publish, every language needs a headline and a text.",
+        "loadFailed": "The news could not be loaded.",
+        "saveFailed": "The entry could not be saved.",
+        "deleteFailed": "The entry could not be deleted."
       }
     },
     "apiaries": {
       "title": "My Apiaries",
       "empty": "No apiaries yet.",
+      "hiveCount": "{count, plural, one {# hive} other {# hives}}",
       "hives": "hives",
       "public": "Public",
       "private": "Private",
@@ -874,7 +906,31 @@
       "city": "City",
       "other": "Other / Unknown",
       "noData": "No community data available.",
-      "mapSection": "Regional Health Map"
+      "mapSection": "Regional Health Map",
+      "mapVarroa": "Varroa Risk",
+      "mapMood": "Colony Mood",
+      "mapSwarm": "Swarm Pressure",
+      "mapBrood": "Brood Health",
+      "legVarroaLow": "None / low (< 1)",
+      "legVarroaMid": "Medium (1–2)",
+      "legVarroaHigh": "High (≥ 2)",
+      "legNoData": "No data",
+      "legMoodGood": "Good (≥ 70% calm)",
+      "legMoodFair": "Fair (40–70%)",
+      "legMoodLow": "Low (< 40%)",
+      "legSwarmLow": "Low (< 10%)",
+      "legSwarmMid": "Medium (10–30%)",
+      "legSwarmHigh": "High (> 30%)",
+      "legBroodStrong": "Strong (≥ 5 frames)",
+      "legBroodFair": "Fair (3–5)",
+      "legBroodLow": "Low (< 3)",
+      "tipApiary": "{count} apiary",
+      "tipApiaries": "{count} apiaries",
+      "tipInspections": "{count} inspections",
+      "tipVarroa": "Varroa avg",
+      "tipMood": "Calm mood",
+      "tipBrood": "Brood avg",
+      "tipSwarm": "Swarm cells"
     },
     "traps": {
       "myTitle": "My Hornet Traps",
@@ -1393,6 +1449,10 @@
         "title": "Exporting your data",
         "desc": "Download all inspection records for an apiary as JSON or CSV to share with your veterinarian, researcher, or national beekeeping authority."
       },
+      "invoicing": {
+        "title": "Invoices for French sales",
+        "desc": "Write French invoices and credit notes on the website and download them as Factur-X, then upload the file to your own approved e-invoicing platform. Web only."
+      },
       "hive-stats": {
         "title": "Hive statistics",
         "desc": "Understand your hive health over time with varroa trend charts, mood distribution, queen-seen rate, brood frame counts, and inspection intervals."
@@ -1494,6 +1554,9 @@
       "confirmed": "Confirmed",
       "rejected": "Rejected",
       "pending": "Pending",
+      "reportPhoto": "Report photo",
+      "reportThanks": "Thank you. We will look at this photo.",
+      "reportAgain": "You have already reported this photo.",
       "noSightings": "No photo sightings yet. Be the first to submit one!"
     },
     "traps": {
@@ -1534,7 +1597,7 @@
   "meta": {
     "apiaryDescription": "A public apiary on HivePulse: where it stands, how many hives it holds and how they are doing.",
     "apiaryTitle": "Apiary",
-    "betaDescription": "Try HivePulse before it reaches the stores, and help it get there.",
+    "betaDescription": "Try HivePulse on Android before it reaches Google Play, and help it get there.",
     "betaTitle": "Join the test",
     "contributeDescription": "HivePulse is free and open source. Here is how to help: report a bug, translate a screen, or keep the server running.",
     "contributeTitle": "Contribute",
@@ -1617,13 +1680,15 @@
     "subWhere": "In the App Store: Settings → your name → Subscriptions. On Google Play: Payments and subscriptions. On the website: the link on the Subscription page in your dashboard."
   },
   "beta": {
-    "title": "Try HivePulse before everybody else",
-    "intro": "HivePulse is finished, but not yet in the stores. Before Google lets a new developer publish an app, twelve people have to test it for two weeks — so this phase is not a formality, it is the gate. If you keep bees and own a phone, you can help.",
+    "title": "Try HivePulse on Android before everybody else",
+    "intro": "The Android app is finished, but not yet on Google Play. Before Google lets a new developer publish an app, twelve people have to test it for two weeks — so this phase is not a formality, it is the gate. If you keep bees and own an Android phone, you can help.",
+    "iosStore": "Got an iPhone or iPad? No test needed:",
+    "iosStoreLink": "get HivePulse in the App Store",
     "joinTitle": "Joining",
     "joinAndroid": "Join the Android test",
     "joinIos": "Join the iPhone test",
     "notOpenYet": "The test rounds are being set up and the links will appear here. Write to us and you will get them the moment they exist.",
-    "joinNote": "To take part you need a Google account for Android or an Apple ID for the iPhone — the same one your phone already uses. Inside the app you then create a HivePulse account with an email address and a password; it takes a minute and costs nothing. You can leave at any time.",
+    "joinNote": "To take part you need the Google account your phone already uses. Inside the app you then create a HivePulse account with an email address and a password; it takes a minute and costs nothing. You can leave at any time.",
     "expectTitle": "What it involves",
     "expect1": "Install the app and set up one apiary with a couple of hives. Fifteen minutes.",
     "expect2": "Record a visit the next time you are at the hives — that is the part worth testing in the field, gloves and all.",

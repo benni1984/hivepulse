@@ -498,3 +498,75 @@ def test_every_toolbar_icon_is_named(view: str, identifiers: list):
         assert ".accessibilityLabel(" in around, (
             f"{identifier} in {view} has no accessibilityLabel"
         )
+
+
+def test_the_android_screenshot_emulators_get_more_than_the_actions_two_cores_and_2gb():
+    """The launcher of a 2-core, 2 GB Pixel 6 emulator with software graphics hangs and Android
+    shows "Pixel Launcher isn't responding" until the app never reaches its login screen (runs
+    49161457426 and 49517322042, Play fr, pl, de). The hosted runner has 4 cores and 16 GB, and
+    the build is a separate step, so the emulator may have half of it."""
+    import re
+    # The sizes live in one action; both workflows must call it for every emulator step.
+    text = (ROOT / ".github/actions/run-android-emulator/action.yml").read_text(encoding="utf-8")
+    cores = int(re.search(r"^\s+cores:\s*(\d+)", text, re.M).group(1))
+    ram = int(re.search(r"^\s+ram-size:\s*(\d+)M", text, re.M).group(1))
+    assert cores >= 4 and ram >= 4096, (cores, ram)
+    for name in ("android-store-screenshots.yml", "update-help-screenshots.yml"):
+        workflow = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+        assert "android-emulator-runner" not in workflow, f"{name} sizes an emulator of its own"
+
+
+# --- Web and Android do not wait for the iPhone (#779) --------------------------------------
+
+
+def test_ci_starts_web_and_android_without_waiting_for_the_ios_job():
+    job = _workflow("ci")["jobs"]["early-screenshots"]
+
+    assert "ios" not in job["needs"], "it would wait for the job it exists to get ahead of"
+    assert {"web", "android-unit", "android-ui", "e2e-staging"} <= set(job["needs"])
+    assert job["permissions"] == {"actions": "write"}
+    run = job["steps"][0]["run"]
+    assert "platform=early" in run and 'sha="$GITHUB_SHA"' in run
+
+
+def test_the_early_start_only_follows_a_green_merge_that_runs_the_ios_job():
+    condition = _workflow("ci")["jobs"]["early-screenshots"]["if"]
+
+    assert "github.event_name == 'push' && github.ref == 'refs/heads/main'" in condition
+    assert "needs.changes.outputs.ios == 'true'" in condition
+    assert "!contains(needs.*.result, 'failure')" in condition
+    # A failed deploy leaves the E2E job skipped, not failed, so the deploy is asked itself.
+    assert "deploy-staging" in _workflow("ci")["jobs"]["early-screenshots"]["needs"]
+
+
+def test_the_early_run_leaves_the_iphone_to_the_run_after_ci():
+    workflow = _workflow("update-help-screenshots")
+
+    assert "early" in _triggers(workflow)["workflow_dispatch"]["inputs"]["platform"]["options"]
+    decide = next(s for s in workflow["jobs"]["plan"]["steps"] if s.get("name") == "Decide")
+    assert 'early) if [ "$platform" = "ios" ]; then value=false' in decide["run"]
+    assert "ref: ${{ inputs.sha ||" in _text("update-help-screenshots")
+
+
+# --- The emulator that never gets going (#752) ----------------------------------------------
+
+
+@pytest.mark.parametrize("name,job", [("android-store-screenshots", "capture"),
+                                      ("update-help-screenshots", "android")])
+def test_the_android_capture_is_tried_a_second_time_with_the_same_settings(name, job):
+    steps = _workflow(name)["jobs"][job]["steps"]
+    first, second = [s for s in steps if s.get("uses") == "./.github/actions/run-android-emulator"]
+
+    assert first["id"] == "emulator" and first["continue-on-error"] is True
+    assert second["if"] == "steps.emulator.outcome == 'failure'"
+    assert "continue-on-error" not in second, "a second failure must stay red"
+    assert first["with"] == second["with"] and first.get("env") == second.get("env")
+
+
+@pytest.mark.parametrize("script,function", [("android-screenshots.py", "def install_and_launch"),
+                                             ("android-store-screenshots.py", "def install_in_language")])
+def test_the_capture_switches_system_dialogs_off_before_installing(script, function):
+    body = (ROOT / "scripts" / script).read_text(encoding="utf-8").split(function)[1]
+
+    assert 0 <= body.index("quiet_system_dialogs()") < body.index('adb("install"')
+    assert '"hide_error_dialogs", "1"' in (ROOT / "scripts/android-screenshots.py").read_text(encoding="utf-8")

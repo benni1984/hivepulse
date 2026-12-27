@@ -6,10 +6,8 @@ struct RegisterView: View {
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
-    @State private var locale = "en"
-
-    private let locales = ["en", "fr", "de"]
-    private let localeLabels = ["English", "Français", "Deutsch"]
+    // The language the app is shown in is the one a new account most likely wants its e-mails in.
+    @State private var locale = AppLanguage.effective(profileLocale: nil)
 
     private var canSubmit: Bool {
         !authVM.isLoading && !name.isEmpty && !email.isEmpty && password.count >= 8
@@ -27,8 +25,8 @@ struct RegisterView: View {
 
             Section(NSLocalizedString("section.language", comment: "")) {
                 Picker(NSLocalizedString("field.language", comment: ""), selection: $locale) {
-                    ForEach(Array(zip(locales, localeLabels)), id: \.0) { code, label in
-                        Text(label).tag(code)
+                    ForEach(AppLanguage.pickerOptions, id: \.code) { option in
+                        Text(option.name).tag(option.code)
                     }
                 }
             }

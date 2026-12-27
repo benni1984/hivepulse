@@ -73,7 +73,7 @@ Same tokens as web/Android (`hivepulse-redesign/bundle.html`), defined in `HiveP
 
 - `Resources/Assets.xcassets/AppIcon.appiconset` holds a single opaque 1024×1024 PNG (HivePulse hex on stone-50, same as the Android launcher icon); `project.yml` sets `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon`. The PNG must not have an alpha channel or App Store Connect rejects the upload
 - `Info.plist` declares `ITSAppUsesNonExemptEncryption = false` (HTTPS only) plus the camera/location usage texts — `AppBundleTests` guards all of these
-- Custom glyphs without a fitting SF Symbol are drawn in code as template images (e.g. `Theme/HornetIcon.swift`, mirrored by Android's `ic_hornet.xml`)
+- Custom glyphs without a fitting SF Symbol are drawn in code as template images (e.g. `Packages/HornetKit/Sources/HornetKit/HornetIcon.swift`, mirrored by Android's `ic_hornet.xml`)
 
 ## Design screenshots from CI
 
@@ -194,3 +194,21 @@ used to say is drawn over the preview by `ScanViewfinder`, whose numbers are pin
 Android's by `backend/tests/test_scan_screen_parity.py`.
 
 **Entry points must match Android:** QR batches (`printer`, identifier `qrBatchesButton`) and the statistics overview (`chart.bar`) live in the **ApiaryList toolbar**, like Android's apiary list top bar — not in Settings. UI tests navigate via `app.buttons["qrBatchesButton"]`.
+
+## The hornet tracker is a package (HornetKit)
+
+The Hornets tab, its view model, service, wire types, `OneTimeLocator` and `HornetIcon` live in
+`ios/Packages/HornetKit`, and two apps are built from it: HivePulse (its Hornets tab) and the
+**Asian Hornet Tracker** (`com.hivepulse.hornets`, target `HornetTracker`, no account). Edit the
+screens there, once. The package knows nothing of the app; the app hands in three things:
+
+- `HornetEnvironment.client`, set in `HivePulseApp.init` to `HivePulseHornetClient`, so the tracker's
+  requests keep going through the one `APIClient` (and the UI tests' mock session). The standalone app
+  uses the package's own `HornetPublicClient`.
+- `\.hornetAnchorApplier`, which points the guided tours at the trap controls.
+- Strings: the package asks `NSLocalizedString` for the main bundle, and both apps ship the same
+  `Localizable.strings` (the standalone target lists the HivePulse `.lproj` folders as resources).
+
+A few values exist twice because a package cannot see the app (amber, tour anchor names, the backend
+date parser); `backend/tests/test_hornet_kit.py` reads both sides and fails when they drift. The
+package tests (`ios/Packages/HornetKit/Tests`) run in the `iOS Hornet Tracker build & test` job.

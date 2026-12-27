@@ -23,8 +23,38 @@ on:
         default: ''
 
 jobs:
+  # The APK is built once and the five languages install it. Each of them used to run the same
+  # Gradle build (about five minutes of a runner each, five times, for one identical file), and a
+  # build that failed in one language and not in another made the set inconsistent (step 2.7).
+  build:
+    name: Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: ./.github/actions/setup-android-build
+
+      - name: Build debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew :app:assembleDebug --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=512m" \
+            -PBASE_URL="https://apiscan-staging.vercel.app/api/v1/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 1
+          if-no-files-found: error
+
   capture:
     name: Play screenshots (${{ matrix.language }})
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -40,12 +70,10 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - uses: actions/setup-java@v4
+      - uses: actions/download-artifact@v4
         with:
-          java-version: '17'
-          distribution: temurin
-
-      - uses: gradle/actions/setup-gradle@v3
+          name: store-debug-apk
+          path: android/app/build/outputs/apk/debug
 
       - uses: actions/setup-python@v5
         with:
@@ -54,22 +82,16 @@ jobs:
       - name: Install Pillow
         run: pip install pillow
 
-      - name: Enable KVM (speeds up the emulator about tenfold)
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+      - uses: ./.github/actions/enable-kvm
 
-      - name: Build debug APK
-        run: |
-          chmod +x android/gradlew
-          cd android
-          ./gradlew assembleDebug --no-daemon \
-            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=512m" \
-            -PBASE_URL="https://apiscan-staging.vercel.app/api/v1/"
+      - uses: ./.github/actions/android-system-image
 
+      # The emulator of a hosted runner sometimes never gets going: a hung launcher or an adb daemon
+      # that cannot be reached (#752). One more try on the same runner, and it says that it did.
       - name: Capture
-        uses: reactivecircus/android-emulator-runner@v2
+        id: emulator
+        continue-on-error: true
+        uses: ./.github/actions/run-android-emulator
         env:
           SCREENSHOT_LANG: ${{ matrix.language }}
           SCREENSHOT_DIR: store-screenshots
@@ -83,17 +105,28 @@ jobs:
           # itself was fine. The value lives in seed_staging.py; a test keeps the two equal.
           DEMO_PASSWORD: demo1234
         with:
-          # API 34: per-app languages need Android 13 or newer, and the help-page capture
-          # already runs reliably on this image.
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          heap-size: 512M
-          disk-size: 4096M
-          ram-size: 2048M
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          disable-animations: true
+          script: python3 -u scripts/android-store-screenshots.py
+
+      - name: Say that the first try failed
+        if: steps.emulator.outcome == 'failure'
+        run: echo "::warning::The first emulator try failed, trying once more (#752)"
+
+      - name: Capture (second try)
+        if: steps.emulator.outcome == 'failure'
+        uses: ./.github/actions/run-android-emulator
+        env:
+          SCREENSHOT_LANG: ${{ matrix.language }}
+          SCREENSHOT_DIR: store-screenshots
+          # Not the demo account: the staging E2E suite signs in as demo and leaves its
+          # apiaries behind, so its list reads "e2e-apiary-1790951543272" seven times over.
+          # These accounts are seeded for this purpose and nothing else writes to them.
+          DEMO_EMAIL: screenshots-${{ matrix.language }}@apiscan.app
+          # Not a secret and deliberately not STAGING_DEMO_PASSWORD: these accounts are
+          # created by the seed with this literal, and pointing at a secret that may have
+          # been rotated made all four languages fail with "login failed" while the account
+          # itself was fine. The value lives in seed_staging.py; a test keeps the two equal.
+          DEMO_PASSWORD: demo1234
+        with:
           script: python3 -u scripts/android-store-screenshots.py
 
       - name: Check the images are a size Play accepts
@@ -142,7 +175,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload capture diagnostics
-        if: failure()
+        if: failure() || steps.emulator.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: play-screenshot-diagnostics-${{ matrix.language }}

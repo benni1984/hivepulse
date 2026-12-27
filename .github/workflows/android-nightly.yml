@@ -1,0 +1,49 @@
+name: Android nightly upload
+
+# Once a night: if the Android app changed since the last upload to the closed test, start
+# "Android Release Bundle" for it (#772). That workflow keeps its own gate and smoke test, and
+# its run number stays the version code, which is why it is started here and not called.
+
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: android-nightly
+
+jobs:
+  upload:
+    name: Start the release if something changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # The tags and the history between them and now.
+          fetch-depth: 0
+
+      - name: Anything new for the testers?
+        id: due
+        run: python3 scripts/android_upload_due.py
+
+      - name: Start the release
+        if: steps.due.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.due.outputs.version }}
+        run: |
+          busy=$(gh run list --workflow android-release.yml --limit 10 --json status \
+            --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$busy" != "0" ]; then
+            echo "::notice::A release is already running; tomorrow night looks again."
+            exit 0
+          fi
+          gh workflow run android-release.yml --ref main \
+            -f version_name="$VERSION" -f track=alpha -f status=completed
+          echo "Started the release of $VERSION to the closed test" >> "$GITHUB_STEP_SUMMARY"

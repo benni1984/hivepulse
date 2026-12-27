@@ -84,7 +84,7 @@ the other in the same PR.
   which meant scrolling past every apiary to reach a rare recovery action and arriving in the few
   points between the create button and the bottom bar. Both ways of getting an apiary into the
   list belong on one line.
-- **Settings order:** custom fields, **supporter**, profile (email, name, language), change password, reminders, region, export, admin,
+- **Settings order:** custom fields, **supporter**, **news** (Settings → News, with the unread count; #736), profile (email, name, language), change password, reminders, region, export, admin,
   help, feedback and tour, diagnostics, log out, danger zone. **Feedback** goes to the Play Store page on
   Android (the only route whose answers reach the Play Console's testing feedback page) and to a mail with
   the build in the subject on iPhone and web. **Supporter** sits that high on purpose: a store
@@ -126,10 +126,15 @@ fixes. Three screens do it (apiary list, apiary, hive), and
 `test_the_toolbars_the_store_pictures_go_through_split_on_an_ipad` keeps a fourth from being added
 without it.
 
-**Android tablets are a separate decision, and not this one.** Compose would need the same
-treatment on its own terms, and the parity rule does not force it: the two phones are what must
-look alike. Until somebody takes that decision, an iPad-only release is not an asymmetry to level
-out.
+**Android tablets and the iPad share one rule: the phone layout, centred (decided 2026-12-12).**
+On a wide window the content of every screen is capped at 640 dp / 640 pt and centred
+(`contentMaxWidth` in `ContentWidth.kt`, `.readableWidth()` in `ReadableWidth.swift`), so forms and lists
+do not stretch. The same five places, in the same order, sit in a **rail on the left on Android from 840 dp
+(`usesSideRail`); the iPad keeps its tab row along the top, centred**, and phones keep the bottom bar. A sidebar on the iPad (`.tabViewStyle(.sidebarAdaptable)`) was tried and taken out again: its toggle button sits at the start of the tab row, which pushed the centred group 56 pt off (`test_theFiveTabsAreACentredGroupAtTheTopOfTheWindow`) and folded the toolbar icons of the apiary list, apiary and hive into "More" (three `…ToolbarIsNotFoldedAway` tests), run `48996975668`.
+**The apiary list shows the open apiary beside it** (`ApiaryTwoPane` on Android from 840 dp, `ApiarySplitView` on a wide iPad, same 360-wide list
+column and the same "Choose an apiary" placeholder); a hive opens in the pane, everything past that full window as on a phone. No other screen
+has a second column. The camera and the maps
+(scan, hornets, admin map, moves overview) use the whole window. Keep the two numbers equal.
 
 **What the iPad costs in the pipeline:** Apple keeps one screenshot set per device family and
 refuses a version whose 13" slot is empty, so `ios-store-screenshots.yml` runs ten legs — five
@@ -181,6 +186,20 @@ rule **do not** extend to admin screens. A new admin capability is web work, and
 "why is this not in the apps" is this paragraph. The existing asymmetries stay as they are: the
 apps have an admin statistics section the web does not, the web has a user list the iPhone does
 not. Do not level them out without asking.
+
+### Invoicing is a desk place too — decided, not a gap (#567)
+
+**The invoicing area (`/dashboard/invoices`, `/invoicing/*`) is web-only on purpose**, for the same
+reason as the admin area: an invoice is made at a desk, not with gloves on in front of a hive. The
+apps have no invoicing screen, and "every change lands on all three clients" does not extend to it.
+Do not add one without asking.
+
+Two things about it that are easy to get wrong. **HivePulse is not a *plateforme de dématérialisation
+partenaire*:** it produces the Factur-X file (PDF with the EN 16931 XML), it does not send it, and
+that was said in the public announcement of 2026-11-27, so it has to stay true. And **it is on for
+everybody only during the closed test** (`INVOICES_ENABLED`, default on): before a public launch it is
+switched off or the legal questions are answered (see the comment in `backend/app/config.py`).
+Invoices are never changed or deleted; a mistake is a credit note.
 
 ## API Contract
 
@@ -250,7 +269,119 @@ stored credentials is the only way to tell.
 
 ## Git & PR Workflow
 
-Push branch → open PR immediately → merge once all CI checks are green (no confirmation needed). **Never push directly to main** — branch protection is enforced; bypassing it skips required CI checks.
+Push branch → open PR immediately → merge once all CI checks are green **and the user has said so** (see "Merging to main and the Mac runners": one session's or one earlier "yes" is never the approval for another merge). **Never push directly to main** — branch protection is enforced; bypassing it skips required CI checks.
+
+### Parallel sessions — one worktree each — IMPORTANT
+
+Several Claude sessions (and the user) work in this repository at the same time, all started in
+the same folder. They share **one checkout, one index and one stash list**, so what one session
+does to the folder happens to all the others. On 2026-12-12 that cost an afternoon: two sessions
+switched branches in the shared folder, a third's `git checkout -b` silently did nothing and its
+files went onto somebody else's branch, and a `git stash pop` applied an entry that belonged to a
+fourth piece of work. Nothing was lost, only because each of them looked before it acted.
+
+- **The main folder (`C:\Users\bmuel\repos\hivepulse`) is not a place to work.** Do not
+  `git checkout`/`git switch` there, do not commit there, do not leave edits there. Every session
+  that changes files does it in its **own worktree**:
+  `git worktree add <path> -b <branch> origin/main`, committing and pushing from there. Put it
+  somewhere short (the scratchpad or `..\hivepulse-wt-<name>`): Windows refuses to delete a deep
+  one with "Filename too long", and the leftovers are noise for the next session.
+- **Never touch what you did not make.** Another session's uncommitted files, branches and stash
+  entries are theirs. `git stash` is shared by every worktree, so read `git stash list` before a
+  `pop`, give every stash you make a message (`git stash push -m "<session>: <what>"`), and never
+  pop or drop one that is not yours. After any `checkout -b` or `worktree add`, read
+  `git branch --show-current` before the first commit — a command that fails quietly leaves you
+  on whatever branch was there.
+- **One pull request, one purpose, and two sessions never write the same file.** Before starting,
+  say (to the user, or by message to the live session) which files you will touch. Where two pull
+  requests must touch one file, say so, and the one that merges second runs
+  `gh pr update-branch` and reads the CI again.
+- **Merge order follows dependency, then size.** A pull request built on another one merges after
+  it. Merging needs the user's word every time; one session's merge is not another's approval.
+- **Do not wait on CI in a blocking command.** The iOS job takes about 45 minutes and the shell
+  gives up long before that, which cost one session two hours of silence. Check once, report what
+  is there, and say how long is left. Auto-fix wakes the session on a red check.
+- **Cost of a push.** Every push to a pull request starts the whole pipeline, and iOS is the
+  expensive part (see "CI/CD Pipeline"). Gather the work, run what can run locally, and push
+  once rather than after every edit.
+
+### Session titles — IMPORTANT
+
+Every session title starts with two brackets, **issues first, pull requests second**, then a short
+topic, so the user can tell the sessions apart at a glance:
+
+`[#786][#791] CI shared actions`
+
+- The order never changes and neither bracket is left out. A missing number is `#---`:
+  `[#786][#---]`, `[#---][#---]`.
+- Several numbers are separated by commas: `[#786][#791,#794]`. Name the ones being worked on now,
+  not every merged one, because the sidebar cuts long titles off.
+- A session renames itself (`set_session_title` with `"self"`) when its work is known, and again when
+  an issue or pull request is opened or the work moves to another one.
+
+### Merging to main and the Mac runners — one lane — IMPORTANT
+
+A merge to main starts the whole pipeline, and every iOS job, every screenshot, TestFlight, store and
+Hornet workflow takes a macOS runner from the **same** pool, which is small and sometimes gives a job
+none (see "CI/CD Pipeline"). Two sessions that each start something there at the same time double the
+queue and strand each other's jobs; a merge in the middle of somebody's run changes what that run is
+about. On 2026-12-15 a merge freeze had to be agreed by hand between sessions for exactly this. So the
+rule is written down, and it is about **state, not about promises**:
+
+- **GitHub is the lock, not a message.** Before a merge to main, before starting a macOS workflow by
+  hand, and before re-running an iOS job, look:
+  `gh run list --status in_progress --json workflowName,headBranch,databaseId` and the same with
+  `--status queued`. A run of *Update help page screenshots*, of the iOS or Hornet store screenshots or
+  of either TestFlight workflow, queued or in progress, means **wait**. The main `CI` run is not on
+  that list: it follows the merge rules below (what it starts, and what the next merge waits for), so
+  it does not block every merge for the 45 minutes its iOS jobs take. Another pull request's CI run
+  does not block a merge either.
+- **A CI run on main starts a Mac-runner run by itself.** *Update help page screenshots* is
+  triggered by `workflow_run` when the whole `CI` workflow on main, iOS jobs included, has completed,
+  and does its work after a success. Its concurrency group `screenshots` does **not** cancel: a
+  merge during a capture queues the next run behind it. GitHub keeps one pending run per group, the
+  newest, so a manual run that is still waiting can be replaced; start it again then. A merge is
+  still the start of a Mac-runner run roughly an iOS job later. The run takes over what the open
+  `chore/auto-screenshots` pull request already holds, so only what changed since is retaken.
+- **One merge at a time, and a merge waits for the run it starts.** Merges go in the order they became
+  ready. The next one goes in when the previous main run's `backend` and `web` jobs have passed — the
+  two the deploy jobs wait for — or together with it in one combined merge (the Vercel limit says the
+  same, see the batching rule). The iOS jobs do not hold the next merge, but the screenshot run that
+  follows a green CI counts as a Mac-runner workflow under the first bullet.
+- **Mac-runner workflows run one at a time.** Start a manual one only when nothing else is queued or
+  running there, and put the run id in the report. A stranded iOS job (cancelled, 0 steps, empty
+  runner) is restarted by `ios-runner-retry.yml` once, and since #693 all stranded jobs of one run
+  together. A job that really failed may be restarted by whoever owns the run. Any further manual
+  restart happens when the user says so, and then for the whole run at once —
+  `gh run rerun <id> --failed`, never job by job: two single-job restarts in a row get a 403.
+  Note that `--failed` also restarts jobs that really failed (a red Play job, say). That is intended
+  here, and nobody should be surprised by it.
+- **A freeze is called and lifted by the same session, in writing.** It names the run id that ends it
+  and the pull request it protects, and goes to every live session. It is lifted when that run id has
+  **no attempt queued or in progress** — a red attempt with a restart already under way is not the end
+  — and the session says so. A freeze with no run id has no end, so it is not valid. Nobody merges
+  while one is in force. The user can lift a freeze at any time; the session then says which run the
+  merge would cancel or disturb, and does what the user decides.
+- **A command that collides is answered before it is run.** When the user orders a merge, a restart or
+  a workflow start that would collide with a running run, a freeze or the Mac queue, the session
+  first says what the consequence is and makes a better proposal (wait for run N, merge together with
+  PR M, restart the whole run). The decision stays with the user.
+- **The queue is a label, the checker is an agent.** A session that considers its pull request ready
+  puts the label `ready-to-merge` on it, with the evidence and the files it touches in the
+  description, and takes the label off when it pushes again; `gh pr list --label ready-to-merge`
+  is the queue and it is worked in the order the labels were set. Before any merge, manual macOS
+  workflow start or restart, a session asks the `merge-gate` agent (`.claude/agents/merge-gate.md`).
+  It is told to read GitHub with a short list of `gh` commands and to answer "go", "wait for run N"
+  or "this cancels run N, better: ...". Its answer is a check, not a permission: the user's word is
+  still needed, and the agent is told never to merge, restart or start anything. That is an
+  instruction, not a restriction: it has the Bash tool, so nothing but its definition keeps it to
+  those commands. A standing "master session" is not part of this; if collisions
+  continue with the label and the agent in place, that is the next step.
+- **Workflow files have one writer.** Whoever edits `.github/workflows/*` or a script a workflow calls
+  says which file before starting (rule above), and that change merges only when no run of that
+  workflow is queued or in progress. Path filters are not widened to make a job run more often.
+- **The user's word is still needed for every merge** — this section orders merges and says what to
+  check first; it neither grants a merge nor takes the decision away from the user.
 
 **Bug reports.** A bug reported on one platform is checked on web, Android **and** iOS before it is fixed, and the fix says what was found on each. Every reported bug gets a GitHub issue in English with the label `closed-test` (the list can be shown to Google as the closed-test feedback), plus `bug` and `ios` / `android` / `web` / `backend`; the fix closes it (`Fixes #n`).
 
@@ -285,6 +416,22 @@ check can also mean a path-gated job reported success without running anything.
 on every push, nobody ever opened it, and staging does the same job better with a stable
 URL and its own database.
 
+**A newer push cancels the older run of the same pull request** (`concurrency` in `ci.yml`). Before
+that, every push left the previous run going, and the iOS job (about 45 minutes on a macOS runner)
+was the one that piled up: three or four at once on 2026-12-12, reporting on code already
+replaced. Only a `pull_request` run can be cancelled, and only by the same pull request; a push to
+`main` and a manual dispatch each have a group of their own, so a deploy is never stopped half
+way and no pending run is dropped. `ios-runner-retry.yml` skips a run whose commit is no longer
+the branch head, because a superseded job that never got a runner looks exactly like the GitHub
+failure below. `backend/tests/test_ci_superseded_runs.py` holds all of it. What it does not do is
+make a push cheap: gather the work and push once.
+
+**A red job on main stays owed.** The path filters see only the last push, so `scripts/owed_jobs.py`
+also runs every component whose job went red on main and has not really passed since (a skip notice
+does not count), and deploys again after a failed deploy. A job that stays red therefore runs on
+every merge until it is fixed, iOS included. One gap remains: a job still running when the next
+merge starts is not yet owed.
+
 **Push to main**, in order:
 1. **Quality gates** — TypeScript (through `next build`), ESLint, `npm test`, `pytest`, the
    app suites. The lint step is new as of #466: before it there was none, and the `lint`
@@ -299,6 +446,43 @@ URL and its own database.
 The deploy jobs wait on `backend` and `web` only; a red Android or iOS job no longer blocks
 a website deploy, because it says nothing about the artifact being deployed. Read those
 failures rather than relying on them to stop something.
+
+**A cancelled iOS job with no recorded steps is a runner problem, not a test result.** `iOS build &
+test` sometimes never gets a macOS runner: zero steps, no log (`BlobNotFound`), cancelled after
+about 15 minutes. **Eight times** across the last hundred CI runs, on `main` and on branches.
+
+**It is GitHub's, and it is now retried automatically (#603).** The signature is exact and ours
+matches it every time: `cancelled`, **zero steps**, **empty `runner_name`**. In run `48332873157`
+one of the two iOS jobs got a runner (`GitHub Actions 1000012573`, 12 steps) and the other got
+none, in the same run and the same minute — so nothing in `ci.yml` explains it, and
+`timeout-minutes: 75` and the concurrency groups never did. GitHub's hosted macOS pool terminates
+a queued request that finds no machine after about fifteen minutes; its documentation names no
+such limit, so that is observed behaviour and not a promise.
+
+`ios-runner-retry.yml` starts exactly those jobs again, once. It demands all three marks
+together, because a job that *ran* must stay red — run `46994530588` was cancelled **with** 16
+steps after 28 minutes, and restarting that one would have hidden it. A second stranded attempt
+is left red for a person. `backend/tests/test_ci_ios_runner_retry.py` holds both properties.
+
+Do not read such a job as a red suite, and do not read the green checks around it as proof that
+iOS was tested: the last time the real suite ran on `main` for `ios/` code is the one to quote
+(`48035384272`, commit `00a7f57`, 2796 s).
+
+**A merge does not repeat a Mac job its pull request already ran.** On a push to main, `changes`
+runs `scripts/proven_in_pr.py`: when the squashed pull request's own CI run had `iOS build & test`
+(or the Hornet job) really pass, and every path that job's filter looks at is byte-for-byte the
+same in the pull request's head commit and in the merge, the job reports its skip notice. A pull
+request that was behind main when it merged usually differs in `ios/` and is run again, which is
+the safe side. An owed job (see above) and a manual run are never skipped by a proof, and anything
+that cannot be established means "run". `backend/tests/test_ci_proven_in_pr.py` holds it.
+
+**The two macOS jobs start only for what they are made of.** `ios` (HivePulse) names its own folders
+(`HivePulse`, `HivePulseTests`, `HivePulseUITests`, `Packages`, the project) and not
+`ios/HornetTracker/**`, so a change that touches only the Hornet Tracker runs the Hornet job alone. Neither
+filter names `ci.yml` any more: `scripts/ci_mac_section_changed.py` compares the top of the file and the two
+jobs with the base commit, so editing a Gradle step or a deploy no longer costs two hours of macOS. When it
+cannot tell, the jobs run. A new folder under `ios/` has to be named in the `ios` filter or in `HORNET_ONLY`
+of `backend/tests/test_ci_mac_filter.py`, which fails otherwise.
 
 **Actions → CI → Run workflow** deploys whatever main currently is — needed because the
 deploy jobs are gated on changed paths, so a fix that unblocks a deploy does not itself
@@ -380,7 +564,11 @@ are retaken **automatically** when the interface changes. Nobody has to remember
 Besides the code and its tests, every user-visible feature gets: a line in `lib/releaseNotes.ts`
 (`RELEASES`, and `FEATURES` when it is new — the page `/release-notes` and the apps' Settings → Release
 notes show it), a help page or a new section in `app/[locale]/help/[slug]/content/` (5 languages), a News
-entry in `lib/news.ts`, and a row in `docs/features.md`. German is Bienenstand / Volk / Kontrolle /
+entry (written in the editor under Dashboard → Admin → News, which needs no deployment, #614 —
+an assistant brings it in the pull request as `docs/news-drafts/<date>-<change>.json` (format in the
+README there), which is filed as an unpublished **draft** after the merge; `scripts/news_draft.py`
+with `NEWS_DRAFT_TOKEN` still files one by hand. A person publishes it in the editor;
+`lib/news.ts` only holds the older ones), and a row in `docs/features.md`. German is Bienenstand / Volk / Kontrolle /
 QR-Batch, French rucher / ruche / visite, Spanish colmenar / colmena / revisión, Polish pasieka / rodzina pszczela / przegląd
 (hive type: typ ula).
 

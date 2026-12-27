@@ -35,13 +35,227 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-17',
+    title: t(
+      'News in the apps',
+      'Neuigkeiten in den Apps',
+      'Les actualités dans les apps',
+      'Novedades en las apps',
+      'Aktualności w aplikacjach',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'The news from the website now appear in the Android and iPhone apps too: Settings → News, in your language, with a mark for what you have not read yet. Important announcements also show once above the list of apiaries.',
+          'Die News von der Webseite gibt es jetzt auch in der Android- und iPhone-App: Einstellungen → Neuigkeiten, in deiner Sprache, mit einer Markierung für Ungelesenes. Wichtige Mitteilungen erscheinen außerdem einmal über der Liste der Bienenstände.',
+          'Les actualités du site sont maintenant aussi dans les apps Android et iPhone : Réglages → Actualités, dans votre langue, avec une marque pour ce que vous n’avez pas encore lu. Les annonces importantes s’affichent aussi une fois au-dessus de la liste des ruchers.',
+          'Las novedades de la web ya están también en las apps de Android e iPhone: Ajustes → Novedades, en tu idioma, con una marca para lo que aún no has leído. Los avisos importantes aparecen además una vez sobre la lista de colmenares.',
+          'Aktualności ze strony są teraz także w aplikacjach na Androida i iPhone’a: Ustawienia → Aktualności, w Twoim języku, ze znacznikiem nieprzeczytanych. Ważne komunikaty pojawiają się też raz nad listą pasiek.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-17',
+    title: t(
+      'The menu stays with you',
+      'Das Menü bleibt bei dir',
+      'Le menu reste avec vous',
+      'El menú te acompaña',
+      'Menu zawsze pod ręką',
+    ),
+    items: [
+      {
+        kind: 'changed',
+        text: t(
+          'When you are signed in, the left-hand menu is now on every page of the website – live map, hornet tracker, news, help – not only inside the dashboard. Its sections are easier to tell apart.',
+          'Wenn du angemeldet bist, steht das linke Menü jetzt auf jeder Seite der Website – Live-Karte, Hornissen-Tracker, Neuigkeiten, Hilfe – und nicht nur im Dashboard. Die Bereiche sind besser zu unterscheiden.',
+          'Une fois connecté, le menu de gauche apparaît sur chaque page du site – carte en direct, suivi du frelon asiatique, actualités, aide – et plus seulement dans le tableau de bord. Ses sections se distinguent mieux.',
+          'Con la sesión iniciada, el menú de la izquierda aparece en todas las páginas del sitio – mapa en vivo, rastreador de avispa asiática, noticias, ayuda – y no solo en el panel. Sus secciones se distinguen mejor.',
+          'Po zalogowaniu menu po lewej jest na każdej stronie serwisu – mapa na żywo, tropiciel szerszenia azjatyckiego, aktualności, pomoc – a nie tylko w panelu. Sekcje są lepiej widoczne.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-16',
+    title: t(
+      'Small fixes',
+      'Kleine Korrekturen',
+      'Petites corrections',
+      'Pequeñas correcciones',
+      'Drobne poprawki',
+    ),
+    items: [
+      {
+        kind: 'fixed',
+        text: t(
+          'The list of apiaries says “1 hive” for a single hive.',
+          'Die Liste der Bienenstände schreibt bei einem Volk „1 Volk“.',
+          'La liste des ruchers indique « 1 ruche » pour une seule ruche.',
+          'La lista de colmenares dice «1 colmena» cuando hay una sola.',
+          'Lista pasiek poprawnie pokazuje liczbę przy jednej rodzinie.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Android: the health map opens on the region that has data, the move history shows dates in your format, and long tab names are no longer cut off.',
+          'Android: Die Gesundheitskarte öffnet bei der Region mit Daten, die Wanderhistorie zeigt das Datum im gewohnten Format, und lange Tab-Namen werden nicht mehr abgeschnitten.',
+          'Android : la carte de santé s’ouvre sur la région qui a des données, l’historique des déplacements affiche les dates dans votre format et les longs noms d’onglets ne sont plus coupés.',
+          'Android: el mapa de salud se abre en la región con datos, el historial de traslados muestra las fechas en tu formato y los nombres largos de las pestañas ya no se cortan.',
+          'Android: mapa zdrowia otwiera się na regionie z danymi, historia przeniesień pokazuje daty w Twoim formacie, a długie nazwy kart nie są już obcinane.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'iPad: the title above the list of apiaries is shown in full.',
+          'iPad: Die Überschrift über der Liste der Bienenstände ist vollständig zu lesen.',
+          'iPad : le titre au-dessus de la liste des ruchers s’affiche en entier.',
+          'iPad: el título sobre la lista de colmenares se ve completo.',
+          'iPad: tytuł nad listą pasiek jest widoczny w całości.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-13',
+    title: t(
+      'HivePulse on tablets',
+      'HivePulse auf dem Tablet',
+      'HivePulse sur tablette',
+      'HivePulse en la tableta',
+      'HivePulse na tablecie',
+    ),
+    items: [
+      {
+        kind: 'changed',
+        text: t(
+          'On tablets and in wide windows the content of every screen now stays in a readable, centred column instead of stretching to the edges. The camera and the maps still use the whole screen. On a phone nothing changes.',
+          'Auf Tablets und in breiten Fenstern bleibt der Inhalt jedes Bildschirms jetzt in einer gut lesbaren, zentrierten Spalte, statt bis an die Ränder zu laufen. Kamera und Karten nutzen weiter den ganzen Bildschirm. Auf dem Handy ändert sich nichts.',
+          'Sur tablette et dans les fenêtres larges, le contenu de chaque écran reste désormais dans une colonne lisible et centrée au lieu de s’étirer jusqu’aux bords. L’appareil photo et les cartes occupent toujours tout l’écran. Sur un téléphone, rien ne change.',
+          'En tabletas y en ventanas anchas, el contenido de cada pantalla se queda ahora en una columna legible y centrada en lugar de estirarse hasta los bordes. La cámara y los mapas siguen usando toda la pantalla. En el móvil no cambia nada.',
+          'Na tabletach i w szerokich oknach treść każdego ekranu zostaje teraz w czytelnej, wyśrodkowanej kolumnie, zamiast rozciągać się do krawędzi. Aparat i mapy nadal zajmują cały ekran. Na telefonie nic się nie zmienia.',
+        ),
+      },
+      {
+        kind: 'added',
+        text: t(
+          'Android tablets: from 840 dp wide the five places sit in a rail on the left instead of the bottom bar. On the iPad the tab row stays along the top, where iPadOS puts it.',
+          'Android-Tablets: ab 840 dp Breite stehen die fünf Orte in einer Leiste links statt in der unteren Leiste. Auf dem iPad bleibt die Tab-Leiste oben, dort setzt sie iPadOS hin.',
+          'Tablettes Android : à partir de 840 dp de large, les cinq endroits se trouvent dans une barre à gauche au lieu de la barre du bas. Sur l’iPad, la rangée d’onglets reste en haut, là où iPadOS la place.',
+          'Tabletas Android: desde 840 dp de ancho los cinco lugares están en una barra a la izquierda en lugar de la barra inferior. En el iPad la fila de pestañas se queda arriba, donde la coloca iPadOS.',
+          'Tablety z Androidem: od 840 dp szerokości pięć miejsc znajduje się na pasku po lewej zamiast na dolnym pasku. Na iPadzie rząd kart zostaje u góry, tam umieszcza go iPadOS.',
+        ),
+      },
+      {
+        kind: 'added',
+        text: t(
+          'On a wide tablet (Android and iPad) the apiary you tap opens beside the list instead of replacing it. Delete the open apiary and the right side goes back to “Choose an apiary”.',
+          'Auf einem breiten Tablet (Android und iPad) öffnet sich der angetippte Bienenstand neben der Liste, statt sie zu ersetzen. Löschst du den geöffneten Bienenstand, springt die rechte Seite zurück auf „Wähle einen Bienenstand“.',
+          'Sur une grande tablette (Android et iPad), le rucher touché s’ouvre à côté de la liste au lieu de la remplacer. Si vous supprimez le rucher ouvert, la partie droite revient à « Choisissez un rucher ».',
+          'En una tableta ancha (Android e iPad), el colmenar que tocas se abre junto a la lista en lugar de sustituirla. Si eliminas el colmenar abierto, la parte derecha vuelve a «Elige un colmenar».',
+          'Na szerokim tablecie (Android i iPad) dotknięta pasieka otwiera się obok listy, zamiast ją zastępować. Jeśli usuniesz otwartą pasiekę, prawa strona wraca do „Wybierz pasiekę”.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-12',
+    title: t(
+      'Hornet photos can be reported',
+      'Hornissenfotos lassen sich beanstanden',
+      'Les photos de frelons peuvent être signalées',
+      'Las fotos de avispones se pueden denunciar',
+      'Zdjęcia szerszeni można zgłaszać',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'Every photo in the hornet community now has a “Report photo” link, on the website, iPhone and Android. A photo that three different people report disappears from the list until an admin has looked at it.',
+          'Unter jedem Foto der Hornissen-Community gibt es jetzt „Foto beanstanden“, auf der Webseite, dem iPhone und Android. Ein Foto, das drei verschiedene Personen beanstanden, verschwindet aus der Liste, bis ein Admin es geprüft hat.',
+          'Chaque photo de la communauté des frelons a désormais un lien « Signaler la photo », sur le site, l’iPhone et Android. Une photo signalée par trois personnes différentes disparaît de la liste jusqu’à ce qu’un administrateur l’ait examinée.',
+          'Cada foto de la comunidad de avispones tiene ahora un enlace «Denunciar la foto», en la web, el iPhone y Android. Una foto denunciada por tres personas distintas desaparece de la lista hasta que un administrador la revise.',
+          'Każde zdjęcie we wspólnocie szerszeni ma teraz link „Zgłoś zdjęcie”, na stronie, iPhonie i Androidzie. Zdjęcie zgłoszone przez trzy różne osoby znika z listy, dopóki nie sprawdzi go administrator.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'iPhone: the “use my location” button on the hornet report form now waits for the position instead of doing nothing.',
+          'iPhone: der Knopf „Meinen Standort verwenden“ im Hornissen-Meldeformular wartet jetzt auf die Position, statt nichts zu tun.',
+          'iPhone : le bouton « Utiliser ma position » du formulaire de signalement attend désormais la position au lieu de ne rien faire.',
+          'iPhone: el botón «Usar mi ubicación» del formulario de aviso espera ahora la posición en lugar de no hacer nada.',
+          'iPhone: przycisk „Użyj mojej lokalizacji” w formularzu zgłoszenia czeka teraz na pozycję, zamiast nic nie robić.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-12',
+    title: t(
+      'See the last visit before you start',
+      'Die letzte Kontrolle im Blick, bevor du anfängst',
+      'La dernière visite sous les yeux avant de commencer',
+      'La última revisión a la vista antes de empezar',
+      'Ostatni przegląd na oku, zanim zaczniesz',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'Scan the QR code and the hive page now opens with a “Last visit” card: date, queen seen, brood, mood, varroa and your note from last time.',
+          'Nach dem Scan zeigt die Stockseite oben die Karte „Letzte Kontrolle“: Datum, Königin gesehen, Brut, Stimmung, Varroa und deine Notiz vom letzten Mal.',
+          'Après le scan, la page de la ruche s’ouvre avec une carte « Dernière visite » : date, reine vue, couvain, humeur, varroa et votre note de la dernière fois.',
+          'Tras escanear, la página de la colmena se abre con una tarjeta «Última revisión»: fecha, reina vista, cría, ánimo, varroa y tu nota de la vez anterior.',
+          'Po zeskanowaniu strona rodziny otwiera się z kartą „Ostatni przegląd”: data, matka widziana, czerw, temperament, Varroa i twoja notatka z ostatniego razu.',
+        ),
+      },
+      {
+        kind: 'added',
+        text: t(
+          'While you record a new inspection, swipe sideways (or tap the switch at the top) to read the earlier visits, then swipe back. Nothing you entered is lost.',
+          'Während du eine neue Kontrolle erfasst, wischst du zur Seite (oder tippst oben auf den Umschalter), um die früheren Kontrollen zu lesen, und wischst zurück. Nichts von deinen Eingaben geht verloren.',
+          'Pendant que vous saisissez une nouvelle visite, glissez sur le côté (ou touchez le sélecteur en haut) pour lire les visites précédentes, puis revenez. Rien de ce que vous avez saisi n’est perdu.',
+          'Mientras anotas una revisión nueva, desliza hacia un lado (o toca el selector de arriba) para leer las revisiones anteriores y vuelve. No se pierde nada de lo que escribiste.',
+          'Podczas zapisu nowego przeglądu przesuń palcem w bok (albo dotknij przełącznika u góry), aby przeczytać poprzednie przeglądy, i wróć. Nic z tego, co wpisałeś, nie zginie.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-11',
+    title: t(
+      'HivePulse is in the App Store',
+      'HivePulse ist im App Store',
+      'HivePulse est sur l’App Store',
+      'HivePulse está en la App Store',
+      'HivePulse jest w App Store',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'The iPhone and iPad app is now in the App Store, free to download. No TestFlight and no invitation: search for HivePulse or use the button on our home page. Sign in with the account you already have and your apiaries are there. The Android app is still being tested and follows on Google Play.',
+          'Die App für iPhone und iPad ist jetzt im App Store und kostenlos. Ohne TestFlight und ohne Einladung: such nach HivePulse oder nimm den Knopf auf unserer Startseite. Melde dich mit deinem bisherigen Konto an, und deine Bienenstände sind da. Die Android-App wird noch getestet und folgt bei Google Play.',
+          'L’application iPhone et iPad est désormais sur l’App Store, en téléchargement gratuit. Sans TestFlight ni invitation : cherchez HivePulse ou utilisez le bouton de notre page d’accueil. Connectez-vous avec votre compte actuel et vos ruchers sont là. L’application Android est encore en test et suivra sur Google Play.',
+          'La app para iPhone e iPad ya está en la App Store y es gratuita. Sin TestFlight ni invitación: busca HivePulse o usa el botón de nuestra página de inicio. Entra con tu cuenta de siempre y ahí están tus colmenares. La app de Android sigue en pruebas y llegará después a Google Play.',
+          'Aplikacja na iPhone’a i iPada jest już w App Store i można ją pobrać za darmo. Bez TestFlight i bez zaproszenia: wyszukaj HivePulse albo użyj przycisku na naszej stronie głównej. Zaloguj się na swoje dotychczasowe konto, a pasieki już tam są. Aplikacja na Androida jest jeszcze testowana i trafi potem do Google Play.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-09',
     title: t(
-      'Two things the Android app got wrong',
-      'Zwei Dinge, die die Android-App falsch gemacht hat',
-      'Deux choses que l’application Android faisait mal',
-      'Dos cosas que la app de Android hacía mal',
-      'Dwie rzeczy, które aplikacja na Androida robiła źle',
+      'Three things the apps got wrong',
+      'Drei Dinge, die die Apps falsch gemacht haben',
+      'Trois choses que les applications faisaient mal',
+      'Tres cosas que las apps hacían mal',
+      'Trzy rzeczy, które aplikacje robiły źle',
     ),
     items: [
       {
@@ -72,6 +286,38 @@ export const RELEASES: Release[] = [
           'En bas à gauche de la liste des ruchers, « utiliser un lien d’invitation » était un lien texte, et un lien texte est aussi large que sa langue le fait — en allemand il empiétait sur le bouton ambre « nouveau rucher » à côté. C’est désormais un bouton ambre rond avec une icône d’invitation, de même largeur dans toutes les langues ; les mots subsistent comme libellé lu par un lecteur d’écran. Sur iPhone et sur Android, comme ces deux-là changent toujours ensemble.',
           'Abajo a la izquierda de la lista de colmenares, «canjear enlace de invitación» era un enlace de texto, y un enlace de texto es tan ancho como lo haga su idioma — en alemán se metía en el botón ámbar «nuevo colmenar» de al lado. Ahora es un botón ámbar redondo con un icono de invitación, del mismo ancho en todos los idiomas; las palabras siguen como la etiqueta que lee un lector de pantalla. En el iPhone y en Android, como esos dos cambian siempre juntos.',
           'W lewym dolnym narożniku listy pasiek „wykorzystaj link zaproszenia” było linkiem tekstowym, a link tekstowy jest tak szeroki, jak zrobi go jego język — po niemiecku wchodził w bursztynowy przycisk „nowa pasieka” obok. Teraz jest to okrągły bursztynowy przycisk z ikoną zaproszenia, o tej samej szerokości w każdym języku; słowa zostają jako etykieta, którą czyta czytnik ekranu. Na iPhone’ie i na Androidzie, jak te dwa zmieniają się zawsze razem.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-04',
+    title: t(
+      'Invoices for French sales, on the website',
+      'Rechnungen für Verkäufe in Frankreich, auf der Webseite',
+      'Des factures pour vos ventes en France, sur le site',
+      'Facturas para ventas en Francia, en la web',
+      'Faktury dla sprzedaży we Francji, w serwisie',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'Dashboard → Invoices: write invoices and credit notes for the shop, the market or the cooperative you sell to, and download them as Factur-X, the PDF with the electronic invoice inside. Your company details and logo, customers and products (honey by jar size, wax, swarms) are saved once. It is for France only, and only on the website: an invoice is made at a desk, not in front of a hive.',
+          'Dashboard → Rechnungen: Schreibe Rechnungen und Gutschriften für den Laden, den Markt oder die Genossenschaft, an die du verkaufst, und lade sie als Factur-X herunter, das PDF mit der elektronischen Rechnung darin. Deine Firmendaten und das Logo, Kunden und Produkte (Honig nach Glasgröße, Wachs, Schwärme) speicherst du einmal. Es gilt nur für Frankreich und nur auf der Webseite: Eine Rechnung schreibt man am Schreibtisch, nicht am Bienenstand.',
+          'Tableau de bord → Factures : établissez des factures et des avoirs pour le magasin, le marché ou la coopérative à qui vous vendez, et téléchargez-les au format Factur-X, le PDF qui contient la facture électronique. Vos coordonnées et votre logo, vos clients et vos produits (miel par taille de pot, cire, essaims) sont enregistrés une fois. Uniquement pour la France, et uniquement sur le site : une facture se fait au bureau, pas devant la ruche.',
+          'Panel → Facturas: escribe facturas y abonos para la tienda, el mercado o la cooperativa a la que vendes, y descárgalos como Factur-X, el PDF con la factura electrónica dentro. Los datos de tu empresa y el logo, los clientes y los productos (miel por tamaño de tarro, cera, enjambres) se guardan una vez. Solo para Francia y solo en la web: una factura se hace en el escritorio, no delante de la colmena.',
+          'Panel → Faktury: wystawiaj faktury i faktury korygujące dla sklepu, targu lub spółdzielni, której sprzedajesz, i pobieraj je jako Factur-X, czyli PDF z elektroniczną fakturą w środku. Dane firmy i logo, klienci oraz produkty (miód według rozmiaru słoika, wosk, roje) zapisują się raz. Tylko dla Francji i tylko w serwisie: fakturę wystawia się przy biurku, nie przy ulu.',
+        ),
+      },
+      {
+        kind: 'added',
+        text: t(
+          'HivePulse makes the file but does not send it: upload the PDF to your own approved e-invoicing platform or give it to your accountant. An issued invoice is never changed or deleted; a mistake is corrected with a credit note. A ZIP backup of everything can be downloaded and imported again.',
+          'HivePulse erstellt die Datei, versendet sie aber nicht: Lade das PDF auf deiner eigenen zugelassenen Plattform für elektronische Rechnungen hoch oder gib es deiner Buchhaltung. Eine ausgestellte Rechnung wird nie geändert oder gelöscht; einen Fehler korrigiert eine Gutschrift. Eine ZIP-Sicherung von allem lässt sich herunterladen und wieder einspielen.',
+          'HivePulse produit le fichier mais ne l’envoie pas : déposez le PDF sur votre propre plateforme agréée de facturation électronique ou remettez-le à votre comptable. Une facture émise n’est jamais modifiée ni supprimée ; une erreur se corrige par un avoir. Une sauvegarde ZIP de l’ensemble peut être téléchargée puis réimportée.',
+          'HivePulse crea el archivo pero no lo envía: sube el PDF a tu propia plataforma homologada de facturación electrónica o entrégaselo a tu gestor. Una factura emitida nunca se modifica ni se borra; un error se corrige con un abono. Se puede descargar una copia de seguridad en ZIP de todo y volver a importarla.',
+          'HivePulse tworzy plik, ale go nie wysyła: wgraj PDF na własną zatwierdzoną platformę faktur elektronicznych albo przekaż go księgowemu. Wystawionej faktury nigdy się nie zmienia ani nie usuwa; błąd poprawia faktura korygująca. Kopię zapasową wszystkiego w ZIP można pobrać i wczytać z powrotem.',
         ),
       },
     ],
@@ -1224,6 +1470,13 @@ export const FEATURES: FeatureGroup[] = [
         'Zapisuj przy każdej wizycie Varroa, temperament, matkę, ramki z czerwiem i miodem, wagę, zastosowane zabiegi i notatki.',
       ),
       t(
+        'Last visit card on the hive page and an “Earlier visits” page next to the form: swipe or tap between recording and reading, in both apps.',
+        'Karte „Letzte Kontrolle“ auf der Stockseite und eine Seite „Frühere Kontrollen“ neben dem Formular: zwischen Erfassen und Nachlesen wischen oder tippen, in beiden Apps.',
+        'Carte « Dernière visite » sur la page de la ruche et page « Visites précédentes » à côté du formulaire : glisser ou toucher entre saisie et lecture, dans les deux applications.',
+        'Tarjeta «Última revisión» en la página de la colmena y una página «Revisiones anteriores» junto al formulario: desliza o toca entre anotar y leer, en ambas apps.',
+        'Karta „Ostatni przegląd” na stronie rodziny i strona „Poprzednie przeglądy” obok formularza: przesuwaj lub dotykaj między zapisem a czytaniem, w obu aplikacjach.',
+      ),
+      t(
         'Made for gloves: big buttons, words instead of numbers, frame counts with one tap.',
         'Gemacht für Handschuhe: große Knöpfe, Wörter statt Zahlen, Waben mit einem Tipp zählen.',
         'Pensé pour les gants : grands boutons, des mots plutôt que des chiffres, cadres comptés d’un toucher.',
@@ -1449,6 +1702,26 @@ export const FEATURES: FeatureGroup[] = [
         'Acheté sur le site, sur iPhone ou sur Android, au choix. Il appartient au compte et non à un appareil : il vaut donc sur les trois à la fois, et « Restaurer l’achat » dans les applications récupère un achat en magasin après un changement de téléphone.',
         'Comprada en la web, en el iPhone o en Android, como prefieras. Pertenece a la cuenta y no a un dispositivo, así que vale en las tres a la vez, y «Restaurar la compra» en las apps recupera una compra de tienda tras cambiar de móvil.',
         'Kupiony w serwisie, na iPhonie albo na Androidzie — jak wygodniej. Należy do konta, a nie do urządzenia, więc działa na wszystkich trzech jednocześnie, a „Przywróć zakup" w aplikacjach odzyskuje zakup ze sklepu po zmianie telefonu.',
+      ),
+    ],
+  },
+  {
+    id: 'invoices',
+    title: t('Invoices (website, France)', 'Rechnungen (Webseite, Frankreich)', 'Factures (site, France)', 'Facturas (web, Francia)', 'Faktury (serwis, Francja)'),
+    items: [
+      t(
+        'Invoices and credit notes with your company details, customers and products, a live preview and a download as Factur-X (PDF with the electronic invoice inside).',
+        'Rechnungen und Gutschriften mit deinen Firmendaten, Kunden und Produkten, einer Live-Vorschau und dem Download als Factur-X (PDF mit der elektronischen Rechnung darin).',
+        'Des factures et des avoirs avec vos coordonnées, vos clients et vos produits, un aperçu en direct et un téléchargement au format Factur-X (PDF contenant la facture électronique).',
+        'Facturas y abonos con los datos de tu empresa, clientes y productos, una vista previa en directo y la descarga como Factur-X (PDF con la factura electrónica dentro).',
+        'Faktury i faktury korygujące z danymi firmy, klientami i produktami, podglądem na żywo i pobraniem jako Factur-X (PDF z elektroniczną fakturą w środku).',
+      ),
+      t(
+        'Invoices are never changed or deleted, a mistake is a credit note; one number sequence per year; a ZIP backup you can import again. HivePulse does not send e-invoices, you upload the file to your own platform.',
+        'Rechnungen werden nie geändert oder gelöscht, ein Fehler ist eine Gutschrift; eine Nummernfolge pro Jahr; eine ZIP-Sicherung, die du wieder einspielen kannst. HivePulse versendet keine E-Rechnungen, du lädst die Datei auf deiner eigenen Plattform hoch.',
+        'Les factures ne sont jamais modifiées ni supprimées, une erreur est un avoir ; une seule suite de numéros par an ; une sauvegarde ZIP réimportable. HivePulse n’envoie pas les factures électroniques, vous déposez le fichier sur votre propre plateforme.',
+        'Las facturas nunca se modifican ni se borran, un error es un abono; una sola numeración por año; una copia de seguridad en ZIP que puedes volver a importar. HivePulse no envía facturas electrónicas, subes el archivo a tu propia plataforma.',
+        'Faktur nigdy się nie zmienia ani nie usuwa, błąd to faktura korygująca; jedna numeracja na rok; kopia zapasowa w ZIP, którą można wczytać z powrotem. HivePulse nie wysyła faktur elektronicznych, plik wgrywasz na własną platformę.',
       ),
     ],
   },

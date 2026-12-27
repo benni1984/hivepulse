@@ -1,0 +1,46 @@
+name: PR checklist
+
+# Says while a pull request is open what its change still needs besides the code (scripts/check_pr_checklist.py).
+# A separate workflow and not a job of ci.yml: it reads the description, so it has to run again
+# when the description is edited, which must not start the whole pipeline.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-checklist-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checklist:
+    name: PR checklist
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The checked-out script is the one of the base branch, not of the pull request: a pull
+      # request must not be able to rewrite the rule it is judged by.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - name: Check the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # The very first pull request that adds the script has no script on its base yet.
+          if [ ! -f scripts/check_pr_checklist.py ]; then
+            echo "::notice::The checklist script is not on the base branch yet - nothing to check."
+            exit 0
+          fi
+          PR_FILES=$(gh api --paginate "repos/${{ github.repository }}/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          export PR_FILES
+          python3 scripts/check_pr_checklist.py

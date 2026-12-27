@@ -44,4 +44,6 @@ def test_only_the_app_target_reads_that_variable():
         line for line in PROJECT.splitlines()
         if "PROVISIONING_PROFILE_SPECIFIER:" in line and not line.lstrip().startswith("#")
     ]
-    assert len(settings) == 1
+    # One per application target: HivePulse and the Hornet Tracker (hornets-testflight.yml). The
+    # test bundles and the packages still have none.
+    assert len(settings) == 2

@@ -1,14 +1,10 @@
-HivePulse 1.1.0
+HivePulse 1.1.2
 
-Nowo:
-• Książka leczenia: wszystkie zabiegi z roku jako PDF do wydrukowania i przechowania
-• Zabiegi przyjmują ilość i okres karencji
-• Do 10 rodzin pszczelich bezpłatnie
-• Działa teraz także na iPadzie
+Nowe:
+• Po zeskanowaniu rodzina otwiera się z ostatnim przeglądem: notatki, matka widziana, czerw, varroa
+• Nowy przegląd ma drugą stronę z poprzednimi: dotknij lub przesuń, nic z wpisanego nie ginie
+• Ustawienia → Aktualności: aktualności ze strony w aplikacji, nieprzeczytane oznaczone
 
-Naprawione:
-• Po około miesiącu aplikacja zacinała się za komunikatem o danych logowania. Wygasła sesja wraca teraz do ekranu logowania.
-
-Zostań w teście i korzystaj z aplikacji od czasu do czasu.
+Dziękujemy za testy!
 
 hivepulse@multihead.de

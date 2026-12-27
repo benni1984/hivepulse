@@ -10,7 +10,7 @@ from app.database import Base, SessionLocal, engine
 from app.validation import validation_error_handler
 from app.routers import auth, users, field_definitions, apiaries, qr_batches, hives, inspections, stats, public, export
 from app.routers import admin, beekeeping_year, home, hornets, moves, notifications, public_year, shares, treatments, subscriptions
-from app.routers import beta, invoices
+from app.routers import beta, invoices, news
 
 
 @asynccontextmanager
@@ -93,3 +93,5 @@ app.include_router(public_year.router, prefix=PREFIX)
 app.include_router(admin.router, prefix=PREFIX)
 app.include_router(beta.router, prefix=PREFIX)
 app.include_router(invoices.router, prefix=PREFIX)
+app.include_router(news.public_router, prefix=PREFIX)
+app.include_router(news.admin_router, prefix=PREFIX)

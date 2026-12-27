@@ -112,6 +112,13 @@ export default function HornetTrackerContent({ Screenshot }: { Screenshot: typeo
               <p>Tap the + button, upload a photo, and add optional location data.</p>
             </div>
           </li>
+          <li>
+            <span className="help-step-num">5</span>
+            <div className="help-step-body">
+              <strong>Report a photo</strong>
+              <p>Under every photo there is “Report photo”. Use it for a wrong picture, something offensive or spam; “not a hornet” is what the vote is for. A photo reported by three different people is hidden until an admin has looked at it.</p>
+            </div>
+          </li>
         </ol>
         <Screenshot src="/docs/screenshots/android-hornet-community.png" caption="Community sightings feed showing photo cards with vote counts" />
       </section>

@@ -114,6 +114,14 @@ export default function AviariesContent({ Screenshot }: { Screenshot: typeof Hel
           <p>Deleting an apiary is permanent — all hives and their inspection history will be lost. Export your data first if you need a copy.</p>
         </div>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">Phones, tablets and wide screens</h2>
+        <p>On a tablet, or in a wide window, HivePulse does not stretch every screen to the edges. Content stays in a readable column of at most 640 points, centred, so forms and lists look the same as on a phone.</p>
+        <p>On an Android tablet (from 840 dp wide) the five places — Apiaries, Scan, Hornets, Members, Settings — sit in a rail on the left instead of the bottom bar. On an iPad the tab row stays along the top of the window, which is where iPadOS puts it.</p>
+        <p>On a wide tablet, tap an apiary in the list and it opens <strong>beside the list</strong> instead of replacing it. Until you tap one, the right side reads “Choose an apiary”. If you delete the apiary that is open, the right side goes back to that message.</p>
+        <p>The camera and the maps use the whole screen. On a phone nothing changes.</p>
+      </section>
     </>
   );
 }

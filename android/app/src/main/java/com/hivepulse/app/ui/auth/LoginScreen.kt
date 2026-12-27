@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.auth
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -89,7 +90,7 @@ fun LoginScreen(
                             scope.launch {
                                 runCatching { requestGoogleIdToken(context, clientId) }
                                     .onSuccess { token -> token?.let { vm.signInWithGoogle(it) } }
-                                    .onFailure { vm.showError(it.message) }
+                                    .onFailure { vm.showError(it.displayMessage()) }
                             }
                         },
                         enabled  = !state.isLoading,

@@ -19,6 +19,15 @@ enum AppLanguage {
     static let key = "appLanguageOverride"
     static let supported = ["en", "de", "fr", "es", "pl"]
 
+    /// Each language in its own words, the way a picker shows it.
+    static let nativeNames = ["en": "English", "de": "Deutsch", "fr": "Français", "es": "Español", "pl": "Polski"]
+
+    /// What a language picker offers: every language the app has texts for. Registration offered three of the
+    /// five until #651, because it carried a list of its own.
+    static var pickerOptions: [(code: String, name: String)] {
+        supported.map { (code: $0, name: nativeNames[$0] ?? $0) }
+    }
+
     /// Call once at launch, before any view reads a string.
     static func applyStored(defaults: UserDefaults = .standard) {
         apply(defaults.string(forKey: key))

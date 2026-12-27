@@ -8,10 +8,10 @@ somebody another beekeeper's hives.
 import base64
 import time
 
+import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from jose import jwt
 
 from app.config import settings
 from app.models import User
@@ -154,6 +154,31 @@ def test_a_token_from_the_wrong_issuer_is_refused(client, signing):
     r = _sign_in(client, _token(pem, iss="https://evil.example.com"))
 
     assert r.status_code == 401
+
+
+def test_a_token_naming_a_key_the_provider_does_not_publish_is_refused(client, signing):
+    pem, _, _ = signing
+    token = jwt.encode({"sub": "x"}, pem, algorithm="RS256", headers={"kid": "retired-key"})
+
+    r = _sign_in(client, token)
+
+    assert r.status_code == 401
+    assert r.json()["detail"]["code"] == "INVALID_IDENTITY_TOKEN"
+
+
+def test_something_that_is_not_a_token_is_refused(client):
+    r = _sign_in(client, "not-a-token")
+
+    assert r.status_code == 401
+    assert r.json()["detail"]["code"] == "INVALID_IDENTITY_TOKEN"
+
+
+def test_a_provider_clock_running_ahead_does_not_lock_people_out(client, signing):
+    pem, _, _ = signing
+    r = _sign_in(client, _token(pem, sub="skew-1", email="skew@example.com",
+                                iat=int(time.time()) + 120))
+
+    assert r.status_code == 200
 
 
 def test_the_reason_a_token_failed_is_not_handed_back(client, signing):

@@ -17,3 +17,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "HivePulse"
 include(":app")
+include(":hornetkit")
+include(":hornets")

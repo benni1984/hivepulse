@@ -46,18 +46,23 @@ fun ApiaryListScreen(
     onMovesClick: () -> Unit = {},
     onCalendarClick: () -> Unit = {},
     onHiveClick: (String) -> Unit = {},
+    onNewsClick: () -> Unit = {},
+    /** The apiary open in the detail pane of a tablet, marked in the list. */
+    selectedId: String? = null,
     vm: ApiaryViewModel = hiltViewModel(),
     invitationsVm: InvitationsViewModel = hiltViewModel(),
     homeVm: HomeSummaryViewModel = hiltViewModel(),
     feedbackVm: FeedbackPromptViewModel = hiltViewModel(),
+    newsVm: com.hivepulse.app.ui.news.NewsViewModel = hiltViewModel(),
 ) {
+    val news by newsVm.state.collectAsState()
     val state by vm.state.collectAsState()
     val home by homeVm.state.collectAsState()
     val invitations by invitationsVm.state.collectAsState()
     var showCreate by remember { mutableStateOf(false) }
     var showRedeem by remember { mutableStateOf(false) }
     // Coming back from another screen is when an invitation may have arrived.
-    LaunchedEffect(Unit) { invitationsVm.load(); homeVm.load(); feedbackVm.refresh() }
+    LaunchedEffect(Unit) { invitationsVm.load(); homeVm.load(); feedbackVm.refresh(); newsVm.load() }
 
     Scaffold(
         topBar = {
@@ -97,7 +102,8 @@ fun ApiaryListScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 state.isLoading && state.apiaries.isEmpty() -> LoadingScreen()
-                state.apiaries.isEmpty() && invitations.invitations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                // A failed load is not "no apiaries yet": the banner below says what happened (#704).
+                state.apiaries.isEmpty() && state.error == null && invitations.invitations.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -109,6 +115,9 @@ fun ApiaryListScreen(
                         // Here too, and not only over a full list: somebody who has kept the app
                         // for three days without naming a single colony is exactly the person
                         // worth asking why (#546).
+                        news.banner?.let { entry ->
+                            com.hivepulse.app.ui.news.NewsBannerCard(entry, onOpen = onNewsClick, onDismiss = { newsVm.dismissBanner(entry.id) })
+                        }
                         if (feedbackVm.visible) {
                             FeedbackPromptCard(onAnswered = { feedbackVm.answered() })
                         }
@@ -119,7 +128,7 @@ fun ApiaryListScreen(
                     contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    state.error?.let { item { ErrorBanner(it) { vm.clearError() } } }
+                    state.error?.takeIf { !showCreate }?.let { item { ErrorBanner(it) { vm.clearError() } } }
                     invitations.error?.let { item { ErrorBanner(it) { invitationsVm.clearError() } } }
                     if (invitations.linkInvalid) {
                         item { ErrorBanner(stringResource(R.string.invitation_invalid_link)) { invitationsVm.clearError() } }
@@ -129,6 +138,13 @@ fun ApiaryListScreen(
                         onAccept  = { invitation -> invitationsVm.accept(invitation) { vm.load() } },
                         onDecline = { invitation -> invitationsVm.decline(invitation) },
                     )
+                    // An important announcement (#736), above the question: it is news the
+                    // beekeeper should read, the card below is only us asking.
+                    news.banner?.let { entry ->
+                        item {
+                            com.hivepulse.app.ui.news.NewsBannerCard(entry, onOpen = onNewsClick, onDismiss = { newsVm.dismissBanner(entry.id) })
+                        }
+                    }
                     // Above the summary and below an invitation: an invitation is somebody
                     // waiting on an answer, this is only us asking for one (#546).
                     if (feedbackVm.visible) {
@@ -145,6 +161,7 @@ fun ApiaryListScreen(
                             apiary,
                             onClick = { onApiaryClick(apiary.id) },
                             onDelete = { vm.delete(apiary.id) },
+                            selected = apiary.id == selectedId,
                             // Only the first row: pointing at all of them would say nothing.
                             tourAnchorId = if (index == 0) TourAnchors.APIARY_OPEN else null,
                         )
@@ -198,7 +215,8 @@ fun ApiaryListScreen(
             onConfirm = { name, desc, lat, lon, addr, isPublic ->
                 vm.create(name, desc, lat, lon, addr, isPublic) { showCreate = false }
             },
-            onDismiss = { showCreate = false }
+            onDismiss = { vm.clearError(); showCreate = false },
+            error = state.error,
         )
     }
 }
@@ -229,6 +247,7 @@ private fun ApiaryCard(
     onClick: () -> Unit,
     onDelete: () -> Unit,
     tourAnchorId: String? = null,
+    selected: Boolean = false,
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
@@ -237,7 +256,7 @@ private fun ApiaryCard(
             .let { if (tourAnchorId != null) it.tourAnchor(tourAnchorId) else it },
         shape     = MaterialTheme.shapes.large,
         colors    = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border    = BorderStroke(1.dp, Stone200),
+        border    = if (selected) BorderStroke(2.dp, Amber500) else BorderStroke(1.dp, Stone200),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(
@@ -261,7 +280,7 @@ private fun ApiaryCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(apiary.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${apiary.hiveCount} ${stringResource(R.string.label_hives)}",
+                    Text("${apiary.hiveCount} ${stringResource(if (apiary.hiveCount == 1) R.string.label_hive else R.string.label_hives)}",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     apiary.address?.let {
                         Text("· $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -281,7 +300,7 @@ private fun ApiaryCard(
             // Only the owner deletes: the server would refuse anybody else.
             if (apiary.isOwner) {
                 IconButton(onClick = { showDeleteConfirm = true }, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Default.Delete, stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                 }
             }
         }

@@ -1,0 +1,27 @@
+name: Console step for a person
+description: Something no workflow can do - a click in Play Console, App Store Connect, Vercel, RevenueCat or Paddle
+labels: [console-step]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where to click
+      description: The console and the page, e.g. "Play Console > Release > Testing > Closed testing".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What to do
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What waits for it (pull request, release)
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What would a check show afterwards?
+      description: 'Done in the console and effective in the deployment are two different claims.'
+      options: [Done in the console only, Effective in the deployment (name the URL or endpoint read back)]

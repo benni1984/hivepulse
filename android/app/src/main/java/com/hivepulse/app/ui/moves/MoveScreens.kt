@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.moves
 
+import com.hivepulse.app.ui.home.formatDay
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -277,7 +278,7 @@ internal fun DateField(
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { open = true }, modifier = modifier) {
-            Text(label + ": " + (value ?: "—"))
+            Text(label + ": " + (value?.let { formatDay(it) } ?: "—"))
         }
         if (clearable && value != null) {
             TextButton(onClick = { onChange(null) }) { Text(stringResource(R.string.moves_clear)) }
@@ -343,7 +344,7 @@ fun HiveMovesScreen(onBack: () -> Unit, vm: HiveMovesViewModel = hiltViewModel()
 @Composable
 private fun MoveListItem(move: HiveMoveOut, showHive: Boolean = false) {
     ListItem(
-        headlineContent = { Text(move.movedOn) },
+        headlineContent = { Text(formatDay(move.movedOn)) },
         supportingContent = {
             Column {
                 if (showHive) Text(move.hiveName)
@@ -512,7 +513,7 @@ fun MovesMap(routes: List<MoveRoute>, modifier: Modifier = Modifier) {
                         title = point.name
                         snippet = listOfNotNull(
                             route.hiveName,
-                            if (point.order == 0) startLabel else point.date,
+                            if (point.order == 0) startLabel else formatDay(point.date),
                             point.forage?.let { forageText(view.context, it) },
                         ).joinToString("\n")
                     })

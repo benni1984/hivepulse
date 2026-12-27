@@ -5,7 +5,7 @@
  *   node scripts/web-screenshots.mjs
  *
  * Env vars (all optional — defaults to staging demo account):
- *   STAGING_URL    https://apiscan-two.vercel.app
+ *   STAGING_URL    https://apiscan-staging.vercel.app
  *   DEMO_EMAIL     demo@apiscan.app
  *   DEMO_PASSWORD  demo1234
  *
@@ -16,10 +16,11 @@ import { chromium } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { capture } from './web-screenshot-capture.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const BASE  = process.env.STAGING_URL  || 'https://apiscan-two.vercel.app';
+const BASE  = process.env.STAGING_URL  || 'https://apiscan-staging.vercel.app';
 const EMAIL = process.env.DEMO_EMAIL   || 'demo@apiscan.app';
 const PASS  = process.env.DEMO_PASSWORD || 'demo1234';
 const OUT   = path.join(__dirname, '../public/docs/screenshots');
@@ -29,22 +30,11 @@ fs.mkdirSync(OUT, { recursive: true });
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 async function shot(page, name) {
-  const file = path.join(OUT, `${name}.png`);
-  await page.screenshot({ path: file, fullPage: false });
-  console.log('✓', name);
+  await capture(page, name, path.join(OUT, `${name}.png`));
 }
 
 async function shotElement(page, name, selector) {
-  const file = path.join(OUT, `${name}.png`);
-  try {
-    const el = page.locator(selector).first();
-    await el.waitFor({ state: 'visible', timeout: 5_000 });
-    await el.screenshot({ path: file });
-    console.log('✓', name, '(element)');
-  } catch {
-    await page.screenshot({ path: file });
-    console.log('✓', name, '(fallback)');
-  }
+  await capture(page, name, path.join(OUT, `${name}.png`), { selector });
 }
 
 // The newer screens are best effort: one that cannot be reached is reported and skipped, so the
@@ -57,6 +47,16 @@ async function soft(name, action) {
   }
 }
 
+// Scrolls an element to just below the sticky navigation. The dashboard scrolls inside .dash-main,
+// not in the window, so this has to go through the element.
+async function frame(page, locator) {
+  await locator.first().evaluate(el => {
+    el.style.scrollMarginTop = '110px';
+    el.scrollIntoView({ block: 'start' });
+  });
+  await page.waitForTimeout(300);
+}
+
 async function goto(page, url) {
   await page.goto(url);
   await page.waitForLoadState('networkidle');
@@ -67,6 +67,11 @@ async function goto(page, url) {
 
 const browser = await chromium.launch({ headless: true });
 const ctx  = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+// The pictures are taken on staging, which is violet and wears a STAGING label (web/staging.css).
+// The help pages show what a user sees, so take that off again on every page load.
+await ctx.addInitScript(() => {
+  document.addEventListener('DOMContentLoaded', () => document.documentElement.removeAttribute('data-env'));
+});
 const page = await ctx.newPage();
 
 // The registration form, before signing in -- a help page has shown it since the beginning and
@@ -100,7 +105,11 @@ await page.waitForTimeout(1_500);
 
 // ── Dashboard overview ────────────────────────────────────────────────────────
 
-await shot(page, 'dashboard-apiary-list');
+// The summary renders nothing at all until its data is there, so there is no spinner to wait for.
+await soft('dashboard-apiary-list', async () => {
+  await page.getByTestId('home-summary').waitFor({ timeout: 30_000 });
+  await shot(page, 'dashboard-apiary-list');
+});
 
 // The home summary at the top of the dashboard
 await soft('home-summary', () => shotElement(page, 'home-summary', '[data-testid="home-summary"]'));
@@ -110,7 +119,15 @@ const newApiaryBtn = page.locator('button').filter({ hasText: /new apiary/i }).f
 if (await newApiaryBtn.count() > 0) {
   await newApiaryBtn.click();
   await page.waitForTimeout(600);
+  // The form opens below the summary and its autofocus scrolls the heading under the navigation:
+  // make the window tall enough for all of it and go back to the top.
+  await page.setViewportSize({ width: 1280, height: 1220 });
+  await page.locator('h1').first().evaluate(el => {
+    for (let box = el; box; box = box.parentElement) box.scrollTop = 0;
+  });
+  await page.waitForTimeout(300);
   await shot(page, 'apiary-create-form');
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
 }
@@ -139,29 +156,31 @@ if (await apiaryCard.count() > 0) {
   const hiveLink = page.locator('a[href*="/hive/"]').first();
   if (await hiveLink.count() > 0) {
     await hiveLink.click();
+    // A client-side navigation: the network can be idle before the address has changed.
+    await page.waitForURL('**/hive/**', { timeout: 20_000 });
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(800);
     await shot(page, 'hive-detail-web');
 
     // Inspection form modal
     const inspBtn = page.locator('button').filter({ hasText: /new inspection/i }).first();
-    if (await inspBtn.count() > 0) {
+    await soft('inspection-form', async () => {
+      await inspBtn.waitFor({ timeout: 20_000 });
       await inspBtn.click();
       await page.waitForTimeout(800);
+      await frame(page, page.locator('form:has(input[type=date])'));
       await shot(page, 'inspection-form');
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-    }
+    });
 
-    // Export area on hive detail page
-    const exportBtn = page.locator('button').filter({ hasText: /^export/i }).first();
-    if (await exportBtn.count() > 0) {
-      await exportBtn.click();
-      await page.waitForTimeout(600);
+    // Export area on hive detail page. Loaded afresh: Escape does not close the inline
+    // inspection form, and the buttons only need to be seen, not pressed.
+    await goto(page, page.url());
+    const exportBtn = page.locator('button').filter({ hasText: /^export/i });
+    await soft('hive-detail-export-area', async () => {
+      await exportBtn.first().waitFor({ timeout: 20_000 });
+      await frame(page, exportBtn);
       await shot(page, 'hive-detail-export-area');
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-    }
+    });
   }
 }
 

@@ -301,8 +301,7 @@ def test_the_repository_itself_has_no_drift():
     module.findings.clear()
     locales = ("en", "de", "fr", "es", "pl")
     android = {
-        loc: module.load_xml(REPO / "android/app/src/main/res" /
-                             ("values" if loc == "en" else f"values-{loc}") / "strings.xml")
+        loc: module.load_android_table("android", loc)
         for loc in locales
     }
     ios = {
@@ -470,8 +469,7 @@ def test_the_repository_itself_names_the_tracker_once_per_language():
     module.findings.clear()
     locales = ("en", "de", "fr", "es", "pl")
     android = {
-        loc: module.load_xml(REPO / "android/app/src/main/res" /
-                             ("values" if loc == "en" else f"values-{loc}") / "strings.xml")
+        loc: module.load_android_table("android", loc)
         for loc in locales
     }
     ios = {

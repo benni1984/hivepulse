@@ -1,3 +1,4 @@
+import HornetKit
 import SwiftUI
 import UserNotifications
 
@@ -23,6 +24,8 @@ struct HivePulseApp: App {
     init() {
         // First statement: a crash during setup should still be reported.
         _ = CrashReporting.start()
+        // The hornet tracker is a package; its requests go through our client.
+        HornetEnvironment.client = HivePulseHornetClient()
         // Before any paywall can be reached, and here rather than in the app delegate:
         // RevenueCat asks not to be configured in `didFinishLaunching` when an app user id
         // of ours follows, because of iOS 15 prewarming. With no key it does nothing, and
@@ -54,6 +57,9 @@ struct HivePulseApp: App {
             if args.contains("-mockHomeSummary") { handlers = MockURLProtocol.homeSummaryHandlers + handlers }
             if args.contains("-mockNewTools") { handlers = MockURLProtocol.newToolsHandlers + handlers }
             if args.contains("-mockStoreData") { handlers = MockURLProtocol.storeDataHandlers + handlers }
+            if args.contains("-mockStoreData") {
+                handlers = MockStoreText.localize(handlers, language: Locale.preferredLanguages.first ?? "en")
+            }
             MockURLProtocol.configure(handlers)
             APIClient.shared = .forUITesting()
         } else if args.contains("-mockSessionExpired") {
@@ -151,6 +157,7 @@ struct HivePulseApp: App {
                         }
 
                         HornetView()
+                        .environment(\.hornetAnchorApplier, hornetTourAnchorApplier)
                         .tabItem {
                             Label {
                                 Text(NSLocalizedString("tab.hornets", comment: ""))

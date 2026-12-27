@@ -11,6 +11,8 @@ final class OnboardingStore {
     static let firstLaunchKey = "firstLaunchAt"
     static let feedbackAskedKey = "feedbackAsked"
     static let toursDoneKey = "toursFinished"
+    static let newsSeenKey = "newsSeenIDs"
+    static let newsDismissedKey = "newsDismissedIDs"
 
     /// Long enough to have something to say. Somebody who has recorded nothing has no opinion
     /// yet, and a question on the first screen is the application talking about itself before it
@@ -54,6 +56,19 @@ final class OnboardingStore {
     var hasAskedForFeedback: Bool {
         get { defaults.bool(forKey: Self.feedbackAskedKey) }
         set { defaults.set(newValue, forKey: Self.feedbackAskedKey) }
+    }
+
+    /// News this device has opened (#736). `nil` until the first fetch: that one records what
+    /// exists as read, so a new install does not start with a dot and a banner for last year's news.
+    var newsSeenIDs: Set<String>? {
+        get { defaults.stringArray(forKey: Self.newsSeenKey).map(Set.init) }
+        set { defaults.set(newValue.map { Array($0).sorted() }, forKey: Self.newsSeenKey) }
+    }
+
+    /// Important entries whose banner was dismissed.
+    var newsDismissedIDs: Set<String> {
+        get { Set(defaults.stringArray(forKey: Self.newsDismissedKey) ?? []) }
+        set { defaults.set(Array(newValue).sorted(), forKey: Self.newsDismissedKey) }
     }
 
     /// Records the first launch once; later calls leave the original date alone.

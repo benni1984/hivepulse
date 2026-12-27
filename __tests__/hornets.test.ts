@@ -7,6 +7,7 @@ import {
   getHornetSightings,
   submitHornetSighting,
   voteOnSighting,
+  reportHornetSighting,
   createHornetTrap,
   getHornetTrap,
   addTrapCatch,
@@ -217,6 +218,26 @@ describe('submitHornetSighting', () => {
 });
 
 // ── Voting ─────────────────────────────────────────────────────────────────────
+
+describe('reportHornetSighting (#661)', () => {
+  it('posts to the report endpoint and says reported', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(ok({ id: 's1', report_count: 1, hidden: false }));
+    expect(await reportHornetSighting('s1')).toBe('reported');
+    const [url, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch('/hornets/sightings/s1/report');
+    expect(init.method).toBe('POST');
+  });
+
+  it('answers already_reported on 429 instead of throwing', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(ok({ detail: { code: 'RATE_LIMITED' } }, 429));
+    expect(await reportHornetSighting('s1')).toBe('already_reported');
+  });
+
+  it('throws on any other failure', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(ok({}, 404));
+    await expect(reportHornetSighting('bad')).rejects.toThrow();
+  });
+});
 
 describe('voteOnSighting', () => {
   it('posts yes vote to correct endpoint', async () => {

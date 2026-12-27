@@ -114,6 +114,14 @@ export default function AviariesContent({ Screenshot }: { Screenshot: typeof Hel
           <p>Eliminar un colmenar es permanente — todas las colmenas y su historial de revisiones se perderán. Exporte sus datos primero si necesita una copia.</p>
         </div>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">Móvil, tableta y pantallas anchas</h2>
+        <p>En una tableta o en una ventana ancha, HivePulse no estira cada pantalla hasta los bordes. El contenido queda en una columna legible y centrada de 640 puntos como máximo, así los formularios y las listas se ven como en el móvil.</p>
+        <p>En una tableta Android (desde 840 dp de ancho) los cinco lugares — Colmenares, Escanear, Avispones, Miembros, Ajustes — están en una barra a la izquierda en lugar de la barra inferior. En un iPad la fila de pestañas se queda arriba en la ventana, donde la coloca iPadOS.</p>
+        <p>En una tableta ancha, un colmenar que tocas en la lista se abre <strong>junto a la lista</strong> en lugar de sustituirla. Mientras no toques ninguno, la parte derecha dice «Elige un colmenar». Si eliminas el colmenar abierto, la parte derecha vuelve a ese mensaje.</p>
+        <p>La cámara y los mapas usan toda la pantalla. En el móvil no cambia nada.</p>
+      </section>
     </>
   );
 }

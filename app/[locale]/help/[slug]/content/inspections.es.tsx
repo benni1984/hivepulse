@@ -50,6 +50,19 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Mirar atrás mientras registras</h2>
+        <p>
+          Las dos apps (iPhone y Android) te muestran la colmena antes de empezar. Debajo de los datos de la colmena está la tarjeta <strong>Última revisión</strong>: la fecha, si viste a la reina y las notas que escribiste. Tócala para leer la revisión completa.
+        </p>
+        <p>
+          Al empezar una revisión nueva, el formulario tiene dos páginas: <strong>Esta revisión</strong> y <strong>Revisiones anteriores</strong>. Desliza hacia un lado, o toca el nombre arriba, para cambiar. Las revisiones anteriores muestran las notas y lo que registraste, para comparar con la colmena abierta. Vuelve deslizando para seguir donde estabas.
+        </p>
+        <p>
+          El sitio web muestra el mismo historial en la lista de revisiones de la colmena.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">Todos los campos de revisión explicados</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Salud de la colonia</h3>

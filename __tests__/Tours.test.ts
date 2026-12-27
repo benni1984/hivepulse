@@ -113,6 +113,25 @@ describe('guided tours', () => {
     expect(unknown, `TourHint points at tours that do not exist: ${unknown.join(', ')}`).toEqual([]);
   });
 
+  it('names the swipe page by the words the apps use for it', () => {
+    // The last-visit tour (#656) is about a screen only the apps have, so the one thing tying it
+    // to them is wording: if the label of the page changes there and not here, the tour tells
+    // the beekeeper to tap something that is not on the screen.
+    const tour = tourById('last-visit');
+    expect(tour?.steps).toHaveLength(1);
+    expect(tour?.steps[0].anchor).toBe('new-inspection');
+    const pageName: Record<string, string> = {
+      en: 'Earlier visits',
+      de: 'Frühere Kontrollen',
+      fr: 'Visites précédentes',
+      es: 'Revisiones anteriores',
+      pl: 'Poprzednie przeglądy',
+    };
+    for (const locale of LOCALES) {
+      expect(tour!.steps[0].text[locale], locale).toContain(pageName[locale]);
+    }
+  });
+
   it('keeps the engine out of the step definitions', () => {
     // A step may not carry markup or a selector: the anchor is the contract, and a tour that
     // reaches into the DOM itself is a tour that breaks silently.

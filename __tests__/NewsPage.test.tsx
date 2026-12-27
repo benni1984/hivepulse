@@ -8,11 +8,32 @@ vi.mock('next-intl', () => ({
   useLocale: () => mockLocale,
 }));
 
+const getPublicNews = vi.fn();
+vi.mock('@/lib/api', () => ({ getPublicNews: () => getPublicNews() }));
+
 import NewsPage from '@/app/[locale]/news/page';
 import { NEWS, newsText } from '@/lib/news';
 
 describe('NewsPage', () => {
-  beforeEach(() => { mockLocale = 'en'; });
+  beforeEach(() => {
+    mockLocale = 'en';
+    getPublicNews.mockReset().mockResolvedValue([]);
+  });
+
+  it('shows an entry from the editor above the built-in ones', async () => {
+    const text = Object.fromEntries(['en', 'de', 'fr', 'es', 'pl'].map(l => [l, { title: `Fresh ${l}`, body: 'B' }]));
+    getPublicNews.mockResolvedValue([{ id: 'n1', date: '2099-01-01', tag: 'fix', text }]);
+    const { container } = render(<NewsPage />);
+    expect(await screen.findByText('Fresh en')).toBeTruthy();
+    expect(container.querySelector('.news-card h3')?.textContent).toBe('Fresh en');
+    expect(container.querySelectorAll('.news-card').length).toBe(NEWS.length + 1);
+  });
+
+  it('keeps the built-in entries when the API cannot be reached', () => {
+    getPublicNews.mockRejectedValue(new Error('offline'));
+    const { container } = render(<NewsPage />);
+    expect(container.querySelectorAll('.news-card').length).toBe(NEWS.length);
+  });
 
   it('renders the hero tag and title', () => {
     render(<NewsPage />);

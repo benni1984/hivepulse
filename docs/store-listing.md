@@ -352,198 +352,49 @@ paragraph says what the app is rather than greeting the reader.
 
 ### What's New — max 4000
 
-The release this describes is **1.1.0**. It is the App Store's release notes; Play takes its own
-from `distribution/whatsnew/` during the automated upload, and those are Android's four lines, not
-these. Keep the two apart: a fix that only happened on one platform belongs only in that
-platform's notes.
+The release this describes is **1.1.2**. It is the App Store's release notes; Play takes its own
+from `distribution/whatsnew/` during the automated upload. Keep the two apart: a fix that only
+happened on one platform belongs only in that platform's notes.
 
+**Name only what is new in this version**, a few lines at most. Do not append to the text of the
+previous one: it grew that way until it retold every release since 1.0.
 `__tests__/ReleaseNotes.test.ts` checks that the version named above is the one in
-`CFBundleShortVersionString` — it sat at 1.0.5 here while the iPhone built 1.1.0, which is
-exactly the drift #431 was about, one field further along.
+`CFBundleShortVersionString`.
 
 **en**
 ```
-A hive visit is a record you are required to keep. In most of Europe a treatment with a
-veterinary medicine has to be written down and kept for five years, and bees are food-producing
-animals like any other. The app has had every one of those entries all along; it just could not
-hand them to you as a document.
-
-Now it can. Under treatments there is a year's worth as a PDF — what was given, to which colony,
-how much, and the waiting period before the honey may be taken. Print it, file it, show it. A
-treatment entry now carries the amount and the waiting period, because a record without them
-answers the wrong half of the question.
-
-The subscription can be bought here. Up to ten colonies HivePulse is free and stays free — and
-the hornet tracker, the beekeeping year, QR codes, offline inspections and the export of your
-own data are free however many you keep. Above that, HivePulse Supporter lifts the limit and
-adds your own fields, inviting somebody to an apiary or a single hive, the whole statistics
-history, the treatment record and the regional health map. It is under Settings, with Restore
-purchase on the same screen — a new phone or a reinstall is one tap, not a support mail.
-
-Reaching the limit never takes anything away. Nothing you have recorded is hidden or deleted,
-with or without a subscription; you simply cannot add an eleventh colony until there is one.
-
-And after a few days the app asks, once, how it is going. Whichever button you press it does not
-come back. The answers are read — the last round of reports became ten fixes in two days.
-
-And it runs on the iPad. The same app, not a second one: the same five tabs in the same order
-(iPadOS puts them along the top), the amber button at the bottom right, every screen where it is
-on the phone. What changes is the room — a colony and its visits on a screen you can read at the
-kitchen table while the record for the year gets written.
-
-Fixed: after about a month the app could get stuck behind a message about sign-in details. The
-session had simply run out; it now signs you back in instead of talking about tokens.
+• After a scan the hive opens with its last visit: date, queen seen, brood, varroa and your note
+• A new visit has a second page with the earlier ones: tap or swipe, nothing you typed is lost
+• News in the app: Settings → News, in your language, with a mark for unread ones
 ```
-(2099)
 
 **de**
 ```
-Eine Durchsicht ist eine Aufzeichnung, die du führen musst. In weiten Teilen Europas muss
-jede Behandlung mit einem Tierarzneimittel festgehalten und fünf Jahre aufbewahrt werden, und
-Bienen sind Lebensmittel liefernde Tiere wie andere auch. Die App hatte diese Einträge immer
-schon — sie konnte sie dir nur nicht als Dokument geben.
-
-Jetzt kann sie es. Unter den Behandlungen liegt ein ganzes Jahr als PDF: was gegeben wurde,
-welchem Volk, wie viel, und die Wartezeit, bis der Honig genommen werden darf. Ausdrucken,
-abheften, vorlegen. Eine Behandlung nimmt jetzt Menge und Wartezeit auf, denn ein Bestandsbuch
-ohne beides beantwortet die falsche Hälfte der Frage.
-
-Das Abo lässt sich hier kaufen. Bis zehn Völker ist HivePulse kostenlos und bleibt es — und der
-Hornissen-Tracker, das Imkerjahr, die QR-Codes, Kontrollen ohne Netz und der Export deiner
-eigenen Daten sind kostenlos, egal wie viele Völker du führst. Darüber hinaus hebt HivePulse
-Supporter die Grenze auf und bringt eigene Felder, das Einladen anderer zu einem Bienenstand
-oder einem einzelnen Volk, die ganze Statistik-Historie, das Bestandsbuch und die regionale
-Gesundheitskarte. Zu finden in den Einstellungen, mit „Kauf wiederherstellen“ auf derselben
-Seite — ein neues Handy oder eine Neuinstallation ist ein Tipp und keine Support-Mail.
-
-Die Grenze nimmt nie etwas weg. Nichts, was du erfasst hast, wird versteckt oder gelöscht, mit
-Abo wie ohne; du kannst nur kein elftes Volk anlegen, solange keines da ist.
-
-Und nach ein paar Tagen fragt die App einmal, wie es läuft. Welchen Knopf du auch drückst, sie
-kommt nicht wieder. Die Antworten werden gelesen — aus der letzten Runde wurden in zwei Tagen
-zehn Korrekturen.
-
-Und sie läuft auf dem iPad. Dieselbe App, keine zweite: dieselben fünf Reiter in derselben
-Reihenfolge (iPadOS setzt sie oben an den Fensterrand), der bernsteinfarbene Knopf unten
-rechts, jeder Bildschirm da, wo er auf dem Telefon ist. Anders ist der Platz — ein Volk und
-seine Kontrollen auf einem Bildschirm, den man am Küchentisch lesen kann, während das
-Bestandsbuch fürs Jahr geschrieben wird.
-
-Behoben: Nach etwa einem Monat konnte die App hinter einer Meldung über Anmeldedaten
-hängenbleiben. Die Sitzung war schlicht abgelaufen; jetzt meldet sie dich wieder an, statt von
-Tokens zu reden.
+• Nach dem Scan öffnet sich der Stock mit der letzten Kontrolle: Datum, Königin gesehen, Brut, Varroa und deine Notiz
+• Eine neue Kontrolle hat eine zweite Seite mit den früheren: antippen oder wischen, nichts Eingetipptes geht verloren
+• Neuigkeiten in der App: Einstellungen → Neuigkeiten, in deiner Sprache, Ungelesenes ist markiert
 ```
-(2290)
 
 **fr**
 ```
-Une visite de ruche est un registre que vous devez tenir. Dans une grande partie de l'Europe,
-tout traitement avec un médicament vétérinaire doit être consigné et conservé cinq ans, et les
-abeilles sont des animaux producteurs de denrées comme les autres. L'application avait déjà
-toutes ces entrées — elle ne savait simplement pas vous les remettre sous forme de document.
-
-C'est fait. Sous les traitements, une année entière en PDF : ce qui a été administré, à quelle
-colonie, en quelle quantité, et le délai d'attente avant de récolter le miel. À imprimer, à
-classer, à présenter. Un traitement enregistre désormais la quantité et le délai d'attente, car
-un registre sans les deux répond à la mauvaise moitié de la question.
-
-L'abonnement s'achète ici. Jusqu'à dix ruches HivePulse est gratuit et le reste — et le suivi du
-frelon asiatique, l'année apicole, les QR codes, les visites hors ligne et l'export de vos
-données sont gratuits quel que soit votre cheptel. Au-delà, HivePulse Supporter lève la limite
-et ajoute vos propres champs, l'invitation d'une personne sur un rucher ou une seule ruche, tout
-l'historique des statistiques, le registre des traitements et la carte sanitaire régionale. Dans
-les Réglages, avec « Restaurer l'achat » sur le même écran — un nouveau téléphone ou une
-réinstallation, c'est une touche et non un courriel au support.
-
-Atteindre la limite ne retire jamais rien. Rien de ce que vous avez enregistré n'est masqué ni
-supprimé, avec ou sans abonnement ; vous ne pouvez simplement pas ajouter une onzième ruche.
-
-Et après quelques jours, l'application demande une fois comment ça se passe. Quel que soit le
-bouton, elle ne revient pas. Les réponses sont lues — la dernière série a donné dix corrections
-en deux jours.
-
-Et elle fonctionne sur iPad. La même application, pas une seconde : les mêmes cinq onglets dans
-le même ordre (iPadOS les place en haut), le bouton ambre en bas à droite, chaque écran là où il
-est sur le téléphone. Ce qui change, c'est la place — une ruche et ses visites sur un écran
-lisible à la table de la cuisine, pendant que le registre de l'année s'écrit.
-
-Corrigé : au bout d'un mois environ, l'application pouvait rester bloquée derrière un message sur
-les identifiants. La session avait simplement expiré ; elle vous reconnecte désormais au lieu de
-parler de jetons.
+• Après un scan, la ruche s'ouvre avec sa dernière visite : date, reine vue, couvain, varroa et votre note
+• Une nouvelle visite a une deuxième page avec les précédentes : touchez ou balayez, rien de saisi n'est perdu
+• Les actualités dans l'app : Réglages → Actualités, dans votre langue, les non lues sont marquées
 ```
-(2331)
 
 **es**
 ```
-Una revisión es un registro que estás obligado a llevar. En buena parte de Europa todo
-tratamiento con un medicamento veterinario debe anotarse y conservarse cinco años, y las abejas
-son animales productores de alimentos como cualquier otro. La app tenía todas esas entradas
-desde siempre; lo que no sabía era entregártelas como documento.
-
-Ya sabe. Bajo los tratamientos hay un año entero en PDF: qué se administró, a qué colmena, en
-qué cantidad y el tiempo de espera antes de poder retirar la miel. Imprímelo, archívalo,
-preséntalo. Un tratamiento recoge ahora la cantidad y el tiempo de espera, porque un libro sin
-ambos responde a la mitad equivocada de la pregunta.
-
-La suscripción se compra aquí. Hasta diez colmenas HivePulse es gratis y lo seguirá siendo — y
-el rastreador de avispa asiática, el año apícola, los códigos QR, las revisiones sin red y la
-exportación de tus datos son gratis tengas las que tengas. Por encima, HivePulse Supporter quita
-el límite y añade tus propios campos, invitar a alguien a un colmenar o a una sola colmena, todo
-el historial de estadísticas, el libro de tratamientos y el mapa sanitario regional. Está en
-Ajustes, con «Restaurar la compra» en la misma pantalla: un móvil nuevo o una reinstalación es
-un toque, no un correo al soporte.
-
-Llegar al límite nunca quita nada. Nada de lo registrado se oculta ni se borra, con o sin
-suscripción; simplemente no puedes añadir una undécima colmena hasta que la haya.
-
-Y al cabo de unos días la app pregunta, una vez, cómo va. Pulses el botón que pulses, no vuelve.
-Las respuestas se leen: de la última ronda salieron diez correcciones en dos días.
-
-Y funciona en el iPad. La misma aplicación, no una segunda: las mismas cinco pestañas en el
-mismo orden (iPadOS las coloca arriba), el botón ámbar abajo a la derecha, cada pantalla donde
-está en el teléfono. Lo que cambia es el espacio — una colmena y sus revisiones en una pantalla
-que se lee en la mesa de la cocina mientras se escribe el libro del año.
-
-Corregido: al cabo de un mes aproximadamente la app podía quedarse detrás de un mensaje sobre
-las credenciales. La sesión simplemente había caducado; ahora vuelve a iniciarla en lugar de
-hablar de tokens.
+• Tras escanear, la colmena se abre con su última revisión: fecha, reina vista, cría, varroa y tu nota
+• Una revisión nueva tiene una segunda página con las anteriores: toca o desliza, no se pierde nada de lo escrito
+• Novedades en la app: Ajustes → Novedades, en tu idioma, las no leídas marcadas
 ```
-(2195)
 
 **pl**
 ```
-Przegląd to dokumentacja, którą musisz prowadzić. W większości Europy każde leczenie
-produktem weterynaryjnym trzeba zapisać i przechowywać pięć lat, a pszczoły są zwierzętami
-produkującymi żywność jak każde inne. Aplikacja miała te wpisy od zawsze — nie potrafiła ich
-tylko podać jako dokumentu.
-
-Teraz potrafi. W leczeniu znajdziesz cały rok w PDF: co podano, której rodzinie, ile i jaki jest
-okres karencji, zanim można odebrać miód. Wydrukuj, włóż do segregatora, pokaż. Wpis o leczeniu
-przyjmuje teraz ilość i okres karencji, bo książka bez nich odpowiada na złą połowę pytania.
-
-Abonament można kupić tutaj. Do dziesięciu rodzin HivePulse jest darmowy i taki zostanie — a
-tropiciel szerszenia azjatyckiego, rok pszczelarski, kody QR, przeglądy bez zasięgu i eksport
-własnych danych są darmowe niezależnie od ich liczby. Powyżej HivePulse Supporter znosi limit i
-dodaje własne pola, zapraszanie kogoś do pasieki lub pojedynczej rodziny, całą historię
-statystyk, książkę leczenia i regionalną mapę zdrowia. Jest w Ustawieniach, a „Przywróć
-zakup” na tym samym ekranie — nowy telefon albo ponowna instalacja to jedno dotknięcie, nie
-mail do wsparcia.
-
-Osiągnięcie limitu nigdy niczego nie odbiera. Nic z zapisanych danych nie jest ukrywane ani
-usuwane, z abonamentem czy bez; po prostu nie dodasz jedenastej rodziny, dopóki nie ma miejsca.
-
-A po kilku dniach aplikacja pyta raz, jak idzie. Którykolwiek przycisk naciśniesz, nie wraca.
-Odpowiedzi są czytane — z ostatniej rundy powstało w dwa dni dziesięć poprawek.
-
-I działa na iPadzie. Ta sama aplikacja, nie druga: te same pięć zakładek w tej samej kolejności
-(iPadOS umieszcza je u góry), bursztynowy przycisk w prawym dolnym rogu, każdy ekran tam, gdzie
-w telefonie. Zmienia się miejsce — rodzina i jej przeglądy na ekranie, który da się czytać przy
-kuchennym stole, kiedy pisze się księgę na rok.
-
-Poprawione: po około miesiącu aplikacja potrafiła utknąć za komunikatem o danych logowania.
-Sesja po prostu wygasła; teraz loguje Cię z powrotem, zamiast mówić o tokenach.
+• Po zeskanowaniu rodzina otwiera się z ostatnim przeglądem: data, matka widziana, czerw, varroa i Twoja notatka
+• Nowy przegląd ma drugą stronę z poprzednimi: dotknij lub przesuń, nic z wpisanego nie ginie
+• Aktualności w aplikacji: Ustawienia → Aktualności, w Twoim języku, nieprzeczytane oznaczone
 ```
-(2027)
 
 ## In-app purchase — what the stores show in the purchase sheet
 

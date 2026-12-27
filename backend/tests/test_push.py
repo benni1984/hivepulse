@@ -230,3 +230,23 @@ def test_google_access_token_is_requested_once_and_cached(monkeypatch):
     assert push._google_access_token() == "tok-1"
     assert len(calls) == 1, "the access token is cached until it nears expiry"
     assert calls[0]["grant_type"] == "urn:ietf:params:oauth:grant-type:jwt-bearer"
+
+
+def test_a_service_account_without_a_key_id_can_still_sign(monkeypatch):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    pem = rsa.generate_private_key(public_exponent=65537, key_size=2048).private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption(),
+    ).decode()
+    account = {"client_email": "push@hivepulse.iam.gserviceaccount.com", "private_key": pem}
+    monkeypatch.setattr(push.settings, "firebase_service_account_json", json.dumps(account), raising=False)
+    monkeypatch.setattr(push, "_google_token", None)
+    monkeypatch.setattr(
+        httpx, "post",
+        lambda url, data=None, timeout=None: httpx.Response(200, json={"access_token": "tok-2"}),
+    )
+
+    assert push._google_access_token() == "tok-2"

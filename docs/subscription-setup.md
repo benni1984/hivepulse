@@ -92,6 +92,17 @@ is saved in RevenueCat, because Paddle shows it once.
 > live account requires a date. Put that date in `PADDLE_API_KEY_EXPIRES_AT` (`YYYY-MM-DD`, see
 > section 3) the moment you create the key.
 >
+> **The sandbox really does allow a key with no expiry, and that is why staging looks odd.**
+> `PADDLE_API_KEY_EXPIRES_AT` takes an ISO date and nothing else: `paddle_key.expires_on()`
+> parses `YYYY-MM-DD` and logs a warning for anything it cannot read, so a value of `never` is
+> *worse* than an empty one — it produces the same `paddle_key_expiry_known: false` and a log
+> line on top. Staging therefore carries a placeholder far in the future (`2099-12-31`), which
+> says what is true of a key that does not expire: the warning will not fire. Leaving it empty
+> would have worked too, but `known: false` is meant to mean "nobody wrote the date down", and
+> on the sandbox there is no date to write. **Do not copy production's date onto staging** — the
+> two keys are different keys, and a borrowed date is a confident wrong answer on the health
+> page.
+>
 > Not bookkeeping — this is the quietest failure the whole arrangement has. **This server never
 > talks to Paddle**; RevenueCat does. So on the day the key stops working, RevenueCat loses
 > Paddle and everything here keeps answering as though nothing were wrong: no endpoint errors,
@@ -179,6 +190,11 @@ It is inert, and that is deliberate rather than lucky: nothing in this repositor
 (`test_no_purchase_link_token_is_configurable_any_more` holds that open), and the only mentions of
 `pay.rev.cat` anywhere are comments saying why it is not used. **The one rule, then: never paste
 that URL anywhere.** It is reachable only by somebody who was handed it.
+
+The `Hivepulse Sandbox` project carries the same thing: its `default` offering (created
+2026-11-19) has the link "HivePulse Supporter – jährlich (Sandbox)". Read on 2026-12-09, together
+with the production one above, which was still there too; both are equally inert and the same rule
+applies. What was not read is the link's token or whether the URLs still resolve.
 
 Two things the hosted flow could not do, and the SDK does:
 
@@ -374,6 +390,38 @@ no code has read them since #541.
 Deploying before step 3 is safe and expected — the page simply keeps saying "cannot be bought
 here yet", which is the truth until Paddle has approved the domain.
 
+### What changed by 2026-12-09, and the sandbox purchase that completed
+
+The table above is the state of 2026-12-08 and stays as a record. Read again on 2026-12-09
+(`vercel env ls`, both projects): `NEXT_PUBLIC_REVENUECAT_WEB_KEY` is now set on both,
+`REVENUECAT_ENVIRONMENT` is set on staging, `WEB_CHECKOUT_ENABLED` is set on staging and still
+absent on production (correct), and the two purchase-token variables are gone. **Still missing on
+both: `PADDLE_API_KEY_EXPIRES_AT`.**
+
+**A sandbox purchase on staging completed on 2026-12-09.** Observed, not assumed: after the
+checkout said "Zahlung abgeschlossen", `GET /subscriptions/me` for the test account answered
+`status: active`, `source: web`, `product_id: pri_01m7sjcgvy1j99f8k2dvgavy8c` (the sandbox
+offering's price), `will_renew: true`, `hive_limit: null`, three reads in a row. Which path
+delivered it, the RevenueCat webhook or the page's own sync, was not established.
+
+Three things that cost the afternoon, so nobody pays for them twice:
+
+1. **The default payment link was `https://pay.rev.cat`** in the Paddle *sandbox*, and the sandbox
+   showed a green tick beside it. A tick there means the field was accepted, not that the value
+   is right: 1.3 explains why `pay.rev.cat` can never be approved for the live account. It was set
+   to `https://hivepulse.multihead.de/en/dashboard/subscription`, as 1.4 says. Read the **live**
+   account's value before switching production on; it is the same field and it is not read yet.
+2. **Paddle refuses an address on a domain it cannot verify.** The test account
+   `…@apiscan.app` got "Email is not valid" in the checkout, although our own registration form
+   accepted it. A test account that is meant to buy needs an address on a domain with working
+   mail. Use `…@multihead.de`; the first checkout attempt then reached the card form.
+3. **Error 7834 ("Etwas ist schief gelaufen") was the address too.** It showed on the first
+   click with the `apiscan.app` account, and the retry showed "Email is not valid" instead. With
+   the `multihead.de` account it did not come back (reported by the person who bought, not read
+   from a log). Neither Paddle's nor RevenueCat's documentation lists the code, so the link
+   between the two is inferred from that before and after, not documented. If 7834 shows on a
+   real customer's first purchase, it is a new problem and the address is not the explanation.
+
 **Two webhooks, not one.** Each environment gets its own, with its own secret, and with
 RevenueCat's *Environment* set explicitly — Sandbox for the one pointing at
 `apiscan-staging.vercel.app`, Production for the one pointing at `hivepulse.multihead.de`. The
@@ -386,6 +434,28 @@ Setting the webhooks correctly remains the first line of defence — the check i
 second, for the day somebody clicks "Both" without knowing what it means. It used to be
 neither: what kept a sandbox event from granting a real entitlement was the mismatch between
 the two databases' account ids, which is luck rather than design.
+
+### What changed by 2026-12-10 — both expiry dates now recorded
+
+`PADDLE_API_KEY_EXPIRES_AT` was the last line of the 2026-12-08 table still reading **missing on
+both**. Both projects now carry it (`vercel env ls`, read back after saving):
+
+| | `hivepulse` (production) | `hivepulse-staging` |
+|---|---|---|
+| `PADDLE_API_KEY_EXPIRES_AT` | `2027-11-20` — the real date on the live key | `2099-12-31` — placeholder, the sandbox key has no expiry |
+
+Both are stored as **Config**, not Secret. Vercel's own form objects to that (`_KEY_` in the name
+trips its "this looks like a secret" heuristic, offering "Change to Secret") and the objection is
+wrong here: a Secret is write-only, and a date nobody can read back is a date that lives only in
+Paddle, which is the exact failure #528 exists to prevent.
+
+**Also settled on this date, and it retires three rows of the table above:** a real web purchase
+ran through on **production** — 19.99 EUR on 2026-12-09, `status: active`, `source: web`,
+`current_period_end: 2027-12-09` — and was then refunded *and* cancelled, both halves, per
+section 6. So web checkout on production is not merely configured but demonstrably effective, and
+the RevenueCat web link is alive. The purchase was made on `review@multihead.de`, whose supporter
+access was afterwards restored through the admin area, which writes a `manual` row with no end
+date rather than poking the flag — see section 6 and `backend/app/routers/admin.py`.
 
 ---
 

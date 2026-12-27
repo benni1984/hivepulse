@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.stats
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -48,7 +49,7 @@ class HiveStatsViewModel @Inject constructor(
             _state.update { it.copy(isLoading = true, error = null) }
             runCatching { repo.hiveStats(hiveId, preset, from, to) }
                 .onSuccess { s -> _state.update { it.copy(isLoading = false, stats = s) } }
-                .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+                .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
         }
 
     fun clearError() = _state.update { it.copy(error = null) }

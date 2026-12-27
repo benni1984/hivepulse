@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.settings
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
@@ -25,6 +27,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import com.hivepulse.app.BuildConfig
 import com.hivepulse.app.R
+import com.hivepulse.app.ui.common.asErrorText
 import com.hivepulse.app.data.local.AppLanguage
 import com.hivepulse.app.monitoring.CrashReporting
 import com.hivepulse.app.ui.common.NumberStepper
@@ -89,7 +92,7 @@ class SettingsViewModel @Inject constructor(
             val apiaries = apiaryRepo.list()
             _state.update { it.copy(isLoading = false, user = user, apiaries = apiaries) }
         }.onFailure { e ->
-            _state.update { it.copy(isLoading = false, error = e.message) }
+            _state.update { it.copy(isLoading = false, error = e.displayMessage()) }
         }
         loadReminderSettings()
         tryRegisterFcmToken()
@@ -109,7 +112,7 @@ class SettingsViewModel @Inject constructor(
         _state.update { it.copy(isSavingReminder = true, reminderSaved = false) }
         runCatching { repo.updateReminderSettings(update) }
             .onSuccess { r -> _state.update { it.copy(isSavingReminder = false, reminderSettings = r, reminderSaved = true) } }
-            .onFailure { e -> _state.update { it.copy(isSavingReminder = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isSavingReminder = false, error = e.displayMessage()) } }
     }
 
     fun clearReminderSaved() = _state.update { it.copy(reminderSaved = false) }
@@ -126,34 +129,34 @@ class SettingsViewModel @Inject constructor(
         _state.update { it.copy(isSaving = true) }
         runCatching { repo.updateMe(name, null) }
             .onSuccess { u -> _state.update { it.copy(isSaving = false, user = u) } }
-            .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isSaving = false, error = e.displayMessage()) } }
     }
 
     fun updateLocale(locale: String) = viewModelScope.launch {
         runCatching { repo.updateMe(null, locale) }
             .onSuccess { u -> _state.update { it.copy(user = u) } }
-            .onFailure { e -> _state.update { it.copy(error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     fun changePassword(currentPassword: String, newPassword: String) = viewModelScope.launch {
         _state.update { it.copy(isChangingPassword = true, error = null, passwordChanged = false) }
         runCatching { repo.changePassword(currentPassword, newPassword) }
             .onSuccess { _state.update { it.copy(isChangingPassword = false, passwordChanged = true) } }
-            .onFailure { e -> _state.update { it.copy(isChangingPassword = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isChangingPassword = false, error = e.displayMessage()) } }
     }
 
     fun deleteAccount() = viewModelScope.launch {
         _state.update { it.copy(isDeleting = true, error = null) }
         runCatching { repo.deleteAccount() }
             .onSuccess { _state.update { it.copy(isDeleting = false, deleted = true) } }
-            .onFailure { e -> _state.update { it.copy(isDeleting = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isDeleting = false, error = e.displayMessage()) } }
     }
 
     fun exportApiary(apiary: ApiaryOut, format: String) = viewModelScope.launch {
         _state.update { it.copy(isExporting = true, exportMessage = null) }
         runCatching { exportRepo.exportApiary(apiary.id, apiary.name, format) }
             .onSuccess { name -> _state.update { it.copy(isExporting = false, exportMessage = name) } }
-            .onFailure { e -> _state.update { it.copy(isExporting = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isExporting = false, error = e.displayMessage()) } }
     }
 
     fun logout() = viewModelScope.launch {
@@ -187,10 +190,14 @@ fun SettingsScreen(
     onCustomFieldsClick: () -> Unit = {},
     onSupporterClick: () -> Unit = {},
     onToursClick: () -> Unit = {},
+    onNewsClick: () -> Unit = {},
     vm: SettingsViewModel = hiltViewModel(),
+    newsVm: com.hivepulse.app.ui.news.NewsViewModel = hiltViewModel(),
     regionVm: com.hivepulse.app.ui.calendar.RegionViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsState()
+    val news by newsVm.state.collectAsState()
+    LaunchedEffect(Unit) { newsVm.load() }
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(state.loggedOut) { if (state.loggedOut) onLogout() }
     LaunchedEffect(state.deleted)   { if (state.deleted) onLogout() }
@@ -257,7 +264,7 @@ fun SettingsScreen(
             ) {
                 state.error?.let {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                        Text(it, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                        Text(it.asErrorText(), Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
                     }
                 }
 
@@ -294,6 +301,21 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+
+                    // News (#736): right under Supporter, the same place on the iPhone. The dot says
+                    // there is something this device has not opened yet.
+                    OutlinedButton(
+                        onClick  = onNewsClick,
+                        modifier = Modifier.fillMaxWidth().testTag("newsButton")
+                    ) {
+                        Icon(Icons.Default.Notifications, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.news_title))
+                        if (news.unseenCount > 0) {
+                            Spacer(Modifier.width(8.dp))
+                            Badge(modifier = Modifier.testTag("newsUnreadDot")) { Text("${news.unseenCount}") }
+                        }
+                    }
 
                     // Account info
                     Text(stringResource(R.string.section_account), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
@@ -653,7 +675,9 @@ fun SettingsScreen(
                     stringResource(R.string.diagnostics_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                     style = MaterialTheme.typography.bodySmall
                 )
-                if (CrashReporting.isConfigured(BuildConfig.SENTRY_DSN)) {
+                // The button is for the person who runs the project: every tap is one more event in
+                // Sentry, and a tester who took it for the feedback button filled the dashboard.
+                if (CrashReporting.offersTestReport(BuildConfig.SENTRY_DSN, state.user?.isAdmin == true)) {
                     OutlinedButton(
                         onClick  = { vm.sendTestReport() },
                         modifier = Modifier.fillMaxWidth(),
@@ -677,7 +701,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
-                } else {
+                } else if (!CrashReporting.isConfigured(BuildConfig.SENTRY_DSN)) {
                     Text(
                         stringResource(R.string.diagnostics_reporting_off),
                         style = MaterialTheme.typography.bodySmall

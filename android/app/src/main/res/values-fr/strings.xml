@@ -149,6 +149,10 @@
     <string name="field_treatment_applied">Traitement appliqué</string>
     <string name="field_feeding_done">Nourrissement effectué</string>
     <string name="field_feeding_type">Type de nourrissement</string>
+    <string name="feeding_type_sugar_syrup">Sirop</string>
+    <string name="feeding_type_fondant">Candi</string>
+    <string name="feeding_type_pollen_substitute">Pollen</string>
+    <string name="feeding_type_other">Autre</string>
     <string name="field_weight_kg">Poids (kg)</string>
     <string name="field_batch_count">Nombre de QR codes (1–100)</string>
 
@@ -169,6 +173,7 @@
 
     <!-- Labels -->
     <string name="label_not_recorded">Non renseigné</string>
+    <string name="label_hive">ruche</string>
     <string name="label_hives">ruches</string>
     <string name="label_last_inspection">Dernière : %1$s</string>
     <string name="label_never_inspected">Jamais visitée</string>
@@ -217,48 +222,6 @@
     <string name="scan_viewfinder">Viseur — placez le code QR dans le cadre</string>
 
     <!-- Suivi Frelon -->
-    <string name="hornet_title">Suivi du frelon asiatique</string>
-    <string name="hornet_tab_info">Info</string>
-    <string name="hornet_tab_map">Carte</string>
-    <string name="hornet_tab_report">Signaler</string>
-    <string name="hornet_tab_community">Communauté</string>
-    <string name="hornet_tab_traps">Pièges</string>
-    <string name="hornet_stats_title">Statistiques en direct</string>
-    <string name="hornet_stats_caught">Capturés</string>
-    <string name="hornet_stats_nests">Nids</string>
-    <string name="hornet_stats_destroyed">Détruits</string>
-    <string name="hornet_stats_sightings">Confirmés</string>
-    <string name="hornet_traps_title">Gestion des pièges</string>
-    <string name="hornet_traps_subtitle">Enregistrez des pièges, saisissez vos captures et trouvez les pièges proches.</string>
-    <string name="hornet_traps_hint">Aucune connexion requise</string>
-    <string name="hornet_traps_new">Enregistrer un piège</string>
-    <string name="hornet_traps_name">Nom du piège</string>
-    <string name="hornet_traps_name_placeholder">ex. Piège jardin près des ruches</string>
-    <string name="hornet_traps_notes">Notes (optionnel)</string>
-    <string name="hornet_traps_owner">Votre nom (optionnel)</string>
-    <string name="hornet_traps_submit">Enregistrer le piège</string>
-    <string name="hornet_traps_success">Piège enregistré !</string>
-    <string name="hornet_traps_code">Code d\'accès</string>
-    <string name="hornet_traps_code_copy">Copier le code</string>
-    <string name="hornet_traps_code_copied">Copié !</string>
-    <string name="hornet_traps_total">Total capturé</string>
-    <string name="hornet_traps_log_catch">Saisir une capture</string>
-    <string name="hornet_traps_count">Nombre</string>
-    <string name="hornet_traps_date">Date</string>
-    <string name="hornet_traps_log_submit">Enregistrer</string>
-    <string name="hornet_traps_log_success">Capture enregistrée !</string>
-    <string name="hornet_traps_log_error">Impossible d’enregistrer la capture</string>
-    <string name="hornet_traps_search_code">Entrez le code d’accès</string>
-    <string name="hornet_traps_search">Rechercher par code</string>
-    <string name="hornet_traps_not_found">Piège introuvable</string>
-    <string name="hornet_traps_nearby">Pièges à proximité</string>
-    <string name="hornet_traps_nearby_searching">Recherche en cours…</string>
-    <string name="hornet_traps_no_nearby">Aucun piège dans un rayon de 50 m</string>
-    <string name="hornet_traps_gps">Utiliser le GPS</string>
-    <string name="hornet_traps_gps_error">Impossible d’obtenir la position GPS</string>
-    <string name="hornet_traps_no_catches">Aucune capture enregistrée</string>
-    <string name="hornet_traps_history">Historique des captures</string>
-    <string name="hornet_traps_back">Retour</string>
 
     <!-- Inspection reminders -->
     <string name="section_reminders">Rappels de visite</string>
@@ -297,7 +260,6 @@
     <string name="title_edit_hive">Modifier la ruche</string>
     <string name="field_hive_name_edit">Nom de la ruche</string>
     <string name="action_save_hive">Enregistrer</string>
-    <string name="hint_acquisition_date">AAAA-MM-JJ</string>
 
     <!-- Filled in: these keys existed only in values/strings.xml -->
     <string name="action_admin_dashboard">Espace administration</string>
@@ -364,30 +326,6 @@
     <string name="field_new_password">Nouveau mot de passe</string>
     <string name="field_show_on_public_map">Afficher sur la carte publique</string>
     <string name="field_show_on_public_map_hint">Partager votre rucher avec la communauté mondiale (facultatif)</string>
-    <string name="hornet_community_confirmed">Confirmée</string>
-    <string name="hornet_community_empty">Aucune observation pour l’instant</string>
-    <string name="hornet_community_pending">En attente</string>
-    <string name="hornet_community_rejected">Rejetée</string>
-    <string name="hornet_community_vote_no">Pas un frelon</string>
-    <string name="hornet_community_vote_yes">Frelon ✓</string>
-    <string name="hornet_info_problem">Le frelon asiatique</string>
-    <string name="hornet_info_problem_text">Vespa velutina est un prédateur invasif qui décime les colonies d\'abeilles. Repérer les nids et piéger tôt au printemps est essentiel.</string>
-    <string name="hornet_info_report_nest">Un nid repéré ?</string>
-    <string name="hornet_info_report_nest_text">Marquez l’emplacement exact pour que les autorités locales puissent faire procéder à une destruction professionnelle. Les signalements anonymes sont les bienvenus.</string>
-    <string name="hornet_info_why_catch">Pourquoi piéger ?</string>
-    <string name="hornet_info_why_catch_text">Piéger les reines au printemps, avant la construction des nids, limite les nouvelles colonies et protège les pollinisateurs. Notez vos captures pour suivre la pression locale.</string>
-    <string name="hornet_map_hint">Soyez le premier à signaler un nid dans votre région.</string>
-    <string name="hornet_map_no_nests">Aucun nid signalé</string>
-    <string name="hornet_map_status_destroyed">Détruit</string>
-    <string name="hornet_map_status_found">Repéré</string>
-    <string name="hornet_map_status_ordered">Destruction ordonnée</string>
-    <string name="hornet_report_catch_tab">Capture</string>
-    <string name="hornet_report_count">Frelons capturés</string>
-    <string name="hornet_report_location_required">Position GPS requise</string>
-    <string name="hornet_report_nest_tab">Nid</string>
-    <string name="hornet_report_reporter_name">Votre nom (facultatif)</string>
-    <string name="hornet_report_submit">Envoyer le signalement</string>
-    <string name="hornet_report_success">Merci ! Votre signalement a bien été envoyé.</string>
     <string name="label_select_apiary">Choisir un rucher</string>
     <string name="label_select_format">Format de fichier</string>
     <string name="screen_admin">Espace administration</string>
@@ -407,6 +345,7 @@
     <string name="action_increase_weight">Augmenter le poids</string>
     <string name="offline_pending_upload">En attente d’envoi</string>
     <string name="offline_saved_locally">Saisi sans connexion. L’envoi se fait tout seul dès que vous êtes en ligne.</string>
+    <string name="offline_notice">Vous êtes hors ligne. L’app reste utilisable ; les visites que vous saisissez sont envoyées dès que vous êtes de nouveau en ligne.</string>
 
     <!-- Diagnostics -->
     <string name="section_diagnostics">Diagnostic</string>
@@ -622,6 +561,9 @@
     <string name="tour_offline_title">Ça marche sans réseau</string>
     <string name="tour_offline_summary">La seule chose qu’on ne découvre pas en regardant, et celle qui compte au rucher.</string>
     <string name="tour_offline_step1">Enregistrez-la ici et elle est d’abord écrite sur le téléphone, puis envoyée. Sans réseau elle attend, marquée « En attente d’envoi » dans la liste, et part dès qu’il y a une connexion. Rien n’est perdu si vous sortez de portée en pleine visite — c’est toute la raison du fonctionnement de cet écran.</string>
+    <string name="tour_last_visit_title">Regarder en arrière en saisissant</string>
+    <string name="tour_last_visit_summary">La dernière visite d’un coup d’œil, les précédentes à un geste.</string>
+    <string name="tour_last_visit_step1">Au-dessus de ce bouton, la page montre la dernière visite : notes, reine vue. En saisissant, glissez sur le côté ou touchez « Visites précédentes » en haut pour lire les anciennes, puis glissez en retour pour continuer.</string>
     <string name="tour_qr_codes_title">Les autocollants QR, et à quoi ils servent</string>
     <string name="tour_qr_codes_summary">Une planche d’autocollants, imprimée une fois, et une ruche est à un scan de distance pour le reste de sa vie.</string>
     <string name="tour_qr_codes_step1">Les lots de QR codes se trouvent ici, dans la barre de la liste des ruchers. Un lot est une planche d’autocollants ; les codes doivent exister avant de pouvoir désigner une ruche.</string>
@@ -653,4 +595,18 @@
     <string name="tour_moves_summary">Déplacer plusieurs ruches vers un autre rucher d’un coup, et garder où elles ont été.</string>
     <string name="tour_moves_step1">Les ruches voyagent — au colza, à la bruyère, loin d’un emplacement qui n’en est plus un. Déplacez-les ici plutôt que de modifier chaque ruche l’une après l’autre.</string>
     <string name="tour_moves_step2">Et la carte des transhumances, dans la barre de la liste des ruchers, en trace ensuite les lignes : où une ruche se trouvait et quand est conservé, pour qu’un an plus tard vous sachiez encore si la transhumance à la bruyère valait la peine.</string>
+    <string name="pane_pick_apiary">Choisissez un rucher</string>
+    <string name="last_visit_title">Dernière visite</string>
+    <string name="inspection_form_page_now">Cette visite</string>
+    <string name="inspection_form_page_history">Visites précédentes</string>
+    <string name="news_title">Actualités</string>
+    <string name="news_load_failed">Impossible de charger les actualités.</string>
+    <string name="news_empty">Rien de nouveau pour l’instant.</string>
+    <string name="news_new">NOUVEAU</string>
+    <string name="news_dismiss">Fermer</string>
+    <string name="news_tag_feature">Nouveauté</string>
+    <string name="news_tag_fix">Correction</string>
+    <string name="news_tag_design">Design</string>
+    <string name="news_tag_release">Lancement</string>
+    <string name="news_tag_privacy">Confidentialité</string>
 </resources>

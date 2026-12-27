@@ -20,6 +20,29 @@ on:
   # changed paths, so a fix that unblocks a deploy — a corrected e2e expectation, say — does
   # not itself trigger one, and Vercel's own Redeploy is rate limited on this plan.
   workflow_dispatch:
+  # Once a week every test job runs, whatever changed. It cannot deploy: the deploy jobs name
+  # push and workflow_dispatch.
+  schedule:
+    - cron: '23 1 * * 0'
+
+# A new push to a pull request makes the run of the previous push worthless, and until now it
+# kept going anyway: the macOS runner for iOS is the expensive part (about 45 minutes), and
+# several pushes in an afternoon left three or four of them running side by side, each
+# reporting on code that was already replaced.
+#
+# Only a `pull_request` run is ever cancelled, and only by a newer run of the *same* pull
+# request. Everything else gets a group of its own (the run id), so it neither cancels nor is
+# cancelled: a push to main runs the deploy chain to its end, a manual dispatch likewise, and
+# a pending run is never silently replaced the way a shared group would replace it. That
+# property is what keeps this safe, and `backend/tests/test_ci_superseded_runs.py` holds it
+# rather than this comment.
+#
+# A superseded job that was still waiting for a macOS machine looks exactly like one GitHub
+# stranded (`cancelled`, no steps, no runner), so `ios-runner-retry.yml` leaves runs whose
+# commit is no longer the branch head alone.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -30,6 +53,10 @@ jobs:
   changes:
     name: Detect changed paths
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     outputs:
       backend:     ${{ steps.resolve.outputs.backend }}
       android:     ${{ steps.resolve.outputs.android }}
@@ -40,9 +67,9 @@ jobs:
       android_hornets: ${{ steps.resolve.outputs.android_hornets }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
         id: filter
-        if: github.event_name != 'workflow_dispatch'
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
         with:
           base: ${{ github.event.before }}
           filters: |
@@ -50,8 +77,17 @@ jobs:
               - 'backend/**'
               # test_appstore_metadata.py and test_play_metadata.py read these, so a
               # listing-only edit has to run the suite that parses it (#459).
+              # test_notifications.py reads the cron schedule.
+              - 'vercel.json'
+              # test_merge_lane_hook.py reads the hook entry.
+              - '.claude/settings.json'
+              # test_news_draft_files.py reads the entries a merge would file.
+              - 'docs/news-drafts/**'
+              # test_claude_md_merge_rule.py pins what CLAUDE.md says about merging.
+              - 'CLAUDE.md'
               - 'docs/store-listing.md'
               - 'distribution/whatsnew/**'
+              - 'distribution/whatsnew-hornets/**'
               # Not only ci.yml: test_screenshot_workflow.py, test_ci_path_filters.py and
               # test_ios_sdk_check.py read the other workflows and the scripts they call, and
               # a guard that does not re-run when the thing it guards changes is the same
@@ -61,21 +97,63 @@ jobs:
               # test_ios_device_family.py and test_testflight_signing.py read this, and a guard
               # that stays green while the thing it guards is reverted is the #459 hole again.
               - 'ios/project.yml'
+              # The guards also read sources, strings and texts of the apps and the website.
+              # A guard that does not run when those change is green about nothing;
+              # test_ci_path_filters.py collects the paths from the tests and checks this list.
+              - 'android/**'
+              - 'ios/**'
+              - 'lib/**'
+              - 'messages/**'
+              - 'public/**'
+              - 'docs/**'
+              - 'distribution/**'
+              - 'eslint.config.mjs'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'requirements.txt'
+              - 'app/**'
+              - 'components/**'
+              - 'web/**'
+              - 'e2e/**'
+              - '.github/**'
             android:
               - 'android/**'
               - '.github/workflows/ci.yml'
+            # What HivePulse is built from. Not ios/HornetTracker/** and its UI tests: only the Hornet
+            # job builds those (a change to them used to run both jobs). A new folder under ios/
+            # has to be named here or in HORNET_ONLY of test_ci_path_filters.py. ci.yml is not
+            # listed: scripts/ci_mac_section_changed.py says whether the part of it these jobs
+            # are made of changed.
             ios:
-              - 'ios/**'
-              - '.github/workflows/ci.yml'
+              - 'ios/HivePulse/**'
+              - 'ios/HivePulseTests/**'
+              - 'ios/HivePulseUITests/**'
+              - 'ios/HivePulse.xcodeproj/**'
+              - 'ios/Packages/**'
+              - 'ios/project.yml'
               # The job runs this script and fails on what it says, so editing it has to run
               # the job — otherwise the next change to the guard is itself unguarded (#501).
               - 'scripts/check_ios_sdk.sh'
             ios_hornets:
-              - 'ios-hornets/**'
-              - '.github/workflows/ci.yml'
+              # The Asian Hornet Tracker is built from ios/project.yml out of the HornetKit package,
+              # which HivePulse shares. Its screens, and the strings both apps read, are what it
+              # is made of, so those are what runs it (the job reports success without running
+              # when nothing here matched).
+              - 'ios/Packages/**'
+              - 'ios/HornetTracker/**'
+              - 'ios/HornetTrackerUITests/**'
+              - 'ios/project.yml'
+              - 'ios/HivePulse/Resources/**'
               - 'scripts/check_ios_sdk.sh'
             android_hornets:
-              - 'android-hornets/**'
+              # The Hornet Tracker is built from the :hornetkit library and its own module, both
+              # inside android/. The job reports success without running when nothing here
+              # matched, so the list has to be everything the app is made of.
+              - 'android/hornetkit/**'
+              - 'android/hornets/**'
+              - 'android/build.gradle.kts'
+              - 'android/settings.gradle.kts'
+              - 'android/gradle/**'
               - '.github/workflows/ci.yml'
             # This job reports SUCCESS without running anything when nothing here matched,
             # so the list has to cover everything its tests read — otherwise a green check
@@ -101,6 +179,19 @@ jobs:
               - 'distribution/whatsnew/**'
               - 'ios/HivePulse/Resources/Info.plist'
               - '.github/workflows/ci.yml'
+              # The tests the job runs, their configuration, and what they read.
+              - 'e2e/**'
+              - 'playwright.config.ts'
+              - 'playwright.staging.config.ts'
+              - 'vitest.config.ts'
+              - 'eslint.config.mjs'
+              # ESLint reads these too; a .cjs script once broke it unnoticed (#784).
+              - 'scripts/**/*.{js,cjs,mjs,ts}'
+              - 'tsconfig.json'
+              - 'docs/store-listing.md'
+              - 'scripts/web-screenshots.mjs'
+              - 'scripts/android-screenshots.py'
+              - 'scripts/make_store_graphics.py'
             # What the hosting platform actually serves. Deliberately without
             # '.github/workflows/ci.yml': a change to the pipeline has to re-run the tests,
             # but it does not change the site, and Vercel's free tier allows 100 deployments
@@ -121,10 +212,48 @@ jobs:
               - 'vercel.json'
               - 'package.json'
               - 'package-lock.json'
+              - 'tsconfig.json'
+      # The filter above only sees this push. Whatever went red on main before stays owed
+      # until it has run and passed, or a failed merge is never tested or deployed again.
+      - name: Carry over what main still owes
+        id: owed
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/owed_jobs.py | tee -a "$GITHUB_OUTPUT"
+
+      # A merge repeated the Mac jobs on files its pull request had just tested. When the pull
+      # request's own run had the job really pass on byte-for-byte these paths, main skips it.
+      # An owed job still runs, because a proof does not pay a debt, and so does anything that
+      # cannot be established (scripts/proven_in_pr.py).
+      - name: Find what the pull request already proved
+        id: proven
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/proven_in_pr.py | tee -a "$GITHUB_OUTPUT"
+
+      # Every filter used to name ci.yml, so any edit of the pipeline started both iOS jobs.
+      # They now run for ci.yml only when the top of the file or their own job changed.
+      - name: Did the part of ci.yml the Mac jobs are made of change?
+        id: macci
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
+        run: python3 scripts/ci_mac_section_changed.py "${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}" | tee -a "$GITHUB_OUTPUT"
+
       - name: Resolve what to run
         id: resolve
         env:
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
+          MAC_CI_CHANGED: ${{ steps.macci.outputs.changed }}
+          PROVEN_ios: ${{ steps.proven.outputs.ios }}
+          PROVEN_ios_hornets: ${{ steps.proven.outputs.ios_hornets }}
+          OWED_backend: ${{ steps.owed.outputs.backend }}
+          OWED_android: ${{ steps.owed.outputs.android }}
+          OWED_ios: ${{ steps.owed.outputs.ios }}
+          OWED_web: ${{ steps.owed.outputs.web }}
+          OWED_deployable: ${{ steps.owed.outputs.deployable }}
+          OWED_ios_hornets: ${{ steps.owed.outputs.ios_hornets }}
+          OWED_android_hornets: ${{ steps.owed.outputs.android_hornets }}
         run: |
           for name in backend android ios web deployable ios_hornets android_hornets; do
             case "$name" in
@@ -136,7 +265,17 @@ jobs:
               ios_hornets)     detected="${{ steps.filter.outputs.ios_hornets }}";;
               android_hornets) detected="${{ steps.filter.outputs.android_hornets }}";;
             esac
-            if [ "$MANUAL" = "true" ]; then detected=true; fi
+            case "$name" in
+              ios|ios_hornets) if [ "$MAC_CI_CHANGED" != "false" ]; then detected=true; fi;;
+            esac
+            owed="OWED_$name"
+            proven="PROVEN_$name"
+            if [ "$MANUAL" = "true" ] || [ "${!owed}" = "true" ]; then
+              detected=true
+            elif [ "${!proven}" = "true" ]; then
+              detected=false
+              echo "$name was already tested by its pull request on these files."
+            fi
             echo "$name=${detected:-false}" >> "$GITHUB_OUTPUT"
             echo "$name=${detected:-false}"
           done
@@ -284,7 +423,7 @@ jobs:
 
       - name: Run UI tests
         if: needs.changes.outputs.android == 'true'
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 30
           target: default
@@ -324,7 +463,7 @@ jobs:
 
       - name: Skip notice
         if: needs.changes.outputs.ios != 'true'
-        run: echo "iOS unchanged — reporting success without running tests."
+        run: echo "iOS unchanged, or already tested by its pull request on these files — reporting success without running tests."
 
       - name: Select Xcode
         if: needs.changes.outputs.ios == 'true'
@@ -362,26 +501,6 @@ jobs:
           echo "Found simulator: $UDID"
           echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
-      - name: Build & test
-        if: needs.changes.outputs.ios == 'true'
-        run: |
-          # ScreenshotUITests writes design-review PNGs here (TEST_RUNNER_ vars are forwarded to the test runner)
-          mkdir -p "$GITHUB_WORKSPACE/ios-screenshots"
-          # Retry only failing tests once (UI tests flake on CI runners); a genuinely broken
-          # test fails both iterations and still fails the job.
-          TEST_RUNNER_SCREENSHOT_DIR="$GITHUB_WORKSPACE/ios-screenshots" xcodebuild test \
-            -project ios/HivePulse.xcodeproj \
-            -scheme HivePulse \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -retry-tests-on-failure \
-            -test-iterations 2 \
-            -resultBundlePath TestResults
-
-      # The iPad run is deliberately not the whole suite a second time: this job already takes
-      # close to forty minutes, and the rest of the suite says the same thing on both devices.
-      # What a device family change actually breaks is the app not launching and anything
-      # measured against an iPhone's geometry, and that is what IPadLayoutUITests covers. The
-      # class skips itself on an iPhone, so the run above does not pay for it either (#581).
       - name: Resolve iPad simulator
         if: needs.changes.outputs.ios == 'true'
         run: |
@@ -403,12 +522,46 @@ jobs:
           echo "Found iPad simulator: $UDID"
           echo "IPAD_SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
+      # One build for both devices: the app and its tests compile once and the two test runs below
+      # only run them (about ten minutes of the hour went on compiling twice, step 2.4 of the CI
+      # plan). The products are the same for an iPhone and an iPad simulator.
+      - name: Build for testing
+        if: needs.changes.outputs.ios == 'true'
+        run: |
+          xcodebuild build-for-testing \
+            -project ios/HivePulse.xcodeproj \
+            -scheme HivePulse \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -derivedDataPath DerivedData
+
+      - name: Build & test
+        if: needs.changes.outputs.ios == 'true'
+        run: |
+          # ScreenshotUITests writes design-review PNGs here (TEST_RUNNER_ vars are forwarded to the test runner)
+          mkdir -p "$GITHUB_WORKSPACE/ios-screenshots"
+          # Retry only failing tests once (UI tests flake on CI runners); a genuinely broken
+          # test fails both iterations and still fails the job.
+          TEST_RUNNER_SCREENSHOT_DIR="$GITHUB_WORKSPACE/ios-screenshots" xcodebuild test-without-building \
+            -project ios/HivePulse.xcodeproj \
+            -scheme HivePulse \
+            -derivedDataPath DerivedData \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -retry-tests-on-failure \
+            -test-iterations 2 \
+            -resultBundlePath TestResults
+
+      # The iPad run is deliberately not the whole suite a second time: this job already takes
+      # close to forty minutes, and the rest of the suite says the same thing on both devices.
+      # What a device family change actually breaks is the app not launching and anything
+      # measured against an iPhone's geometry, and that is what IPadLayoutUITests covers. The
+      # class skips itself on an iPhone, so the run above does not pay for it either (#581).
       - name: Test on iPad
         if: needs.changes.outputs.ios == 'true'
         run: |
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project ios/HivePulse.xcodeproj \
             -scheme HivePulse \
+            -derivedDataPath DerivedData \
             -destination "platform=iOS Simulator,id=$IPAD_SIMULATOR_UDID" \
             -only-testing:HivePulseUITests/IPadLayoutUITests \
             -only-testing:HivePulseTests \
@@ -461,18 +614,23 @@ jobs:
 
       - name: Grant execute permission for gradlew
         if: needs.changes.outputs.android_hornets == 'true'
-        run: chmod +x android-hornets/gradlew
+        run: chmod +x android/gradlew
 
       - name: Run unit tests
         if: needs.changes.outputs.android_hornets == 'true'
-        run: cd android-hornets && ./gradlew test --no-daemon
+        run: |
+          # The library's tests (the hornet screens' logic) and a release build of the app, which
+          # runs R8 over it: a keep rule that is wrong breaks only that build.
+          cd android && ./gradlew :hornetkit:testDebugUnitTest :hornets:assembleRelease --no-daemon
 
       - name: Upload test results
         if: always() && needs.changes.outputs.android_hornets == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: android-hornets-test-results
-          path: android-hornets/app/build/reports/tests/
+          path: |
+            android/hornetkit/build/reports/tests/
+            android/hornets/build/outputs/apk/release/
 
   # ── iOS Hornet Tracker (standalone app) ──────────────────────────────────────
   ios-hornets:
@@ -488,7 +646,7 @@ jobs:
 
       - name: Skip notice
         if: needs.changes.outputs.ios_hornets != 'true'
-        run: echo "ios-hornets unchanged — reporting success without running tests."
+        run: echo "ios-hornets unchanged, or already tested by its pull request on these files — reporting success without running tests."
 
       - name: Select Xcode
         if: needs.changes.outputs.ios_hornets == 'true'
@@ -504,7 +662,7 @@ jobs:
 
       - name: Generate Xcode project
         if: needs.changes.outputs.ios_hornets == 'true'
-        run: cd ios-hornets && xcodegen generate --spec project.yml
+        run: cd ios && xcodegen generate --spec project.yml
 
       - name: Resolve simulator
         if: needs.changes.outputs.ios_hornets == 'true'
@@ -524,12 +682,24 @@ jobs:
           echo "Found simulator: $UDID"
           echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
-      - name: Build & test
+      - name: HornetKit package tests
+        if: needs.changes.outputs.ios_hornets == 'true'
+        run: |
+          # The hornet screens' own tests live with the package, not with either app.
+          cd ios/Packages/HornetKit
+          SCHEME=$(xcodebuild -list 2>/dev/null | awk '/Schemes:/{f=1;next} f&&NF{print $1; exit}')
+          echo "Package scheme: $SCHEME"
+          xcodebuild test \
+            -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -resultBundlePath "$GITHUB_WORKSPACE/HornetKitTestResults"
+
+      - name: Build & test the app
         if: needs.changes.outputs.ios_hornets == 'true'
         run: |
           # Same flaky-UI-test retry as the HivePulse job: only failing tests re-run.
           xcodebuild test \
-            -project ios-hornets/HornetTracker.xcodeproj \
+            -project ios/HivePulse.xcodeproj \
             -scheme HornetTracker \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -retry-tests-on-failure \
@@ -541,7 +711,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-hornets-test-results
-          path: HornetTrackerTestResults.xcresult
+          path: |
+            HornetTrackerTestResults.xcresult
+            HornetKitTestResults.xcresult
 
   # ── Web build & test ──────────────────────────────────────────────────────────
   web:
@@ -567,17 +739,15 @@ jobs:
 
       - name: Install dependencies
         if: needs.changes.outputs.web == 'true'
-        # The lock file is generated on Windows. It is no longer as bare as this comment used to
-        # claim: it now carries @next/swc-linux-*, @parcel/watcher-linux-x64-glibc and
-        # @rollup/rollup-linux-x64-gnu, 123 linux entries in all. What is still missing is
-        # sharp's linux variant -- @img has only sharp-win32-x64 -- and this job runs
-        # `npm run build`, so it is the one that would notice.
-        #
-        # So the deletion stays here while the E2E job below moved to `npm ci` (#513): that job
-        # builds nothing and does not need any of this. Making the lock file complete is the
-        # actual fix and is its own piece of work; `npm install --package-lock-only
-        # --os=linux --cpu=x64` was tried and changes nothing on npm 10.9.
-        run: rm -f package-lock.json && npm install
+        # `npm ci` from the lock file (#518). This job used to delete the lock first because it was
+        # written on Windows and was thought to lack the Linux binaries. It does not: it carries
+        # @next/swc-linux-x64-gnu, @parcel/watcher-linux-x64-glibc, @rollup/rollup-linux-x64-gnu and,
+        # which was the last one missing, @img/sharp-linux-x64 with its libvips, all with `resolved`
+        # and `integrity`. `npm ci --dry-run` against package.json passes. This job runs `npm run
+        # build`, so it is the one that would notice a lock without sharp, and it runs on every
+        # pull request, which is why it goes first. The two deploy jobs below still delete the lock
+        # and move one at a time, after this one has been green on main.
+        run: npm ci
 
       # There was no lint step here at all, while the root CLAUDE.md listed lint among the
       # quality gates and `npm run lint` had been a broken command since the Next 16 upgrade
@@ -643,7 +813,7 @@ jobs:
         with:
           node-version: '22'
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
 
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
@@ -664,37 +834,16 @@ jobs:
         run: pip install -r backend/requirements.txt
 
       - name: Run database migrations (staging)
-        run: |
-          # `vercel pull` cannot read back a variable stored as Sensitive, so it writes the
-          # literal placeholder [SENSITIVE] where that variable's value belongs. Sourcing it
-          # hands the settings a string where a boolean or a number goes, and the step dies
-          # naming pydantic and a field rather than the pull. WEB_CHECKOUT_ENABLED took
-          # staging, the E2E gate and the production deploy down this way, for three merges
-          # in a row, while every quality gate stayed green (#536).
-          #
-          # A placeholder is not a value, so leave it out and let the field's default stand --
-          # for a feature flag that is the closed position. Nothing live depends on this file:
-          # it exists to run migrations, and the deployed app reads the real values from the
-          # platform, where a sensitive variable works normally.
-          ENV_FILE=.vercel/.env.production.local
-          UNREADABLE=$(grep -E '^[A-Za-z_][A-Za-z0-9_]*="?\[SENSITIVE\]"?$' "$ENV_FILE" | cut -d= -f1 | paste -sd' ' - || true)
-          if [ -n "$UNREADABLE" ]; then
-            echo "::warning::vercel pull could not read these (stored as Sensitive); they stay unset for the migration: $UNREADABLE"
-            { grep -vE '^[A-Za-z_][A-Za-z0-9_]*="?\[SENSITIVE\]"?$' "$ENV_FILE" || true; } > "$ENV_FILE.readable"
-            mv "$ENV_FILE.readable" "$ENV_FILE"
-          fi
-          set -a && source "$ENV_FILE" && set +a
-          STATE=$(python3 scripts/check_alembic_state.py)
-          echo "Alembic state: $STATE"
-          case "$STATE" in
-            no_version_table|no_version_row|001|002|003|004|005)
-              echo "Stamping to 006 (schema exists but tracking is at '$STATE')..."
-              (cd backend && alembic stamp 006)
-              ;;
-          esac
-          (cd backend && alembic upgrade head)
+        uses: ./.github/actions/migrate-from-vercel-env
+
+      # vercel.json is shared with production, whose cron sends the inspection reminders (#768).
+      - name: No cron jobs on staging
+        run: jq 'del(.crons)' vercel.json > vercel.staging.json && mv vercel.staging.json vercel.json
 
       - name: Build
+        env:
+          # Violet instead of white, its own tab icon and a STAGING label (lib/appEnv.ts, #626).
+          NEXT_PUBLIC_APP_ENV: staging
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy
@@ -704,7 +853,13 @@ jobs:
           # which is exactly what happened once.
           git fetch --quiet origin main
           tip=$(git rev-parse origin/main)
+          # Step aside only if the newer commits are going to deploy themselves. A docs-only
+          # commit does not, and leaving it the deploy meant nothing went out at all (#622).
+          newer=no
           if [ "$tip" != "$GITHUB_SHA" ]; then
+            newer=$(python3 scripts/newer_run_will_deploy.py "$GITHUB_SHA" "$tip")
+          fi
+          if [ "$newer" = "yes" ]; then
             echo "::notice::main is at ${tip:0:7}, this run is for ${GITHUB_SHA:0:7} — leaving the deploy to that run."
             exit 0
           fi
@@ -794,7 +949,7 @@ jobs:
         with:
           node-version: '22'
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
 
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
@@ -815,35 +970,7 @@ jobs:
         run: pip install -r backend/requirements.txt
 
       - name: Run database migrations (production)
-        run: |
-          # `vercel pull` cannot read back a variable stored as Sensitive, so it writes the
-          # literal placeholder [SENSITIVE] where that variable's value belongs. Sourcing it
-          # hands the settings a string where a boolean or a number goes, and the step dies
-          # naming pydantic and a field rather than the pull. WEB_CHECKOUT_ENABLED took
-          # staging, the E2E gate and the production deploy down this way, for three merges
-          # in a row, while every quality gate stayed green (#536).
-          #
-          # A placeholder is not a value, so leave it out and let the field's default stand --
-          # for a feature flag that is the closed position. Nothing live depends on this file:
-          # it exists to run migrations, and the deployed app reads the real values from the
-          # platform, where a sensitive variable works normally.
-          ENV_FILE=.vercel/.env.production.local
-          UNREADABLE=$(grep -E '^[A-Za-z_][A-Za-z0-9_]*="?\[SENSITIVE\]"?$' "$ENV_FILE" | cut -d= -f1 | paste -sd' ' - || true)
-          if [ -n "$UNREADABLE" ]; then
-            echo "::warning::vercel pull could not read these (stored as Sensitive); they stay unset for the migration: $UNREADABLE"
-            { grep -vE '^[A-Za-z_][A-Za-z0-9_]*="?\[SENSITIVE\]"?$' "$ENV_FILE" || true; } > "$ENV_FILE.readable"
-            mv "$ENV_FILE.readable" "$ENV_FILE"
-          fi
-          set -a && source "$ENV_FILE" && set +a
-          STATE=$(python3 scripts/check_alembic_state.py)
-          echo "Alembic state: $STATE"
-          case "$STATE" in
-            no_version_table|no_version_row|001|002|003|004|005)
-              echo "Stamping to 006 (schema exists but tracking is at '$STATE')..."
-              (cd backend && alembic stamp 006)
-              ;;
-          esac
-          (cd backend && alembic upgrade head)
+        uses: ./.github/actions/migrate-from-vercel-env
 
       - name: Build
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
@@ -855,8 +982,66 @@ jobs:
           # which is exactly what happened once.
           git fetch --quiet origin main
           tip=$(git rev-parse origin/main)
+          # Step aside only if the newer commits are going to deploy themselves. A docs-only
+          # commit does not, and leaving it the deploy meant nothing went out at all (#622).
+          newer=no
           if [ "$tip" != "$GITHUB_SHA" ]; then
+            newer=$(python3 scripts/newer_run_will_deploy.py "$GITHUB_SHA" "$tip")
+          fi
+          if [ "$newer" = "yes" ]; then
             echo "::notice::main is at ${tip:0:7}, this run is for ${GITHUB_SHA:0:7} — leaving the deploy to that run."
             exit 0
           fi
           vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+  # Web and Android pictures do not wait for the iOS job (#779). Only when this run has one: without it
+  # the whole run ends soon enough, and the screenshot workflow starts by itself then.
+  early-screenshots:
+    name: Start web and Android screenshots
+    needs: [changes, backend, web, android-unit, android-ui, deploy-staging, e2e-staging]
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.changes.outputs.ios == 'true'
+      && (needs.changes.outputs.web == 'true' || needs.changes.outputs.android == 'true')
+      && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the screenshot workflow for web and Android
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh workflow run update-help-screenshots.yml --repo "$GITHUB_REPOSITORY" --ref main
+          -f platform=early -f sha="$GITHUB_SHA"
+
+  # The path filters test a component when its files change, so a break from outside (runner image,
+  # Xcode, a dependency) waits for somebody's unrelated pull request. The weekly run finds it (#781).
+  weekly-report:
+    name: Report the weekly full run
+    needs: [backend, i18n, android-unit, android-ui, ios, android-hornets, ios-hornets, web]
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="The weekly full run failed"
+          red=$(echo "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success") | "- \(.key): \(.value.result)"')
+          number=$(gh issue list --state open --label bug --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$red" ]; then
+            body=$(printf 'Not green in %s\n\n%s\n' "$RUN_URL" "$red")
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body "$body"
+            else
+              gh issue create --title "$title" --label bug --body "$body"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Green again: $RUN_URL"
+          fi

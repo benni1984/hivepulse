@@ -86,13 +86,13 @@ class BottomTabLabelsTest {
     }
 
     /** The label's own layout, as Compose measured it on this screen. */
-    private fun lineCountOf(label: String): Int {
+    private fun layoutOf(label: String): TextLayoutResult {
         val node = composeRule.onNodeWithText(label).fetchSemanticsNode()
         val layouts = mutableListOf<TextLayoutResult>()
         val action = node.config[SemanticsActions.GetTextLayoutResult].action
             ?: error("no text layout for \"$label\"")
         action(layouts)
-        return layouts.first().lineCount
+        return layouts.first()
     }
 
     private fun assertTabsFitOnOneLine(language: String, vararg labels: String) {
@@ -107,7 +107,12 @@ class BottomTabLabelsTest {
                 assertEquals(
                     "the $language tab label \"$label\" is laid out on more than one line",
                     1,
-                    lineCountOf(label),
+                    layoutOf(label).lineCount,
+                )
+                assertEquals(
+                    "the $language tab label \"$label\" is cut off",
+                    false,
+                    layoutOf(label).isLineEllipsized(0),
                 )
             }
         }

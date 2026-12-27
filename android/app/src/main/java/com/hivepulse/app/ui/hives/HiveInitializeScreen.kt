@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.hives
 
+import com.hivepulse.app.ui.common.displayMessage
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -54,7 +55,7 @@ class HiveInitViewModel @Inject constructor(
                 hiveRepo.initialize(HiveInitializeRequest(qrToken, apiaryId, name, hiveType, lat, lon, null, notes?.ifBlank { null }))
             }
             .onSuccess { hive -> onSuccess(hive.id) }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
         }
 
     fun clearError() = _state.update { it.copy(error = null) }

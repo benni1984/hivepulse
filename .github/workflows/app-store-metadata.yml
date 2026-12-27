@@ -193,7 +193,7 @@ jobs:
             fi
           done
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         if: env.DRY_RUN != 'true'
         with:
           ruby-version: '3.3'

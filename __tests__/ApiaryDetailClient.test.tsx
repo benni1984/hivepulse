@@ -5,6 +5,7 @@ import React from 'react';
 const mockGetSearchParam = vi.hoisted(() => vi.fn());
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 
@@ -13,7 +14,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 const mockChartInstance = vi.hoisted(() => ({ destroy: vi.fn() }));
-const MockChart = vi.hoisted(() => Object.assign(vi.fn(() => mockChartInstance), { getChart: vi.fn(() => null) }));
+const MockChart = vi.hoisted(() => Object.assign(vi.fn(function () { return mockChartInstance; }), { getChart: vi.fn(() => null) }));
 
 // The component takes its Link from @/i18n/navigation so internal links carry the language
 // (#437). Left unmocked, next-intl's createNavigation pulls in next/navigation at import time,

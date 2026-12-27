@@ -18,7 +18,7 @@ from app.models import (
 from app.utils.accounts import delete_account
 from app.schemas import (
     AdminApiaryOut, AdminPlatformStats, AdminUserDetail, AdminTokenOut,
-    AdminTokenStats, HealthSummary, HornetSightingStatusUpdate, InactiveUserOut,
+    AdminTokenStats, HealthSummary, HornetSightingAdminOut, HornetSightingStatusUpdate, InactiveUserOut,
     NoVarroaApiaryOut, PaginatedResponse, SignupDay, SupporterUpdate, UserOut,
     YearProposalApprove, YearProposalOut, YearRecomputeOut, ZeroInspectionHiveOut,
 )
@@ -557,6 +557,31 @@ def revoke_user_tokens(user_id: str, admin: CurrentAdmin, db: DB):
 # Hornet Tracker — admin overrides
 # ---------------------------------------------------------------------------
 
+@router.get("/hornets/sightings")
+def list_reported_sightings(
+    admin: CurrentAdmin,
+    db: DB,
+    hidden: bool = Query(False),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+) -> PaginatedResponse:
+    """Sightings somebody reported, newest first. `hidden=true` narrows it to the ones the
+    reports took off the public list, which is what an admin has to decide on."""
+    base = db.query(HornetSighting).filter(HornetSighting.report_count > 0)
+    if hidden:
+        base = base.filter(HornetSighting.hidden.is_(True))
+    base = base.order_by(HornetSighting.created_at.desc())
+    total = base.count()
+    items = base.offset((page - 1) * per_page).limit(per_page).all()
+    return PaginatedResponse(
+        items=[HornetSightingAdminOut.model_validate(s) for s in items],
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=math.ceil(total / per_page) if total else 1,
+    )
+
+
 @router.put("/hornets/sightings/{sighting_id}/status", status_code=204)
 def set_sighting_status(
     sighting_id: str, body: HornetSightingStatusUpdate, admin: CurrentAdmin, db: DB
@@ -568,6 +593,9 @@ def set_sighting_status(
             detail={"code": "HORNET_SIGHTING_NOT_FOUND", "message": "Sighting not found."},
         )
     sighting.status = body.status
+    # An admin decision overrides the reports, in either direction.
+    sighting.hidden = False
+    sighting.report_count = 0
     db.commit()
 
 

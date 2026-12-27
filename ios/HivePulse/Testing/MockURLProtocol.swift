@@ -107,6 +107,8 @@ extension MockURLProtocol {
 
     static let authenticatedSupporterHandlers: [(String, Int, String)] = [
         ("stats/community-heatmap", 200, communityHeatmapJSON),
+        // The four community figures above the map; without an answer they are dashes.
+        ("public/stats",     200, publicStatsJSON),
         // A supporter account has a subscription. Without this the paywall asked, got
         // nothing, and offered to sell a second one to somebody who already pays (#17).
         ("subscriptions/me",  200, activeSubscriptionJSON),
@@ -169,7 +171,24 @@ extension MockURLProtocol {
     static let storeDataHandlers: [(String, Int, String)] = [
         ("hives/moves/overview", 200, storeMovesJSON),
         ("treatments",           200, storeTreatmentsJSON),
+        // The "Last visit" card on the hive page (#656) shows the newest of these.
+        ("hives/h-1/inspections", 200, storeInspectionsJSON),
     ]
+
+    private static let storeInspectionsJSON = """
+    {"items":[
+      {"id":"i-2","hive_id":"h-1","date":"2026-09-17","queen_seen":true,"queen_color":"blue","brood_frames":8,
+       "honey_frames":5,"mood":"calm","population_strength":3,"varroa_level":0,"varroa_count":1,
+       "swarm_cells_seen":false,"treatment_applied":null,"feeding_done":false,"feeding_type":null,"weight_kg":null,
+       "notes":"Queen seen, solid brood pattern. Honey supers filling well.","custom_fields":{},"client_id":null,
+       "created_at":"2026-09-17T08:00:00.123456","created_by_name":"Tester"},
+      {"id":"i-1","hive_id":"h-1","date":"2026-09-03","queen_seen":true,"queen_color":"blue","brood_frames":7,
+       "honey_frames":4,"mood":"calm","population_strength":3,"varroa_level":0,"varroa_count":2,
+       "swarm_cells_seen":false,"treatment_applied":null,"feeding_done":false,"feeding_type":null,"weight_kg":null,
+       "notes":"Colony in good shape.","custom_fields":{},"client_id":null,
+       "created_at":"2026-09-03T08:00:00.123456","created_by_name":"Tester"}],
+     "total":2,"page":1,"per_page":50,"pages":1}
+    """
 
     private static let storeMovesJSON = """
     [{"id":"m-1","hive_id":"h-1","hive_name":"Hive Alpha","moved_on":"2026-09-14","forage":"rapeseed","note":null,
@@ -279,6 +298,11 @@ extension MockURLProtocol {
     // Two neighbouring 0.5° cells in central Germany: a healthy one (west) and a struggling one (east).
     static let communityHeatmapJSON = """
     {"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[9.5,51.0],[10.0,51.0],[10.0,51.5],[9.5,51.5],[9.5,51.0]]]},"properties":{"avg_varroa":1.2,"mood_score":82,"avg_brood":6.1,"swarm_pct":5,"apiary_count":4,"inspection_count":21}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[10.0,51.0],[10.5,51.0],[10.5,51.5],[10.0,51.5],[10.0,51.0]]]},"properties":{"avg_varroa":5.8,"mood_score":35,"avg_brood":null,"swarm_pct":40,"apiary_count":2,"inspection_count":9}}]}
+    """
+
+    static let publicStatsJSON = """
+    {"avg_varroa_count":2.1,"mood_distribution":{"calm":34,"nervous":48,"aggressive":18},"avg_brood_frames":5.0,
+     "avg_inspection_interval_days":17.0,"apiary_count":42,"hive_count":180,"inspection_count":960}
     """
 
     static let supporterUserJSON = """

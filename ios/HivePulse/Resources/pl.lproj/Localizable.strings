@@ -74,6 +74,7 @@
 "section.weight" = "Waga";
 
 /* Labels */
+"label.hive" = "rodz.";
 "label.hives" = "rodz.";
 "label.neverInspected" = "Nigdy nie przeglądana";
 "label.queenSeen" = "Matka widziana";
@@ -201,6 +202,9 @@
 "hornets.community.confirmed" = "Potwierdzone";
 "hornets.community.pending" = "Oczekuje";
 "hornets.community.rejected" = "Odrzucone";
+"hornets.community.reportPhoto" = "Zgłoś zdjęcie";
+"hornets.community.reportThanks" = "Dziękujemy. Sprawdzimy to zdjęcie.";
+"hornets.community.reportAgain" = "To zdjęcie zostało już przez Ciebie zgłoszone.";
 /* Traps */
 "hornets.traps.title" = "Zarządzanie pułapkami";
 "hornets.traps.subtitle" = "Rejestruj pułapki, zapisuj dzienne odłowy i znajdź pobliskie pułapki przez GPS lub kod dostępu.";
@@ -388,6 +392,10 @@
 "mood.calm" = "Spokojna";
 "mood.nervous" = "Nerwowa";
 "mood.aggressive" = "Agresywna";
+"feedingType.sugarSyrup" = "Syrop";
+"feedingType.fondant" = "Ciasto";
+"feedingType.pollenSubstitute" = "Pyłek";
+"feedingType.other" = "Inne";
 "queenColor.white" = "Biały";
 "queenColor.yellow" = "Żółty";
 "queenColor.red" = "Czerwony";
@@ -407,6 +415,7 @@
 "screen.hiveStats" = "Statystyki rodziny";
 "offline.pendingUpload" = "Czeka na przesłanie";
 "offline.savedLocally" = "Zapisano bez połączenia. Prześle się samo, gdy tylko będziesz online.";
+"offline.notice" = "Jesteś offline. Aplikacja nadal działa; przeglądy, które zapiszesz, zostaną wysłane, gdy tylko wrócisz online.";
 
 /* Diagnostics */
 "diagnostics.title" = "Diagnostyka";
@@ -633,6 +642,9 @@
 "tour.offline.title" = "Działa bez zasięgu";
 "tour.offline.summary" = "Jedyna rzecz, której nie da się odkryć patrząc, i ta, która liczy się w pasiece.";
 "tour.offline.step1" = "Zapisz go tutaj, a trafi najpierw do telefonu, a potem zostanie wysłany. Bez zasięgu czeka, oznaczony na liście jako „Czeka na wysłanie”, i rusza, gdy tylko pojawi się połączenie. Nic nie przepada, jeśli w trakcie wizyty wyjdziesz z zasięgu — i właśnie dlatego ten ekran działa tak, jak działa.";
+"tour.lastVisit.title" = "Spójrz wstecz, zapisując";
+"tour.lastVisit.summary" = "Ostatni przegląd na jednym rzucie oka, poprzednie o jedno przesunięcie dalej.";
+"tour.lastVisit.step1" = "Nad tym przyciskiem strona pokazuje ostatni przegląd: notatki, matka widziana. Podczas zapisu przesuń palcem w bok lub dotknij u góry „Poprzednie przeglądy”, by przeczytać wcześniejsze, i przesuń z powrotem, by kontynuować.";
 "tour.qrCodes.title" = "Naklejki QR i do czego służą";
 "tour.qrCodes.summary" = "Arkusz naklejek, wydrukowany raz, i rodzina jest na jedno skanowanie przez resztę swojego życia.";
 "tour.qrCodes.step1" = "Partie kodów QR są tutaj, na pasku listy pasiek. Partia to arkusz naklejek; kody muszą istnieć, zanim będą mogły oznaczać rodzinę.";
@@ -664,3 +676,19 @@
 "tour.moves.summary" = "Przenieść kilka rodzin do innej pasieki naraz i zachować, gdzie były.";
 "tour.moves.step1" = "Rodziny podróżują — na rzepak, na wrzos, z miejsca, które przestało nim być. Przenieś je tutaj, zamiast edytować każdą rodzinę po kolei.";
 "tour.moves.step2" = "A mapa wędrówek, na pasku listy pasiek, rysuje potem linie: gdzie rodzina stała i kiedy, zostaje zachowane, byś rok później wciąż wiedział, czy wyjazd na wrzos się opłacił.";
+"pane.pickApiary" = "Wybierz pasiekę";
+
+/* Last visit card and the inspection form's second page */
+"lastVisit.title" = "Ostatni przegląd";
+"inspectionForm.pageNow" = "Ten przegląd";
+"inspectionForm.pageHistory" = "Poprzednie przeglądy";
+"news.title" = "Aktualności";
+"news.loadFailed" = "Nie udało się wczytać aktualności.";
+"news.empty" = "Na razie nic nowego.";
+"news.new" = "NOWE";
+"news.dismiss" = "Zamknij";
+"news.tag.feature" = "Nowość";
+"news.tag.fix" = "Poprawka";
+"news.tag.design" = "Design";
+"news.tag.release" = "Premiera";
+"news.tag.privacy" = "Prywatność";

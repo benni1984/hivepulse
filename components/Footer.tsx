@@ -2,6 +2,8 @@ import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { imprintIsComplete } from '@/lib/imprint';
 
+const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597237070391';
+
 export default function Footer() {
   const t = useTranslations('footer');
   const tn = useTranslations('nav');
@@ -25,6 +27,9 @@ export default function Footer() {
             </Link>
             <p>{t('tagline')}</p>
             <div className="footer-social">
+              <a href={FACEBOOK_URL} target="_blank" rel="noopener" aria-label="Facebook">
+                <i className="fab fa-facebook" />
+              </a>
               <a href="https://github.com/benni1984/HivePulse" target="_blank" rel="noopener" aria-label="GitHub">
                 <i className="fab fa-github" />
               </a>
@@ -44,6 +49,7 @@ export default function Footer() {
             <h4>{t('community')}</h4>
             <ul>
               <li><Link href="/contribute">{tn('contribute')}</Link></li>
+              <li><a href={FACEBOOK_URL} target="_blank" rel="noopener">Facebook</a></li>
               <li><a href="https://github.com/benni1984/HivePulse" target="_blank" rel="noopener">GitHub</a></li>
             </ul>
           </div>

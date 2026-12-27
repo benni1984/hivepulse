@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.qr
 
+import com.hivepulse.app.ui.common.displayMessage
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -36,7 +37,7 @@ class QRScanViewModel @Inject constructor(private val hiveRepo: HiveRepository) 
                         is QRScanResult.Unlinked -> onUnlinked(result.token)
                     }
                 }
-                .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+                .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
         }
 
     fun clearError() = _state.update { it.copy(error = null) }
@@ -65,7 +66,7 @@ class QRBatchListViewModel @Inject constructor(private val repo: QrBatchReposito
         _state.update { it.copy(isLoading = true, error = null) }
         runCatching { repo.list() }
             .onSuccess { list -> _state.update { it.copy(isLoading = false, batches = list) } }
-            .onFailure { e  -> _state.update { it.copy(isLoading = false, error = e.message) } }
+            .onFailure { e  -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun create(count: Int) = viewModelScope.launch {
@@ -76,7 +77,7 @@ class QRBatchListViewModel @Inject constructor(private val repo: QrBatchReposito
                     QrBatchSummary(batch.id, batch.count, batch.createdAt, 0)
                 ) + it.batches) }
             }
-            .onFailure { e -> _state.update { it.copy(isCreating = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isCreating = false, error = e.displayMessage()) } }
     }
 
     /** A code on a hive is how that hive is found again, so such a batch stays; offer delete only where it can work. */
@@ -92,7 +93,7 @@ class QRBatchListViewModel @Inject constructor(private val repo: QrBatchReposito
                 }
                 .onFailure { e ->
                     _state.update {
-                        if (e.message == "in_use") it.copy(batchInUse = true) else it.copy(error = e.message)
+                        if (e.message == "in_use") it.copy(batchInUse = true) else it.copy(error = e.displayMessage())
                     }
                 }
         }
@@ -128,7 +129,7 @@ class QRBatchDetailViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true, error = null) }
         runCatching { repo.get(batchId) }
             .onSuccess { b -> _state.update { it.copy(isLoading = false, batch = b) } }
-            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.message) } }
+            .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     /** Repeated taps while a download is running are ignored — the flag is set before the coroutine starts. */
@@ -138,7 +139,7 @@ class QRBatchDetailViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { exportRepo.downloadQrBatchPdf(batchId) }
                 .onSuccess { f -> _state.update { it.copy(isDownloading = false, downloaded = f) } }
-                .onFailure { e -> _state.update { it.copy(isDownloading = false, error = e.message ?: e.cause?.message) } }
+                .onFailure { e -> _state.update { it.copy(isDownloading = false, error = e.displayMessage()) } }
         }
     }
 

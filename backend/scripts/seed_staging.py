@@ -148,6 +148,12 @@ def ensure_hive(db: Session, apiary: Apiary, user: User, name: str, hive_type: s
     return hive
 
 
+NOTES = [
+    "Volk in guter Verfassung", "Weisel vorhanden",
+    "Futterreserven prüfen", "Ableger gebildet",
+]
+
+
 def seed_inspections(db: Session, hive: Hive, count: int = 5, varroa_range: tuple = (0, 12)):
     existing = db.query(Inspection).filter_by(hive_id=hive.id).count()
     if existing >= count:
@@ -157,17 +163,15 @@ def seed_inspections(db: Session, hive: Hive, count: int = 5, varroa_range: tupl
         insp = Inspection(
             id=_uuid(), hive_id=hive.id,
             date=_date_ago(days_ago),
-            queen_seen=random.choice([True, False]),
+            # The newest visit is what the "Last visit" card on the hive page shows (#656), so
+            # it is never a card with nothing on it: the queen seen and a note written.
+            queen_seen=True if i == 0 else random.choice([True, False]),
             queen_color=random.choice(QUEEN_COLORS + [None, None]),
             brood_frames=random.randint(2, 8),
             honey_frames=random.randint(0, 6),
             varroa_count=random.randint(*varroa_range),
             mood=random.choice(MOODS),
-            notes=random.choice([
-                "Volk in guter Verfassung", "Weisel vorhanden",
-                "Futterreserven prüfen", "Ableger gebildet",
-                None, None, None,
-            ]),
+            notes=random.choice(NOTES if i == 0 else NOTES + [None, None, None]),
             created_at=_ago(days_ago),
         )
         db.add(insp)

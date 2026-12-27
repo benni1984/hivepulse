@@ -75,7 +75,11 @@ class ProguardRulesTest {
 
     @Test
     fun `every request body of the api is declared in the package the rules keep`() {
-        val apiSource = apiPackage.walk().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
+        // The hornet wire types live in the :hornetkit library, in the same package name, which is
+        // all the keep rule looks at.
+        val hornetApiPackage = File("../hornetkit/src/main/java/com/hivepulse/app/data/api")
+        val apiSource = (apiPackage.walk() + hornetApiPackage.walk()).filter { it.extension == "kt" }
+            .joinToString("\n") { it.readText() }
         val body = Regex("""@Body\s+\w+\s*:\s*([A-Z]\w*)""")
 
         // A Map or a List has no fields of its own for R8 to rename.

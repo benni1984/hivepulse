@@ -15,6 +15,19 @@ final class InspectionScaleTests: XCTestCase {
         XCTAssertEqual(InspectionScale.strengthLevels, [1, 2, 3])
     }
 
+    func test_aFeedingTypeIsReadInTheBeekeepersLanguageAndStoredInEnglish() throws {
+        XCTAssertEqual(FeedingType.all, ["sugar syrup", "fondant", "pollen substitute", "other"])
+        for locale in ["en", "de", "fr", "es", "pl"] {
+            let b = try bundle(locale)
+            for key in ["feedingType.sugarSyrup", "feedingType.fondant", "feedingType.pollenSubstitute", "feedingType.other"] {
+                XCTAssertNotEqual(b.localizedString(forKey: key, value: "@@missing@@", table: nil), "@@missing@@",
+                                  "\(key) is not translated in \(locale)")
+            }
+        }
+        XCTAssertEqual(FeedingType.label("Fondant "), NSLocalizedString("feedingType.fondant", comment: ""))
+        XCTAssertEqual(FeedingType.label("honey water"), "honey water", "free text from an older build is shown as written")
+    }
+
     func test_everyScaleWordIsTranslatedInEveryLocale() throws {
         let keys = InspectionScale.varroaLevels.map { "varroaLevel.\($0)" }
             + InspectionScale.strengthLevels.map { "strength.\($0)" }
@@ -111,5 +124,14 @@ final class HiveEditTests: XCTestCase {
         XCTAssertEqual(updated.name, "Renamed")
         XCTAssertEqual(svc.lastUpdateRequest?.acquisitionDate, "2025-04-09")
         XCTAssertEqual(svc.lastUpdateRequest?.hiveType, "dadant")
+    }
+
+    /// The trend charts plot days, not the server's text (#726).
+    func testTrendPointsArePlottedAsDays() {
+        let points = [TrendPoint(date: "2026-05-12", value: .int(2)), TrendPoint(date: "", value: .int(1))]
+
+        let plotted = TrendChartCard.plotted(points)
+
+        XCTAssertEqual(plotted.map { DayFormat.wireString(from: $0.day) }, ["2026-05-12"])
     }
 }

@@ -74,6 +74,7 @@
 "section.weight" = "Peso";
 
 /* Labels */
+"label.hive" = "colmena";
 "label.hives" = "colmenas";
 "label.neverInspected" = "Nunca inspeccionada";
 "label.queenSeen" = "Reina vista";
@@ -201,6 +202,9 @@
 "hornets.community.confirmed" = "Confirmado";
 "hornets.community.pending" = "Pendiente";
 "hornets.community.rejected" = "Rechazado";
+"hornets.community.reportPhoto" = "Denunciar la foto";
+"hornets.community.reportThanks" = "Gracias. Revisaremos esta foto.";
+"hornets.community.reportAgain" = "Ya has denunciado esta foto.";
 /* Trampas */
 "hornets.traps.title" = "Gestión de trampas";
 "hornets.traps.subtitle" = "Registra trampas, registra capturas diarias y encuentra trampas cercanas.";
@@ -383,6 +387,10 @@
 "mood.calm" = "Tranquila";
 "mood.nervous" = "Nerviosa";
 "mood.aggressive" = "Agresiva";
+"feedingType.sugarSyrup" = "Jarabe";
+"feedingType.fondant" = "Candi";
+"feedingType.pollenSubstitute" = "Polen";
+"feedingType.other" = "Otro";
 "queenColor.white" = "Blanco";
 "queenColor.yellow" = "Amarillo";
 "queenColor.red" = "Rojo";
@@ -402,6 +410,7 @@
 "screen.hiveStats" = "Estadísticas de la colmena";
 "offline.pendingUpload" = "Pendiente de subir";
 "offline.savedLocally" = "Registrado sin conexión. Se sube solo en cuanto vuelvas a tener red.";
+"offline.notice" = "Estás sin conexión. La app sigue funcionando; las revisiones que registres se enviarán en cuanto vuelvas a tener conexión.";
 
 /* Diagnostics */
 "diagnostics.title" = "Diagnóstico";
@@ -628,6 +637,9 @@
 "tour.offline.title" = "Funciona sin cobertura";
 "tour.offline.summary" = "Lo único que no se descubre mirando, y lo que importa en el colmenar.";
 "tour.offline.step1" = "Regístrala aquí y se escribe primero en el teléfono y luego se envía. Sin cobertura espera, marcada «Esperando subida» en la lista, y sale en cuanto hay conexión. No se pierde nada si te quedas sin cobertura a mitad de la visita — y esa es toda la razón de que esta pantalla funcione así.";
+"tour.lastVisit.title" = "Mirar atrás mientras registras";
+"tour.lastVisit.summary" = "La última revisión de un vistazo, las anteriores a un deslizamiento.";
+"tour.lastVisit.step1" = "Encima de este botón la página muestra la última revisión: notas, reina vista. Al registrar, desliza hacia un lado o toca «Revisiones anteriores» arriba para leer las anteriores, y vuelve deslizando para continuar.";
 "tour.qrCodes.title" = "Las pegatinas QR, y para qué sirven";
 "tour.qrCodes.summary" = "Una hoja de pegatinas, impresa una vez, y una colmena queda a un escaneo de distancia el resto de su vida.";
 "tour.qrCodes.step1" = "Los lotes de QR están aquí arriba, en la barra de la lista de colmenares. Un lote es una hoja de pegatinas; los códigos tienen que existir antes de poder significar una colmena.";
@@ -659,3 +671,19 @@
 "tour.moves.summary" = "Llevar varias colmenas a otro colmenar de una vez, y conservar dónde han estado.";
 "tour.moves.step1" = "Las colmenas viajan — a la colza, al brezo, lejos de un asentamiento que ya no lo es. Muévelas aquí en vez de editar cada colmena una por una.";
 "tour.moves.step2" = "Y el mapa de traslados, en la barra de la lista de colmenares, dibuja después las líneas: dónde estuvo una colmena y cuándo se conserva, para que un año después sigas sabiendo si aquel viaje al brezo valió la pena.";
+"pane.pickApiary" = "Elige un colmenar";
+
+/* Last visit card and the inspection form's second page */
+"lastVisit.title" = "Última revisión";
+"inspectionForm.pageNow" = "Esta revisión";
+"inspectionForm.pageHistory" = "Revisiones anteriores";
+"news.title" = "Novedades";
+"news.loadFailed" = "No se pudieron cargar las novedades.";
+"news.empty" = "Todavía no hay novedades.";
+"news.new" = "NUEVO";
+"news.dismiss" = "Cerrar";
+"news.tag.feature" = "Novedad";
+"news.tag.fix" = "Corrección";
+"news.tag.design" = "Diseño";
+"news.tag.release" = "Lanzamiento";
+"news.tag.privacy" = "Privacidad";

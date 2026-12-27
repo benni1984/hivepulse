@@ -127,6 +127,13 @@ export default function AccountContent({ Screenshot }: { Screenshot: typeof Help
           Un compte créé ainsi n&rsquo;a pas de mot de passe ; <em>Changer le mot de passe</em> n&rsquo;est donc pas affiché. Le formulaire e-mail reste disponible sous forme de lien discret sous les boutons.
         </p>
       </section>
+
+      <section className="help-section">
+        <h2 className="help-section-title">Les actualités dans l'app</h2>
+        <p>
+          Les actualités du site sont aussi dans les apps. Ouvrez <strong>Réglages → Actualités</strong> (Android et iPhone) : les entrées s'affichent dans la langue de l'app, les plus récentes d'abord, et un chiffre à côté de la ligne indique combien vous n'avez pas encore ouvertes. Une annonce que l'équipe marque comme importante s'affiche aussi une fois au-dessus de la liste des ruchers ; <em>Fermer</em> la masque, un appui dessus ouvre toute la liste. Ce que vous avez lu et fermé n'est retenu que sur cet appareil.
+        </p>
+      </section>
     </>
   );
 }

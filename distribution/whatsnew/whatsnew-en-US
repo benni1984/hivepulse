@@ -1,14 +1,10 @@
-HivePulse 1.1.0
+HivePulse 1.1.2
 
 New:
-• Treatment record: every treatment of a year as a PDF to print and keep
-• Treatments now take the amount and the withdrawal period
-• Up to 10 colonies are free
-• Now runs on the iPad too
+• After a scan the hive opens with its last visit: notes, queen seen, brood, varroa
+• A new visit has a second page with the earlier ones: tap or swipe, nothing you typed is lost
+• Settings → News: the website's news in the app, with a mark for unread ones
 
-Fixed:
-• After about a month the app got stuck behind a message about credentials. An expired session now returns you to the sign-in screen.
-
-Please stay in the test and keep using the app now and then.
+Thank you for testing!
 
 hivepulse@multihead.de

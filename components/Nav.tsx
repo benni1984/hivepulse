@@ -34,10 +34,11 @@ export default function Nav({ locale }: { locale: string }) {
   const router = useRouter();
   const isHome = pathname === '/';
 
-  // Detect login state from localStorage (client-only)
+  // Detect login state from localStorage (client-only). Again on every navigation: signing in
+  // moves to the dashboard without a page load, and the nav stays mounted through it.
   useEffect(() => {
     setIsLoggedIn(!!localStorage.getItem('access_token'));
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!isHome) return;

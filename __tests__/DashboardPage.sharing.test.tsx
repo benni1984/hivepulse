@@ -7,6 +7,7 @@ const mockGetApiaries = vi.hoisted(() => vi.fn());
 
 vi.mock('@/components/HomeSummary', () => ({ default: () => null }));
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string, params?: Record<string, string>) =>
     params ? `${key}|${Object.values(params).join('|')}` : key,
 }));

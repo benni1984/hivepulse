@@ -112,6 +112,13 @@ export default function HornetTrackerContent({ Screenshot }: { Screenshot: typeo
               <p>Appuyez sur le bouton +, téléchargez une photo et ajoutez des données de localisation optionnelles.</p>
             </div>
           </li>
+          <li>
+            <span className="help-step-num">5</span>
+            <div className="help-step-body">
+              <strong>Signaler une photo</strong>
+              <p>Sous chaque photo se trouve « Signaler la photo ». Utilisez-le pour une mauvaise image, un contenu choquant ou du spam ; « pas un frelon » relève du vote. Une photo signalée par trois personnes différentes est masquée jusqu’à ce qu’un administrateur l’ait examinée.</p>
+            </div>
+          </li>
         </ol>
         <Screenshot src="/docs/screenshots/android-hornet-community.png" caption="Fil d'observations communautaires montrant des cartes photo avec des comptages de votes" />
       </section>

@@ -28,12 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: temurin
-
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: ./.github/actions/setup-android-build
 
       - name: Build debug APK
         # SENTRY_DSN_ANDROID is optional: without it the APK ships with crash reporting off.
@@ -42,7 +37,7 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug --no-daemon \
+          ./gradlew :app:assembleDebug --no-daemon \
             -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=512m" \
             -PBASE_URL="https://hivepulse.multihead.de/api/v1/"
 

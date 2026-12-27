@@ -16,18 +16,18 @@ final class ToursTests: XCTestCase {
 
     func testThereAreToursToCheck() throws {
         // A fixture check: an empty list would make every assertion below pass.
-        XCTAssertGreaterThanOrEqual(Tours.all.count, 9)
+        XCTAssertGreaterThanOrEqual(Tours.all.count, 10)
         XCTAssertGreaterThan(Tours.all.reduce(0) { $0 + $1.steps.count }, 10)
     }
 
-    func testTheNineAreTheSameNineAsEverywhereElse() throws {
-        // The three clients carry the same tours, in the same order. A tenth added on one
+    func testTheTenAreTheSameTenAsEverywhereElse() throws {
+        // The three clients carry the same tours, in the same order. An eleventh added on one
         // platform only is the kind of difference a store reviewer sees and a beekeeper
         // complains about — and `CLAUDE.md` makes it a rule.
         XCTAssertEqual(
             Tours.all.map(\.id),
             ["first-steps", "offline", "qr-codes", "hornets", "year",
-             "treatments", "sharing", "custom-fields", "moves"]
+             "treatments", "sharing", "custom-fields", "moves", "last-visit"]
         )
     }
 
@@ -104,7 +104,7 @@ final class ToursTests: XCTestCase {
         // A tour started from the list in Settings has to take the beekeeper somewhere first.
         let onATab: Set<String> = [TourAnchors.hornetsTab, TourAnchors.scanTab]
         let beginWhereYouAlreadyAre: Set<String> =
-            ["offline", "treatments", "sharing", "custom-fields", "moves"]
+            ["offline", "treatments", "sharing", "custom-fields", "moves", "last-visit"]
         for tour in Tours.all {
             let first = tour.steps[0]
             XCTAssertTrue(
