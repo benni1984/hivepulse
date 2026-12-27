@@ -23,6 +23,7 @@ import pytest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WORKFLOWS = REPO / ".github/workflows"
+ACTIONS = REPO / ".github/actions"
 ENV_FILE = ".vercel/.env.production.local"
 PLACEHOLDER = "[SENSITIVE]"
 
@@ -35,14 +36,15 @@ def sourcing_steps() -> list[tuple[str, str]]:
     text with more structure in between.
     """
     out: list[tuple[str, str]] = []
-    for path in sorted(WORKFLOWS.glob("*.yml")):
+    # The block lives in one composite action; a copy written into a workflow again is found too.
+    for path in sorted(WORKFLOWS.glob("*.yml")) + sorted(ACTIONS.glob("*/action.yml")):
         lines = path.read_text(encoding="utf-8").splitlines()
         starts = [i for i, line in enumerate(lines) if line.strip().endswith("run: |")]
         for i, start in enumerate(starts):
             end = starts[i + 1] if i + 1 < len(starts) else len(lines)
             block = "\n".join(lines[start:end])
             if ENV_FILE in block and "source" in block:
-                out.append((path.name, block))
+                out.append((path.parent.name if path.name == "action.yml" else path.name, block))
     return out
 
 
@@ -55,8 +57,8 @@ def test_some_step_still_sources_the_pulled_env():
         f"no workflow step sources {ENV_FILE} any more — if that is deliberate, delete this "
         "file; if the path was renamed, point ENV_FILE at the new one"
     )
-    # ci.yml deploys staging and production; migrate-staging.yml runs migrations on demand.
-    assert len(STEPS) == 3, f"expected 3 such steps, found {len(STEPS)}: {[n for n, _ in STEPS]}"
+    # ci.yml (staging and production) and migrate-staging.yml call one action; nothing writes it out again.
+    assert [n for n, _ in STEPS] == ["migrate-from-vercel-env"], [n for n, _ in STEPS]
 
 
 @pytest.mark.parametrize("step", STEPS, ids=[f"{n}#{i}" for i, (n, _) in enumerate(STEPS)])
@@ -128,11 +130,11 @@ def test_the_filter_runs_as_written(tmp_path):
     still arrive, and the step survives `bash -e` when there is nothing to drop — a `grep`
     that matches nothing exits 1, which is how this kind of guard usually breaks.
     """
-    block = next((b for name, b in STEPS if name == "ci.yml"), None)
+    block = next((b for name, b in STEPS if name == "migrate-from-vercel-env"), None)
     if block is None or PLACEHOLDER not in block:
         pytest.skip("no filter to run — see test_the_step_drops_unreadable_values_before_sourcing")
     body = block.split("run: |", 1)[1]
-    lines = [line[10:] if line.startswith(" " * 10) else line.strip()
+    lines = [line[8:] if line.startswith(" " * 8) else line.strip()
              for line in body.splitlines()]
     # Everything up to and including the `source`; the alembic calls want a real database.
     end = next(i for i, line in enumerate(lines) if line.startswith("set -a"))
