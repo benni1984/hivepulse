@@ -1449,6 +1449,10 @@
         "title": "Daten exportieren",
         "desc": "Alle Kontrolldaten eines Bienenstands als JSON oder CSV herunterladen — für Tierarzt, Forschungseinrichtung oder Imkerverband."
       },
+      "invoicing": {
+        "title": "Rechnungen für Verkäufe in Frankreich",
+        "desc": "Französische Rechnungen und Gutschriften auf der Webseite schreiben und als Factur-X herunterladen, dann die Datei auf der eigenen zugelassenen Plattform für E-Rechnungen hochladen. Nur im Web."
+      },
       "hive-stats": {
         "title": "Volksstatistiken",
         "desc": "Die Volksgesundheit im Zeitverlauf verstehen: Varroa-Trenddiagramme, Stimmungsverteilung, Königinnen-Sichtungsrate, Brutrahmenzahl und Kontrollintervalle."

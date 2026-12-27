@@ -13,6 +13,7 @@ import QrCodesEn from './content/qr-codes';
 import CustomFieldsEn from './content/custom-fields';
 import InspectionsEn from './content/inspections';
 import DataExportEn from './content/data-export';
+import InvoicingEn from './content/invoicing';
 import HiveStatsEn from './content/hive-stats';
 import CommunityStatsEn from './content/community-stats';
 import HornetTrackerEn from './content/hornet-tracker';
@@ -33,6 +34,7 @@ import QrCodesDe from './content/qr-codes.de';
 import CustomFieldsDe from './content/custom-fields.de';
 import InspectionsDe from './content/inspections.de';
 import DataExportDe from './content/data-export.de';
+import InvoicingDe from './content/invoicing.de';
 import HiveStatsDe from './content/hive-stats.de';
 import CommunityStatsDe from './content/community-stats.de';
 import HornetTrackerDe from './content/hornet-tracker.de';
@@ -53,6 +55,7 @@ import QrCodesFr from './content/qr-codes.fr';
 import CustomFieldsFr from './content/custom-fields.fr';
 import InspectionsFr from './content/inspections.fr';
 import DataExportFr from './content/data-export.fr';
+import InvoicingFr from './content/invoicing.fr';
 import HiveStatsFr from './content/hive-stats.fr';
 import CommunityStatsFr from './content/community-stats.fr';
 import HornetTrackerFr from './content/hornet-tracker.fr';
@@ -73,6 +76,7 @@ import QrCodesEs from './content/qr-codes.es';
 import CustomFieldsEs from './content/custom-fields.es';
 import InspectionsEs from './content/inspections.es';
 import DataExportEs from './content/data-export.es';
+import InvoicingEs from './content/invoicing.es';
 import HiveStatsEs from './content/hive-stats.es';
 import CommunityStatsEs from './content/community-stats.es';
 import HornetTrackerEs from './content/hornet-tracker.es';
@@ -91,6 +95,7 @@ import QrCodesPl from './content/qr-codes.pl';
 import CustomFieldsPl from './content/custom-fields.pl';
 import InspectionsPl from './content/inspections.pl';
 import DataExportPl from './content/data-export.pl';
+import InvoicingPl from './content/invoicing.pl';
 import HiveStatsPl from './content/hive-stats.pl';
 import CommunityStatsPl from './content/community-stats.pl';
 import HornetTrackerPl from './content/hornet-tracker.pl';
@@ -110,7 +115,7 @@ const CONTENT: Record<string, SlugMap> = {
   en: {
     'getting-started': GettingStartedEn, 'apiaries': AviariesEn, 'hives': HivesEn,
     'qr-codes': QrCodesEn, 'custom-fields': CustomFieldsEn, 'inspections': InspectionsEn,
-    'data-export': DataExportEn, 'hive-stats': HiveStatsEn, 'community-stats': CommunityStatsEn,
+    'data-export': DataExportEn, 'invoicing': InvoicingEn, 'hive-stats': HiveStatsEn, 'community-stats': CommunityStatsEn,
     'hornet-tracker': HornetTrackerEn, 'hornet-traps': HornetTrapsEn,
     'reminders': RemindersEn, 'account': AccountEn,
     'subscription': SubscriptionEn,
@@ -119,7 +124,7 @@ const CONTENT: Record<string, SlugMap> = {
   de: {
     'getting-started': GettingStartedDe, 'apiaries': AviariesDe, 'hives': HivesDe,
     'qr-codes': QrCodesDe, 'custom-fields': CustomFieldsDe, 'inspections': InspectionsDe,
-    'data-export': DataExportDe, 'hive-stats': HiveStatsDe, 'community-stats': CommunityStatsDe,
+    'data-export': DataExportDe, 'invoicing': InvoicingDe, 'hive-stats': HiveStatsDe, 'community-stats': CommunityStatsDe,
     'hornet-tracker': HornetTrackerDe, 'hornet-traps': HornetTrapsDe,
     'reminders': RemindersDe, 'account': AccountDe,
     'subscription': SubscriptionDe,
@@ -128,7 +133,7 @@ const CONTENT: Record<string, SlugMap> = {
   fr: {
     'getting-started': GettingStartedFr, 'apiaries': AviariesFr, 'hives': HivesFr,
     'qr-codes': QrCodesFr, 'custom-fields': CustomFieldsFr, 'inspections': InspectionsFr,
-    'data-export': DataExportFr, 'hive-stats': HiveStatsFr, 'community-stats': CommunityStatsFr,
+    'data-export': DataExportFr, 'invoicing': InvoicingFr, 'hive-stats': HiveStatsFr, 'community-stats': CommunityStatsFr,
     'hornet-tracker': HornetTrackerFr, 'hornet-traps': HornetTrapsFr,
     'reminders': RemindersFr, 'account': AccountFr,
     'subscription': SubscriptionFr,
@@ -137,7 +142,7 @@ const CONTENT: Record<string, SlugMap> = {
   es: {
     'getting-started': GettingStartedEs, 'apiaries': AviariesEs, 'hives': HivesEs,
     'qr-codes': QrCodesEs, 'custom-fields': CustomFieldsEs, 'inspections': InspectionsEs,
-    'data-export': DataExportEs, 'hive-stats': HiveStatsEs, 'community-stats': CommunityStatsEs,
+    'data-export': DataExportEs, 'invoicing': InvoicingEs, 'hive-stats': HiveStatsEs, 'community-stats': CommunityStatsEs,
     'hornet-tracker': HornetTrackerEs, 'hornet-traps': HornetTrapsEs,
     'reminders': RemindersEs, 'account': AccountEs,
     'subscription': SubscriptionEs,
@@ -146,7 +151,7 @@ const CONTENT: Record<string, SlugMap> = {
   pl: {
     'getting-started': GettingStartedPl, 'apiaries': AviariesPl, 'hives': HivesPl,
     'qr-codes': QrCodesPl, 'custom-fields': CustomFieldsPl, 'inspections': InspectionsPl,
-    'data-export': DataExportPl, 'hive-stats': HiveStatsPl, 'community-stats': CommunityStatsPl,
+    'data-export': DataExportPl, 'invoicing': InvoicingPl, 'hive-stats': HiveStatsPl, 'community-stats': CommunityStatsPl,
     'hornet-tracker': HornetTrackerPl, 'hornet-traps': HornetTrapsPl,
     'reminders': RemindersPl, 'account': AccountPl,
     'subscription': SubscriptionPl,

@@ -1449,6 +1449,10 @@
         "title": "Eksport danych",
         "desc": "Pobierz wszystkie przeglądy pasieki jako JSON lub CSV, aby przekazać weterynarzowi, badaczowi albo krajowemu organowi pszczelarskiemu."
       },
+      "invoicing": {
+        "title": "Faktury dla sprzedaży we Francji",
+        "desc": "Wystawiaj francuskie faktury i faktury korygujące w serwisie, pobieraj je jako Factur-X, a potem wgraj plik na własną zatwierdzoną platformę faktur elektronicznych. Tylko w serwisie."
+      },
       "hive-stats": {
         "title": "Statystyki rodziny",
         "desc": "Poznaj zdrowie rodziny w czasie dzięki wykresom Varroa, rozkładowi temperamentu, odsetkowi widzianych matek, liczbie ramek z czerwiem i odstępom między przeglądami."

@@ -152,6 +152,36 @@ The PDF is typeset with DM Sans, which lives in `backend/app/assets/fonts/` beca
 own fonts cannot draw `ą ę ż ś ń ź` — four languages would have looked perfect while Polish
 quietly fell apart.
 
+## Invoices (web only, #567)
+
+A French invoicing area for beekeepers who sell to shops, markets, restaurants or a cooperative: **Dashboard →
+Invoices**. The seller's details with logo and colours, customers, products (honey by container size, wax, swarms,
+pollination), the invoice with a live preview, **credit notes**, and a PDF in **Factur-X** — the readable invoice
+and the EN 16931 XML in one file. The reform makes this the format of an electronic invoice: since 1 September 2026
+every French business must be able to *receive* one, and from 1 September 2027 the duty to *issue* them reaches small
+businesses too.
+
+- **Web only, on purpose.** An invoice is made at a desk, not in front of a hive. Like the admin area (#441) this is an
+  explicit exception to "every change lands on all three clients"; the apps have no invoicing screen and nobody should
+  add one without asking.
+- **HivePulse produces the file; it does not send it.** It is not a *plateforme de dématérialisation partenaire*.
+  The beekeeper uploads the PDF to their own approved platform or hands it to the accountant. The page says so.
+- **Invoices are never changed or deleted** — a mistake is corrected by a credit note. One number sequence per
+  year, shared by invoices and credit notes (`FA-2026-0001`, credit notes `AV-…`). An invoice keeps the seller and
+  the customer as they were on the day.
+- **A ZIP backup** (every invoice and credit note as PDF and XML, plus the file the import reads) and an import of it.
+  Deleting the account asks for a backup first, because the legal retention period (usually ten years in France) is
+  the beekeeper's, not ours.
+- **On for everybody during the closed test** (`INVOICES_ENABLED`, default on). Before a public launch it is switched
+  off or the open legal questions are answered; the terms and the privacy text already say that it is for France
+  only, no tax or legal advice, no e-invoice delivery and no certified archive.
+- Contract: "Invoicing" in `docs/api-contract.md`. Tests: `backend/tests/test_invoices.py` (including the schematron
+  check of the XML) and `test_invoice_backup.py`. Help page: `invoicing`.
+
+Open from the issue and not decided in code: whether invoicing belongs to the supporter subscription or to the
+second tier above, and which VAT cases beyond the standard rates and the franchise en base must be handled
+(régime agricole). They are for the readers of the French page to answer.
+
 ## What the supporter subscription includes
 
 Decided while the application had no users at all, because a quantity limit cannot be introduced
