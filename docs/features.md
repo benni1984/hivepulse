@@ -169,7 +169,8 @@ businesses too.
 - **Invoices are never changed or deleted** — a mistake is corrected by a credit note. One number sequence per
   seller, shared by invoices and credit notes (`FA-2026-0001`, credit notes `AV-…`). The seller chooses prefix,
   yearly or running count, digits and the first number; the format is fixed once the year has an invoice. The VAT
-  rate is typed, limited to what BR-FR-16 accepts; a 0 % line needs a reason. An invoice keeps the seller and
+  rate is typed, limited to what BR-FR-16 accepts; a 0 % line needs a reason. Numbers follow the
+  dates: nothing is dated before the last document of the count, or in the future. An invoice keeps the seller and
   the customer as they were on the day.
 - **A ZIP backup** (every invoice and credit note as PDF and XML, plus the file the import reads) and an import of it.
   Deleting the account asks for a backup first, because the legal retention period (usually ten years in France) is

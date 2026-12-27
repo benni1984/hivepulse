@@ -55,7 +55,7 @@ def seller(on, auth_client):
     first = c.post(f"{API}/invoices", json={"customer": CUSTOMER, "issue_date": "2026-03-15", "lines": [line()]}).json()
     c.post(f"{API}/invoices", json={"customer": CUSTOMER, "issue_date": "2026-04-02", "lines": [line("2", "5.00", "20")]})
     assert c.post(f"{API}/invoices/{first['id']}/credit",
-                  json={"reason": "Retour", "lines": [{"index": 0, "qty": "3"}]}).status_code == 201
+                  json={"reason": "Retour", "issue_date": "2026-04-02", "lines": [{"index": 0, "qty": "3"}]}).status_code == 201
     return c
 
 

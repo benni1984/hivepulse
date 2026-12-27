@@ -66,6 +66,8 @@ class CompanyOut(CompanyIn):
     complete: bool = False
     #: An invoice exists for this year, so the number format cannot change until the next one.
     numbering_locked: bool = False
+    #: The latest date on an invoice or credit note; the next one cannot be earlier.
+    last_issue_date: Optional[str] = None
 
 
 class CustomerIn(BaseModel):

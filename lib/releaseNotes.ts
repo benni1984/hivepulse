@@ -47,11 +47,11 @@ export const RELEASES: Release[] = [
       {
         kind: 'added',
         text: t(
-          'Choose how your invoice numbers look: prefix, starting again each year or running on, the number of digits and the first number. And type the VAT rate yourself; any rate the French e-invoicing rules accept is possible, and a 0 % line asks for the reason.',
-          'Lege fest, wie deine Rechnungsnummern aussehen: Präfix, jedes Jahr neu oder durchlaufend, Stellenzahl und erste Nummer. Und tippe den MwSt.-Satz selbst ein; jeder von den französischen E-Rechnungsregeln zugelassene Satz geht, eine Position mit 0 % fragt nach dem Grund.',
-          'Choisissez la forme de vos numéros de facture : préfixe, reprise chaque année ou suite continue, nombre de chiffres et premier numéro. Et saisissez vous-même le taux de TVA : tout taux accepté par les règles françaises de facturation électronique est possible, et une ligne à 0 % demande le motif.',
-          'Elige cómo son tus números de factura: prefijo, empezar cada año o correlativa, número de cifras y primer número. Y escribe tú el tipo de IVA: vale cualquier tipo admitido por las reglas francesas de factura electrónica, y una línea al 0 % pide el motivo.',
-          'Wybierz wygląd numerów faktur: prefiks, od nowa co roku albo ciągle, liczbę cyfr i pierwszy numer. Stawkę VAT wpisujesz sam: możliwa jest każda stawka dopuszczona przez francuskie zasady e-faktur, a pozycja 0 % pyta o podstawę zwolnienia.',
+          'Choose how your invoice numbers look: prefix, starting again each year or running on, the number of digits and the first number. And type the VAT rate yourself; any rate the French e-invoicing rules accept is possible, and a 0 % line asks for the reason. Numbers follow the dates: an invoice cannot be dated before your last one.',
+          'Lege fest, wie deine Rechnungsnummern aussehen: Präfix, jedes Jahr neu oder durchlaufend, Stellenzahl und erste Nummer. Und tippe den MwSt.-Satz selbst ein; jeder von den französischen E-Rechnungsregeln zugelassene Satz geht, eine Position mit 0 % fragt nach dem Grund. Die Nummern folgen den Daten: Vor deine letzte Rechnung lässt sich nicht datieren.',
+          'Choisissez la forme de vos numéros de facture : préfixe, reprise chaque année ou suite continue, nombre de chiffres et premier numéro. Et saisissez vous-même le taux de TVA : tout taux accepté par les règles françaises de facturation électronique est possible, et une ligne à 0 % demande le motif. Les numéros suivent les dates : une facture ne peut pas être datée avant la dernière.',
+          'Elige cómo son tus números de factura: prefijo, empezar cada año o correlativa, número de cifras y primer número. Y escribe tú el tipo de IVA: vale cualquier tipo admitido por las reglas francesas de factura electrónica, y una línea al 0 % pide el motivo. Los números siguen las fechas: una factura no puede fecharse antes de la última.',
+          'Wybierz wygląd numerów faktur: prefiks, od nowa co roku albo ciągle, liczbę cyfr i pierwszy numer. Stawkę VAT wpisujesz sam: możliwa jest każda stawka dopuszczona przez francuskie zasady e-faktur, a pozycja 0 % pyta o podstawę zwolnienia. Numery idą zgodnie z datami: faktury nie można datować przed ostatnią.',
         ),
       },
     ],

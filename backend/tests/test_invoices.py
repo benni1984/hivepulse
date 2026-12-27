@@ -240,11 +240,11 @@ def test_numbers_are_unbroken_per_year_and_shared_with_credit_notes(seller):
     second = make_invoice(seller).json()
     assert second["number"] == "FA-2026-0002"
     credit = seller.post(f"{API}/invoices/{second['id']}/credit",
-                         json={"reason": "retour", "issue_date": "2026-04-01",
+                         json={"reason": "retour", "issue_date": "2026-03-15",
                                "lines": [{"index": 0, "qty": "1"}]}).json()
     assert credit["number"] == "AV-2026-0003"
     assert make_invoice(seller).json()["number"] == "FA-2026-0004"
-    assert make_invoice(seller, issue="2027-01-05").json()["number"] == "FA-2027-0001"
+    assert make_invoice(seller, issue="2025-01-05").json()["number"] == "FA-2025-0001"
 
 
 def test_the_database_itself_refuses_a_number_taken_twice(seller, db_session):
@@ -278,10 +278,10 @@ def test_an_invoice_keeps_the_seller_and_customer_of_the_day(seller):
 
 
 def test_the_list_is_newest_first_and_can_be_filtered_by_year(seller):
-    make_invoice(seller)
-    make_invoice(seller, issue="2027-02-01")
-    assert [i["number"] for i in seller.get(f"{API}/invoices").json()] == ["FA-2027-0001", "FA-2026-0001"]
-    assert [i["number"] for i in seller.get(f"{API}/invoices?year=2026").json()] == ["FA-2026-0001"]
+    make_invoice(seller, issue="2025-03-15")
+    make_invoice(seller, issue="2026-02-01")
+    assert [i["number"] for i in seller.get(f"{API}/invoices").json()] == ["FA-2026-0001", "FA-2025-0001"]
+    assert [i["number"] for i in seller.get(f"{API}/invoices?year=2025").json()] == ["FA-2025-0001"]
 
 
 @pytest.mark.parametrize("bad", [
@@ -545,3 +545,43 @@ def test_the_format_is_fixed_once_the_year_has_an_invoice(seller):
 def test_last_years_invoice_does_not_lock_the_format(seller):
     assert make_invoice(seller, issue=f"{today().year - 1}-06-01").status_code == 201
     assert company(seller, prefix="RE").status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# Numbers follow the dates
+# ---------------------------------------------------------------------------
+
+def refused_with(response, code):
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"]["code"] == code
+
+
+def test_nothing_is_dated_before_the_last_invoice(seller):
+    assert make_invoice(seller, issue="2026-03-15").status_code == 201
+    refused_with(make_invoice(seller, issue="2026-03-14"), "INVOICE_DATE_TOO_EARLY")
+    assert make_invoice(seller, issue="2026-03-15").status_code == 201
+    assert seller.get(f"{API}/company").json()["last_issue_date"] == "2026-03-15"
+    # A count per year: an earlier year has its own numbers.
+    assert make_invoice(seller, issue="2025-12-30").status_code == 201
+
+
+def test_a_running_count_keeps_the_order_over_the_years(seller):
+    assert company(seller, number_reset="continuous").status_code == 200
+    assert make_invoice(seller, issue="2026-01-02").status_code == 201
+    refused_with(make_invoice(seller, issue="2025-12-30"), "INVOICE_DATE_TOO_EARLY")
+
+
+def test_a_date_in_the_future_is_refused(seller):
+    from datetime import timedelta
+    refused_with(make_invoice(seller, issue=(today() + timedelta(days=2)).isoformat()), "INVOICE_DATE_IN_FUTURE")
+
+
+def test_a_credit_note_keeps_the_order_too(seller):
+    from datetime import timedelta
+    tomorrow = (today() + timedelta(days=1)).isoformat()
+    invoice = make_invoice(seller, issue=tomorrow).json()
+    url = f"{API}/invoices/{invoice['id']}/credit"
+    body = {"reason": "retour", "lines": [{"index": 0, "qty": "1"}]}
+    refused_with(seller.post(url, json={**body, "issue_date": today().isoformat()}), "INVOICE_DATE_TOO_EARLY")
+    # Without a date it takes one that fits.
+    assert seller.post(url, json=body).json()["issue_date"] == tomorrow

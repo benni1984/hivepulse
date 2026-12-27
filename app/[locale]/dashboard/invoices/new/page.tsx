@@ -5,6 +5,7 @@ import { useRouter } from '@/i18n/navigation';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import InvoicingFrame from '@/components/invoicing/InvoicingFrame';
 import { todayLocal } from '@/lib/dates';
+import { earliestIssueDate } from '@/lib/invoicing';
 import VatRateField from '@/components/invoicing/VatRateField';
 import {
   createInvoicingInvoice, getInvoicingCompany, getInvoicingCustomers, getInvoicingProducts, getInvoicingStatus,
@@ -38,6 +39,7 @@ export default function NewInvoicePage() {
   const [notes, setNotes] = useState('');
   const [lines, setLines] = useState<InvoicingLineInput[]>([{ ...NEW_LINE }]);
   const [exemption, setExemption] = useState('');
+  const [count, setCount] = useState<{ last: string | null; reset: 'yearly' | 'continuous' }>({ last: null, reset: 'yearly' });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -46,11 +48,16 @@ export default function NewInvoicePage() {
       if (!on) return;
       getInvoicingCustomers().then(setCustomers).catch(() => {});
       getInvoicingProducts().then(setProducts).catch(() => {});
-      getInvoicingCompany().then(c => setExempt(c.tva_exempt)).catch(() => {});
+      getInvoicingCompany().then(c => {
+        setExempt(c.tva_exempt);
+        setCount({ last: c.last_issue_date, reset: c.number_reset });
+      }).catch(() => {});
     });
   }, []);
 
   const needsReason = !exempt && lines.some(l => l.name.trim() && l.vat.trim() !== '' && Number(l.vat.replace(',', '.')) === 0);
+
+  const earliest = earliestIssueDate(count.last, count.reset, issue);
 
   const setLine = (i: number, patch: Partial<InvoicingLineInput>) =>
     setLines(ls => ls.map((l, k) => (k === i ? { ...l, ...patch } : l)));
@@ -161,7 +168,9 @@ export default function NewInvoicePage() {
 
         <h2 style={{ marginTop: 16 }}>{t('kindInvoice')}</h2>
         <div className="dash-form-group"><label htmlFor="in-issue">{t('issueDate')}</label>
-          <input id="in-issue" type="date" required value={issue} onChange={e => setIssue(e.target.value)} /></div>
+          <input id="in-issue" type="date" required min={earliest} max={todayLocal()} value={issue}
+            onChange={e => setIssue(e.target.value)} />
+          <small>{earliest ? t('issueDateAfter', { date: earliest }) : t('issueDateHint')}</small></div>
         <div className="dash-form-group"><label htmlFor="in-delivery">{t('deliveryDate')}</label>
           <input id="in-delivery" type="date" value={delivery} onChange={e => setDelivery(e.target.value)} /></div>
         <div className="dash-form-group"><label htmlFor="in-due">{t('dueDate')}</label>

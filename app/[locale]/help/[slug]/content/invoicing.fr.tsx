@@ -52,7 +52,7 @@ export default function InvoicingContentFr({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Ajouter les lignes</strong>
-              <p>Choisissez un produit ou saisissez une ligne avec quantité, unité, taux de TVA et prix. La TVA est calculée par taux sur la somme des lignes, pour que les totaux ne dérivent pas d’un centime. Vous saisissez vous-même le taux ; il doit être accepté par les règles françaises de facturation électronique. Une ligne à 0 % demande le motif de l’exonération.</p>
+              <p>Choisissez un produit ou saisissez une ligne avec quantité, unité, taux de TVA et prix. La TVA est calculée par taux sur la somme des lignes, pour que les totaux ne dérivent pas d’un centime. Vous saisissez vous-même le taux ; il doit être accepté par les règles françaises de facturation électronique. Une ligne à 0 % demande le motif de l’exonération. Les numéros suivent les dates : une facture ne peut pas être datée avant la dernière, ni dans le futur.</p>
             </div>
           </li>
           <li>

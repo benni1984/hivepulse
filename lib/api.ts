@@ -1627,6 +1627,7 @@ export interface InvoicingCompany {
   prefix: string; footer: string; color: string | null; accent: string | null;
   number_reset: 'yearly' | 'continuous'; number_digits: number; number_start: number;
   has_logo: boolean; logo_data_url: string | null; complete: boolean; numbering_locked: boolean;
+  last_issue_date: string | null;
 }
 
 export interface InvoicingCustomerInput {

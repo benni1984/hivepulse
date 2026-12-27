@@ -3001,6 +3001,11 @@ switched off again, or the legal questions answered, before a public launch. All
   next number, and after five attempts the answer is `INVOICE_NUMBER_CONFLICT` (409, try again).
 - **The format is fixed once the year has an invoice.** Changing `prefix`, `number_reset`, `number_digits` or
   `number_start` then answers `INVOICE_NUMBERING_LOCKED` (409); a backup import keeps the stored format.
+- **Numbers follow the dates.** A new invoice or credit note cannot be dated before the last document of the
+  same count (the year, or all of them when `continuous`): `INVOICE_DATE_TOO_EARLY` (422). Nor later than
+  tomorrow (UTC): `INVOICE_DATE_IN_FUTURE` (422). A credit note sent without a date takes today, or the last
+  document's date if that is later. `GET /invoicing/company` answers `last_issue_date` for the form's hint.
+  A backup import restores old dates as they are.
 - **A copy, not a link.** An invoice stores the seller and the customer as they were on the day, so editing the
   company or a customer never rewrites an invoice that was issued.
 - **Money is text, never a float.** A line total is rounded to two decimals; VAT is worked out **per rate on the
@@ -3176,6 +3181,8 @@ protected no matter how many addresses the requests come from.
 | `INVOICE_LOGO_INVALID` | 422 | The logo is not an image; the same code comes with 413 when the file is larger than 2 MB |
 | `INVOICE_BACKUP_INVALID` | 422 | The file is not a HivePulse invoice backup |
 | `INVOICE_NUMBER_CONFLICT` | 409 | Five attempts to take the next number collided; try again |
+| `INVOICE_DATE_TOO_EARLY` | 422 | Dated before the last invoice or credit note of the same count |
+| `INVOICE_DATE_IN_FUTURE` | 422 | Dated later than tomorrow |
 | `INVOICE_NUMBERING_LOCKED` | 409 | The number format was changed although the year already has an invoice |
 | `INVOICE_VAT_EXEMPTION_REQUIRED` | 422 | A 0 % line without the reason why no VAT is charged |
 | `INVALID_SIGHTING_STATUS` | 422 | `status` must be `confirmed` or `rejected` |

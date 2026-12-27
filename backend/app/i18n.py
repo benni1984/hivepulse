@@ -214,6 +214,20 @@ MESSAGES = {
         "es": "El formato de numeración no se puede cambiar cuando ya hay una factura de este año.",
         "pl": "Formatu numeracji nie można zmienić, gdy istnieje już faktura z tego roku.",
     },
+    "INVOICE_DATE_TOO_EARLY": {
+        "en": "The date is earlier than your last invoice. Numbers must follow the dates.",
+        "fr": "La date est antérieure à votre dernière facture. Les numéros doivent suivre les dates.",
+        "de": "Das Datum liegt vor deiner letzten Rechnung. Die Nummern müssen den Daten folgen.",
+        "es": "La fecha es anterior a tu última factura. Los números deben seguir las fechas.",
+        "pl": "Data jest wcześniejsza niż na ostatniej fakturze. Numery muszą iść zgodnie z datami.",
+    },
+    "INVOICE_DATE_IN_FUTURE": {
+        "en": "An invoice cannot be dated in the future.",
+        "fr": "Une facture ne peut pas être datée dans le futur.",
+        "de": "Eine Rechnung kann nicht in der Zukunft datiert werden.",
+        "es": "Una factura no puede tener fecha futura.",
+        "pl": "Faktura nie może mieć daty z przyszłości.",
+    },
     "INVOICE_LIMIT_REACHED": {
         "en": "You have reached the limit for this list.",
         "fr": "Vous avez atteint la limite de cette liste.",

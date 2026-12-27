@@ -1221,6 +1221,8 @@
       "priceHt": "Precio sin IVA (HT)",
       "priceTtc": "Precio con IVA (TTC)",
       "priceHint": "Escribe uno de los dos precios; el otro se calcula.",
+      "issueDateHint": "Los números siguen las fechas: una vez creada, ninguna factura posterior podrá llevar una fecha anterior.",
+      "issueDateAfter": "Tu última factura es del {date}. Los números siguen las fechas, así que esta no puede ser anterior.",
       "vatRateHint": "Admitidos por las reglas francesas de factura electrónica: {rates}",
       "vatExemption": "¿Por qué no se cobra IVA?",
       "vatExemptionHint": "Obligatorio en una línea al 0 %, aparece en la factura, por ejemplo «Art. 262 I du CGI» (exportación). Si dudas, pregunta a tu gestor.",

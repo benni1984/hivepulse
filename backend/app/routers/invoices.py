@@ -96,7 +96,7 @@ def _logo_bytes(db: DB, user_id: str, name: Optional[str]) -> Optional[bytes]:
 
 def _company_out(db: DB, user: User, company: Optional[InvoiceCompany]) -> CompanyOut:
     if company is None:
-        return CompanyOut(numbering_locked=_numbering_locked(db, user))
+        return CompanyOut(numbering_locked=_numbering_locked(db, user), last_issue_date=_last_issue_date(db, user))
     values = {f: getattr(company, f) for f in COMPANY_FIELDS}
     data = _logo_bytes(db, user.id, company.logo)
     return CompanyOut(
@@ -105,6 +105,7 @@ def _company_out(db: DB, user: User, company: Optional[InvoiceCompany]) -> Compa
         logo_data_url=("data:image/png;base64," + base64.b64encode(data).decode()) if data else None,
         complete=bool(company.name and company.siret and company.address),
         numbering_locked=_numbering_locked(db, user),
+        last_issue_date=_last_issue_date(db, user),
     )
 
 
@@ -374,6 +375,25 @@ def _out(db: DB, user: User, row: Invoice) -> InvoiceOut:
     )
 
 
+def _last_issue_date(db: DB, user: User, year: Optional[int] = None) -> Optional[str]:
+    query = db.query(Invoice.issue_date).filter(Invoice.user_id == user.id)
+    if year is not None:
+        query = query.filter(Invoice.year == year)
+    return query.order_by(Invoice.issue_date.desc()).limit(1).scalar()
+
+
+def _check_issue_date(db: DB, user: User, day: date, lang: Optional[str]) -> None:
+    """Numbers follow the dates: nothing is dated before the last document of the same count, and
+    nothing in the future -- one mistyped year would otherwise block every invoice after it."""
+    if day > today_utc() + timedelta(days=1):
+        raise HTTPException(422, detail=error("INVOICE_DATE_IN_FUTURE", lang))
+    company = _company(db, user)
+    year = None if company and company.number_reset == "continuous" else day.year
+    last = _last_issue_date(db, user, year)
+    if last and day.isoformat() < last:
+        raise HTTPException(422, detail=error("INVOICE_DATE_TOO_EARLY", lang))
+
+
 def _next_seq(db: DB, user: User, year: int, company: Optional[InvoiceCompany]) -> int:
     seqs = db.query(Invoice.seq).filter(Invoice.user_id == user.id).order_by(Invoice.seq.desc()).limit(1)
     if seqs.scalar() is None:
@@ -417,6 +437,7 @@ def create_invoice(body: InvoiceIn, user: InvoiceUser, db: DB, accept_language: 
     if company is None or not (company.name and company.siret and company.address):
         raise HTTPException(422, detail=error("INVOICE_COMPANY_INCOMPLETE", accept_language))
     exempt = bool(company.tva_exempt)
+    _check_issue_date(db, user, body.issue_date, accept_language)
 
     lines = []
     for line in body.lines:
@@ -491,7 +512,9 @@ def create_credit(invoice_id: str, body: CreditIn, user: InvoiceUser, db: DB,
     except calc.CreditError:
         raise HTTPException(422, detail=error("INVOICE_CREDIT_INVALID", accept_language))
     ht, tva, ttc = calc.totals(lines)
-    day = body.issue_date or today_utc()
+    # Without a date of its own, a credit note is never earlier than the document before it.
+    day = body.issue_date or max(today_utc(), date.fromisoformat(_last_issue_date(db, user) or "1900-01-01"))
+    _check_issue_date(db, user, day, accept_language)
 
     def make(seq: int, number: str) -> Invoice:
         return Invoice(
