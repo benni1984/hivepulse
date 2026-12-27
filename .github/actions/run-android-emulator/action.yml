@@ -1,0 +1,28 @@
+name: Run a script on the screenshot emulator
+description: The Pixel 6 / API 34 emulator the screenshot workflows share, with the sizes that keep its launcher responsive. Environment variables of the calling step reach the script.
+inputs:
+  script:
+    description: The command to run once the emulator has booted
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+      with:
+        # API 34: per-app languages need Android 13 or newer.
+        api-level: 34
+        target: google_apis
+        arch: x86_64
+        profile: pixel_6
+        heap-size: 512M
+        disk-size: 4096M
+        # 4 cores and 4 GB, not the action's 2 and 2048M: on a Pixel 6 image with software
+        # graphics the launcher answered too slowly and Android showed "Pixel Launcher isn't
+        # responding" again and again, so the app never reached its login screen (runs
+        # 49161457426, 49517322042). The hosted runner has 4 cores and 16 GB, so this takes
+        # nothing from the build, which ran in the step before.
+        cores: 4
+        ram-size: 4096M
+        emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+        disable-animations: true
+        script: ${{ inputs.script }}

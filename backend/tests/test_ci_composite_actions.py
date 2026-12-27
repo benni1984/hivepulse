@@ -164,6 +164,26 @@ def test_the_java_and_gradle_pair_is_written_once_outside_ci_yml():
     assert copies == []
 
 
+def test_kvm_and_the_screenshot_emulator_are_written_once_outside_ci_yml():
+    """`enable-kvm`, `android-system-image` and `run-android-emulator` are the one copy of these steps.
+
+    ci.yml keeps its own: its UI tests run on API 30 and each step is gated by a path filter.
+    android-release-smoke keeps its own emulator settings (API 34, default size) but not its KVM step.
+    """
+    copies = []
+    for workflow in sorted(WORKFLOWS.glob("*.yml")):
+        if workflow.name == "ci.yml":
+            continue
+        text = workflow.read_text(encoding="utf-8")
+        if "kvm4all" in text:
+            copies.append(f"{workflow.name}: KVM rule")
+        if "system-images;android-34" in text:
+            copies.append(f"{workflow.name}: system image download")
+        if "cores: 4" in text:
+            copies.append(f"{workflow.name}: emulator sized for the screenshots")
+    assert copies == []
+
+
 # --- the guards themselves: each one is seen to fail ---------------------------------------
 
 def test_an_unpinned_step_inside_an_action_is_found():

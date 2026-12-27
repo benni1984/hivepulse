@@ -506,11 +506,14 @@ def test_the_android_screenshot_emulators_get_more_than_the_actions_two_cores_an
     49161457426 and 49517322042, Play fr, pl, de). The hosted runner has 4 cores and 16 GB, and
     the build is a separate step, so the emulator may have half of it."""
     import re
+    # The sizes live in one action; both workflows must call it for every emulator step.
+    text = (ROOT / ".github/actions/run-android-emulator/action.yml").read_text(encoding="utf-8")
+    cores = int(re.search(r"^\s+cores:\s*(\d+)", text, re.M).group(1))
+    ram = int(re.search(r"^\s+ram-size:\s*(\d+)M", text, re.M).group(1))
+    assert cores >= 4 and ram >= 4096, (cores, ram)
     for name in ("android-store-screenshots.yml", "update-help-screenshots.yml"):
-        text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
-        cores = int(re.search(r"^\s+cores:\s*(\d+)", text, re.M).group(1))
-        ram = int(re.search(r"^\s+ram-size:\s*(\d+)M", text, re.M).group(1))
-        assert cores >= 4 and ram >= 4096, (name, cores, ram)
+        workflow = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+        assert "android-emulator-runner" not in workflow, f"{name} sizes an emulator of its own"
 
 
 # --- Web and Android do not wait for the iPhone (#779) --------------------------------------
@@ -552,7 +555,7 @@ def test_the_early_run_leaves_the_iphone_to_the_run_after_ci():
                                       ("update-help-screenshots", "android")])
 def test_the_android_capture_is_tried_a_second_time_with_the_same_settings(name, job):
     steps = _workflow(name)["jobs"][job]["steps"]
-    first, second = [s for s in steps if "android-emulator-runner" in s.get("uses", "")]
+    first, second = [s for s in steps if s.get("uses") == "./.github/actions/run-android-emulator"]
 
     assert first["id"] == "emulator" and first["continue-on-error"] is True
     assert second["if"] == "steps.emulator.outcome == 'failure'"
