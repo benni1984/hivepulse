@@ -1,0 +1,18 @@
+name: Download the Android 34 system image
+description: Fetches the google_apis x86_64 image the screenshot emulator boots, with retries, so the emulator action has nothing left to download.
+runs:
+  using: composite
+  steps:
+    # sdkmanager sometimes gets a broken zip and carries on, and the emulator then never boots
+    # (run 49833064436). Fetching the image here, with retries, leaves the action nothing to download.
+    - shell: bash
+      run: |
+        sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+        yes | "$sdkmanager" --licenses > /dev/null || true
+        for attempt in 1 2 3; do
+          "$sdkmanager" --install 'system-images;android-34;google_apis;x86_64' --channel=0 > /dev/null || true
+          test -f "$ANDROID_HOME/system-images/android-34/google_apis/x86_64/system.img" && exit 0
+          echo "::warning::System image download failed (attempt $attempt of 3)"
+          sleep 30
+        done
+        exit 1
