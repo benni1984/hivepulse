@@ -67,13 +67,20 @@ export function gradientColor(t: number): [number, number, number] {
 // gradient per point gives a genuinely soft, blurred blob rather than
 // leaflet.heat's density-summed canvas anyway, which is closer to what
 // "natural-looking gradient, not a flat square" actually asked for.
+/** What the layer keeps on itself; Leaflet's `extend` cannot say. */
+type HeatLayer = import('leaflet').Layer & {
+  _map: import('leaflet').Map;
+  _canvas: HTMLCanvasElement;
+  _redraw: () => void;
+};
+
 function createHeatCanvasLayer(
   L: typeof import('leaflet'),
   points: [number, number, number][],
   options: { radius: number; max: number; minOpacity: number }
 ) {
   const HeatCanvasLayer = L.Layer.extend({
-    onAdd(this: any, map: L.Map) {
+    onAdd(this: HeatLayer, map: L.Map) {
       this._map = map;
       this._canvas = L.DomUtil.create('canvas', 'map-heatmap-canvas leaflet-zoom-hide');
       const size = map.getSize();
@@ -83,11 +90,11 @@ function createHeatCanvasLayer(
       map.on('moveend zoomend resize', this._redraw, this);
       this._redraw();
     },
-    onRemove(this: any, map: L.Map) {
+    onRemove(this: HeatLayer, map: L.Map) {
       map.getPanes().overlayPane.removeChild(this._canvas);
       map.off('moveend zoomend resize', this._redraw, this);
     },
-    _redraw(this: any) {
+    _redraw(this: HeatLayer) {
       const map = this._map;
       const topLeft = map.containerPointToLayerPoint([0, 0]);
       L.DomUtil.setPosition(this._canvas, topLeft);

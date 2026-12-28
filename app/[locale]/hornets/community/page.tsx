@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { getHornetSightings, reportHornetSighting, submitHornetSighting, voteOnSighting } from '@/lib/api';
 import type { HornetSighting } from '@/lib/api';
+import { useLoad } from '@/hooks/useLoad';
 
 export default function HornetCommunityPage() {
   const t = useTranslations('hornets');
   const [sightings, setSightings] = useState<HornetSighting[]>([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
-  const [loading, setLoading] = useState(true);
   const [voting, setVoting] = useState<string | null>(null);
   const [reportNote, setReportNote] = useState<Record<string, string>>({});
 
@@ -25,21 +25,20 @@ export default function HornetCommunityPage() {
   const [submitError, setSubmitError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
-  function load(p: number) {
-    setLoading(true);
-    getHornetSightings(p)
-      .then(data => { setSightings(data.items); setPages(data.pages); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }
-
-  useEffect(() => { load(page); }, [page]);
+  // Raised after a vote, a report or a new sighting, to fetch the same page again.
+  const [version, setVersion] = useState(0);
+  const reload = () => setVersion(v => v + 1);
+  const loading = useLoad(
+    `${page}:${version}`,
+    () => getHornetSightings(page),
+    data => { setSightings(data.items); setPages(data.pages); },
+  );
 
   async function vote(id: string, v: 'yes' | 'no') {
     setVoting(id + v);
     try {
       await voteOnSighting(id, v);
-      load(page);
+      reload();
     } catch {} finally {
       setVoting(null);
     }
@@ -49,7 +48,7 @@ export default function HornetCommunityPage() {
     try {
       const result = await reportHornetSighting(id);
       setReportNote(n => ({ ...n, [id]: t(result === 'reported' ? 'community.reportThanks' : 'community.reportAgain') }));
-      if (result === 'reported') load(page);
+      if (result === 'reported') reload();
     } catch {}
   }
 
@@ -80,7 +79,7 @@ export default function HornetCommunityPage() {
       setSubmitSuccess(true);
       setShowForm(false);
       setPhotoUrl(''); setDescription(''); setReporterName('');
-      load(1); setPage(1);
+      reload(); setPage(1);
     } catch {
       setSubmitError(t('report.submitError'));
     } finally {

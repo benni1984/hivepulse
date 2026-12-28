@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { TOURS, pick } from '@/lib/tours';
 import { useTour, tourIsDone } from '@/components/TourContext';
+import { useStored } from '@/hooks/useStored';
 
 /**
  * Every tour there is, in Settings, restartable (#449).
@@ -16,18 +16,14 @@ import { useTour, tourIsDone } from '@/components/TourContext';
  *
  * The "done" marks come from `localStorage`, so they are read after mounting rather than during
  * the render: the server has no idea what this browser has seen, and a first render that guessed
- * would be a hydration mismatch. Before the effect runs, nothing is marked — which is also what
+ * would be a hydration mismatch. Until then, nothing is marked — which is also what
  * a private window shows, correctly.
  */
 export default function TourList() {
   const t = useTranslations('tour');
   const locale = useLocale();
   const { start } = useTour();
-  const [done, setDone] = useState<string[]>([]);
-
-  useEffect(() => {
-    setDone(TOURS.filter(tour => tourIsDone(tour.id)).map(tour => tour.id));
-  }, []);
+  const done = useStored(() => TOURS.filter(tour => tourIsDone(tour.id)).map(tour => tour.id).join(','), '').split(',');
 
   return (
     <div className="dash-profile-card" style={{ marginTop: 24 }}>
