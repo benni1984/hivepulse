@@ -63,6 +63,16 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Sans connexion</h2>
+        <p>
+          Les deux applications (iPhone et Android) enregistrent les visites sans réseau. La visite est d’abord enregistrée sur le téléphone et marquée <strong>En attente d’envoi</strong> dans la liste ; elle est envoyée dès que la connexion revient. Rien n’est perdu si vous sortez de la couverture en pleine visite.
+        </p>
+        <p>
+          Le site web a besoin d’une connexion.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">Tous les champs de visite expliqués</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Santé de la colonie</h3>
