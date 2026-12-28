@@ -30,14 +30,14 @@ final class SessionExpiryUITests: XCTestCase {
     func test_anExpiredSessionLandsOnTheSignInScreen() {
         // The same marker LoginUITests uses for "this is the sign-in screen".
         XCTAssertTrue(
-            app.textFields["Email"].waitForExistence(timeout: 20),
+            app.textFields["Email"].appears(within: 20),
             "An expired session left the app somewhere other than sign-in"
         )
         XCTAssertTrue(app.secureTextFields["Password"].exists)
     }
 
     func test_itDoesNotLeaveTheBackendsSentenceAboutTokensOnScreen() {
-        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.textFields["Email"].appears(within: 20))
 
         // What the user saw before: a message about credentials they never typed.
         XCTAssertFalse(app.staticTexts["Could not validate credentials."].exists)

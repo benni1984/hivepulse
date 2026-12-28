@@ -10,9 +10,9 @@ final class OverviewStatsUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetKeychain", "-mockApiaryWithHive"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 5))
         app.navigationBars.buttons["My Statistics"].tap()
-        XCTAssertTrue(app.navigationBars["My Statistics"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["My Statistics"].appears(within: 5))
     }
 
     override func tearDown() {
@@ -21,15 +21,15 @@ final class OverviewStatsUITests: XCTestCase {
     }
 
     func test_overview_showsTotalsAndApiaryBreakdown() {
-        XCTAssertTrue(app.staticTexts["By Apiary"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["By Apiary"].appears(within: 5))
         XCTAssertTrue(app.staticTexts["12"].exists)
         XCTAssertTrue(meadowRow.exists)
     }
 
     func test_overview_apiaryRowNavigatesToApiary() {
-        XCTAssertTrue(meadowRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(meadowRow.appears(within: 5))
         meadowRow.tap()
-        XCTAssertTrue(app.navigationBars["Meadow"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Meadow"].appears(within: 5))
     }
 
     /// The row is a NavigationLink, so its texts are merged into one button label.

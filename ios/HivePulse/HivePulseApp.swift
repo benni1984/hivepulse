@@ -36,6 +36,11 @@ struct HivePulseApp: App {
         AppLanguage.applyStored()
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
+        // UI tests only (every one passes one of these): XCUITest waits for the app to come to
+        // rest before each step, and transitions were a third of the suite's time (#797).
+        if args.contains(where: { $0 == "-resetKeychain" || $0.hasPrefix("-mock") }) {
+            UIView.setAnimationsEnabled(false)
+        }
         if args.contains("-resetKeychain") {
             KeychainService.shared.clearAll()
             // A language picked in an earlier run would override the launch arguments.

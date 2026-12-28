@@ -16,18 +16,18 @@ final class FieldDefinitionsUITests: XCTestCase {
 
     func test_settings_customFields_showsEmptyStateAndCreateForm() {
         launch(["-resetKeychain", "-mockAuthenticated", "-guidedTourSeen", "YES"])
-        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Settings"].appears(within: 5))
         app.tabBars.buttons["Settings"].tap()
 
         let row = app.buttons["Custom Fields"]
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.appears(within: 5))
         row.tap()
 
-        XCTAssertTrue(app.navigationBars["Custom Fields"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["No custom fields yet."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Custom Fields"].appears(within: 5))
+        XCTAssertTrue(app.staticTexts["No custom fields yet."].appears(within: 5))
 
         app.buttons["newFieldButton"].tap()
-        XCTAssertTrue(app.navigationBars["New Custom Field"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["New Custom Field"].appears(within: 5))
 
         let create = app.buttons["Create Field"]
         XCTAssertTrue(create.exists)
@@ -39,20 +39,20 @@ final class FieldDefinitionsUITests: XCTestCase {
         XCTAssertTrue(create.isEnabled)
 
         app.buttons["Cancel"].tap()
-        XCTAssertTrue(app.navigationBars["Custom Fields"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Custom Fields"].appears(within: 5))
     }
 
     func test_apiaryDetail_opensApiaryScopedFields() {
         launch(["-resetKeychain", "-mockApiaryWithHive", "-guidedTourSeen", "YES"])
         let apiary = app.staticTexts["Meadow"]
-        XCTAssertTrue(apiary.waitForExistence(timeout: 5))
+        XCTAssertTrue(apiary.appears(within: 5))
         apiary.tap()
 
         let fieldsButton = app.buttons["apiaryFieldsButton"]
-        XCTAssertTrue(fieldsButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(fieldsButton.appears(within: 5))
         fieldsButton.tap()
 
-        XCTAssertTrue(app.navigationBars["Apiary-Scoped Fields"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Apiary-Scoped Fields"].appears(within: 5))
         XCTAssertTrue(app.staticTexts["These fields only apply to hives and inspections in this apiary."].exists)
     }
 
