@@ -1151,7 +1151,7 @@ tr:last-child td { border-bottom: none; }
 .dash-auth-card h1 { font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -.03em; margin-bottom: 22px; }
 .dash-form-group { margin-bottom: 14px; }
 .dash-form-group label { display: block; font-size: 13.5px; font-weight: 600; color: var(--body-text); margin-bottom: 6px; }
-.dash-form-group input {
+.dash-form-group input:where(:not([type="checkbox"], [type="radio"])) {
   width: 100%; padding: 11px 12px; border: 1px solid var(--field-border);
   border-radius: 9px; font-size: 15px; font-family: inherit; color: var(--text); background: #fff;
   box-sizing: border-box;
@@ -1568,6 +1568,8 @@ tr:last-child td { border-bottom: none; }
 .dash-home-btn-danger { border-color: var(--red-border); color: var(--red-mid); }
 .dash-inline-checkbox { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; cursor: pointer; font-size: 15px; color: var(--text); }
 .dash-inline-checkbox input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--green-ink); cursor: pointer; }
+/* Inside a form group the block label rule would win over the class above (#798). */
+.dash-form-group label.dash-inline-checkbox { display: flex; margin-bottom: 0; }
 .dash-danger-zone { border: 1px solid var(--red-border); background: var(--red-wash); border-radius: 12px; padding: 20px; margin-top: 24px; }
 .dash-danger-zone h3 { color: var(--red-ink); font-size: 17px; font-weight: 700; margin: 0 0 8px; }
 .dash-danger-zone p { font-size: 14.5px; color: var(--body-text); margin: 0 0 12px; }

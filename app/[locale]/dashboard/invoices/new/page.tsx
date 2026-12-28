@@ -114,11 +114,11 @@ export default function NewInvoicePage() {
           </div>
         ))}
         <div className="dash-form-group">
-          <label><input type="checkbox" checked={customer.is_business}
+          <label className="dash-inline-checkbox"><input type="checkbox" checked={customer.is_business}
             onChange={e => setCustomer({ ...customer, is_business: e.target.checked })} /> {t('isBusiness')}</label>
         </div>
         <div className="dash-form-group">
-          <label><input type="checkbox" checked={saveCustomer} onChange={e => setSaveCustomer(e.target.checked)} /> {t('saveCustomer')}</label>
+          <label className="dash-inline-checkbox"><input type="checkbox" checked={saveCustomer} onChange={e => setSaveCustomer(e.target.checked)} /> {t('saveCustomer')}</label>
         </div>
 
         <h2>{t('lines')}</h2>
