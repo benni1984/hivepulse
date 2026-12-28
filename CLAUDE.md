@@ -362,6 +362,10 @@ rule is written down, and it is about **state, not about promises**:
   — and the session says so. A freeze with no run id has no end, so it is not valid. Nobody merges
   while one is in force. The user can lift a freeze at any time; the session then says which run the
   merge would cancel or disturb, and does what the user decides.
+- **The freeze is visible on GitHub, not only in messages.** Whoever calls it puts the label
+  `merge-freeze` on the protected pull request and writes the run id that ends it into that pull
+  request's description; lifting it is taking the label off. A session that never got the message,
+  or started later, learns of it there.
 - **A command that collides is answered before it is run.** When the user orders a merge, a restart or
   a workflow start that would collide with a running run, a freeze or the Mac queue, the session
   first says what the consequence is and makes a better proposal (wait for run N, merge together with

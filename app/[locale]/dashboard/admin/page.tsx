@@ -1,11 +1,12 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { Link } from '@/i18n/navigation';
 import DashboardShell from '@/components/DashboardShell';
 import { useDashboardReady } from '@/hooks/useDashboardAuth';
 import { adminGetStats, adminGetTokenStats, type PlatformStats, type TokenStats } from '@/lib/api';
+import { useLoad } from '@/hooks/useLoad';
 
 const PRESETS = ['30d', '90d', '365d', 'all'] as const;
 type Preset = typeof PRESETS[number];
@@ -17,16 +18,12 @@ export default function AdminStatsPage() {
   const [preset, setPreset] = useState<Preset>('30d');
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [tokens, setTokens] = useState<TokenStats | null>(null);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (!ready) return;
-    setLoading(true);
-    Promise.all([adminGetStats(preset), adminGetTokenStats()])
-      .then(([s, t]) => { setStats(s); setTokens(t); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [ready, preset]);
+  const loading = useLoad(
+    ready ? preset : null,
+    () => Promise.all([adminGetStats(preset), adminGetTokenStats()]),
+    ([s, t]) => { setStats(s); setTokens(t); },
+  );
 
   return (
     <DashboardShell adminOnly>

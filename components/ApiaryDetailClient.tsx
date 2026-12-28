@@ -44,14 +44,15 @@ export default function ApiaryDetailClient() {
   const id = params.get('id');
   const [data, setData] = useState<ApiaryData | null>(null);
   // Holds a `dash.apiary` message key, not display text, so it re-renders in the active locale.
-  const [error, setError] = useState<'noId' | 'notFound' | 'loadError' | null>(null);
+  const [fetchError, setError] = useState<'notFound' | 'loadError' | null>(null);
+  const error = id ? fetchError : 'noId';
   const t = useTranslations('dash.apiary');
   const locale = useLocale();
   const tht = useTranslations('hiveTypes');
   const th = useTranslations('dash.hive');
 
   useEffect(() => {
-    if (!id) { setError('noId'); return; }
+    if (!id) return;
     fetch(`/api/v1/public/apiaries/${encodeURIComponent(id)}`)
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(setData)

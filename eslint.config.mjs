@@ -65,29 +65,15 @@ const config = [
       'react/no-unescaped-entities': 'off',
 
       /**
-       * Warnings, not errors, and deliberately so: these are a real backlog, written down rather
-       * than switched off (#474).
-       *
-       * They come from React's newer compiler-aware rules, which this codebase has never been
-       * held to. `set-state-in-effect` alone accounts for thirteen, and every one of them is the
-       * ordinary data-fetching shape — `setLoading(true)` and then a fetch inside an effect. That
-       * is not a bug; it is a render more than React would like, and straightening it out means
-       * reworking how pages load, which is a refactor and not a tidy-up.
-       *
-       * One of them was a genuine finding and is fixed rather than demoted: `immutability` caught
-       * `YearFeedback` writing to a variable from inside a `.map()` during render.
+       * These were warnings while there was a backlog (#474). It is cleared, so they fail the gate.
+       * Loading state is derived with `hooks/useLoad.ts`, browser storage read with
+       * `hooks/useStored.ts`.
        */
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/purity': 'warn',
-      'react-hooks/refs': 'warn',
-      'react-hooks/immutability': 'warn',
-
-      /**
-       * The six of these are Leaflet: a map library loaded dynamically, whose handles have no
-       * useful type at the point they are held. Typing them properly is worth doing and is not
-       * what a first lint pass is for (#474).
-       */
-      '@typescript-eslint/no-explicit-any': 'warn',
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/purity': 'error',
+      'react-hooks/refs': 'error',
+      'react-hooks/immutability': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
 
       /**
        * A leading underscore is how this codebase already says "this one is deliberately not

@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import AppSidebar from '@/components/AppSidebar';
 import { useDashboardAuth } from '@/hooks/useDashboardAuth';
 

@@ -9,8 +9,9 @@ You are the merge gate for HivePulse. You answer one question for the session th
 
 The rules you apply are in the root `CLAUDE.md`, section "Merging to main and the Mac runners — one lane". Read that section first; it wins over this file if the two differ.
 
-You are told the action (a merge of PR n, a manual start of workflow X, a restart of run N) and, if there is one, the freeze that is in force (a run id and a pull request). Use only these read-only commands, from the repository root:
+You are told the action (a merge of PR n, a manual start of workflow X, a restart of run N) and, if the session knows one, the freeze that is in force (a run id and a pull request). You look for a freeze yourself as well. Use only these read-only commands, from the repository root:
 
+- `gh pr list --label merge-freeze --state all --json number,title,state,body` for a freeze in force: the run id that ends it is in the description
 - `gh run list --status in_progress --json workflowName,headBranch,databaseId,createdAt` and the same with `--status queued`
 - `gh run view <id> --json status,conclusion,attempt,jobs` (a run id's attempts: any attempt queued or in progress means the run is not over)
 - `gh run list --workflow CI --branch main --limit 5 --json databaseId,status,conclusion,headSha,createdAt` (the main CI runs only: without `--workflow CI` the *iOS runner retry* runs crowd them out of the list)
@@ -20,7 +21,7 @@ You are told the action (a merge of PR n, a manual start of workflow X, a restar
 
 Check, in this order, and stop at the first that blocks:
 
-1. **A freeze in force.** Is the run id it names finished, with no attempt queued or in progress? If not: **wait for that run id**. The user can lift a freeze; say so, and say which run the action would then cancel or disturb.
+1. **A freeze in force.** Every pull request with the label `merge-freeze` is one, whether or not the session mentioned it. While the label is there, anything but a merge of that pull request itself is **wait for that run id**; if the run it names is already over, say that the label is still set and who set it has to take it off. The merge of the protected pull request passes this step. The user can lift a freeze; say so, and say which run the action would then cancel or disturb.
 2. **A Mac-runner workflow queued or running**: *Update help page screenshots*, the iOS or Hornet store screenshots, either TestFlight workflow. If so: **wait for run N**, and name it. The main `CI` run is **not** on this list, and neither is another pull request's CI: a merge does not wait 45 minutes for the iOS jobs of the previous one. The main `CI` counts through steps 3 and 5 only.
 3. **What the action itself would cancel.** A merge starts a CI run on main; when that completes, *Update help page screenshots* starts and its concurrency group `screenshots` queues it behind one still going. It cancels nothing that runs, but GitHub keeps only one pending run per group: name a waiting manual run it would replace, if there is one.
 4. **The queue and the files.** Is this pull request the one whose `ready-to-merge` label was set first (read it with the timeline command, for every pull request in the queue)? Does another queued pull request touch the same file (especially `.github/workflows/*`)? If so, say which merges first and that the second needs `gh pr update-branch` and a fresh CI read.

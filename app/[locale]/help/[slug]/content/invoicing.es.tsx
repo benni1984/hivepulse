@@ -52,7 +52,7 @@ export default function InvoicingContentEs({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Añadir las líneas</strong>
-              <p>Tus productos guardados aparecen en una lista: pon la cantidad en cada uno que vendas. Para lo demás, pulsa <strong>Registrar un producto nuevo</strong> y escribe la línea con cantidad, unidad, tipo de IVA y precio. El IVA se calcula por tipo sobre la suma de las líneas, para que los totales no se desvíen por un céntimo. El tipo lo escribes tú; debe estar admitido por las reglas francesas de factura electrónica. Una línea al 0 % necesita el motivo de la exención. Los números siguen las fechas: una factura no puede tener fecha anterior a la última ni futura.</p>
+              <p>Tus productos guardados aparecen en una lista: pon la cantidad en cada uno que vendas. Para lo demás, pulsa <strong>Nuevo producto</strong> y escribe la línea con cantidad, unidad, tipo de IVA y precio. El IVA se calcula por tipo sobre la suma de las líneas, para que los totales no se desvíen por un céntimo. El tipo lo escribes tú; debe estar admitido por las reglas francesas de factura electrónica. Una línea al 0 % necesita el motivo de la exención. Los números siguen las fechas: una factura no puede tener fecha anterior a la última ni futura.</p>
             </div>
           </li>
           <li>

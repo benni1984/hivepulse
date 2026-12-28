@@ -85,8 +85,11 @@ function TourOverlay({
   const locale = useLocale();
   const pathname = usePathname();
   const step: TourStep = tour.steps[index];
-  const [rect, setRect] = useState<DOMRect | null>(null);
-  const [lost, setLost] = useState(false);
+  // What was last measured, and for which step on which page: an answer for another one does not count.
+  const [seen, setSeen] = useState<{ key: string; rect: DOMRect | null } | null>(null);
+  const key = `${index}:${step.anchor}:${pathname}`;
+  const rect = seen?.key === key ? seen.rect : null;
+  const lost = seen?.key === key && seen.rect === null;
   // Set in the effect below, before the timer that reads it; a pure render cannot call
   // Date.now(), and the initial value is never the one that is used.
   const startedAt = useRef(0);
@@ -102,23 +105,20 @@ function TourOverlay({
   // because of a route change, a fetch, a form opening — polling catches all of them with one
   // mechanism, and 100 ms is imperceptible against a person reading a sentence.
   useEffect(() => {
-    setRect(null);
-    setLost(false);
     startedAt.current = Date.now();
     let scrolled = false;
 
     const measure = () => {
       const el = find(step.anchor);
       if (!el) {
-        if (Date.now() - startedAt.current > FIND_TIMEOUT_MS) setLost(true);
+        if (Date.now() - startedAt.current > FIND_TIMEOUT_MS) setSeen(prev => (prev?.key === key && prev.rect === null ? prev : { key, rect: null }));
         return;
       }
       if (!scrolled) {
         el.scrollIntoView({ block: 'center', behavior: 'smooth' });
         scrolled = true;
       }
-      setRect(el.getBoundingClientRect());
-      setLost(false);
+      setSeen({ key, rect: el.getBoundingClientRect() });
     };
 
     measure();
@@ -130,7 +130,7 @@ function TourOverlay({
       window.removeEventListener('scroll', measure, true);
       window.removeEventListener('resize', measure);
     };
-  }, [step.anchor, index, pathname]);
+  }, [step.anchor, key]);
 
   // Advance on the real interaction. Capture phase, so a handler that stops propagation — and
   // several in this app do — cannot swallow the step.

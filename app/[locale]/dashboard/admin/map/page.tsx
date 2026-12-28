@@ -1,10 +1,11 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import DashboardShell from '@/components/DashboardShell';
 import { useDashboardReady } from '@/hooks/useDashboardAuth';
 import { adminGetApiaries, adminGetFlaggedApiaries, adminSetPrivate, type AdminApiary, type Paginated } from '@/lib/api';
+import { useLoad } from '@/hooks/useLoad';
 
 type Tab = 'all' | 'flagged';
 
@@ -15,24 +16,13 @@ export default function AdminMapPage() {
   const [tab, setTab] = useState<Tab>('all');
   const [data, setData] = useState<Paginated<AdminApiary> | null>(null);
   const [flagged, setFlagged] = useState<AdminApiary[]>([]);
-  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    if (!ready) return;
-    setLoading(true);
-    if (tab === 'all') {
-      adminGetApiaries({ page, per_page: 20 })
-        .then(setData)
-        .catch(() => {})
-        .finally(() => setLoading(false));
-    } else {
-      adminGetFlaggedApiaries()
-        .then(setFlagged)
-        .catch(() => {})
-        .finally(() => setLoading(false));
-    }
-  }, [ready, tab, page]);
+  const loading = useLoad<Paginated<AdminApiary> | AdminApiary[]>(
+    !ready ? null : tab === 'all' ? `all:${page}` : 'flagged',
+    () => (tab === 'all' ? adminGetApiaries({ page, per_page: 20 }) : adminGetFlaggedApiaries()),
+    result => (Array.isArray(result) ? setFlagged(result) : setData(result)),
+  );
 
   async function setPrivate(apiary: AdminApiary) {
     await adminSetPrivate(apiary.id);

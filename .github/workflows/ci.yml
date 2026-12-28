@@ -61,6 +61,7 @@ jobs:
       backend:     ${{ steps.resolve.outputs.backend }}
       android:     ${{ steps.resolve.outputs.android }}
       ios:         ${{ steps.resolve.outputs.ios }}
+      ios_pictures: ${{ steps.resolve.outputs.ios_pictures }}
       web:         ${{ steps.resolve.outputs.web }}
       deployable:  ${{ steps.resolve.outputs.deployable }}
       ios_hornets: ${{ steps.resolve.outputs.ios_hornets }}
@@ -81,6 +82,7 @@ jobs:
               - 'vercel.json'
               # test_merge_lane_hook.py reads the hook entry.
               - '.claude/settings.json'
+              - '.claude/agents/**'
               # test_news_draft_files.py reads the entries a merge would file.
               - 'docs/news-drafts/**'
               # test_claude_md_merge_rule.py pins what CLAUDE.md says about merging.
@@ -134,6 +136,11 @@ jobs:
               # The job runs this script and fails on what it says, so editing it has to run
               # the job — otherwise the next change to the guard is itself unguarded (#501).
               - 'scripts/check_ios_sdk.sh'
+              - '.github/actions/setup-xcode-project/**'
+            # The screenshot tests take pictures and add little else: in a pull request only when
+            # they change themselves; after a merge the screenshot workflow runs them (#797).
+            ios_pictures:
+              - 'ios/HivePulseUITests/ScreenshotUITests.swift'
             ios_hornets:
               # The Asian Hornet Tracker is built from ios/project.yml out of the HornetKit package,
               # which HivePulse shares. Its screens, and the strings both apps read, are what it
@@ -145,6 +152,7 @@ jobs:
               - 'ios/project.yml'
               - 'ios/HivePulse/Resources/**'
               - 'scripts/check_ios_sdk.sh'
+              - '.github/actions/setup-xcode-project/**'
             android_hornets:
               # The Hornet Tracker is built from the :hornetkit library and its own module, both
               # inside android/. The job reports success without running when nothing here
@@ -255,11 +263,12 @@ jobs:
           OWED_ios_hornets: ${{ steps.owed.outputs.ios_hornets }}
           OWED_android_hornets: ${{ steps.owed.outputs.android_hornets }}
         run: |
-          for name in backend android ios web deployable ios_hornets android_hornets; do
+          for name in backend android ios ios_pictures web deployable ios_hornets android_hornets; do
             case "$name" in
               backend)         detected="${{ steps.filter.outputs.backend }}";;
               android)         detected="${{ steps.filter.outputs.android }}";;
               ios)             detected="${{ steps.filter.outputs.ios }}";;
+              ios_pictures)    detected="${{ steps.filter.outputs.ios_pictures }}";;
               web)             detected="${{ steps.filter.outputs.web }}";;
               deployable)      detected="${{ steps.filter.outputs.deployable }}";;
               ios_hornets)     detected="${{ steps.filter.outputs.ios_hornets }}";;
@@ -443,10 +452,36 @@ jobs:
   # ── iOS build & test ─────────────────────────────────────────────────────────
   # Runs on macos-latest whenever ios/ changes (both PRs and pushes to main).
   # Uses a path filter so unchanged runs report success without spending macOS minutes.
-  ios:
-    name: iOS build & test
+  ios-tests:
+    name: iOS tests (${{ matrix.part }})
     needs: changes
     runs-on: ${{ needs.changes.outputs.ios == 'true' && 'macos-latest' || 'ubuntu-latest' }}
+    # Three runners side by side (#797): one simulator ran 129 UI tests one after the other, 35 of
+    # the job's 52 minutes. "iPhone 2" is everything "iPhone 1" does not name, so a new test class
+    # runs without anybody listing it. Keep the two lists the same (test_ci_ios_split.py).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: iPhone 1
+            slug: iphone-1
+            device: iPhone
+            tests: >-
+              -only-testing:HivePulseUITests/SettingsUITests -only-testing:HivePulseUITests/ApiaryListUITests -only-testing:HivePulseUITests/InspectionFormUITests -only-testing:HivePulseUITests/HornetUITests
+          # ScreenshotUITests runs here, and only when `ios_pictures` says so.
+            pictures: true
+          - part: iPhone 2
+            slug: iphone-2
+            device: iPhone
+            tests: >-
+              -skip-testing:HivePulseUITests/ScreenshotUITests -skip-testing:HivePulseUITests/SettingsUITests -skip-testing:HivePulseUITests/ApiaryListUITests -skip-testing:HivePulseUITests/InspectionFormUITests -skip-testing:HivePulseUITests/HornetUITests
+          # Not the whole suite a second time: what a device family change breaks is the app not
+          # launching and anything measured against an iPhone's geometry (#581).
+          - part: iPad
+            slug: ipad
+            device: iPad
+            tests: >-
+              -only-testing:HivePulseUITests/IPadLayoutUITests -only-testing:HivePulseTests
     # A test that deadlocks does not fail, it waits -- and GitHub waits six hours with it. That
     # happened twice before anybody worked out it was one test and not the runners (#558).
     #
@@ -463,26 +498,12 @@ jobs:
         if: needs.changes.outputs.ios != 'true'
         run: echo "iOS unchanged, or already tested by its pull request on these files — reporting success without running tests."
 
-      - name: Select Xcode
+      - name: Set up Xcode and generate the project
         if: needs.changes.outputs.ios == 'true'
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      # Says which SDK the line above actually got, and fails from March 2027 if it is still
-      # below what App Store Connect accepts (#501).
-      - name: Check the iOS SDK
-        if: needs.changes.outputs.ios == 'true'
-        run: ./scripts/check_ios_sdk.sh
-
-      - name: Install XcodeGen
-        if: needs.changes.outputs.ios == 'true'
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        if: needs.changes.outputs.ios == 'true'
-        run: cd ios && xcodegen generate --spec project.yml
+        uses: ./.github/actions/setup-xcode-project
 
       - name: Resolve simulator
-        if: needs.changes.outputs.ios == 'true'
+        if: needs.changes.outputs.ios == 'true' && matrix.device == 'iPhone'
         run: |
           UDID=$(xcrun simctl list devices available \
             | grep -E 'iPhone (16|17) \(' | head -1 | awk -F'[()]' '{print $2}')
@@ -500,7 +521,7 @@ jobs:
           echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
       - name: Resolve iPad simulator
-        if: needs.changes.outputs.ios == 'true'
+        if: needs.changes.outputs.ios == 'true' && matrix.device == 'iPad'
         run: |
           # The UUID is matched as a UUID, not as "whatever is in the second bracket": an iPad is
           # listed as `iPad Pro 13-inch (M4) (UUID) (Shutdown)`, so the iPhone step's awk split on
@@ -518,11 +539,8 @@ jobs:
             exit 1
           fi
           echo "Found iPad simulator: $UDID"
-          echo "IPAD_SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
+          echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
-      # One build for both devices: the app and its tests compile once and the two test runs below
-      # only run them (about ten minutes of the hour went on compiling twice, step 2.4 of the CI
-      # plan). The products are the same for an iPhone and an iPad simulator.
       - name: Build for testing
         if: needs.changes.outputs.ios == 'true'
         run: |
@@ -532,64 +550,62 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -derivedDataPath DerivedData
 
-      - name: Build & test
+      - name: Test
         if: needs.changes.outputs.ios == 'true'
+        env:
+          TESTS: ${{ matrix.tests }}
+          PICTURES: ${{ matrix.pictures && needs.changes.outputs.ios_pictures == 'true' }}
         run: |
+          if [ "$PICTURES" = "true" ]; then TESTS="$TESTS -only-testing:HivePulseUITests/ScreenshotUITests"; fi
           # ScreenshotUITests writes design-review PNGs here (TEST_RUNNER_ vars are forwarded to the test runner)
           mkdir -p "$GITHUB_WORKSPACE/ios-screenshots"
           # Retry only failing tests once (UI tests flake on CI runners); a genuinely broken
-          # test fails both iterations and still fails the job.
+          # test fails both iterations and still fails the job. $TESTS is a list of flags.
           TEST_RUNNER_SCREENSHOT_DIR="$GITHUB_WORKSPACE/ios-screenshots" xcodebuild test-without-building \
             -project ios/HivePulse.xcodeproj \
             -scheme HivePulse \
             -derivedDataPath DerivedData \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            $TESTS \
             -retry-tests-on-failure \
             -test-iterations 2 \
             -resultBundlePath TestResults
-
-      # The iPad run is deliberately not the whole suite a second time: this job already takes
-      # close to forty minutes, and the rest of the suite says the same thing on both devices.
-      # What a device family change actually breaks is the app not launching and anything
-      # measured against an iPhone's geometry, and that is what IPadLayoutUITests covers. The
-      # class skips itself on an iPhone, so the run above does not pay for it either (#581).
-      - name: Test on iPad
-        if: needs.changes.outputs.ios == 'true'
-        run: |
-          xcodebuild test-without-building \
-            -project ios/HivePulse.xcodeproj \
-            -scheme HivePulse \
-            -derivedDataPath DerivedData \
-            -destination "platform=iOS Simulator,id=$IPAD_SIMULATOR_UDID" \
-            -only-testing:HivePulseUITests/IPadLayoutUITests \
-            -only-testing:HivePulseTests \
-            -retry-tests-on-failure \
-            -test-iterations 2 \
-            -resultBundlePath TestResultsIPad
-
-      - name: Upload iPad test results
-        if: always() && needs.changes.outputs.ios == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-test-results-ipad
-          path: TestResultsIPad.xcresult
 
       - name: Upload test results
         if: always() && needs.changes.outputs.ios == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: ios-test-results
+          name: ios-test-results-${{ matrix.slug }}
           path: TestResults.xcresult
 
       - name: Upload design screenshots
-        if: always() && needs.changes.outputs.ios == 'true'
+        if: always() && needs.changes.outputs.ios == 'true' && matrix.device == 'iPhone'
         uses: actions/upload-artifact@v4
         with:
-          name: ios-screenshots
+          name: ios-screenshots-${{ matrix.slug }}
           # The screenshot test writes into a per-language subfolder now.
           path: ios-screenshots/**/*.png
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 14
+
+  # The name everything waits for (branch rules, the TestFlight gate, owed_jobs, proven_in_pr):
+  # green only when every part above was. `always()`, because a skipped required check counts
+  # as passed.
+  ios:
+    name: iOS build & test
+    needs: [changes, ios-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip notice
+        if: needs.changes.outputs.ios != 'true'
+        run: echo "iOS unchanged, or already tested by its pull request on these files — reporting success without running tests."
+
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.ios-tests.result }}
+        run: |
+          [ "$RESULT" = "success" ] || { echo "::error::the iOS test parts ended '$RESULT'"; exit 1; }
 
   # ── Android Hornet Tracker (standalone app) ──────────────────────────────────
   android-hornets:
@@ -646,21 +662,9 @@ jobs:
         if: needs.changes.outputs.ios_hornets != 'true'
         run: echo "ios-hornets unchanged, or already tested by its pull request on these files — reporting success without running tests."
 
-      - name: Select Xcode
+      - name: Set up Xcode and generate the project
         if: needs.changes.outputs.ios_hornets == 'true'
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      - name: Check the iOS SDK
-        if: needs.changes.outputs.ios_hornets == 'true'
-        run: ./scripts/check_ios_sdk.sh
-
-      - name: Install XcodeGen
-        if: needs.changes.outputs.ios_hornets == 'true'
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        if: needs.changes.outputs.ios_hornets == 'true'
-        run: cd ios && xcodegen generate --spec project.yml
+        uses: ./.github/actions/setup-xcode-project
 
       - name: Resolve simulator
         if: needs.changes.outputs.ios_hornets == 'true'
@@ -743,8 +747,7 @@ jobs:
         # which was the last one missing, @img/sharp-linux-x64 with its libvips, all with `resolved`
         # and `integrity`. `npm ci --dry-run` against package.json passes. This job runs `npm run
         # build`, so it is the one that would notice a lock without sharp, and it runs on every
-        # pull request, which is why it goes first. The two deploy jobs below still delete the lock
-        # and move one at a time, after this one has been green on main.
+        # pull request. Both deploy jobs below install the same way.
         run: npm ci
 
       # There was no lint step here at all, while the root CLAUDE.md listed lint among the
@@ -817,7 +820,7 @@ jobs:
         run: npm install -g vercel@latest
 
       - name: Install dependencies
-        run: rm -f package-lock.json && npm install
+        run: npm ci
 
       - name: Pull Vercel environment
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
@@ -953,7 +956,7 @@ jobs:
         run: npm install -g vercel@latest
 
       - name: Install dependencies
-        run: rm -f package-lock.json && npm install
+        run: npm ci
 
       - name: Pull Vercel environment
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
@@ -1017,7 +1020,7 @@ jobs:
   # Xcode, a dependency) waits for somebody's unrelated pull request. The weekly run finds it (#781).
   weekly-report:
     name: Report the weekly full run
-    needs: [backend, i18n, android-unit, android-ui, ios, android-hornets, ios-hornets, web]
+    needs: [backend, i18n, android-unit, android-ui, ios-tests, ios, android-hornets, ios-hornets, web]
     if: always() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     permissions:
