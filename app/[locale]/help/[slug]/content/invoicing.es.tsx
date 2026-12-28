@@ -45,14 +45,14 @@ export default function InvoicingContentEs({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">1</span>
             <div className="help-step-body">
               <strong>Pulsar Nueva factura</strong>
-              <p>Elige un cliente guardado o escribe uno nuevo y fija las fechas. La fecha de entrega es por defecto la de la factura y el vencimiento sigue tu plazo de pago.</p>
+              <p>Elige un cliente guardado o pulsa <strong>Nuevo cliente</strong> para escribirlo, y pon las fechas. La fecha de entrega es por defecto la de la factura y el vencimiento sigue tu plazo de pago.</p>
             </div>
           </li>
           <li>
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Añadir las líneas</strong>
-              <p>Elige un producto o escribe una línea con cantidad, unidad, tipo de IVA y precio. El IVA se calcula por tipo sobre la suma de las líneas, para que los totales no se desvíen por un céntimo. El tipo lo escribes tú; debe estar admitido por las reglas francesas de factura electrónica. Una línea al 0 % necesita el motivo de la exención. Los números siguen las fechas: una factura no puede tener fecha anterior a la última ni futura.</p>
+              <p>Tus productos guardados aparecen en una lista: pon la cantidad en cada uno que vendas. Para lo demás, pulsa <strong>Registrar un producto nuevo</strong> y escribe la línea con cantidad, unidad, tipo de IVA y precio. El IVA se calcula por tipo sobre la suma de las líneas, para que los totales no se desvíen por un céntimo. El tipo lo escribes tú; debe estar admitido por las reglas francesas de factura electrónica. Una línea al 0 % necesita el motivo de la exención. Los números siguen las fechas: una factura no puede tener fecha anterior a la última ni futura.</p>
             </div>
           </li>
           <li>
