@@ -61,6 +61,7 @@ jobs:
       backend:     ${{ steps.resolve.outputs.backend }}
       android:     ${{ steps.resolve.outputs.android }}
       ios:         ${{ steps.resolve.outputs.ios }}
+      ios_pictures: ${{ steps.resolve.outputs.ios_pictures }}
       web:         ${{ steps.resolve.outputs.web }}
       deployable:  ${{ steps.resolve.outputs.deployable }}
       ios_hornets: ${{ steps.resolve.outputs.ios_hornets }}
@@ -135,6 +136,10 @@ jobs:
               # the job — otherwise the next change to the guard is itself unguarded (#501).
               - 'scripts/check_ios_sdk.sh'
               - '.github/actions/setup-xcode-project/**'
+            # The screenshot tests take pictures and add little else: in a pull request only when
+            # they change themselves; after a merge the screenshot workflow runs them (#797).
+            ios_pictures:
+              - 'ios/HivePulseUITests/ScreenshotUITests.swift'
             ios_hornets:
               # The Asian Hornet Tracker is built from ios/project.yml out of the HornetKit package,
               # which HivePulse shares. Its screens, and the strings both apps read, are what it
@@ -257,11 +262,12 @@ jobs:
           OWED_ios_hornets: ${{ steps.owed.outputs.ios_hornets }}
           OWED_android_hornets: ${{ steps.owed.outputs.android_hornets }}
         run: |
-          for name in backend android ios web deployable ios_hornets android_hornets; do
+          for name in backend android ios ios_pictures web deployable ios_hornets android_hornets; do
             case "$name" in
               backend)         detected="${{ steps.filter.outputs.backend }}";;
               android)         detected="${{ steps.filter.outputs.android }}";;
               ios)             detected="${{ steps.filter.outputs.ios }}";;
+              ios_pictures)    detected="${{ steps.filter.outputs.ios_pictures }}";;
               web)             detected="${{ steps.filter.outputs.web }}";;
               deployable)      detected="${{ steps.filter.outputs.deployable }}";;
               ios_hornets)     detected="${{ steps.filter.outputs.ios_hornets }}";;
@@ -460,12 +466,14 @@ jobs:
             slug: iphone-1
             device: iPhone
             tests: >-
-              -only-testing:HivePulseUITests/ScreenshotUITests -only-testing:HivePulseUITests/SettingsUITests -only-testing:HivePulseUITests/ApiaryListUITests -only-testing:HivePulseUITests/InspectionFormUITests
+              -only-testing:HivePulseUITests/SettingsUITests -only-testing:HivePulseUITests/ApiaryListUITests -only-testing:HivePulseUITests/InspectionFormUITests -only-testing:HivePulseUITests/HornetUITests
+          # ScreenshotUITests runs here, and only when `ios_pictures` says so.
+            pictures: true
           - part: iPhone 2
             slug: iphone-2
             device: iPhone
             tests: >-
-              -skip-testing:HivePulseUITests/ScreenshotUITests -skip-testing:HivePulseUITests/SettingsUITests -skip-testing:HivePulseUITests/ApiaryListUITests -skip-testing:HivePulseUITests/InspectionFormUITests
+              -skip-testing:HivePulseUITests/ScreenshotUITests -skip-testing:HivePulseUITests/SettingsUITests -skip-testing:HivePulseUITests/ApiaryListUITests -skip-testing:HivePulseUITests/InspectionFormUITests -skip-testing:HivePulseUITests/HornetUITests
           # Not the whole suite a second time: what a device family change breaks is the app not
           # launching and anything measured against an iPhone's geometry (#581).
           - part: iPad
@@ -545,7 +553,9 @@ jobs:
         if: needs.changes.outputs.ios == 'true'
         env:
           TESTS: ${{ matrix.tests }}
+          PICTURES: ${{ matrix.pictures && needs.changes.outputs.ios_pictures == 'true' }}
         run: |
+          if [ "$PICTURES" = "true" ]; then TESTS="$TESTS -only-testing:HivePulseUITests/ScreenshotUITests"; fi
           # ScreenshotUITests writes design-review PNGs here (TEST_RUNNER_ vars are forwarded to the test runner)
           mkdir -p "$GITHUB_WORKSPACE/ios-screenshots"
           # Retry only failing tests once (UI tests flake on CI runners); a genuinely broken

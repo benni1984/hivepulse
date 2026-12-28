@@ -21,8 +21,9 @@ def named(part: str, flag: str) -> set[str]:
 
 def test_the_second_iphone_part_is_exactly_what_the_first_does_not_run():
     first = named("iPhone 1", "only-testing")
-    assert first and first == named("iPhone 2", "skip-testing")
-    assert len(PARTS["iPhone 1"]) == len(PARTS["iPhone 2"]) == len(first), "no other flag in either"
+    second = named("iPhone 2", "skip-testing")
+    assert first and second == first | {"HivePulseUITests/ScreenshotUITests".split("/")[1]}
+    assert len(PARTS["iPhone 1"]) == len(first) and len(PARTS["iPhone 2"]) == len(second), "no other flag"
 
 
 def test_every_class_named_exists():
@@ -38,6 +39,19 @@ def test_the_summary_runs_always_and_demands_success():
     check = summary["steps"][-1]
     assert check["env"]["RESULT"] == "${{ needs.ios-tests.result }}" and "if" not in check
     assert '[ "$RESULT" = "success" ]' in check["run"]
+
+
+def test_the_screenshot_tests_run_when_they_change_and_in_the_full_runs():
+    """Pictures only, so not in every pull request (#797) -- but never dropped altogether."""
+    workflow = (REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "- 'ios/HivePulseUITests/ScreenshotUITests.swift'" in workflow
+    # `MANUAL` (dispatch and the weekly schedule) sets every name in this loop to true.
+    assert re.search(r"for name in [^;]*\bios_pictures\b", workflow)
+    step = next(s for s in JOBS["ios-tests"]["steps"] if s.get("name") == "Test")
+    assert "needs.changes.outputs.ios_pictures == 'true'" in step["env"]["PICTURES"]
+    assert '-only-testing:HivePulseUITests/ScreenshotUITests"' in step["run"]
+    including = [p["part"] for p in JOBS["ios-tests"]["strategy"]["matrix"]["include"] if p.get("pictures")]
+    assert including == ["iPhone 1"]
 
 
 def states(*parts):
