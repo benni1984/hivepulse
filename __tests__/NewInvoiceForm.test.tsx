@@ -60,7 +60,7 @@ describe('the new invoice form (#799)', () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'newCustomer' }));
     fireEvent.change(document.querySelector('#in-name')!, { target: { value: 'Marché' } });
-    fireEvent.click(screen.getByRole('button', { name: 'addNewProduct' }));
+    fireEvent.click(screen.getByRole('button', { name: 'newProduct' }));
     fireEvent.change(document.querySelector('#ln-name-0')!, { target: { value: 'Essaim' } });
     fireEvent.change(document.querySelector('#ln-ht-0')!, { target: { value: '120' } });
     submit();

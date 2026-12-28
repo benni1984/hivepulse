@@ -184,7 +184,7 @@ export default function NewInvoicePage() {
               onClick={() => setLines(ls => ls.filter((_, k) => k !== i))}>{t('removeLine')}</button>
           </div>
         ))}
-        <button type="button" className="dash-cancel-btn" onClick={() => setLines(ls => [...ls, { ...NEW_LINE }])}>{t('addNewProduct')}</button>
+        <button type="button" className="dash-cancel-btn" onClick={() => setLines(ls => [...ls, { ...NEW_LINE }])}>{t('newProduct')}</button>
 
         {needsReason && (
           <div className="dash-form-group" style={{ marginTop: 16 }}><label htmlFor="in-exemption">{t('vatExemption')}</label>
