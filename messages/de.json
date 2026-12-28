@@ -1245,7 +1245,6 @@
       "paymentMethod": "Zahlungsart",
       "notes": "Bemerkungen",
       "lines": "Positionen",
-      "addNewProduct": "Neues Produkt erfassen",
       "customerMissing": "Wähle einen Kunden oder erfasse einen neuen.",
       "linesMissing": "Gib eine Menge ein oder erfasse ein neues Produkt.",
       "removeLine": "Position entfernen",

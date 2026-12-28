@@ -1245,7 +1245,6 @@
       "paymentMethod": "Mode de paiement",
       "notes": "Remarques",
       "lines": "Lignes",
-      "addNewProduct": "Saisir un nouveau produit",
       "customerMissing": "Choisissez un client ou créez-en un nouveau.",
       "linesMissing": "Saisissez une quantité ou un nouveau produit.",
       "removeLine": "Retirer la ligne",

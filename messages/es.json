@@ -1245,7 +1245,6 @@
       "paymentMethod": "Forma de pago",
       "notes": "Observaciones",
       "lines": "Líneas",
-      "addNewProduct": "Registrar un producto nuevo",
       "customerMissing": "Elige un cliente o crea uno nuevo.",
       "linesMissing": "Introduce una cantidad o registra un producto nuevo.",
       "removeLine": "Quitar línea",

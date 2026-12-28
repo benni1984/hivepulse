@@ -1245,7 +1245,6 @@
       "paymentMethod": "Sposób płatności",
       "notes": "Uwagi",
       "lines": "Pozycje",
-      "addNewProduct": "Dodaj nowy produkt",
       "customerMissing": "Wybierz klienta lub dodaj nowego.",
       "linesMissing": "Wpisz ilość albo dodaj nowy produkt.",
       "removeLine": "Usuń pozycję",
