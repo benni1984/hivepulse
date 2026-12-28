@@ -81,6 +81,7 @@ jobs:
               - 'vercel.json'
               # test_merge_lane_hook.py reads the hook entry.
               - '.claude/settings.json'
+              - '.claude/agents/**'
               # test_news_draft_files.py reads the entries a merge would file.
               - 'docs/news-drafts/**'
               # test_claude_md_merge_rule.py pins what CLAUDE.md says about merging.
