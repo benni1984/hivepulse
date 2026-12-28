@@ -317,8 +317,13 @@ def test_the_simulator_is_found_by_the_shape_of_its_uuid():
     """simctl prints "iPad Pro 13-inch (M4) (UUID) (Shutdown)". The iPhone step used to split on
     brackets and take the second field, which on an iPad is the chip, not the device - the
     destination would then be a name xcodebuild has never heard of."""
-    text = _text("ios-store-screenshots")
+    action = WORKFLOWS.parent / "actions" / "resolve-simulator" / "action.yml"
+    text = action.read_text(encoding="utf-8")
 
+    for name in ("ios-store-screenshots", "hornets-ios-store-screenshots"):
+        assert "uses: ./.github/actions/resolve-simulator" in _text(name), name
+        assert "uses: ./.github/actions/check-screenshot-sizes" in _text(name), name
+    assert "shell: bash -e {0}" in text, "pipefail would end the search at the first missing device"
     assert "[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}" in text
     assert "awk -F'[()]'" not in text, "back to splitting a device name on its brackets"
 

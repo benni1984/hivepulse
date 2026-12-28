@@ -1,0 +1,59 @@
+name: check-screenshot-sizes
+description: >
+  Fails when a captured picture has a size App Store Connect does not accept for the slot.
+inputs:
+  slot:
+    description: 'Name of the store slot'
+    required: true
+  accepted:
+    description: 'Accepted sizes, WxH separated by spaces'
+    required: true
+  language:
+    description: 'Folder under screenshots/'
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Check the images are a size App Store Connect accepts
+    env:
+      ACCEPTED: ${{ inputs.accepted }}
+      # Through the environment, not into the script: the slot names carry a double
+      # quote (6.9" iPhone, 13" iPad), and substituted into a double-quoted shell
+      # string that quote ended it. All ten legs died on `syntax error near
+      # unexpected token '}'` -- the summary block below, three lines further on.
+      SLOT: ${{ inputs.slot }}
+    # As a workflow step runs it. Plain `bash` here would add pipefail, and the first
+    # candidate that is missing would end the step.
+    shell: bash -e {0}
+    run: |
+      cd "$GITHUB_WORKSPACE/screenshots/${{ inputs.language }}"
+      count=$(ls -1 *.png 2>/dev/null | wc -l | tr -d ' ')
+      if [ "$count" -eq 0 ]; then
+        echo "::error::No screenshots were written although the capture step succeeded."
+        exit 1
+      fi
+      wrong=0
+      sizes=""
+      for f in *.png; do
+        read -r w h <<< "$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
+        case " $ACCEPTED " in
+          *" ${w}x${h} "*) ;;
+          *) echo "::warning file=$f::$f is ${w}x${h}, which the $SLOT slot does not accept"
+             wrong=$((wrong + 1));;
+        esac
+        sizes="$sizes ${w}x${h}"
+      done
+      {
+        echo "### App Store screenshots"
+        echo ""
+        echo "- Slot: $SLOT"
+        echo "- Language: ${{ inputs.language }}"
+        echo "- Simulator: $SIMULATOR_NAME"
+        echo "- Images: $count, $wrong with a size the store does not accept"
+        echo "- Sizes seen:$(printf '%s\n' $sizes | sort -u | tr '\n' ' ')"
+      } >> "$GITHUB_STEP_SUMMARY"
+      if [ "$wrong" -gt 0 ]; then
+        echo "::error::$wrong of $count images are not an accepted $SLOT size."
+        exit 1
+      fi
+      echo "All $count images are an accepted size"
