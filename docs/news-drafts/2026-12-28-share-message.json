@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-28",
+  "tag": "fix",
+  "text": {
+    "en": {
+      "title": "Sharing: a clearer message",
+      "body": "Inviting somebody to an apiary or a hive needs the supporter subscription. If your account does not have it, the message now says so and tells you where to find it."
+    },
+    "de": {
+      "title": "Teilen: verständlichere Meldung",
+      "body": "Um jemanden zu einem Bienenstand oder Volk einzuladen, braucht es das Supporter-Abo. Hat dein Konto keines, sagt die Meldung das jetzt und nennt, wo du es findest."
+    },
+    "fr": {
+      "title": "Partage : un message plus clair",
+      "body": "Inviter quelqu’un sur un rucher ou une ruche demande l’abonnement Supporter. Si votre compte ne l’a pas, le message le dit désormais et indique où le trouver."
+    },
+    "es": {
+      "title": "Compartir: un mensaje más claro",
+      "body": "Para invitar a alguien a un colmenar o una colmena hace falta la suscripción Supporter. Si tu cuenta no la tiene, el mensaje ahora lo dice e indica dónde encontrarla."
+    },
+    "pl": {
+      "title": "Udostępnianie: jaśniejszy komunikat",
+      "body": "Aby zaprosić kogoś do pasieki lub rodziny pszczelej, potrzebny jest abonament Supporter. Jeśli twoje konto go nie ma, komunikat mówi to teraz i wskazuje, gdzie go znaleźć."
+    }
+  }
+}
