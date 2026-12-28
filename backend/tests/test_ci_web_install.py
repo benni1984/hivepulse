@@ -15,9 +15,9 @@ yaml = pytest.importorskip("yaml")
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _web_install_steps() -> list[str]:
+def _install_steps(job: str) -> list[str]:
     workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
-    steps = workflow["jobs"]["web"]["steps"]
+    steps = workflow["jobs"][job]["steps"]
     return [
         str(step.get("run", "")).strip()
         for step in steps
@@ -26,9 +26,17 @@ def _web_install_steps() -> list[str]:
 
 
 def test_the_web_job_installs_from_the_lock_file():
-    installs = _web_install_steps()
+    installs = _install_steps("web")
 
     assert installs, "the web job has no 'Install dependencies' step any more -- was it renamed?"
+    assert installs == ["npm ci"], installs
+
+
+@pytest.mark.parametrize("job", ["deploy-staging", "deploy-production"])
+def test_the_deploy_jobs_install_from_the_lock_file(job):
+    """What is deployed is built from the same tree the web job tested."""
+    installs = _install_steps(job)
+
     assert installs == ["npm ci"], installs
 
 

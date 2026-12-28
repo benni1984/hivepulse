@@ -64,19 +64,8 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - name: Select Xcode
-        # Whatever the image ships, like the other iOS jobs — a pinned version disappears with
-        # the next runner image. Still true; the step below is what makes it safe, by saying
-        # out loud what "whatever the image ships" turned out to be (#501).
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      - name: Check the iOS SDK
-        run: ./scripts/check_ios_sdk.sh
-
-      - name: Install XcodeGen and generate project
-        run: |
-          brew install xcodegen
-          cd ios && xcodegen generate
+      - name: Set up Xcode and generate the project
+        uses: ./.github/actions/setup-xcode-project
 
       - name: Resolve a simulator for the ${{ matrix.slot }} slot
         env:

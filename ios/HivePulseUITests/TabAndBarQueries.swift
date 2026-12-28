@@ -47,7 +47,7 @@ extension XCUIApplication {
     func barButton(_ identifier: String, label: String? = nil,
                    timeout: TimeInterval = 10) -> XCUIElement {
         let direct = buttons[identifier]
-        if direct.waitForExistence(timeout: timeout) {
+        if direct.appears(within: timeout) {
             return direct
         }
 
@@ -56,7 +56,7 @@ extension XCUIApplication {
         overflow.tap()
 
         for candidate in foldedCandidates(identifier: identifier, label: label) {
-            if candidate.waitForExistence(timeout: 2) {
+            if candidate.appears(within: 2) {
                 return candidate
             }
         }

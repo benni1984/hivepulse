@@ -47,7 +47,7 @@ final class IPadLayoutUITests: XCTestCase {
     func test_theAppLaunchesOnAnIPadAndLandsOnTheApiaryList() {
         let app = launch("-mockAuthenticated")
 
-        XCTAssertTrue(app.navigationBars["Apiaries"].waitForExistence(timeout: 30),
+        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 30),
                       "the app did not reach the apiary list on an iPad\n\(app.debugDescription)")
     }
 
@@ -58,7 +58,7 @@ final class IPadLayoutUITests: XCTestCase {
         // in a simulator, and a tab that puts something unexpected on screen would take the taps
         // meant for the three tabs after it.
         let app = launch("-mockAuthenticated", "-mockCameraPreview")
-        XCTAssertTrue(tab("Apiaries", of: app).waitForExistence(timeout: 30),
+        XCTAssertTrue(tab("Apiaries", of: app).appears(within: 30),
                       "no Apiaries tab on an iPad\n\(app.debugDescription)")
 
         // Scan opens the camera straight away and has no navigation bar of its own to wait for,
@@ -74,12 +74,12 @@ final class IPadLayoutUITests: XCTestCase {
 
         for screen in screens {
             let button = tab(screen.tab, of: app)
-            XCTAssertTrue(button.waitForExistence(timeout: 10),
+            XCTAssertTrue(button.appears(within: 10),
                           "no \(screen.tab) tab\n\(app.debugDescription)")
             button.tap()
 
             if let title = screen.navigationBar {
-                XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 15),
+                XCTAssertTrue(app.navigationBars[title].appears(within: 15),
                               "\(screen.tab) did not open its screen\n\(app.debugDescription)")
             } else {
                 XCTAssertTrue(button.isSelected,
@@ -98,7 +98,7 @@ final class IPadLayoutUITests: XCTestCase {
         // this fails nothing is broken for the beekeeper — it means iPadOS changed the layout and
         // the comment in `TourHost.swift` has stopped being true.
         let app = launch("-mockAuthenticated")
-        XCTAssertTrue(tab("Apiaries", of: app).waitForExistence(timeout: 30),
+        XCTAssertTrue(tab("Apiaries", of: app).appears(within: 30),
                       "no Apiaries tab on an iPad\n\(app.debugDescription)")
 
         let frames = tabLabels.map { tab($0, of: app).frame }
@@ -142,24 +142,24 @@ final class IPadLayoutUITests: XCTestCase {
         let app = launch("-mockApiaryWithHive", "-guidedTourSeen", "YES")
 
         let settings = tab("Settings", of: app)
-        XCTAssertTrue(settings.waitForExistence(timeout: 30),
+        XCTAssertTrue(settings.appears(within: 30),
                       "no Settings tab\n\(app.debugDescription)")
         settings.tap()
 
         let link = app.buttons["guidedToursLink"]
         for _ in 0..<8 where !link.exists { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(link.waitForExistence(timeout: 15),
+        XCTAssertTrue(link.appears(within: 15),
                       "no way into the tours from Settings\n\(app.debugDescription)")
         link.tap()
 
         let start = app.buttons["startTour-hornets"]
         for _ in 0..<8 where !start.exists { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(start.waitForExistence(timeout: 15),
+        XCTAssertTrue(start.appears(within: 15),
                       "the hornets tour is not startable\n\(app.debugDescription)")
         start.tap()
 
         let caption = app.staticTexts["tourText"]
-        XCTAssertTrue(caption.waitForExistence(timeout: 15),
+        XCTAssertTrue(caption.appears(within: 15),
                       "the tour said nothing at all\n\(app.debugDescription)")
 
         let lost = Bundle(for: type(of: self))
@@ -180,7 +180,7 @@ final class IPadLayoutUITests: XCTestCase {
     /// (`ToolbarSplit`), and this is the test that says they all stayed reachable.
     func test_theApiaryListToolbarIsNotFoldedAway() {
         let app = launch("-mockApiaryWithHive")
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 30),
                       "the apiary list did not come up" + "\n" + app.debugDescription)
 
         assertAllReachable(["qrBatchesButton", "movesOverviewButton", "beekeepingYearButton"],
@@ -190,11 +190,11 @@ final class IPadLayoutUITests: XCTestCase {
     /// The list column is narrow and its icons fill the bar: the title read "Api…" (#712).
     func test_theApiaryListTitleIsNotCutOff() {
         let app = launch("-mockApiaryWithHive")
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 30),
                       "the apiary list did not come up" + "\n" + app.debugDescription)
 
         let title = app.navigationBars.staticTexts["Apiaries"].firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(title.appears(within: 10), app.debugDescription)
         XCTAssertGreaterThan(title.frame.width, 100, app.debugDescription)
     }
 
@@ -202,7 +202,7 @@ final class IPadLayoutUITests: XCTestCase {
     /// says so, a tap fills the right column, and the list stays where it was on the left.
     func test_theOpenApiaryStandsBesideTheList() {
         let app = launch("-mockApiaryWithHive")
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 30),
                       "the apiary list did not come up" + "\n" + app.debugDescription)
         XCTAssertTrue(app.staticTexts["paneNothingChosen"].exists,
                       "the right column should ask for an apiary before one is open" + "\n" + app.debugDescription)
@@ -210,7 +210,7 @@ final class IPadLayoutUITests: XCTestCase {
         let row = app.staticTexts["Meadow"].firstMatch
         row.tap()
         let hive = app.staticTexts["Hive Alpha"]
-        XCTAssertTrue(hive.waitForExistence(timeout: 20),
+        XCTAssertTrue(hive.appears(within: 20),
                       "the apiary did not open in the right column" + "\n" + app.debugDescription)
         XCTAssertFalse(app.staticTexts["paneNothingChosen"].exists,
                        "the placeholder is still there beside an open apiary" + "\n" + app.debugDescription)
@@ -231,19 +231,19 @@ final class IPadLayoutUITests: XCTestCase {
     /// "Apiaries" tab instead, which proves nothing.
     func test_aPageOpenedFromTheListToolbarIsLeftByPickingAnApiary() {
         let app = launch("-mockApiaryWithHive")
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 30),
                       "the apiary list did not come up" + "\n" + app.debugDescription)
 
         app.barButton("qrBatchesButton", label: "QR Batches").tap()
         let bar = app.navigationBars["QR Batches"]
-        XCTAssertTrue(bar.waitForExistence(timeout: 10),
+        XCTAssertTrue(bar.appears(within: 10),
                       "QR Batches did not open" + "\n" + app.debugDescription)
         XCTAssertTrue(app.staticTexts["Meadow"].exists,
                       "the list is not beside QR Batches, so there would be nothing to pick" + "\n" + app.debugDescription)
 
         app.staticTexts["Meadow"].firstMatch.tap()
 
-        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10),
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].appears(within: 10),
                       "the apiary did not open beside the list" + "\n" + app.debugDescription)
         XCTAssertFalse(app.navigationBars["QR Batches"].exists,
                        "QR Batches is still open after picking an apiary" + "\n" + app.debugDescription)
@@ -251,10 +251,10 @@ final class IPadLayoutUITests: XCTestCase {
 
     func test_theApiaryToolbarIsNotFoldedAway() {
         let app = launch("-mockApiaryWithHive")
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 30),
                       "the apiary list did not come up" + "\n" + app.debugDescription)
         app.staticTexts["Meadow"].tap()
-        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 20),
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].appears(within: 20),
                       "the apiary did not open" + "\n" + app.debugDescription)
 
         assertAllReachable(["moveHivesButton", "shareApiaryButton", "apiaryTreatmentsButton",
@@ -264,10 +264,10 @@ final class IPadLayoutUITests: XCTestCase {
 
     func test_theHiveToolbarIsNotFoldedAway() {
         let app = launch("-mockApiaryWithHive")
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 30),
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 30),
                       "the apiary list did not come up" + "\n" + app.debugDescription)
         app.staticTexts["Meadow"].tap()
-        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 20),
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].appears(within: 20),
                       "the apiary did not open" + "\n" + app.debugDescription)
         app.staticTexts["Hive Alpha"].tap()
 
@@ -282,7 +282,7 @@ final class IPadLayoutUITests: XCTestCase {
     private func assertAllReachable(_ identifiers: [String], in app: XCUIApplication,
                                     on screen: String) {
         for identifier in identifiers {
-            XCTAssertTrue(app.buttons[identifier].waitForExistence(timeout: 10),
+            XCTAssertTrue(app.buttons[identifier].appears(within: 10),
                           "\(identifier) is not on \(screen) — iPadOS folded it away" + "\n" + app.debugDescription)
         }
         XCTAssertFalse(app.buttons["OverflowBarButtonItem"].exists,

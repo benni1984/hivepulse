@@ -44,7 +44,7 @@ final class InspectionFormUITests: XCTestCase {
 
     func test_inspectionForm_cancelDismissesSheet() {
         app.buttons["Cancel"].tap()
-        XCTAssertTrue(app.navigationBars["Hive Alpha"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Hive Alpha"].appears(within: 5))
     }
 
     func test_inspectionForm_colonyStrengthIsAWordScale() {
@@ -87,23 +87,23 @@ final class InspectionFormUITests: XCTestCase {
             if element.exists && element.isHittable { return true }
             app.swipeUp(velocity: .slow)
         }
-        return element.waitForExistence(timeout: 3)
+        return element.appears(within: 3)
     }
 
     // MARK: - Helper
 
     private func navigateToInspectionForm() {
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 5))
         app.staticTexts["Meadow"].tap()
-        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].appears(within: 5))
         app.staticTexts["Hive Alpha"].tap()
-        XCTAssertTrue(app.buttons["New Inspection"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["New Inspection"].appears(within: 5))
         app.buttons["New Inspection"].tap()
         // On a busy CI simulator the sheet occasionally misses the first tap (it arrives while the hive detail
         // push is still settling) — retry once before failing.
-        if !app.navigationBars["New Inspection"].waitForExistence(timeout: 5) {
+        if !app.navigationBars["New Inspection"].appears(within: 5) {
             app.buttons["New Inspection"].tap()
         }
-        XCTAssertTrue(app.navigationBars["New Inspection"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["New Inspection"].appears(within: 10))
     }
 }

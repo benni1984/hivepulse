@@ -12,6 +12,7 @@ import {
 } from '@/lib/api';
 import { paddleKeyNotice, webCheckoutNotice } from '@/lib/adminHealthNotices';
 import { webCheckoutKey } from '@/lib/revenuecatWeb';
+import { useLoad } from '@/hooks/useLoad';
 
 type Section = 'inactive' | 'zeroHives' | 'noVarroa';
 
@@ -25,37 +26,22 @@ export default function AdminHealthPage() {
   const [inactivePage, setInactivePage] = useState(1);
   const [noVarroaData, setNoVarroaData] = useState<NoVarroaApiary[]>([]);
   const [zeroHivesData, setZeroHivesData] = useState<ZeroInspectionHive[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [drillLoading, setDrillLoading] = useState(false);
 
-  useEffect(() => {
-    if (!ready) return;
-    adminGetHealthSummary()
-      .then(setSummary)
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [ready]);
+  const loading = useLoad(ready ? 'summary' : null, adminGetHealthSummary, setSummary);
 
-  useEffect(() => {
-    if (!ready || !section) return;
-    setDrillLoading(true);
-    if (section === 'inactive') {
-      adminGetInactiveUsers({ page: inactivePage, per_page: 20 })
-        .then(setInactiveData)
-        .catch(() => {})
-        .finally(() => setDrillLoading(false));
-    } else if (section === 'noVarroa') {
-      adminGetNoVarroaApiaries()
-        .then(setNoVarroaData)
-        .catch(() => {})
-        .finally(() => setDrillLoading(false));
-    } else {
-      adminGetZeroInspectionHives()
-        .then(setZeroHivesData)
-        .catch(() => {})
-        .finally(() => setDrillLoading(false));
-    }
-  }, [ready, section, inactivePage]);
+  // Each card has its own list, so one hook per list; only the open one has a key.
+  const open = ready ? section : null;
+  const inactiveLoading = useLoad(
+    open === 'inactive' ? `inactive:${inactivePage}` : null,
+    () => adminGetInactiveUsers({ page: inactivePage, per_page: 20 }),
+    setInactiveData,
+  );
+  const noVarroaLoading = useLoad(open === 'noVarroa' ? 'noVarroa' : null, adminGetNoVarroaApiaries, setNoVarroaData);
+  const zeroLoading = useLoad(open === 'zeroHives' ? 'zeroHives' : null, adminGetZeroInspectionHives, setZeroHivesData);
+  const drillLoading =
+    (section === 'inactive' && inactiveLoading) ||
+    (section === 'noVarroa' && noVarroaLoading) ||
+    (section === 'zeroHives' && zeroLoading);
 
   return (
     <DashboardShell adminOnly>

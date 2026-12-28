@@ -21,35 +21,35 @@ final class OfflineInspectionUITests: XCTestCase {
     }
 
     func test_inspectionRecordedWithoutAConnectionStaysVisibleAsPending() {
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 10))
         app.staticTexts["Meadow"].tap()
-        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].appears(within: 10))
         app.staticTexts["Hive Alpha"].tap()
 
-        XCTAssertTrue(app.buttons["New Inspection"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["New Inspection"].appears(within: 10))
         app.buttons["New Inspection"].tap()
-        XCTAssertTrue(app.navigationBars["New Inspection"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["New Inspection"].appears(within: 10))
 
         app.navigationBars.buttons["Save"].tap()
 
         // Back on the hive, the visit is listed and marked as waiting for upload
         let badge = app.staticTexts["Waiting to upload"]
         XCTAssertTrue(
-            badge.waitForExistence(timeout: 10),
+            badge.appears(within: 10),
             "a visit recorded without a connection must stay visible"
         )
     }
 
     func test_aPendingVisitCannotBeOpenedYet() {
-        XCTAssertTrue(app.staticTexts["Meadow"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 10))
         app.staticTexts["Meadow"].tap()
-        XCTAssertTrue(app.staticTexts["Hive Alpha"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Hive Alpha"].appears(within: 10))
         app.staticTexts["Hive Alpha"].tap()
-        XCTAssertTrue(app.buttons["New Inspection"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["New Inspection"].appears(within: 10))
         app.buttons["New Inspection"].tap()
-        XCTAssertTrue(app.navigationBars["New Inspection"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["New Inspection"].appears(within: 10))
         app.navigationBars.buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts["Waiting to upload"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Waiting to upload"].appears(within: 10))
 
         app.staticTexts["Waiting to upload"].tap()
 
