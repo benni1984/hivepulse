@@ -67,17 +67,6 @@ final class InspectionFormUITests: XCTestCase {
             }
         }
 
-        section("brood frames with one tap") {
-            let eight = app.buttons["broodFrames8"]
-            XCTAssertTrue(scrollUntilVisible(eight))
-            eight.tap()
-            XCTAssertTrue(eight.isSelected, "tapping a number should select it")
-
-            // Tapping it again clears the field
-            eight.tap()
-            XCTAssertFalse(eight.isSelected)
-        }
-
         section("frame buttons large enough for gloves") {
             let zero = app.buttons["honeyFrames0"]
             XCTAssertTrue(scrollUntilVisible(zero))
@@ -85,6 +74,19 @@ final class InspectionFormUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(zero.frame.height, 56)
             XCTAssertGreaterThanOrEqual(zero.frame.width, 56)
         }
+    }
+
+    // Taps what it scrolled to, so it keeps its own launch: behind the word scales the number
+    // sits at the very bottom edge, counts as hittable there and swallows the tap.
+    func test_inspectionForm_broodFramesArePickedWithOneTap() {
+        let eight = app.buttons["broodFrames8"]
+        XCTAssertTrue(scrollUntilVisible(eight))
+        eight.tap()
+        XCTAssertTrue(eight.isSelected, "tapping a number should select it")
+
+        // Tapping it again clears the field
+        eight.tap()
+        XCTAssertFalse(eight.isSelected)
     }
 
     private func scrollUntilVisible(_ element: XCUIElement, maxSteps: Int = 6) -> Bool {
