@@ -8,6 +8,13 @@ MESSAGES = {
         "es": "Hasta 10 colmenas son gratuitas. La suscripci\u00f3n Supporter quita el l\u00edmite; nada de lo que ya tienes se ve afectado.",
         "pl": "Do 10 rodzin pszczelich jest za darmo. Abonament Supporter znosi limit \u2014 to, co ju\u017c prowadzisz, pozostaje bez zmian.",
     },
+    "SUPPORTER_REQUIRED_TO_INVITE": {
+        "en": "To invite someone you need the supporter subscription, and this account does not have it. You find it in the app under Settings → Supporter, on the website under “Subscription”.",
+        "fr": "Pour inviter quelqu’un, il faut l’abonnement Supporter, et ce compte ne l’a pas. Vous le trouverez dans l’application sous Paramètres → Soutien, sur le site sous « Abonnement ».",
+        "de": "Zum Einladen brauchst du das Supporter-Abo, und dieses Konto hat es nicht. Du findest es in der App unter Einstellungen → Unterstützer, auf der Website unter „Abo“.",
+        "es": "Para invitar a alguien necesitas la suscripción Supporter, y esta cuenta no la tiene. La encuentras en la app en Ajustes → Colaborador, y en la web en «Suscripción».",
+        "pl": "Aby kogoś zaprosić, potrzebny jest abonament Supporter, a to konto go nie ma. Znajdziesz go w aplikacji w Ustawienia → Wspierający, a w serwisie pod „Abonament”.",
+    },
     "SUPPORTER_REQUIRED": {
         "en": "This is part of the supporter subscription.",
         "fr": "Cela fait partie de l\u2019abonnement Supporter.",
