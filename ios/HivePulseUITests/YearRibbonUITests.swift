@@ -26,9 +26,9 @@ final class YearRibbonUITests: XCTestCase {
         app.launch()
 
         let button = app.buttons["beekeepingYearButton"]
-        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        XCTAssertTrue(button.appears(within: 10))
         button.tap()
-        XCTAssertTrue(app.navigationBars["Beekeeping year"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Beekeeping year"].appears(within: 10))
     }
 
     func test_theSwitchIsReachableWithoutScrolling() {
@@ -36,7 +36,7 @@ final class YearRibbonUITests: XCTestCase {
         // first row would be gone, and the other view unreachable without scrolling back through
         // the whole year. It sits above the list for that reason, and this is the guard.
         openTheYear()
-        XCTAssertTrue(app.buttons["yearViewRibbon"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["yearViewRibbon"].appears(within: 5))
         XCTAssertTrue(app.buttons["yearViewRibbon"].isHittable)
     }
 
@@ -48,7 +48,7 @@ final class YearRibbonUITests: XCTestCase {
         // that SwiftUI had handed to several elements picked a StaticText, and dragging that did
         // nothing at all. The strip is a scroll view, so ask for a scroll view.
         let ribbon = app.scrollViews["yearRibbon"]
-        XCTAssertTrue(ribbon.waitForExistence(timeout: 10))
+        XCTAssertTrue(ribbon.appears(within: 10))
 
         // Bars are drawn even while they are off to the right, so their existence is worth
         // asserting on its own: it separates "the ribbon drew nothing" from "the ribbon drew the
@@ -72,7 +72,7 @@ final class YearRibbonUITests: XCTestCase {
         }
 
         bar.tap()
-        XCTAssertTrue(element("ribbonDetail").waitForExistence(timeout: 5),
+        XCTAssertTrue(element("ribbonDetail").appears(within: 5),
                       "tapping a bar must open the entry it stands for")
 
         // And the way out is still there. The switch used to be the first thing inside the
@@ -82,18 +82,18 @@ final class YearRibbonUITests: XCTestCase {
         XCTAssertTrue(app.buttons["yearViewList"].isHittable,
                       "the switch must stay reachable after a bar has been tapped")
         app.buttons["yearViewList"].tap()
-        XCTAssertTrue(element("beekeepingYearList").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("beekeepingYearList").appears(within: 10))
     }
 
     func test_theListIsWhereTheScreenOpensAndTheSwitchGoesBack() {
         openTheYear()
-        XCTAssertTrue(element("beekeepingYearList").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("beekeepingYearList").appears(within: 10))
 
         app.buttons["yearViewRibbon"].tap()
-        XCTAssertTrue(element("yearRibbon").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("yearRibbon").appears(within: 10))
 
         app.buttons["yearViewList"].tap()
-        XCTAssertTrue(element("beekeepingYearList").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("beekeepingYearList").appears(within: 10))
     }
 
     func test_theQuestionnaireIsOfferedUnderTheYear() {
@@ -106,7 +106,7 @@ final class YearRibbonUITests: XCTestCase {
         // rows, so a swipe or two reaches the bottom.
         openTheYear()
         app.buttons["yearViewRibbon"].tap()
-        XCTAssertTrue(element("yearRibbon").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("yearRibbon").appears(within: 10))
 
         let link = element("yearFeedbackLink")
         var swipes = 0
@@ -114,7 +114,7 @@ final class YearRibbonUITests: XCTestCase {
             app.swipeUp()
             swipes += 1
         }
-        XCTAssertTrue(link.waitForExistence(timeout: 5),
+        XCTAssertTrue(link.appears(within: 5),
                       "the beekeeping year must offer the questionnaire")
     }
 

@@ -27,7 +27,7 @@ final class MembersUITests: XCTestCase {
 
     private func navigateToMembers() {
         let membersTab = app.tabBars.buttons["Members"]
-        XCTAssertTrue(membersTab.waitForExistence(timeout: 5))
+        XCTAssertTrue(membersTab.appears(within: 5))
         membersTab.tap()
     }
 
@@ -37,32 +37,32 @@ final class MembersUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-mockAuthenticated"]
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Members"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Members"].appears(within: 5))
     }
 
     func test_members_nonSupporterSeesGate() {
         launchAuthenticated()
-        XCTAssertTrue(app.staticTexts["Supporter Feature"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Supporter Feature"].appears(within: 5))
     }
 
     func test_members_supporterSeesRegionalHealthMap() {
         launchAsSupporter()
-        XCTAssertTrue(app.staticTexts["Regional Health Map"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Varroa Risk"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Regional Health Map"].appears(within: 5))
+        XCTAssertTrue(app.buttons["Varroa Risk"].appears(within: 5))
         XCTAssertTrue(app.staticTexts["None / low (< 1)"].exists)
     }
 
     func test_members_switchingOverlay_updatesLegend() {
         launchAsSupporter()
         let mood = app.buttons["Colony Mood"]
-        XCTAssertTrue(mood.waitForExistence(timeout: 5))
+        XCTAssertTrue(mood.appears(within: 5))
         mood.tap()
-        XCTAssertTrue(app.staticTexts["Good (\u{2265} 70% calm)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Good (\u{2265} 70% calm)"].appears(within: 5))
     }
 
     func test_members_gateCardHasCTAButton() {
         launchAuthenticated()
-        XCTAssertTrue(app.staticTexts["Supporter Feature"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Supporter Feature"].appears(within: 5))
         XCTAssertTrue(app.buttons["membersBecomeSupporter"].exists)
     }
 }

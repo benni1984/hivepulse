@@ -43,7 +43,7 @@ final class FeedbackPromptUITests: XCTestCase {
         let app = launch(["-mockApiaryWithHive", "-mockFeedbackDue"])
 
         let dismiss = element(app, "feedbackPromptDismiss")
-        XCTAssertTrue(dismiss.waitForExistence(timeout: 15),
+        XCTAssertTrue(dismiss.appears(within: 15),
                       "the card belongs above the list. On screen:\n\(whatIsOnScreen(app))")
     }
 
@@ -52,7 +52,7 @@ final class FeedbackPromptUITests: XCTestCase {
         let app = launch(["-mockAuthenticated", "-mockFeedbackDue"])
 
         let dismiss = element(app, "feedbackPromptDismiss")
-        XCTAssertTrue(dismiss.waitForExistence(timeout: 15),
+        XCTAssertTrue(dismiss.appears(within: 15),
                       "an account with no apiaries still sees the question. On screen:\n"
                       + whatIsOnScreen(app))
     }
@@ -62,14 +62,14 @@ final class FeedbackPromptUITests: XCTestCase {
         // that rule says nothing. Somebody who arrived today has nothing to say yet.
         let app = launch(["-mockApiaryWithHive"])
 
-        XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.navigationBars.firstMatch.appears(within: 15))
         XCTAssertFalse(element(app, "feedbackPromptDismiss").exists)
     }
 
     func test_noThanksTakesItAway() {
         let app = launch(["-mockApiaryWithHive", "-mockFeedbackDue"])
         let dismiss = element(app, "feedbackPromptDismiss")
-        XCTAssertTrue(dismiss.waitForExistence(timeout: 15), whatIsOnScreen(app))
+        XCTAssertTrue(dismiss.appears(within: 15), whatIsOnScreen(app))
 
         dismiss.tap()
 
@@ -83,7 +83,7 @@ final class FeedbackPromptUITests: XCTestCase {
 
         // Only that it exists. Tapping it hands the simulator a `mailto:` and leaves the app,
         // which tells us nothing and costs a flake.
-        XCTAssertTrue(element(app, "feedbackPromptSend").waitForExistence(timeout: 15),
+        XCTAssertTrue(element(app, "feedbackPromptSend").appears(within: 15),
                       whatIsOnScreen(app))
     }
 }
