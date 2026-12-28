@@ -94,6 +94,11 @@ def action_problems(name: str, spec: dict, text: str) -> list[str]:
     return out
 
 
+#: Workflows whose push trigger uploads a build to testers. A change to a shared action must not
+#: ship a build by itself; the action is proven by the CI jobs that call it.
+UPLOADS_ON_PUSH = {"testflight.yml"}
+
+
 def unlisted_in_triggers(spec: dict, name: str) -> list[str]:
     """Events with a `paths:` filter, in a workflow that calls local actions, that omit the action.
 
@@ -105,6 +110,8 @@ def unlisted_in_triggers(spec: dict, name: str) -> list[str]:
     if not isinstance(triggers, dict):
         return []
     out = []
+    if name in UPLOADS_ON_PUSH:
+        return out
     used = {action for _, action, _ in local_uses(spec)}
     for event, config in triggers.items():
         paths = (config or {}).get("paths") if isinstance(config, dict) else None
