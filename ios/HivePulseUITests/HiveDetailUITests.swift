@@ -18,29 +18,32 @@ final class HiveDetailUITests: XCTestCase {
         super.tearDown()
     }
 
-    func test_hiveDetail_showsHiveNameInNavBar() {
-        XCTAssertTrue(app.navigationBars["Hive Alpha"].exists)
-    }
+    /// One way to the hive for what does not save (#797); each section is named in the log.
+    func test_hiveDetail_showsTheHiveAndOpensItsForms() {
+        section("hive name") {
+            XCTAssertTrue(app.navigationBars["Hive Alpha"].exists)
+        }
 
-    func test_hiveDetail_showsHiveType() {
-        XCTAssertTrue(app.staticTexts["Langstroth"].exists)
-    }
+        section("hive type") {
+            XCTAssertTrue(app.staticTexts["Langstroth"].exists)
+        }
 
-    func test_hiveDetail_showsEmptyInspectionsMessage() {
-        XCTAssertTrue(app.staticTexts["No inspections yet."].appears(within: 5))
-    }
+        section("no inspections yet") {
+            XCTAssertTrue(app.staticTexts["No inspections yet."].appears(within: 5))
+        }
 
-    func test_hiveDetail_newInspectionButtonOpenForm() {
-        app.buttons["New Inspection"].tap()
-        XCTAssertTrue(app.navigationBars["New Inspection"].appears(within: 5))
-    }
+        section("edit form and back") {
+            app.buttons["editHiveButton"].tap()
+            XCTAssertTrue(app.navigationBars["Edit Hive"].appears(within: 5))
+            XCTAssertEqual(app.textFields["hiveEditName"].value as? String, "Hive Alpha")
+            app.buttons["Cancel"].tap()
+            XCTAssertTrue(app.navigationBars["Hive Alpha"].appears(within: 5))
+        }
 
-    func test_hiveDetail_editButtonOpensEditForm() {
-        app.buttons["editHiveButton"].tap()
-        XCTAssertTrue(app.navigationBars["Edit Hive"].appears(within: 5))
-        XCTAssertEqual(app.textFields["hiveEditName"].value as? String, "Hive Alpha")
-        app.buttons["Cancel"].tap()
-        XCTAssertTrue(app.navigationBars["Hive Alpha"].appears(within: 5))
+        section("new inspection form") {
+            app.buttons["New Inspection"].tap()
+            XCTAssertTrue(app.navigationBars["New Inspection"].appears(within: 5))
+        }
     }
 
     func test_hiveDetail_canMoveThisHiveWithItTicked() {

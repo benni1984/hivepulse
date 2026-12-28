@@ -11,66 +11,68 @@ final class ApiaryListUITests: XCTestCase {
 
     // MARK: - Empty state
 
-    func test_apiaryList_showsNavigationTitle() {
+    /// The empty list, one launch (#797); each section is named in the log.
+    func test_apiaryList_emptyWithItsTwoWaysIn() {
         launch(with: "-mockAuthenticated")
-        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
+
+        section("navigation title") {
+            XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
+        }
+
+        section("empty state") {
+            XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
+            XCTAssertTrue(app.staticTexts["No Apiaries"].appears(within: 5))
+        }
+
+        section("new apiary at the bottom right") {
+            XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
+            XCTAssertTrue(app.buttons["newApiaryButton"].exists)
+            XCTAssertFalse(app.navigationBars.buttons["Add"].exists, "no plus in the toolbar any more")
+        }
+
+        section("redeem a link from the bottom line") {
+            XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
+            XCTAssertFalse(app.navigationBars.buttons["redeemInvitationButton"].exists, "no envelope in the toolbar any more")
+            let button = app.buttons["redeemInvitationButton"]
+            XCTAssertTrue(button.appears(within: 5))
+            button.tap()
+            XCTAssertTrue(app.alerts.firstMatch.appears(within: 5))
+            XCTAssertTrue(app.alerts.textFields.firstMatch.exists)
+        }
     }
 
-    func test_apiaryList_showsEmptyStateWhenNoApiaries() {
-        launch(with: "-mockAuthenticated")
-        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
-        XCTAssertTrue(app.staticTexts["No Apiaries"].appears(within: 5))
-    }
-
-    func test_apiaryList_hasNewApiaryButtonAtTheBottomRight() {
-        launch(with: "-mockAuthenticated")
-        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
-        XCTAssertTrue(app.buttons["newApiaryButton"].exists)
-        XCTAssertFalse(app.navigationBars.buttons["Add"].exists, "no plus in the toolbar any more")
-    }
-
-    func test_apiaryList_redeemsAnInvitationLinkFromTheBottomLineNotTheToolbar() {
-        launch(with: "-mockAuthenticated")
-        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
-        XCTAssertFalse(app.navigationBars.buttons["redeemInvitationButton"].exists, "no envelope in the toolbar any more")
-        let button = app.buttons["redeemInvitationButton"]
-        XCTAssertTrue(button.appears(within: 5))
-        button.tap()
-        XCTAssertTrue(app.alerts.firstMatch.appears(within: 5))
-        XCTAssertTrue(app.alerts.textFields.firstMatch.exists)
-    }
-
-    func test_apiaryList_theTwoWaysInDoNotSitOnTopOfEachOther() {
-        // #553: the link was the last row of the list and landed in the few points between the
-        // floating button and the tab bar. They share the bottom line now, so their frames must
-        // not meet — the assertion a screenshot would have made.
+    func test_apiaryList_withAnApiary() {
         launch(with: "-mockApiaryWithHive")
-        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
 
-        let redeem = app.buttons["redeemInvitationButton"]
-        let create = app.buttons["newApiaryButton"]
-        XCTAssertTrue(redeem.appears(within: 5))
-        XCTAssertTrue(create.exists)
+        section("name shown") {
+            XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 5))
+        }
 
-        XCTAssertFalse(redeem.frame.intersects(create.frame),
-                       "redeem \(redeem.frame) overlaps create \(create.frame)")
-        XCTAssertTrue(redeem.isHittable, "a control nobody can tap is not a control")
-    }
+        section("link there without scrolling") {
+            // The half of #553 that padding would not have fixed: it was the last row of the list.
+            XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 5))
 
-    func test_apiaryList_theLinkIsThereWithoutScrollingThroughEveryApiary() {
-        // The half of #553 that padding would not have fixed: it was the last row of the list.
-        launch(with: "-mockApiaryWithHive")
-        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 5))
+            XCTAssertTrue(app.buttons["redeemInvitationButton"].isHittable)
+        }
 
-        XCTAssertTrue(app.buttons["redeemInvitationButton"].isHittable)
+        section("the two ways in do not overlap") {
+            // #553: the link was the last row of the list and landed in the few points between the
+            // floating button and the tab bar. They share the bottom line now, so their frames must
+            // not meet — the assertion a screenshot would have made.
+            XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
+
+            let redeem = app.buttons["redeemInvitationButton"]
+            let create = app.buttons["newApiaryButton"]
+            XCTAssertTrue(redeem.appears(within: 5))
+            XCTAssertTrue(create.exists)
+
+            XCTAssertFalse(redeem.frame.intersects(create.frame),
+                           "redeem \(redeem.frame) overlaps create \(create.frame)")
+            XCTAssertTrue(redeem.isHittable, "a control nobody can tap is not a control")
+        }
     }
 
     // MARK: - With data
-
-    func test_apiaryList_showsApiaryNameWhenDataLoaded() {
-        launch(with: "-mockApiaryWithHive")
-        XCTAssertTrue(app.staticTexts["Meadow"].appears(within: 5))
-    }
 
     func test_apiaryList_canNavigateToApiary() {
         launch(with: "-mockApiaryWithHive")
