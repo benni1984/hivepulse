@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { logout, clearTokens } from '@/lib/api';
+import { useStored } from '@/hooks/useStored';
 
 const LOCALE_FLAGS: Record<string, string> = {
   en: '🇬🇧 EN',
@@ -26,19 +27,14 @@ export default function Nav({ locale }: { locale: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [ddOpen, setDdOpen] = useState(false);
   const [userDdOpen, setUserDdOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  // Read on every render, and signing in moves to the dashboard, which renders this again.
+  const isLoggedIn = useStored(() => !!localStorage.getItem('access_token'), false);
   const [scrolled, setScrolled] = useState(false);
   const ddRef = useRef<HTMLDivElement>(null);
   const userDdRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === '/';
-
-  // Detect login state from localStorage (client-only). Again on every navigation: signing in
-  // moves to the dashboard without a page load, and the nav stays mounted through it.
-  useEffect(() => {
-    setIsLoggedIn(!!localStorage.getItem('access_token'));
-  }, [pathname]);
 
   useEffect(() => {
     if (!isHome) return;
@@ -87,7 +83,8 @@ export default function Nav({ locale }: { locale: string }) {
     } catch {
       clearTokens();
     }
-    setIsLoggedIn(false);
+    // The browser tells other tabs about a storage change, not this one.
+    window.dispatchEvent(new Event('storage'));
     // Redirect away from protected pages
     if (pathname.startsWith('/dashboard')) {
       router.replace('/');

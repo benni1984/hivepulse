@@ -190,6 +190,23 @@ describe('Nav', () => {
       expect(mockLogout).toHaveBeenCalledOnce();
     });
 
+    it('shows the login link after signing out on a public page', async () => {
+      mockPathnameRef.value = '/map';
+      mockLogout.mockImplementation(async () => {
+        // The token goes once the server has answered, after the menu has already closed.
+        await new Promise(resolve => setTimeout(resolve, 10));
+        vi.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+      });
+      await act(async () => { render(<Nav locale="en" />); });
+      fireEvent.click(screen.getByLabelText('Account menu'));
+      await act(async () => {
+        fireEvent.click(within(document.querySelector('.nav-user-dropdown') as HTMLElement).getByText('logout'));
+        await new Promise(resolve => setTimeout(resolve, 30));
+      });
+      expect(screen.queryByLabelText('Account menu')).not.toBeInTheDocument();
+      mockPathnameRef.value = '/';
+    });
+
     it('falls back to clearTokens when logout API throws', async () => {
       mockLogout.mockRejectedValue(new Error('network'));
       await act(async () => { render(<Nav locale="en" />); });

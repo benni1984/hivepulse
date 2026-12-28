@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
@@ -9,6 +9,7 @@ import { useDashboardReady } from '@/hooks/useDashboardAuth';
 import { getMovesOverview, type HiveMove } from '@/lib/api';
 import { buildRoutes, hasPositions, isKnownForage } from '@/lib/moves';
 import { formatDay } from '@/lib/dates';
+import { useLoad } from '@/hooks/useLoad';
 
 const MovesMap = dynamic(() => import('@/components/MovesMap'), { ssr: false });
 
@@ -19,29 +20,19 @@ export default function MovesPage() {
   useDocumentTitle(t('moves.overviewTitle'));
   const ready = useDashboardReady();
   const [moves, setMoves] = useState<HiveMove[]>([]);
-  const [loading, setLoading] = useState(true);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const [failed, setFailed] = useState(false);
+  const [failedRange, setFailedRange] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!ready) return;
-    let cancelled = false;
-    setLoading(true);
-    setFailed(false);
-    (async () => {
-      try {
-        const list = await getMovesOverview({ from: from || undefined, to: to || undefined });
-        if (!cancelled) setMoves(list);
-      } catch {
-        if (!cancelled) setFailed(true);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    // A slower answer to an earlier date range must not overwrite the answer to the current one.
-    return () => { cancelled = true; };
-  }, [ready, from, to]);
+  // A slower answer to an earlier date range is dropped by the hook.
+  const range = `${from}:${to}`;
+  const loading = useLoad(
+    ready ? range : null,
+    () => getMovesOverview({ from: from || undefined, to: to || undefined }),
+    list => { setMoves(list); setFailedRange(null); },
+    () => setFailedRange(range),
+  );
+  const failed = !loading && failedRange === range;
 
   const routes = useMemo(() => buildRoutes(moves), [moves]);
   const forageLabel = (value: string) => (isKnownForage(value) ? t(`moves.forageNames.${value}`) : value);

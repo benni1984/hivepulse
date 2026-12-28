@@ -4,6 +4,7 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import AppSidebar from '@/components/AppSidebar';
 import Footer from '@/components/Footer';
 import { getMe, clearTokens, UnauthorizedError, type User } from '@/lib/api';
+import { useStored } from '@/hooks/useStored';
 
 /**
  * Puts the signed-in person's menu beside every public page (map, hornets, news, help ...),
@@ -20,10 +21,12 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   const ownShell = pathname === '/' || pathname.startsWith('/dashboard');
+  const signedIn = useStored(() => !!localStorage.getItem('access_token'), false);
+  // Signed out: forget who it was, so the next sign-in is asked for again.
+  if (!signedIn && user) setUser(null);
 
   useEffect(() => {
-    if (ownShell) return;
-    if (!localStorage.getItem('access_token')) { setUser(null); return; }
+    if (ownShell || !signedIn) return;
     if (user) return;
     let cancelled = false;
     getMe()
@@ -34,7 +37,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
         if (e instanceof UnauthorizedError) clearTokens();
       });
     return () => { cancelled = true; };
-  }, [pathname, ownShell, user]);
+  }, [pathname, ownShell, signedIn, user]);
 
   const framed = !ownShell && user !== null;
 

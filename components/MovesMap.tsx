@@ -24,9 +24,12 @@ export default function MovesMap({ routes, forageLabel, startLabel }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   // Held in refs so a new translation function on every render does not rebuild the whole map.
   const forageLabelRef = useRef(forageLabel);
-  forageLabelRef.current = forageLabel;
   const startLabelRef = useRef(startLabel);
-  startLabelRef.current = startLabel;
+  // Declared before the map effect, so the map never reads a stale one.
+  useEffect(() => {
+    forageLabelRef.current = forageLabel;
+    startLabelRef.current = startLabel;
+  });
 
   useEffect(() => {
     if (!mapRef.current) return;
