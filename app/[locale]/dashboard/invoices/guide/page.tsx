@@ -10,11 +10,9 @@ import InvoicingFrame from '@/components/invoicing/InvoicingFrame';
  * Factur-X file; sending it is the seller's own approved platform, so this page says so first.
  */
 const PLATFORMS: [key: string, name: string, url?: string][] = [
-  ['pennylane', 'Pennylane', 'https://www.pennylane.com/fr/facture-electronique-gratuite'],
   ['tiime', 'Tiime', 'https://www.tiime.fr/facturation-electronique'],
   ['indy', 'Indy', 'https://www.indy.fr'],
   ['abby', 'Abby', 'https://abby.fr/guide/facturation-electronique/pdp-facturation-electronique'],
-  ['sage', 'Sage (Accès PA)'],
   ['superpdp', 'Super PDP', 'https://www.francenum.gouv.fr/activateurs/super-pdp'],
 ];
 
@@ -30,6 +28,7 @@ export default function InvoicingGuidePage() {
         : <>{chunks}</>,
     });
   const SERVICE_PUBLIC = 'https://entreprendre.service-public.gouv.fr/actualites/A15683';
+  const FINES = 'https://entreprendre.service-public.gouv.fr/actualites/A18802';
   const IMPOTS = 'https://www.impots.gouv.fr';
 
   return (
@@ -38,6 +37,7 @@ export default function InvoicingGuidePage() {
         <h2>{t('s1Title')}</h2>
         <p>{rich('s1Intro')}</p>
         <ul>{['s1b1', 's1b2', 's1b3'].map(k => <li key={k}>{rich(k)}</li>)}</ul>
+        <p>{rich('s1Fines', FINES)}</p>
         <p><small>{rich('s1Note', SERVICE_PUBLIC)}</small></p>
 
         <h2>{t('s2Title')}</h2>

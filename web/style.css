@@ -2444,7 +2444,7 @@ button.hornets-action-card { width: 100%; }
 .inv-select { width: 100%; padding: 11px 12px; border: 1px solid var(--field-border); border-radius: 9px; font: inherit; background: #fff; color: var(--text); }
 /* A saved product on a new invoice: name on the left, its quantity on the right (#799). */
 .inv-product-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.inv-product-row:last-of-type { margin-bottom: 12px; }
+.inv-product-row + :not(.inv-product-row) { margin-top: 12px; }
 .inv-product-row label { flex: 1; min-width: 0; font-size: 15px; color: var(--text); }
 .inv-product-row small { display: block; color: var(--muted); }
 .inv-product-row input { width: 96px; padding: 10px 12px; border: 1px solid var(--field-border); border-radius: 9px; font: inherit; background: #fff; }
