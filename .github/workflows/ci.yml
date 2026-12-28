@@ -467,14 +467,14 @@ jobs:
             slug: iphone-1
             device: iPhone
             tests: >-
-              -only-testing:HivePulseUITests/SettingsUITests -only-testing:HivePulseUITests/ApiaryListUITests -only-testing:HivePulseUITests/InspectionFormUITests -only-testing:HivePulseUITests/HornetUITests
+              -only-testing:HivePulseUITests/SettingsUITests -only-testing:HivePulseUITests/ApiaryListUITests -only-testing:HivePulseUITests/InspectionFormUITests -only-testing:HivePulseUITests/HornetUITests -only-testing:HivePulseUITests/FeedbackPromptUITests -only-testing:HivePulseUITests/QRScanUITests
           # ScreenshotUITests runs here, and only when `ios_pictures` says so.
             pictures: true
           - part: iPhone 2
             slug: iphone-2
             device: iPhone
             tests: >-
-              -skip-testing:HivePulseUITests/ScreenshotUITests -skip-testing:HivePulseUITests/SettingsUITests -skip-testing:HivePulseUITests/ApiaryListUITests -skip-testing:HivePulseUITests/InspectionFormUITests -skip-testing:HivePulseUITests/HornetUITests
+              -skip-testing:HivePulseUITests/ScreenshotUITests -skip-testing:HivePulseUITests/SettingsUITests -skip-testing:HivePulseUITests/ApiaryListUITests -skip-testing:HivePulseUITests/InspectionFormUITests -skip-testing:HivePulseUITests/HornetUITests -skip-testing:HivePulseUITests/FeedbackPromptUITests -skip-testing:HivePulseUITests/QRScanUITests
           # Not the whole suite a second time: what a device family change breaks is the app not
           # launching and anything measured against an iPhone's geometry (#581).
           - part: iPad
