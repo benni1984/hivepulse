@@ -64,20 +64,20 @@ final class SupporterUITests: XCTestCase {
 
     // MARK: - What it shows
 
-    func test_aPriceIsShownWhenTheStoreHasSomethingToSell() {
+    func test_thePaywallShowsAPriceAndARestore() {
         launch(["-mockStoreOffers"])
         openFromSettings()
 
-        XCTAssertTrue(app.buttons["supporterBuy_$rc_annual"].appears(within: 10))
-    }
+        section("a price is shown") {
+            XCTAssertTrue(app.buttons["supporterBuy_$rc_annual"].appears(within: 10))
+        }
 
-    func test_restoreIsReachableWithoutBuyingAnything() {
-        // Apple requires it, and somebody who changed phone has no other way back to what they
-        // paid for.
-        launch(["-mockStoreOffers"])
-        openFromSettings()
+        section("restore without buying") {
+            // Apple requires it, and somebody who changed phone has no other way back to what they
+            // paid for.
 
-        XCTAssertTrue(app.buttons["supporterRestore"].appears(within: 10))
+            XCTAssertTrue(app.buttons["supporterRestore"].appears(within: 10))
+        }
     }
 
     func test_aStoreWithNoProductsSaysSoInsteadOfShowingAnEmptyList() {

@@ -351,9 +351,11 @@ rule is written down, and it is about **state, not about promises**:
   follows a green CI counts as a Mac-runner workflow under the first bullet.
 - **Mac-runner workflows run one at a time.** Start a manual one only when nothing else is queued or
   running there, and put the run id in the report. A stranded iOS job (cancelled, 0 steps, empty
-  runner) is restarted by `ios-runner-retry.yml` once, and since #693 all stranded jobs of one run
-  together. A job that really failed may be restarted by whoever owns the run. Any further manual
-  restart happens when the user says so, and then for the whole run at once —
+  runner) is restarted by `ios-runner-retry.yml` up to three times (`MAX_RETRIES`), and since #693
+  all stranded jobs of one run together. While that workflow is queued or in progress for the run (it
+  pauses ten minutes from the second retry on), nobody restarts by hand: the two would collide. A job
+  that really failed may be restarted by whoever owns the run. Any further manual restart happens
+  when the user says so, and then for the whole run at once —
   `gh run rerun <id> --failed`, never job by job: two single-job restarts in a row get a 403.
   Note that `--failed` also restarts jobs that really failed (a red Play job, say). That is intended
   here, and nobody should be surprised by it.
@@ -464,10 +466,12 @@ none, in the same run and the same minute — so nothing in `ci.yml` explains it
 a queued request that finds no machine after about fifteen minutes; its documentation names no
 such limit, so that is observed behaviour and not a promise.
 
-`ios-runner-retry.yml` starts exactly those jobs again, once. It demands all three marks
+`ios-runner-retry.yml` starts exactly those jobs again, up to three times (`MAX_RETRIES`), with a
+ten-minute pause (`RETRY_PAUSE_SECONDS`) from the second retry on. It demands all three marks
 together, because a job that *ran* must stay red — run `46994530588` was cancelled **with** 16
-steps after 28 minutes, and restarting that one would have hidden it. A second stranded attempt
-is left red for a person. `backend/tests/test_ci_ios_runner_retry.py` holds both properties.
+steps after 28 minutes, and restarting that one would have hidden it. Only a fourth stranded attempt
+is left red for a person, so a red `iOS build & test` before that is not the end: look for a running
+*iOS runner retry* first. `backend/tests/test_ci_ios_runner_retry.py` holds both properties.
 
 Do not read such a job as a red suite, and do not read the green checks around it as proof that
 iOS was tested: the last time the real suite ran on `main` for `ios/` code is the one to quote

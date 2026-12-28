@@ -32,6 +32,9 @@ final class TourUITests: XCTestCase {
                       "no settings tab\n\(app.debugDescription)")
         settings.tap()
 
+        // The second time round the Settings tab may still be showing the list.
+        if app.buttons["startTour-first-steps"].appears(within: 2) { return }
+
         let link = app.buttons["guidedToursLink"]
         for _ in 0..<8 where !link.exists { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(link.appears(within: 10),
@@ -57,7 +60,8 @@ final class TourUITests: XCTestCase {
         }
     }
 
-    func testStartingATourLightsAControlAndCanBeLeft() throws {
+    /// One start of the first tour for both halves (#797): leave it, start it again, use the lit button.
+    func testATourCanBeLeftAndTheLitControlIsStillAControl() throws {
         let app = launch()
         openTheTourList(app)
 
@@ -66,43 +70,39 @@ final class TourUITests: XCTestCase {
                       "the tour list did not open\n\(app.debugDescription)")
         start.tap()
 
-        // It takes the beekeeper to the tab the first step lives on by itself: the list in
-        // Settings is the one place where every tour starts somewhere else.
-        // The caption, not the card: an identifier on the card's stack is stamped onto each of
-        // its children rather than making one container element (see `TourHost.card`).
-        let card = app.staticTexts["tourText"]
-        XCTAssertTrue(card.appears(within: 10),
-                      "no tour card after starting\n\(app.debugDescription)")
+        section("a card and a way out") {
+            // It takes the beekeeper to the tab the first step lives on by itself: the list in
+            // Settings is the one place where every tour starts somewhere else.
+            // The caption, not the card: an identifier on the card's stack is stamped onto each of
+            // its children rather than making one container element (see `TourHost.card`).
+            let card = app.staticTexts["tourText"]
+            XCTAssertTrue(card.appears(within: 10),
+                          "no tour card after starting\n\(app.debugDescription)")
 
-        // Never trap them: a way out on every step.
-        let stop = app.buttons["tourStop"]
-        XCTAssertTrue(stop.appears(within: 5),
-                      "no way out of the tour\n\(app.debugDescription)")
-        stop.tap()
-        XCTAssertTrue(card.waitForNonExistence(timeout: 5),
-                      "the tour did not close\n\(app.debugDescription)")
-    }
+            // Never trap them: a way out on every step.
+            let stop = app.buttons["tourStop"]
+            XCTAssertTrue(stop.appears(within: 5),
+                          "no way out of the tour\n\(app.debugDescription)")
+            stop.tap()
+            XCTAssertTrue(card.waitForNonExistence(timeout: 5),
+                          "the tour did not close\n\(app.debugDescription)")
+        }
 
-    func testTheLitControlIsStillAControl() throws {
-        // The overlay goes around the target, never over it. If that were wrong this tap would
-        // land on a shade and the form would never open — which is exactly the bug the four
-        // rectangles on the website exist to avoid.
-        let app = launch()
-        openTheTourList(app)
+        section("the lit control is still a control") {
+            openTheTourList(app)
+            XCTAssertTrue(start.appears(within: 20),
+                          "the tour list did not open again\n\(app.debugDescription)")
+            start.tap()
 
-        let start = app.buttons["startTour-first-steps"]
-        XCTAssertTrue(start.appears(within: 20),
-                      "the tour list did not open\n\(app.debugDescription)")
-        start.tap()
+            let newApiary = app.buttons["newApiaryButton"]
+            XCTAssertTrue(newApiary.appears(within: 10),
+                          "the tour did not reach the apiary list\n\(app.debugDescription)")
+            newApiary.tap()
 
-        let newApiary = app.buttons["newApiaryButton"]
-        XCTAssertTrue(newApiary.appears(within: 10),
-                      "the tour did not reach the apiary list\n\(app.debugDescription)")
-        newApiary.tap()
-
-        // The form opened, so the tap went through the overlay to the real button.
-        XCTAssertTrue(app.navigationBars.buttons["Save"].appears(within: 10)
-                      || app.textFields.firstMatch.appears(within: 5),
-                      "the create form did not open\n\(app.debugDescription)")
+            // The form opened, so the tap went through the overlay to the real button.
+            XCTAssertTrue(app.navigationBars.buttons["Save"].appears(within: 10)
+                          || app.textFields.firstMatch.appears(within: 5),
+                          "the create form did not open\n\(app.debugDescription)")
+        }
     }
 }

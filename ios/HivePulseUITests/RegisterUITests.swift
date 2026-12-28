@@ -20,14 +20,16 @@ final class RegisterUITests: XCTestCase {
 
     // MARK: - Structure
 
-    func test_registerScreen_showsNameEmailPasswordFields() {
-        XCTAssertTrue(app.textFields["Name"].exists)
-        XCTAssertTrue(app.textFields["Email"].exists)
-        XCTAssertTrue(app.secureTextFields["Password"].exists)
-    }
+    func test_registerScreen_showsFieldsWithTheButtonDisabled() {
+        section("name, email, password") {
+            XCTAssertTrue(app.textFields["Name"].exists)
+            XCTAssertTrue(app.textFields["Email"].exists)
+            XCTAssertTrue(app.secureTextFields["Password"].exists)
+        }
 
-    func test_registerScreen_createAccountButtonDisabledWhenFieldsEmpty() {
-        XCTAssertFalse(app.buttons["Create Account"].isEnabled)
+        section("disabled while empty") {
+            XCTAssertFalse(app.buttons["Create Account"].isEnabled)
+        }
     }
 
     func test_registerScreen_buttonDisabledWithShortPassword() {

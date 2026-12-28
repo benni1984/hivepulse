@@ -20,79 +20,86 @@ final class SettingsUITests: XCTestCase {
 
     // MARK: - Top-of-form elements (no scroll needed)
 
-    func test_settings_showsUserEmail() {
-        XCTAssertTrue(app.staticTexts["tester@example.com"].appears(within: 5))
-    }
+    /// One launch for what only looks at the page (#797); each section is named in the log.
+    func test_settings_accountAndReminders() {
+        section("user email") {
+            XCTAssertTrue(scrollDownUntilVisible(app.staticTexts["tester@example.com"]) || app.staticTexts["tester@example.com"].exists)
+        }
 
-    func test_settings_showsLanguageOptions() {
-        XCTAssertTrue(app.staticTexts["English"].appears(within: 5))
-    }
+        section("language options") {
+            XCTAssertTrue(scrollDownUntilVisible(app.staticTexts["English"]) || app.staticTexts["English"].exists)
+        }
 
-    func test_settings_showsSaveProfileButton() {
-        XCTAssertTrue(app.buttons["Save Profile"].appears(within: 5))
+        section("save profile button") {
+            XCTAssertTrue(scrollDownUntilVisible(app.buttons["Save Profile"]) || app.buttons["Save Profile"].exists)
+        }
+
+        section("change password section") {
+            XCTAssertTrue(scrollDownUntilVisible(app.staticTexts["Change Password"]))
+        }
+
+        section("change password button") {
+            XCTAssertTrue(scrollDownUntilVisible(app.buttons["Change Password"]) || app.buttons["Change Password"].exists)
+        }
+
+        section("reminders section") {
+            XCTAssertTrue(scrollDownUntilVisible(app.staticTexts["Inspection Reminders"]) || app.staticTexts["Inspection Reminders"].exists)
+        }
+
+        section("reminder toggle") {
+            XCTAssertTrue(scrollDownUntilVisible(app.switches["reminderEnabledToggle"]) || app.switches["reminderEnabledToggle"].exists)
+        }
+
+        section("save reminder button") {
+            XCTAssertTrue(scrollDownUntilVisible(app.buttons["saveReminderButton"]) || app.buttons["saveReminderButton"].exists)
+        }
+
+        section("email reminder toggle") {
+            // reminderEnabled defaults to true, so the email channel toggle is visible without interaction
+            XCTAssertTrue(scrollDownUntilVisible(app.switches["reminderEmailToggle"]))
+        }
     }
 
     // MARK: - Lower-form elements (scroll required)
 
-    func test_settings_hasReleaseNotesLinkNextToHelp() {
-        XCTAssertTrue(scrollDownUntilVisible(app.buttons["releaseNotesLink"]))
-    }
+    func test_settings_helpDiagnosticsAndAccountEnd() {
+        section("release notes link") {
+            XCTAssertTrue(scrollDownUntilVisible(app.buttons["releaseNotesLink"]))
+        }
 
-    /// A closed test with no way of answering is what Google refused the app over; the
-    /// iPhone carries the same entry so the two apps stay the same app.
-    func test_settings_hasFeedbackLinkNextToHelp() {
-        XCTAssertTrue(scrollDownUntilVisible(app.buttons["feedbackLink"]))
-    }
+        section("feedback link") {
+        /// A closed test with no way of answering is what Google refused the app over; the
+        /// iPhone carries the same entry so the two apps stay the same app.
+            XCTAssertTrue(scrollDownUntilVisible(app.buttons["feedbackLink"]))
+        }
 
-    func test_settings_showsChangePasswordSection() {
-        XCTAssertTrue(scrollDownUntilVisible(app.staticTexts["Change Password"]))
-    }
+        section("diagnostics section") {
+            XCTAssertTrue(scrollDownUntilVisible(app.staticTexts["Diagnostics"]))
+        }
 
-    func test_settings_showsChangePasswordButton() {
-        app.swipeUp()
-        XCTAssertTrue(app.buttons["Change Password"].appears(within: 5))
-    }
+        section("reporting off without a DSN") {
+            // The simulator build carries no DSN, so the section must say so rather than offer a
+            // button that would silently do nothing.
+            XCTAssertTrue(scrollDownUntilVisible(
+                app.staticTexts["Crash reporting is switched off in this version."]
+            ))
+            XCTAssertFalse(app.buttons["sendTestReportButton"].exists)
+        }
 
-    func test_settings_showsLogoutButton() {
-        app.swipeUp()
-        app.swipeUp()
-        XCTAssertTrue(app.buttons["Log Out"].appears(within: 5))
-    }
+        section("log out button") {
+            XCTAssertTrue(scrollDownUntilVisible(app.buttons["Log Out"]) || app.buttons["Log Out"].exists)
+        }
 
-    func test_settings_showsDangerZoneSection() {
-        app.swipeUp()
-        app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Danger Zone"].appears(within: 5))
-    }
+        section("danger zone") {
+            XCTAssertTrue(scrollDownUntilVisible(app.staticTexts["Danger Zone"]) || app.staticTexts["Danger Zone"].exists)
+        }
 
-    func test_settings_showsDeleteAccountButton() {
-        app.swipeUp()
-        app.swipeUp()
-        XCTAssertTrue(app.buttons["Delete Account"].appears(within: 5))
+        section("delete account button") {
+            XCTAssertTrue(scrollDownUntilVisible(app.buttons["Delete Account"]) || app.buttons["Delete Account"].exists)
+        }
     }
 
     // MARK: - Reminder settings (scroll required)
-
-    func test_settings_showsRemindersSection() {
-        app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Inspection Reminders"].appears(within: 5))
-    }
-
-    func test_settings_showsReminderEnabledToggle() {
-        app.swipeUp()
-        XCTAssertTrue(app.switches["reminderEnabledToggle"].appears(within: 5))
-    }
-
-    func test_settings_showsSaveReminderSettingsButton() {
-        app.swipeUp()
-        app.swipeUp()
-        XCTAssertTrue(app.buttons["saveReminderButton"].appears(within: 5))
-    }
-
-    func test_settings_showsEmailReminderToggle() {
-        // reminderEnabled defaults to true, so the email channel toggle is visible without interaction
-        XCTAssertTrue(scrollDownUntilVisible(app.switches["reminderEmailToggle"]))
-    }
 
     // MARK: - Helper
 
@@ -103,19 +110,6 @@ final class SettingsUITests: XCTestCase {
     }
 
     // MARK: - Diagnostics
-
-    func test_settings_showsDiagnosticsSection() {
-        XCTAssertTrue(scrollDownUntilVisible(app.staticTexts["Diagnostics"]))
-    }
-
-    func test_settings_saysReportingIsOffWithoutADsn() {
-        // The simulator build carries no DSN, so the section must say so rather than offer a
-        // button that would silently do nothing.
-        XCTAssertTrue(scrollDownUntilVisible(
-            app.staticTexts["Crash reporting is switched off in this version."]
-        ))
-        XCTAssertFalse(app.buttons["sendTestReportButton"].exists)
-    }
 
     /// A full-velocity `swipeUp()` can scroll past a target that only needs a small nudge into
     /// view — how far varies by simulator screen size. `.slow` velocity produces a shorter,
