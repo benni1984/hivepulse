@@ -45,14 +45,14 @@ export default function InvoicingContentPl({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">1</span>
             <div className="help-step-body">
               <strong>Wybierz Nowa faktura</strong>
-              <p>Wybierz zapisanego klienta albo wpisz nowego i ustaw daty. Data dostawy to domyślnie data faktury, a termin płatności wynika z twojego terminu płatności.</p>
+              <p>Wybierz zapisanego klienta albo naciśnij <strong>Nowy klient</strong> i wpisz go, potem ustaw daty. Data dostawy to domyślnie data faktury, a termin płatności wynika z twojego terminu płatności.</p>
             </div>
           </li>
           <li>
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Dodaj pozycje</strong>
-              <p>Wybierz produkt albo wpisz pozycję z ilością, jednostką, stawką VAT i ceną. VAT liczy się osobno dla każdej stawki od sumy pozycji, więc sumy nie rozjeżdżają się o grosz. Stawkę wpisujesz sam; musi być dopuszczona przez francuskie zasady e-faktur. Pozycja 0 % wymaga podania podstawy zwolnienia. Numery idą zgodnie z datami: faktura nie może mieć daty wcześniejszej niż ostatnia ani z przyszłości.</p>
+              <p>Zapisane produkty są wypisane na liście: wpisz ilość przy każdym, który sprzedajesz. Dla pozostałych naciśnij <strong>Dodaj nowy produkt</strong> i wpisz pozycję z ilością, jednostką, stawką VAT i ceną. VAT liczy się osobno dla każdej stawki od sumy pozycji, więc sumy nie rozjeżdżają się o grosz. Stawkę wpisujesz sam; musi być dopuszczona przez francuskie zasady e-faktur. Pozycja 0 % wymaga podania podstawy zwolnienia. Numery idą zgodnie z datami: faktura nie może mieć daty wcześniejszej niż ostatnia ani z przyszłości.</p>
             </div>
           </li>
           <li>
