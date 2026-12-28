@@ -1255,7 +1255,7 @@
       "downloadXml": "Télécharger le XML",
       "viewPdf": "Voir le PDF",
       "previewHelp": "L’aperçu montre des lignes d’exemple avec vos informations et se met à jour pendant la saisie.",
-      "franceOnly": "Remarque : pour l’instant, le module ne vaut que pour la France (mentions obligatoires françaises, Factur-X). Vous pouvez aussi l’utiliser pour facturer dans d’autres pays – sans garantie.",
+      "franceOnly": "Remarque : HivePulse vous aide à créer la facture ; il ne l’envoie pas et ne fournit aucun conseil fiscal ou juridique. Vous êtes responsable de l’exactitude des mentions et de la TVA. Le module est conçu pour la France ; dans d’autres pays, vous l’utilisez sans garantie.",
       "backupTitle": "Sauvegarde",
       "backupHelp": "Téléchargez toutes les factures et tous les avoirs dans un ZIP : chacun en PDF Factur-X et en XML, avec un fichier qui permet de tout restaurer (aussi dans un autre compte). HivePulse n’est pas un système d’archivage certifié : conservez vous-même la sauvegarde.",
       "backupYear": "Année",

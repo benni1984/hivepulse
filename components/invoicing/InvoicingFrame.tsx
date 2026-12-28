@@ -16,7 +16,7 @@ export default function InvoicingFrame({ children, title, tabs: showTabs = true,
   children: React.ReactNode; title?: string;
   /** The four tabs; the guide has its own entry in the menu and leaves them out. */
   tabs?: boolean;
-  /** The "France only, at your own risk" note, on the pages that write and explain invoices. */
+  /** The "check it yourself, no tax advice, made for France" note, on the pages that write and explain invoices. */
   notice?: boolean;
 }) {
   const t = useTranslations('dash.invoicing');

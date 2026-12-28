@@ -197,8 +197,9 @@ Do not add one without asking.
 Two things about it that are easy to get wrong. **HivePulse is not a *plateforme de dématérialisation
 partenaire*:** it produces the Factur-X file (PDF with the EN 16931 XML), it does not send it, and
 that was said in the public announcement of 2026-11-27, so it has to stay true. And **it is on for
-everybody only during the closed test** (`INVOICES_ENABLED`, default on): before a public launch it is
-switched off or the legal questions are answered (see the comment in `backend/app/config.py`).
+everybody** (`INVOICES_ENABLED`, default on), public launch included: the owner decided on 2026-12-28
+that no legal review is a condition. The banner on the invoicing pages says that there is no tax or
+legal advice and that the issuer is responsible; keep it.
 Invoices are never changed or deleted; a mistake is a credit note.
 
 ## API Contract
