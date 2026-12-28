@@ -134,6 +134,7 @@ jobs:
               # The job runs this script and fails on what it says, so editing it has to run
               # the job — otherwise the next change to the guard is itself unguarded (#501).
               - 'scripts/check_ios_sdk.sh'
+              - '.github/actions/setup-xcode-project/**'
             ios_hornets:
               # The Asian Hornet Tracker is built from ios/project.yml out of the HornetKit package,
               # which HivePulse shares. Its screens, and the strings both apps read, are what it
@@ -145,6 +146,7 @@ jobs:
               - 'ios/project.yml'
               - 'ios/HivePulse/Resources/**'
               - 'scripts/check_ios_sdk.sh'
+              - '.github/actions/setup-xcode-project/**'
             android_hornets:
               # The Hornet Tracker is built from the :hornetkit library and its own module, both
               # inside android/. The job reports success without running when nothing here
@@ -463,23 +465,9 @@ jobs:
         if: needs.changes.outputs.ios != 'true'
         run: echo "iOS unchanged, or already tested by its pull request on these files — reporting success without running tests."
 
-      - name: Select Xcode
+      - name: Set up Xcode and generate the project
         if: needs.changes.outputs.ios == 'true'
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      # Says which SDK the line above actually got, and fails from March 2027 if it is still
-      # below what App Store Connect accepts (#501).
-      - name: Check the iOS SDK
-        if: needs.changes.outputs.ios == 'true'
-        run: ./scripts/check_ios_sdk.sh
-
-      - name: Install XcodeGen
-        if: needs.changes.outputs.ios == 'true'
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        if: needs.changes.outputs.ios == 'true'
-        run: cd ios && xcodegen generate --spec project.yml
+        uses: ./.github/actions/setup-xcode-project
 
       - name: Resolve simulator
         if: needs.changes.outputs.ios == 'true'
@@ -646,21 +634,9 @@ jobs:
         if: needs.changes.outputs.ios_hornets != 'true'
         run: echo "ios-hornets unchanged, or already tested by its pull request on these files — reporting success without running tests."
 
-      - name: Select Xcode
+      - name: Set up Xcode and generate the project
         if: needs.changes.outputs.ios_hornets == 'true'
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      - name: Check the iOS SDK
-        if: needs.changes.outputs.ios_hornets == 'true'
-        run: ./scripts/check_ios_sdk.sh
-
-      - name: Install XcodeGen
-        if: needs.changes.outputs.ios_hornets == 'true'
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        if: needs.changes.outputs.ios_hornets == 'true'
-        run: cd ios && xcodegen generate --spec project.yml
+        uses: ./.github/actions/setup-xcode-project
 
       - name: Resolve simulator
         if: needs.changes.outputs.ios_hornets == 'true'
