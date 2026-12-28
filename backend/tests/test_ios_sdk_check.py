@@ -19,6 +19,7 @@ yaml = pytest.importorskip("yaml")
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github" / "workflows"
+ACTIONS = WORKFLOWS.parent / "actions"
 SCRIPT = ROOT / "scripts" / "check_ios_sdk.sh"
 CHECK_COMMAND = "./scripts/check_ios_sdk.sh"
 
@@ -43,13 +44,25 @@ def _jobs_that_select_xcode():
             steps = job.get("steps") or []
             if any(_selects_xcode(step) for step in steps):
                 found.append((path.name, name, steps))
+    for path in sorted(ACTIONS.glob("*/action.yml")):
+        steps = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("runs", {}).get("steps") or []
+        if any(_selects_xcode(step) for step in steps):
+            found.append((path.parent.name, "action", steps))
     return found
 
 
 def test_there_are_jobs_to_check_at_all():
     # Guards the discovery above: if the shape of the workflows changes so that nothing matches,
     # every other test in this file would pass vacuously.
-    assert len(_jobs_that_select_xcode()) >= 4
+    assert [name for name, _, _ in _jobs_that_select_xcode()] == ["setup-xcode-project"]
+    # One place selects it; the six macOS jobs that build an app get it from there.
+    callers = [
+        (path.name, name)
+        for path in sorted(WORKFLOWS.glob("*.yml"))
+        for name, job in _jobs(path).items()
+        if any(step.get("uses") == "./.github/actions/setup-xcode-project" for step in job.get("steps") or [])
+    ]
+    assert len(callers) == 6, callers
 
 
 @pytest.mark.parametrize("workflow,job,steps", _jobs_that_select_xcode(),
