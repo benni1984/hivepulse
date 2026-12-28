@@ -42,6 +42,7 @@ MAC_JOBS = {
             "ios/project.yml",
             ".github/workflows/ci.yml",
             "scripts/check_ios_sdk.sh",
+            ".github/actions/setup-xcode-project",
         ],
     ),
     "ios_hornets": (
@@ -54,6 +55,7 @@ MAC_JOBS = {
             "ios/HivePulse/Resources",
             ".github/workflows/ci.yml",
             "scripts/check_ios_sdk.sh",
+            ".github/actions/setup-xcode-project",
         ],
     ),
 }

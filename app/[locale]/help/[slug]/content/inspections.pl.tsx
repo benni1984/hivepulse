@@ -63,6 +63,16 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Bez połączenia</h2>
+        <p>
+          Obie aplikacje (iPhone i Android) zapisują przeglądy bez zasięgu. Przegląd trafia najpierw do telefonu i jest oznaczony na liście jako <strong>Czeka na przesłanie</strong>; zostanie wysłany, gdy tylko pojawi się połączenie. Nic nie przepadnie, jeśli w trakcie przeglądu stracisz zasięg.
+        </p>
+        <p>
+          Strona internetowa wymaga połączenia.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">Wszystkie pola przeglądu</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Zdrowie rodziny</h3>

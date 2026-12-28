@@ -147,7 +147,7 @@ def test_a_real_failure_is_not_started_again_with_the_stranded_ones(body):
     must not do, so the all-at-once call is only for runs where nothing but stranded jobs is
     not green; otherwise one stranded job goes through the single-job endpoint.
     """
-    assert 'select(.conclusion != "success" and .conclusion != "skipped")' in body
+    assert 'select(.conclusion != "success" and .conclusion != "skipped" and .name != "iOS build & test")' in body
     assert 'if [ "$not_green" -eq "$stranded_count" ]' in body
     assert "/jobs/$first/rerun" in body
 

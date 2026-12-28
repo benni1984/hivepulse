@@ -63,6 +63,16 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Without a connection</h2>
+        <p>
+          Both apps (iPhone and Android) record inspections without a signal. The inspection is saved on the phone first and marked <strong>Waiting to upload</strong> in the list; it is sent as soon as there is a connection. Nothing is lost if you walk out of range in the middle of a visit.
+        </p>
+        <p>
+          The website needs a connection.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">All inspection fields explained</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Colony health</h3>

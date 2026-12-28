@@ -73,11 +73,15 @@ def require_room_for_a_hive(db: Session, user: User,
     raise HTTPException(403, detail=error("FREE_HIVE_LIMIT_REACHED", accept_language))
 
 
-def require_supporter(user: User, accept_language: Optional[str] = None) -> None:
-    """For the things that are the subscription rather than a quantity of it."""
+def require_supporter(user: User, accept_language: Optional[str] = None,
+                      message: str = "SUPPORTER_REQUIRED") -> None:
+    """For the things that are the subscription rather than a quantity of it.
+
+    `message` picks a more telling sentence; the code the clients read stays the same."""
     if user.is_supporter or user.is_admin:
         return
-    raise HTTPException(403, detail=error("SUPPORTER_REQUIRED", accept_language))
+    detail = {**error(message, accept_language), "code": "SUPPORTER_REQUIRED"}
+    raise HTTPException(403, detail=detail)
 
 
 def earliest_allowed_stats_day(user: User) -> Optional[date]:

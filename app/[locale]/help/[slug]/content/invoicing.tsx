@@ -52,7 +52,7 @@ export default function InvoicingContentEn({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Add the lines</strong>
-              <p>Your saved products are listed: enter a quantity for each one you sell. For anything else, press <strong>Enter a new product</strong> and type the line with quantity, unit, VAT rate and price. VAT is worked out per rate on the sum of the lines, so totals do not drift by a cent. You type the rate yourself; it must be one the French e-invoicing rules accept. A 0 % line needs the reason why no VAT is charged. Numbers follow the dates: an invoice cannot be dated before your last one, or in the future.</p>
+              <p>Your saved products are listed: enter a quantity for each one you sell. For anything else, press <strong>New product</strong> and type the line with quantity, unit, VAT rate and price. VAT is worked out per rate on the sum of the lines, so totals do not drift by a cent. You type the rate yourself; it must be one the French e-invoicing rules accept. A 0 % line needs the reason why no VAT is charged. Numbers follow the dates: an invoice cannot be dated before your last one, or in the future.</p>
             </div>
           </li>
           <li>
