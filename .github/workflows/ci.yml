@@ -743,8 +743,7 @@ jobs:
         # which was the last one missing, @img/sharp-linux-x64 with its libvips, all with `resolved`
         # and `integrity`. `npm ci --dry-run` against package.json passes. This job runs `npm run
         # build`, so it is the one that would notice a lock without sharp, and it runs on every
-        # pull request, which is why it goes first. The two deploy jobs below still delete the lock
-        # and move one at a time, after this one has been green on main.
+        # pull request. Both deploy jobs below install the same way.
         run: npm ci
 
       # There was no lint step here at all, while the root CLAUDE.md listed lint among the
@@ -817,7 +816,7 @@ jobs:
         run: npm install -g vercel@latest
 
       - name: Install dependencies
-        run: rm -f package-lock.json && npm install
+        run: npm ci
 
       - name: Pull Vercel environment
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
@@ -953,7 +952,7 @@ jobs:
         run: npm install -g vercel@latest
 
       - name: Install dependencies
-        run: rm -f package-lock.json && npm install
+        run: npm ci
 
       - name: Pull Vercel environment
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
