@@ -551,6 +551,10 @@ are retaken **automatically** when the interface changes. Nobody has to remember
   (`ScreenshotUITests`, via the App Store workflow; `scripts/pick_ios_help_screenshots.py` cuts the
   iPhone help images from the English set). It opens one PR (`chore/auto-screenshots`) with the new images
   and the updated manifest. Merge it; that is what clears the notice.
+- **The iPhone takes one simulator, in English, after a merge** (#819): that is what the help pages show. The
+  App Store sets (five languages, iPhone and iPad) are taken when the version in `Info.plist` is newer than
+  `ios_store_version` in the manifest, or by hand with platform `ios-store` or `all`. "App Store Metadata" with
+  `latest` refuses a set that no longer matches the interface.
 - The store sets are artifacts of that run (Actions → the run → `play-screenshots-*`,
   `app-store-screenshots-*`). **Both listings upload themselves:** Actions → "Play Metadata" or
   "App Store Metadata", "Which pictures to send" on `latest`, untick `dry_run`. Texts come from

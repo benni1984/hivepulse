@@ -25,7 +25,8 @@ def test_the_system_image_is_fetched_with_retries_before_the_emulator_starts(nam
 
 
 def test_the_iphone_capture_is_tried_again_only_when_the_runner_never_started():
-    text = read("ios-store-screenshots.yml")
+    assert "uses: ./.github/actions/capture-store-screenshots" in read("ios-store-screenshots.yml")
+    text = (ACTIONS / "capture-store-screenshots" / "action.yml").read_text(encoding="utf-8")
     assert 'grep -q "failed to initialize for UI testing"' in text
     assert 'return "${PIPESTATUS[0]}"' in text
     assert 'exit "$status"' in text

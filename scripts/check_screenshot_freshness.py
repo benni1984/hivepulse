@@ -26,6 +26,7 @@ import argparse
 import hashlib
 import json
 import os
+import plistlib
 import sys
 from datetime import date
 from pathlib import Path
@@ -36,6 +37,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 REPO = Path(__file__).resolve().parents[1]
 MANIFEST = REPO / "docs" / "screenshot-manifest.json"
+INFO_PLIST = REPO / "ios" / "HivePulse" / "Resources" / "Info.plist"
 
 # What each set of screenshots actually shows. A change under these paths can change a
 # picture; a change anywhere else cannot.
@@ -115,6 +117,23 @@ def fingerprint(platform: str) -> tuple[str, dict[str, str]]:
         combined.update(relative.encode())
         combined.update(files[relative].encode())
     return combined.hexdigest(), files
+
+
+def app_version() -> str:
+    """The version the iPhone app is at. The App Store sets are due once for each."""
+    return plistlib.loads(INFO_PLIST.read_bytes())["CFBundleShortVersionString"]
+
+
+def store_set_due() -> bool:
+    return load_manifest().get("ios_store_version") != app_version()
+
+
+def record_store_version() -> int:
+    data = load_manifest()
+    data["ios_store_version"] = app_version()
+    write_manifest(data)
+    print(f"App Store sets recorded for {data['ios_store_version']}")
+    return 0
 
 
 def load_manifest() -> dict:
@@ -234,7 +253,20 @@ def main() -> int:
         "--platform", action="append", choices=sorted(WATCHED),
         help="with --update: record only this platform (repeatable)",
     )
+    parser.add_argument("--fingerprint", choices=sorted(WATCHED), help="print that platform's fingerprint")
+    parser.add_argument("--store-set-due", action="store_true",
+                        help="print true when the App Store sets are older than the app's version")
+    parser.add_argument("--record-store-version", action="store_true",
+                        help="after a full App Store run: remember the version it was taken for")
     args = parser.parse_args()
+    if args.fingerprint:
+        print(fingerprint(args.fingerprint)[0])
+        return 0
+    if args.store_set_due:
+        print("true" if store_set_due() else "false")
+        return 0
+    if args.record_store_version:
+        return record_store_version()
     if args.list_stale:
         return list_stale()
     return update(args.platform) if args.update else check(args.strict)

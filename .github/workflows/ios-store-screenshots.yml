@@ -33,6 +33,22 @@ on:
         default: ''
 
 jobs:
+  # What the pictures of this run show, so that "App Store Metadata" can refuse a set that no longer
+  # matches the interface (#819).
+  fingerprint:
+    name: What these pictures show
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - run: python3 scripts/check_screenshot_freshness.py --fingerprint ios > fingerprint.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-screenshots-fingerprint
+          path: fingerprint.txt
+          retention-days: 30
+
   capture:
     name: App Store screenshots (${{ matrix.device }}, ${{ matrix.language }})
     runs-on: macos-latest
@@ -94,42 +110,10 @@ jobs:
           candidates: ${{ matrix.candidates }}
 
       - name: Capture
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/screenshots"
-          # Only the screenshot class: the rest of the UI suite has nothing to contribute here
-          # and would triple the runtime.
-          # Only TEST_RUNNER_-prefixed variables reach the test process; xcodebuild strips
-          # the prefix. Without it the test falls back to English and all five languages
-          # write into the same folder.
-          # The test runner sometimes fails to start at all ("Timed out waiting for AX loaded
-          # notification", run 49833064436), which -retry-tests-on-failure does not cover. Only
-          # that case is tried again, once, on a freshly booted simulator.
-          bundle="StoreScreenshots-${{ matrix.device }}-${{ matrix.language }}"
-          capture() {
-            TEST_RUNNER_SCREENSHOT_DIR="$GITHUB_WORKSPACE/screenshots" \
-            TEST_RUNNER_SCREENSHOT_LANG="${{ matrix.language }}" \
-            xcodebuild test \
-              -project ios/HivePulse.xcodeproj \
-              -scheme HivePulse \
-              -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-              -only-testing:HivePulseUITests/ScreenshotUITests \
-              -retry-tests-on-failure \
-              -test-iterations 2 \
-              -resultBundlePath "$bundle" 2>&1 | tee xcodebuild.log
-            return "${PIPESTATUS[0]}"
-          }
-          status=0
-          capture || status=$?
-          if [ "$status" -ne 0 ] && grep -q "failed to initialize for UI testing" xcodebuild.log; then
-            echo "::warning::The test runner did not start -- rebooting the simulator and trying once more"
-            xcrun simctl shutdown "$SIMULATOR_UDID" || true
-            xcrun simctl boot "$SIMULATOR_UDID" || true
-            xcrun simctl bootstatus "$SIMULATOR_UDID" -b || true
-            rm -rf "$bundle" "$bundle.xcresult"
-            status=0
-            capture || status=$?
-          fi
-          exit "$status"
+        uses: ./.github/actions/capture-store-screenshots
+        with:
+          device: ${{ matrix.device }}
+          language: ${{ matrix.language }}
 
       - name: Check the images are a size App Store Connect accepts
         uses: ./.github/actions/check-screenshot-sizes
