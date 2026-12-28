@@ -21,15 +21,15 @@ final class SettingsUITests: XCTestCase {
     // MARK: - Top-of-form elements (no scroll needed)
 
     func test_settings_showsUserEmail() {
-        XCTAssertTrue(app.staticTexts["tester@example.com"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["tester@example.com"].appears(within: 5))
     }
 
     func test_settings_showsLanguageOptions() {
-        XCTAssertTrue(app.staticTexts["English"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["English"].appears(within: 5))
     }
 
     func test_settings_showsSaveProfileButton() {
-        XCTAssertTrue(app.buttons["Save Profile"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Save Profile"].appears(within: 5))
     }
 
     // MARK: - Lower-form elements (scroll required)
@@ -50,43 +50,43 @@ final class SettingsUITests: XCTestCase {
 
     func test_settings_showsChangePasswordButton() {
         app.swipeUp()
-        XCTAssertTrue(app.buttons["Change Password"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Change Password"].appears(within: 5))
     }
 
     func test_settings_showsLogoutButton() {
         app.swipeUp()
         app.swipeUp()
-        XCTAssertTrue(app.buttons["Log Out"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Log Out"].appears(within: 5))
     }
 
     func test_settings_showsDangerZoneSection() {
         app.swipeUp()
         app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Danger Zone"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Danger Zone"].appears(within: 5))
     }
 
     func test_settings_showsDeleteAccountButton() {
         app.swipeUp()
         app.swipeUp()
-        XCTAssertTrue(app.buttons["Delete Account"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Delete Account"].appears(within: 5))
     }
 
     // MARK: - Reminder settings (scroll required)
 
     func test_settings_showsRemindersSection() {
         app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Inspection Reminders"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Inspection Reminders"].appears(within: 5))
     }
 
     func test_settings_showsReminderEnabledToggle() {
         app.swipeUp()
-        XCTAssertTrue(app.switches["reminderEnabledToggle"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.switches["reminderEnabledToggle"].appears(within: 5))
     }
 
     func test_settings_showsSaveReminderSettingsButton() {
         app.swipeUp()
         app.swipeUp()
-        XCTAssertTrue(app.buttons["saveReminderButton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["saveReminderButton"].appears(within: 5))
     }
 
     func test_settings_showsEmailReminderToggle() {
@@ -97,9 +97,9 @@ final class SettingsUITests: XCTestCase {
     // MARK: - Helper
 
     private func navigateToSettings() {
-        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Settings"].appears(within: 5))
         app.tabBars.buttons["Settings"].tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Settings"].appears(within: 5))
     }
 
     // MARK: - Diagnostics
@@ -128,7 +128,7 @@ final class SettingsUITests: XCTestCase {
         let form = scrollContainer()
         func isOnScreen() -> Bool { element.exists && element.isHittable }
 
-        if element.waitForExistence(timeout: 2), element.isHittable { return true }
+        if element.appears(within: 2), element.isHittable { return true }
         for _ in 0..<maxSteps {
             form.swipeUp(velocity: .slow)
             if isOnScreen() { return true }
@@ -137,12 +137,12 @@ final class SettingsUITests: XCTestCase {
             form.swipeDown(velocity: .slow)
             if isOnScreen() { return true }
         }
-        return element.waitForExistence(timeout: 5) && element.isHittable
+        return element.appears(within: 5) && element.isHittable
     }
 
     private func scrollContainer() -> XCUIElement {
         let collection = app.collectionViews.firstMatch
-        if collection.waitForExistence(timeout: 2) { return collection }
+        if collection.appears(within: 2) { return collection }
         let table = app.tables.firstMatch
         return table.exists ? table : app
     }

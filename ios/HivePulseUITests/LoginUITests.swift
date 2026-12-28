@@ -12,7 +12,7 @@ final class LoginUITests: XCTestCase {
         app.launch()
         // The form appears once the app has heard from the server which sign-ins it offers,
         // so it is no longer there at launch. Waiting here, once, instead of in every test.
-        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.textFields["Email"].appears(within: 10))
     }
 
     override func tearDown() {
@@ -51,10 +51,10 @@ final class LoginUITests: XCTestCase {
 
     func test_loginScreen_createAccountNavigatesToRegisterScreen() {
         app.buttons["Create an account"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["Name"].appears(within: 5))
     }
 
     func test_loginScreen_showsForgotPasswordButton() {
-        XCTAssertTrue(app.buttons["Forgot password?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Forgot password?"].appears(within: 5))
     }
 }

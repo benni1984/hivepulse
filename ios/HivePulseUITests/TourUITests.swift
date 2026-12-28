@@ -28,13 +28,13 @@ final class TourUITests: XCTestCase {
     /// that nine rows with a sentence each do not push the danger zone off the end of Settings.
     private func openTheTourList(_ app: XCUIApplication) {
         let settings = app.tabBars.buttons.element(boundBy: 4)
-        XCTAssertTrue(settings.waitForExistence(timeout: 20),
+        XCTAssertTrue(settings.appears(within: 20),
                       "no settings tab\n\(app.debugDescription)")
         settings.tap()
 
         let link = app.buttons["guidedToursLink"]
         for _ in 0..<8 where !link.exists { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(link.waitForExistence(timeout: 10),
+        XCTAssertTrue(link.appears(within: 10),
                       "no way into the tours from Settings\n\(app.debugDescription)")
         link.tap()
     }
@@ -45,14 +45,14 @@ final class TourUITests: XCTestCase {
         openTheTourList(app)
 
         let first = app.buttons["startTour-first-steps"]
-        XCTAssertTrue(first.waitForExistence(timeout: 20),
+        XCTAssertTrue(first.appears(within: 20),
                       "the tour list did not open\n\(app.debugDescription)")
 
         for id in ["offline", "qr-codes", "hornets", "year", "treatments",
                    "sharing", "custom-fields", "moves"] {
             let button = app.buttons["startTour-\(id)"]
             if !button.exists { app.swipeUp() }
-            XCTAssertTrue(button.waitForExistence(timeout: 5),
+            XCTAssertTrue(button.appears(within: 5),
                           "no way to start \(id)\n\(app.debugDescription)")
         }
     }
@@ -62,7 +62,7 @@ final class TourUITests: XCTestCase {
         openTheTourList(app)
 
         let start = app.buttons["startTour-first-steps"]
-        XCTAssertTrue(start.waitForExistence(timeout: 20),
+        XCTAssertTrue(start.appears(within: 20),
                       "the tour list did not open\n\(app.debugDescription)")
         start.tap()
 
@@ -71,12 +71,12 @@ final class TourUITests: XCTestCase {
         // The caption, not the card: an identifier on the card's stack is stamped onto each of
         // its children rather than making one container element (see `TourHost.card`).
         let card = app.staticTexts["tourText"]
-        XCTAssertTrue(card.waitForExistence(timeout: 10),
+        XCTAssertTrue(card.appears(within: 10),
                       "no tour card after starting\n\(app.debugDescription)")
 
         // Never trap them: a way out on every step.
         let stop = app.buttons["tourStop"]
-        XCTAssertTrue(stop.waitForExistence(timeout: 5),
+        XCTAssertTrue(stop.appears(within: 5),
                       "no way out of the tour\n\(app.debugDescription)")
         stop.tap()
         XCTAssertTrue(card.waitForNonExistence(timeout: 5),
@@ -91,18 +91,18 @@ final class TourUITests: XCTestCase {
         openTheTourList(app)
 
         let start = app.buttons["startTour-first-steps"]
-        XCTAssertTrue(start.waitForExistence(timeout: 20),
+        XCTAssertTrue(start.appears(within: 20),
                       "the tour list did not open\n\(app.debugDescription)")
         start.tap()
 
         let newApiary = app.buttons["newApiaryButton"]
-        XCTAssertTrue(newApiary.waitForExistence(timeout: 10),
+        XCTAssertTrue(newApiary.appears(within: 10),
                       "the tour did not reach the apiary list\n\(app.debugDescription)")
         newApiary.tap()
 
         // The form opened, so the tap went through the overlay to the real button.
-        XCTAssertTrue(app.navigationBars.buttons["Save"].waitForExistence(timeout: 10)
-                      || app.textFields.firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(app.navigationBars.buttons["Save"].appears(within: 10)
+                      || app.textFields.firstMatch.appears(within: 5),
                       "the create form did not open\n\(app.debugDescription)")
     }
 }
