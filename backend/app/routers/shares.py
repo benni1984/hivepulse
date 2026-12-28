@@ -90,7 +90,8 @@ def create_share(
     # After the ownership check, never before it: somebody pointing at an apiary that is not
     # theirs must be told it does not exist, not sold a subscription. The order of these two
     # lines is the difference between a 404 and an admission that the thing is real (#478).
-    limits.require_supporter(current_user, accept_language)
+    limits.require_supporter(current_user, accept_language,
+                             message="SUPPORTER_REQUIRED_TO_INVITE")
 
     email = body.email.strip().lower()
     if email == current_user.email.strip().lower():

@@ -35,6 +35,28 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-28',
+    title: t(
+      'Sharing: a clearer message',
+      'Teilen: verständlichere Meldung',
+      'Partage : un message plus clair',
+      'Compartir: un mensaje más claro',
+      'Udostępnianie: jaśniejszy komunikat',
+    ),
+    items: [
+      {
+        kind: 'fixed',
+        text: t(
+          'Inviting somebody without the supporter subscription now says what is missing and where to find it.',
+          'Wer ohne Supporter-Abo jemanden einlädt, erfährt jetzt, was fehlt und wo man es findet.',
+          'Inviter sans l’abonnement Supporter indique désormais ce qui manque et où le trouver.',
+          'Al invitar sin la suscripción Supporter, ahora se indica qué falta y dónde encontrarlo.',
+          'Zaproszenie bez abonamentu Supporter mówi teraz, czego brakuje i gdzie to znaleźć.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-27',
     title: t(
       'Invoices: your own numbering and VAT rate',

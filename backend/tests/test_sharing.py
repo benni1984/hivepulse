@@ -662,3 +662,15 @@ def test_a_collaborator_on_the_whole_apiary_still_sees_its_location(world):
     _share_apiary(world)
 
     assert world.bob.get(f"{API}/apiaries/{world.apiary['id']}").json()["address"] == "1 Secret Lane"
+
+
+def test_inviting_without_the_subscription_says_what_is_missing_and_where(world):
+    """#808: "This is part of the supporter subscription" told testers nothing."""
+    own = world.bob.post(f"{API}/apiaries", json={"name": "Bob's"}).json()
+    resp = world.bob.post(f"{API}/shares", json={"email": "carol@example.com", "apiary_id": own["id"]},
+                          headers={"Accept-Language": "de"})
+    assert resp.status_code == 403
+    detail = resp.json()["detail"]
+    assert detail["code"] == "SUPPORTER_REQUIRED"  # what clients key on stays
+    assert "dieses Konto" in detail["message"]
+    assert "Einstellungen → Unterstützer" in detail["message"]
