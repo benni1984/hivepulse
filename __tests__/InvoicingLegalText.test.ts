@@ -40,3 +40,20 @@ describe('the invoicing module is in the legal texts', () => {
     });
   }
 });
+
+describe('the banner on the invoicing pages (#567)', () => {
+  const BANNER: Record<string, RegExp[]> = {
+    en: [/no tax or legal advice/, /You are responsible/, /VAT/, /does not send/],
+    de: [/keine Steuer- oder Rechtsberatung/, /selbst verantwortlich/, /MwSt/, /versendet sie nicht/],
+    fr: [/aucun conseil fiscal ou juridique/, /Vous êtes responsable/, /TVA/, /ne l’envoie pas/],
+    es: [/ni ofrece asesoramiento fiscal o jurídico/, /Eres responsable/, /IVA/, /no la envía/],
+    pl: [/nie udziela porad podatkowych ani prawnych/, /odpowiadasz samodzielnie/, /VAT/, /nie wysyła/],
+  };
+  const all = { en, de, fr, es, pl };
+  for (const [name, words] of Object.entries(BANNER)) {
+    it(`${name}: says who is responsible and that it is no advice`, () => {
+      const text = all[name as keyof typeof all].dash.invoicing.franceOnly;
+      for (const word of words) expect(text).toMatch(word);
+    });
+  }
+});

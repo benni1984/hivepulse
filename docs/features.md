@@ -175,8 +175,8 @@ businesses too.
 - **A ZIP backup** (every invoice and credit note as PDF and XML, plus the file the import reads) and an import of it.
   Deleting the account asks for a backup first, because the legal retention period (usually ten years in France) is
   the beekeeper's, not ours.
-- **On for everybody during the closed test** (`INVOICES_ENABLED`, default on). Before a public launch it is switched
-  off or the open legal questions are answered; the terms and the privacy text already say that it is for France
+- **On for everybody** (`INVOICES_ENABLED`, default on). A legal review is not a condition for the public launch
+  (decided on 2026-12-28, #567). The pages say that the issuer is responsible for the invoice; the terms and the privacy text already say that it is for France
   only, no tax or legal advice, no e-invoice delivery and no certified archive.
 - Contract: "Invoicing" in `docs/api-contract.md`. Tests: `backend/tests/test_invoices.py` (including the schematron
   check of the XML) and `test_invoice_backup.py`. Help page: `invoicing`.

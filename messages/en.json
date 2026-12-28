@@ -1255,7 +1255,7 @@
       "downloadXml": "Download XML",
       "viewPdf": "View PDF",
       "previewHelp": "The preview shows sample lines with your details and updates as you type.",
-      "franceOnly": "Note: for now the module is valid for France only (French mandatory details, Factur-X). You are welcome to use it to write invoices in other countries too – without any warranty.",
+      "franceOnly": "Note: HivePulse helps you write the invoice. It does not send it, and it gives no tax or legal advice. You are responsible for the details and the VAT being correct. The module is made for France; in other countries you use it without any warranty.",
       "backupTitle": "Backup",
       "backupHelp": "Download all invoices and credit notes as a ZIP: each as a Factur-X PDF and as XML, plus a file that lets you restore everything (also into another account). HivePulse is not a certified archive: keep the backup yourself.",
       "backupYear": "Year",

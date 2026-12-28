@@ -1255,7 +1255,7 @@
       "downloadXml": "Pobierz XML",
       "viewPdf": "Podgląd PDF",
       "previewHelp": "Podgląd pokazuje przykładowe pozycje z Twoimi danymi i odświeża się podczas pisania.",
-      "franceOnly": "Uwaga: na razie moduł obowiązuje tylko dla Francji (francuskie dane obowiązkowe, Factur-X). Możesz go używać do wystawiania faktur także w innych krajach – bez gwarancji.",
+      "franceOnly": "Uwaga: HivePulse pomaga wystawić fakturę, ale jej nie wysyła i nie udziela porad podatkowych ani prawnych. Za poprawność danych i VAT odpowiadasz samodzielnie. Moduł powstał z myślą o Francji; w innych krajach korzystasz z niego bez gwarancji.",
       "backupTitle": "Kopia zapasowa",
       "backupHelp": "Pobierz wszystkie faktury i korekty jako ZIP: każdą jako PDF Factur-X i XML, plus plik, dzięki któremu przywrócisz wszystko (także na innym koncie). HivePulse nie jest certyfikowanym archiwum: kopię przechowuj sam.",
       "backupYear": "Rok",
