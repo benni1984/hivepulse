@@ -63,6 +63,16 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Ohne Verbindung</h2>
+        <p>
+          Beide Apps (iPhone und Android) erfassen Kontrollen auch ohne Netz. Die Kontrolle wird zuerst auf dem Telefon gespeichert und in der Liste mit <strong>Wartet auf Upload</strong> gekennzeichnet; sie wird gesendet, sobald wieder eine Verbindung besteht. Nichts geht verloren, wenn das Netz mitten in der Kontrolle abreißt.
+        </p>
+        <p>
+          Die Website braucht eine Verbindung.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">Alle Kontrollfelder erklärt</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Völkergesundheit</h3>

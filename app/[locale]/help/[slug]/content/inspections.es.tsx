@@ -63,6 +63,16 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       </section>
 
       <section className="help-section">
+        <h2 className="help-section-title">Sin conexión</h2>
+        <p>
+          Las dos aplicaciones (iPhone y Android) registran revisiones sin cobertura. La revisión se guarda primero en el teléfono y aparece en la lista como <strong>Pendiente de subir</strong>; se envía en cuanto haya conexión. No se pierde nada si te quedas sin cobertura en plena revisión.
+        </p>
+        <p>
+          La web necesita conexión.
+        </p>
+      </section>
+
+      <section className="help-section">
         <h2 className="help-section-title">Todos los campos de revisión explicados</h2>
 
         <h3 style={{ fontSize: '.95rem', fontWeight: 700, marginBottom: 12, color: 'var(--text-primary)' }}>Salud de la colonia</h3>

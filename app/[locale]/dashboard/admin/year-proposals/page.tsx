@@ -14,7 +14,7 @@
  * three are on the card, not behind it, and the median is editable before approving.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import DashboardShell from '@/components/DashboardShell';
@@ -25,6 +25,7 @@ import {
   type YearProposal, type YearProposalStatus, type YearRecomputeResult,
 } from '@/lib/api';
 import { countryName } from '@/lib/calendar';
+import { useLoad } from '@/hooks/useLoad';
 
 type Filter = YearProposalStatus | 'all';
 const FILTERS: Filter[] = ['pending', 'approved', 'rejected', 'all'];
@@ -37,7 +38,6 @@ export default function AdminYearProposalsPage() {
 
   const [filter, setFilter] = useState<Filter>('pending');
   const [proposals, setProposals] = useState<YearProposal[]>([]);
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   /**
    * Our own failures are kept as the key, not the sentence.
@@ -53,18 +53,15 @@ export default function AdminYearProposalsPage() {
   /** The correction an admin typed over the proposed median, per proposal. */
   const [edited, setEdited] = useState<Record<string, string>>({});
 
-  const load = useCallback(() => {
-    setLoading(true);
-    adminGetYearProposals(filter)
-      .then(setProposals)
-      .catch(() => setErrorKey('loadFailed'))
-      .finally(() => setLoading(false));
-  }, [filter]);
-
-  useEffect(() => {
-    if (!ready) return;
-    load();
-  }, [ready, load]);
+  // Raised after a change, to fetch the same list again.
+  const [version, setVersion] = useState(0);
+  const load = () => setVersion(v => v + 1);
+  const loading = useLoad(
+    ready ? `${filter}:${version}` : null,
+    () => adminGetYearProposals(filter),
+    setProposals,
+    () => setErrorKey('loadFailed'),
+  );
 
   function clearError() {
     setErrorKey(null);
