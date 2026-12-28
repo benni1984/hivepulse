@@ -2965,9 +2965,9 @@ apps have no invoicing screen and the rule "every change lands on all three clie
 through the beekeeper's own approved platform or accountant. The XML of an invoice and of a credit note is
 checked against the official EN 16931 and BR-FR schematron rules in `backend/tests/test_invoices.py`.
 
-**Behind `INVOICES_ENABLED`** (on by default **for the closed test only**, because the product is not public yet;
-`0` switches it off, then only an admin gets through and everybody else gets `INVOICING_NOT_AVAILABLE`). It has to be
-switched off again, or the legal questions answered, before a public launch. All paths are under `/invoicing`, need `Authorization: Bearer`, and
+**Behind `INVOICES_ENABLED`** (on by default;
+`0` switches it off, then only an admin gets through and everybody else gets `INVOICING_NOT_AVAILABLE`).
+All paths are under `/invoicing`, need `Authorization: Bearer`, and
 **everything is filtered by the caller**: an id of somebody else's is a 404, the same as one that does not exist.
 
 | Method | Path | Description |

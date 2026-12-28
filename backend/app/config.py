@@ -77,9 +77,9 @@ class Settings(BaseSettings):
     #: before it offers anything, so the gate costs no extra request.
     store_checkout_enabled: bool = False
     #: Whether the invoicing module (French invoices and credit notes as Factur-X PDFs) is open
-    #: to everybody. **On by default** for the closed test (the product is not public yet). Set
-    #: `INVOICES_ENABLED=0` to switch it off: then only an admin can reach it. It must be switched
-    #: off again, or the legal questions in the integration plan answered, before a public launch.
+    #: to everybody. **On by default**, also for a public launch (owner's decision, #567: HivePulse
+    #: only helps to write the invoice, and the pages say that the issuer is responsible). Set
+    #: `INVOICES_ENABLED=0` to switch it off: then only an admin can reach it.
     invoices_enabled: bool = True
     # Push — Android (FCM HTTP v1). The legacy server key was retired by Google in 2024,
     # so delivery needs a service account; push is skipped while these are empty.

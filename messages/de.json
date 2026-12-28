@@ -1255,7 +1255,7 @@
       "downloadXml": "XML herunterladen",
       "viewPdf": "PDF ansehen",
       "previewHelp": "Die Vorschau zeigt Beispielpositionen mit deinen Angaben und aktualisiert sich beim Tippen.",
-      "franceOnly": "Hinweis: Das Modul gilt im Moment nur für Frankreich (französische Pflichtangaben, Factur-X). Du kannst es gerne auch in anderen Ländern zum Rechnungstellen nutzen – ohne Gewähr.",
+      "franceOnly": "Hinweis: HivePulse hilft dir beim Erstellen der Rechnung, versendet sie nicht und ist keine Steuer- oder Rechtsberatung. Für die Richtigkeit der Angaben und der MwSt. bist du selbst verantwortlich. Das Modul ist für Frankreich gemacht; in anderen Ländern nutzt du es ohne Gewähr.",
       "backupTitle": "Sicherung",
       "backupHelp": "Lade alle Rechnungen und Gutschriften als ZIP herunter: jede als Factur-X-PDF und als XML, dazu eine Datei, mit der du alles wieder einspielen kannst (auch in einem anderen Konto). HivePulse ist kein zertifiziertes Archiv: Bewahre die Sicherung selbst auf.",
       "backupYear": "Jahr",
