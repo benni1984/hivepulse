@@ -1,8 +1,8 @@
-"""The iPhone and the iPad run of the `ios` job compile the app once (step 2.4 of the CI plan).
+"""Each part of the iOS tests compiles the app once and only runs it (step 2.4 of the CI plan).
 
-Both runs used `xcodebuild test`, which builds first, so the app and its tests were compiled
-twice in a job that takes an hour. Now one `build-for-testing` is followed by two
-`test-without-building` runs from the same derived data.
+`xcodebuild test` builds first, so a second run in one job compiled everything twice. One
+`build-for-testing` is followed by one `test-without-building` from the same derived data. The
+parts run side by side on three runners (#797), so each needs its own build.
 """
 import pathlib
 import re
@@ -11,20 +11,20 @@ CI = (pathlib.Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml").
 
 
 def ios_job() -> str:
-    start = CI.index("\n  ios:\n")
-    end = CI.index("\n  android-hornets:", start)
+    start = CI.index("\n  ios-tests:\n")
+    end = CI.index("\n  ios:\n", start)
     return CI[start:end]
 
 
-def test_the_app_is_built_once_and_both_devices_only_run_it():
+def test_the_app_is_built_once_and_the_tests_only_run_it():
     job = ios_job()
     assert job.count("xcodebuild build-for-testing") == 1
-    assert job.count("xcodebuild test-without-building") == 2
+    assert job.count("xcodebuild test-without-building") == 1
     assert not re.search(r"xcodebuild test(?!-)", job), "a plain `xcodebuild test` would compile again"
-    assert job.count("-derivedDataPath DerivedData") == 3, "build and both runs must share one derived data folder"
+    assert job.count("-derivedDataPath DerivedData") == 2, "build and run must share one derived data folder"
 
 
-def test_both_simulators_are_known_before_the_build_and_the_build_comes_first():
+def test_the_simulator_is_known_before_the_build_and_the_build_comes_first():
     job = ios_job()
     build = job.index("xcodebuild build-for-testing")
     assert job.index("name: Resolve iPad simulator") < build
@@ -32,9 +32,9 @@ def test_both_simulators_are_known_before_the_build_and_the_build_comes_first():
     assert build < job.index("xcodebuild test-without-building")
 
 
-def test_the_iphone_run_still_retries_and_writes_screenshots_and_the_ipad_run_stays_small():
+def test_every_part_retries_and_writes_screenshots_and_the_ipad_part_stays_small():
     job = ios_job()
-    iphone = job[job.index("name: Build & test"):job.index("name: Test on iPad")]
-    assert "-retry-tests-on-failure" in iphone and "TEST_RUNNER_SCREENSHOT_DIR" in iphone
-    ipad = job[job.index("name: Test on iPad"):job.index("name: Upload iPad test results")]
-    assert "-only-testing:HivePulseUITests/IPadLayoutUITests" in ipad and "-retry-tests-on-failure" in ipad
+    run = job[job.index("name: Test\n"):job.index("name: Upload test results")]
+    assert "-retry-tests-on-failure" in run and "TEST_RUNNER_SCREENSHOT_DIR" in run and "$TESTS" in run
+    ipad = job[job.index("- part: iPad"):job.index("    steps:")]
+    assert "-only-testing:HivePulseUITests/IPadLayoutUITests" in ipad
