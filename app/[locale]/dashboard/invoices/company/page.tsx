@@ -123,7 +123,7 @@ export default function CompanyPage() {
               company.number_start, company.number_reset, company.number_digits) })}</p>
           </fieldset>
           <div className="dash-form-group">
-            <label><input type="checkbox" checked={company.tva_exempt}
+            <label className="dash-inline-checkbox"><input type="checkbox" checked={company.tva_exempt}
               onChange={e => set('tva_exempt', e.target.checked)} /> {t('tvaExempt')}</label>
           </div>
           <div className="dash-form-group">

@@ -45,14 +45,14 @@ export default function InvoicingContentDe({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">1</span>
             <div className="help-step-body">
               <strong>Neue Rechnung wählen</strong>
-              <p>Wählen Sie einen gespeicherten Kunden oder tippen Sie einen neuen und legen Sie die Daten fest. Das Lieferdatum ist standardmäßig das Rechnungsdatum, das Fälligkeitsdatum folgt Ihrem Zahlungsziel.</p>
+              <p>Wählen Sie einen gespeicherten Kunden oder drücken Sie <strong>Neuer Kunde</strong> und tragen Sie ihn ein, dann legen Sie die Daten fest. Das Lieferdatum ist standardmäßig das Rechnungsdatum, das Fälligkeitsdatum folgt Ihrem Zahlungsziel.</p>
             </div>
           </li>
           <li>
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Die Positionen hinzufügen</strong>
-              <p>Wählen Sie ein Produkt oder tippen Sie eine Position mit Menge, Einheit, Steuersatz und Preis. Die Steuer wird je Satz auf die Summe der Positionen gerechnet, damit die Summen nicht um einen Cent abweichen. Den Steuersatz tippen Sie selbst ein; er muss von den französischen E-Rechnungsregeln zugelassen sein. Eine Position mit 0 % braucht den Grund der Befreiung. Die Nummern folgen den Daten: Eine Rechnung kann nicht vor Ihrer letzten oder in der Zukunft datiert werden.</p>
+              <p>Ihre gespeicherten Produkte sind aufgelistet: Tragen Sie bei jedem, das Sie verkaufen, eine Menge ein. Für alles andere drücken Sie <strong>Neues Produkt erfassen</strong> und tragen Sie die Position mit Menge, Einheit, MwSt.-Satz und Preis ein. Die Steuer wird je Satz auf die Summe der Positionen gerechnet, damit die Summen nicht um einen Cent abweichen. Den Steuersatz tippen Sie selbst ein; er muss von den französischen E-Rechnungsregeln zugelassen sein. Eine Position mit 0 % braucht den Grund der Befreiung. Die Nummern folgen den Daten: Eine Rechnung kann nicht vor Ihrer letzten oder in der Zukunft datiert werden.</p>
             </div>
           </li>
           <li>
