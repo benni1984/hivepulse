@@ -1,0 +1,74 @@
+name: Move the database to Frankfurt
+
+# Started by hand only (#849). "probe" rehearses and leaves production alone; "move" moves it.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = rehearsal, move = the real move'
+        type: choice
+        options: [probe, move]
+        default: probe
+      confirm:
+        description: 'For "move": type MOVE'
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  move:
+    name: ${{ inputs.mode }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # The same group as the CI production deploy: neither runs while the other does.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Postgres 17 client
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      # Everything slow happens before the database is frozen: both builds are made here.
+      - uses: actions/setup-node@v4
+        if: inputs.mode == 'move'
+        with:
+          node-version: '22'
+
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        if: inputs.mode == 'move'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build for Frankfurt, and the current state to fall back to
+        if: inputs.mode == 'move'
+        run: |
+          npm install -g vercel@latest
+          npm ci
+          vercel pull --yes --environment=production
+          vercel build --prod
+          cp -r .vercel/output "$RUNNER_TEMP/build-old"
+          jq '.regions = ["fra1"]' vercel.json > vercel.new.json && mv vercel.new.json vercel.json
+          rm -rf .vercel/output
+          vercel build --prod
+          cp -r .vercel/output "$RUNNER_TEMP/build-new"
+
+      - name: ${{ inputs.mode }}
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm }}
+          SOURCE_URL: ${{ secrets.DB_MOVE_SOURCE_URL }}
+          TARGET_URL: ${{ secrets.DB_MOVE_TARGET_URL }}
+          NEW_BUILD: ${{ runner.temp }}/build-new
+          OLD_BUILD: ${{ runner.temp }}/build-old
+        run: python3 scripts/move_database.py
