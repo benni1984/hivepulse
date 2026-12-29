@@ -108,7 +108,8 @@ See the help pages `hive-stats`, `community-stats`,
 
 **A hornet photo can be reported** (#661): every photo in the community has a "Report photo" link on web, iPhone and
 Android (`POST /hornets/sightings/{id}/report`). One report per client and photo; the third report hides it until
-an admin decides (`GET /admin/hornets/sightings`). Both stores require this for public user photos.
+an admin decides, on the website under Dashboard → Admin → Hornet photos (web only, #833): say whether it is an
+Asian hornet, which shows the photo again, or keep it hidden. Both stores require this for public user photos.
 
 **The nest map opens where the beekeeper is** (#555), close enough to tell one village from the
 next, and shows their own region even when nothing has been reported in it — that is an answer too.
