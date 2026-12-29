@@ -33,6 +33,11 @@ jobs:
     steps:
       - run: pytest
 
+  ios-tests:
+    name: iOS tests
+    steps:
+      - run: xcodebuild test-without-building
+
   ios:
     name: iOS build & test
     steps:
@@ -73,7 +78,7 @@ def test_a_job_that_cannot_be_found_means_run():
 def test_the_real_ci_yml_has_the_jobs_the_script_compares():
     text = (REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     parts = mac.parts(text)
-    assert "xcodebuild" in parts[1] and "xcodebuild" in parts[2]
+    assert "xcodebuild" in parts[1] and "iOS build & test" in parts[2] and "xcodebuild" in parts[3]
     assert "jobs:" not in parts[0]
 
 

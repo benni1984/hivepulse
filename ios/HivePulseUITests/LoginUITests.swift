@@ -12,7 +12,7 @@ final class LoginUITests: XCTestCase {
         app.launch()
         // The form appears once the app has heard from the server which sign-ins it offers,
         // so it is no longer there at launch. Waiting here, once, instead of in every test.
-        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.textFields["Email"].appears(within: 10))
     }
 
     override func tearDown() {
@@ -20,15 +20,26 @@ final class LoginUITests: XCTestCase {
         super.tearDown()
     }
 
-    func test_loginScreen_showsEmailAndPasswordFields() {
-        XCTAssertTrue(app.textFields["Email"].exists)
-        XCTAssertTrue(app.secureTextFields["Password"].exists)
-    }
+    /// The login screen as it comes up (#797); each section is named in the log.
+    func test_loginScreen_fieldsButtonStatesAndTheWayToRegister() {
+        section("email and password fields") {
+            XCTAssertTrue(app.textFields["Email"].exists)
+            XCTAssertTrue(app.secureTextFields["Password"].exists)
+        }
 
-    func test_loginScreen_loginButtonDisabledWhenFieldsEmpty() {
-        let btn = app.buttons["Log In"]
-        XCTAssertTrue(btn.exists)
-        XCTAssertFalse(btn.isEnabled)
+        section("disabled while empty") {
+            let btn = app.buttons["Log In"]
+            XCTAssertTrue(btn.exists)
+            XCTAssertFalse(btn.isEnabled)
+        }
+
+        section("create account link") {
+            XCTAssertTrue(app.buttons["Create an account"].exists)
+        }
+
+        section("forgot password button") {
+            XCTAssertTrue(app.buttons["Forgot password?"].appears(within: 5))
+        }
     }
 
     func test_loginScreen_loginButtonEnabledWhenBothFieldsFilled() {
@@ -45,16 +56,8 @@ final class LoginUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Log In"].isEnabled)
     }
 
-    func test_loginScreen_showsCreateAccountLink() {
-        XCTAssertTrue(app.buttons["Create an account"].exists)
-    }
-
     func test_loginScreen_createAccountNavigatesToRegisterScreen() {
         app.buttons["Create an account"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
-    }
-
-    func test_loginScreen_showsForgotPasswordButton() {
-        XCTAssertTrue(app.buttons["Forgot password?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["Name"].appears(within: 5))
     }
 }

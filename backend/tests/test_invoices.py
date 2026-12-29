@@ -191,7 +191,7 @@ def test_a_seller_without_vat_always_has_rate_zero(on, auth_client):
 
 def test_a_product_without_a_price_is_refused(seller):
     assert seller.post(f"{API}/products", json={"name": "Miel", "vat_rate": "5.5"}).status_code == 422
-    assert seller.post(f"{API}/products", json={"name": "Miel", "vat_rate": "7", "price_ht": "1"}).status_code == 422
+    assert seller.post(f"{API}/products", json={"name": "Miel", "vat_rate": "19", "price_ht": "1"}).status_code == 422
 
 
 def test_customers_can_be_made_changed_and_removed(seller):
@@ -240,11 +240,11 @@ def test_numbers_are_unbroken_per_year_and_shared_with_credit_notes(seller):
     second = make_invoice(seller).json()
     assert second["number"] == "FA-2026-0002"
     credit = seller.post(f"{API}/invoices/{second['id']}/credit",
-                         json={"reason": "retour", "issue_date": "2026-04-01",
+                         json={"reason": "retour", "issue_date": "2026-03-15",
                                "lines": [{"index": 0, "qty": "1"}]}).json()
     assert credit["number"] == "AV-2026-0003"
     assert make_invoice(seller).json()["number"] == "FA-2026-0004"
-    assert make_invoice(seller, issue="2027-01-05").json()["number"] == "FA-2027-0001"
+    assert make_invoice(seller, issue="2025-01-05").json()["number"] == "FA-2025-0001"
 
 
 def test_the_database_itself_refuses_a_number_taken_twice(seller, db_session):
@@ -278,17 +278,17 @@ def test_an_invoice_keeps_the_seller_and_customer_of_the_day(seller):
 
 
 def test_the_list_is_newest_first_and_can_be_filtered_by_year(seller):
-    make_invoice(seller)
-    make_invoice(seller, issue="2027-02-01")
-    assert [i["number"] for i in seller.get(f"{API}/invoices").json()] == ["FA-2027-0001", "FA-2026-0001"]
-    assert [i["number"] for i in seller.get(f"{API}/invoices?year=2026").json()] == ["FA-2026-0001"]
+    make_invoice(seller, issue="2025-03-15")
+    make_invoice(seller, issue="2026-02-01")
+    assert [i["number"] for i in seller.get(f"{API}/invoices").json()] == ["FA-2026-0001", "FA-2025-0001"]
+    assert [i["number"] for i in seller.get(f"{API}/invoices?year=2025").json()] == ["FA-2025-0001"]
 
 
 @pytest.mark.parametrize("bad", [
     {"lines": []},
     {"lines": [line(qty="0")]},
     {"lines": [line(qty="-2")]},
-    {"lines": [line(vat="7")]},
+    {"lines": [line(vat="19")]},
     {"lines": [line(price="")]},
     {"customer": {**CUSTOMER, "name": ""}},
 ])
@@ -444,3 +444,144 @@ def test_deleting_the_account_deletes_everything_invoicing_holds(seller, db_sess
     for model in (Invoice, InvoiceCompany, InvoiceCustomer, InvoiceProduct, InvoiceLogo):
         assert db_session.query(model).count() == 0, model.__name__
     assert db_session.query(User).count() == 0
+
+
+# ---------------------------------------------------------------------------
+# A rate the seller types, and a number format the seller chooses
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("typed,stored", [("13", "13"), ("8,5", "8.5"), ("20.00", "20"), ("19.60", "19.6"), ("0", "0")])
+def test_a_typed_rate_has_one_spelling(typed, stored):
+    assert calc.vat_rate(typed) == stored
+
+
+@pytest.mark.parametrize("typed", ["-1", "19", "100", "5.555", "abc", "", "NaN", "Infinity"])
+def test_what_is_not_a_rate_is_refused(typed):
+    assert calc.vat_rate(typed) is None
+
+
+def test_an_invoice_takes_any_rate_the_french_rules_accept(seller):
+    r = make_invoice(seller, lines=[line(qty="10", price="10", vat="8,5")])
+    assert r.status_code == 201
+    assert r.json()["lines"][0]["vat"] == "8.5"
+    assert r.json()["total_tva"] == "8.50"
+    assert make_invoice(seller, lines=[line(vat="19")]).status_code == 422
+
+
+def test_zero_percent_needs_a_reason_and_carries_it_to_the_xml(seller):
+    r = make_invoice(seller, lines=[line(vat="0")])
+    assert r.status_code == 422
+    assert r.json()["detail"]["code"] == "INVOICE_VAT_EXEMPTION_REQUIRED"
+
+    r = make_invoice(seller, lines=[line(vat="0"), line(vat="5.5")], vat_exemption="Art. 262 ter I du CGI")
+    assert r.status_code == 201
+    invoice = r.json()
+    assert invoice["lines"][0]["exemption"] == "Art. 262 ter I du CGI"
+    assert "exemption" not in invoice["lines"][1]
+    xml = seller.get(f"{API}/invoices/{invoice['id']}/xml").text
+    assert "<ram:ExemptionReason>Art. 262 ter I du CGI</ram:ExemptionReason>" in xml
+    assert "<ram:CategoryCode>Z</ram:CategoryCode>" not in xml
+    assert seller.get(f"{API}/invoices/{invoice['id']}/pdf").status_code == 200
+
+    credit = seller.post(f"{API}/invoices/{invoice['id']}/credit",
+                         json={"reason": "retour", "lines": [{"index": 0, "qty": "1"}]})
+    assert credit.json()["lines"][0]["exemption"] == "Art. 262 ter I du CGI"
+
+
+def test_an_invoice_with_a_reason_passes_the_official_rules(seller):
+    from app.invoicing.facturx_xml import validate_xml
+    invoice = make_invoice(seller, lines=[line(vat="0"), line(vat="13")], vat_exemption="Art. 262 I du CGI").json()
+    problems = validate_xml(seller.get(f"{API}/invoices/{invoice['id']}/xml").content)
+    if problems is None:
+        pytest.skip("saxonche is not installed")
+    assert [p for p in problems if p[1] != "warning"] == []
+
+
+def test_every_offered_rate_passes_the_official_rules(seller):
+    from app.invoicing.facturx_xml import validate_xml
+    lines = [line(vat=rate) for rate in calc.VAT_RATES]
+    r = make_invoice(seller, lines=lines, vat_exemption="Art. 262 I du CGI")
+    assert r.status_code == 201
+    problems = validate_xml(seller.get(f"{API}/invoices/{r.json()['id']}/xml").content)
+    if problems is None:
+        pytest.skip("saxonche is not installed")
+    assert [p for p in problems if p[1] != "warning"] == []
+
+
+def company(client, **changes):
+    return client.put(f"{API}/company", json={**COMPANY, **changes})
+
+
+def today():
+    from app.clock import today_utc
+    return today_utc()
+
+
+def test_numbers_can_run_on_over_the_years(seller):
+    assert company(seller, number_reset="continuous", number_digits=6).status_code == 200
+    assert make_invoice(seller, issue="2025-12-30").json()["number"] == "FA-000001"
+    assert make_invoice(seller, issue="2026-01-02").json()["number"] == "FA-000002"
+
+
+def test_the_start_number_is_for_the_first_invoice_only(seller):
+    assert company(seller, number_start=57).status_code == 200
+    assert make_invoice(seller, issue="2025-12-30").json()["number"] == "FA-2025-0057"
+    assert make_invoice(seller, issue="2025-12-31").json()["number"] == "FA-2025-0058"
+    assert make_invoice(seller, issue="2026-01-02").json()["number"] == "FA-2026-0001"
+
+
+def test_the_format_is_fixed_once_the_year_has_an_invoice(seller):
+    assert seller.get(f"{API}/company").json()["numbering_locked"] is False
+    assert make_invoice(seller, issue=today().isoformat()).status_code == 201
+    assert seller.get(f"{API}/company").json()["numbering_locked"] is True
+    for change in ({"prefix": "RE"}, {"number_reset": "continuous"}, {"number_digits": 5}, {"number_start": 9}):
+        r = company(seller, **change)
+        assert r.status_code == 409, change
+        assert r.json()["detail"]["code"] == "INVOICE_NUMBERING_LOCKED"
+    # Everything else can still be changed.
+    assert company(seller, name="Nouveau nom").status_code == 200
+
+
+def test_last_years_invoice_does_not_lock_the_format(seller):
+    assert make_invoice(seller, issue=f"{today().year - 1}-06-01").status_code == 201
+    assert company(seller, prefix="RE").status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# Numbers follow the dates
+# ---------------------------------------------------------------------------
+
+def refused_with(response, code):
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"]["code"] == code
+
+
+def test_nothing_is_dated_before_the_last_invoice(seller):
+    assert make_invoice(seller, issue="2026-03-15").status_code == 201
+    refused_with(make_invoice(seller, issue="2026-03-14"), "INVOICE_DATE_TOO_EARLY")
+    assert make_invoice(seller, issue="2026-03-15").status_code == 201
+    assert seller.get(f"{API}/company").json()["last_issue_date"] == "2026-03-15"
+    # A count per year: an earlier year has its own numbers.
+    assert make_invoice(seller, issue="2025-12-30").status_code == 201
+
+
+def test_a_running_count_keeps_the_order_over_the_years(seller):
+    assert company(seller, number_reset="continuous").status_code == 200
+    assert make_invoice(seller, issue="2026-01-02").status_code == 201
+    refused_with(make_invoice(seller, issue="2025-12-30"), "INVOICE_DATE_TOO_EARLY")
+
+
+def test_a_date_in_the_future_is_refused(seller):
+    from datetime import timedelta
+    refused_with(make_invoice(seller, issue=(today() + timedelta(days=2)).isoformat()), "INVOICE_DATE_IN_FUTURE")
+
+
+def test_a_credit_note_keeps_the_order_too(seller):
+    from datetime import timedelta
+    tomorrow = (today() + timedelta(days=1)).isoformat()
+    invoice = make_invoice(seller, issue=tomorrow).json()
+    url = f"{API}/invoices/{invoice['id']}/credit"
+    body = {"reason": "retour", "lines": [{"index": 0, "qty": "1"}]}
+    refused_with(seller.post(url, json={**body, "issue_date": today().isoformat()}), "INVOICE_DATE_TOO_EARLY")
+    # Without a date it takes one that fits.
+    assert seller.post(url, json=body).json()["issue_date"] == tomorrow

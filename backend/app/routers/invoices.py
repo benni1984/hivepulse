@@ -7,8 +7,9 @@ The rules that matter, each with a test:
 
 * **Invoices are never changed or deleted.** There is no PUT or DELETE for them. A mistake is
   corrected by a credit note.
-* **One number sequence per user and year**, shared by invoices and credit notes. The database
-  enforces it; a collision is retried with the next number.
+* **One number sequence per user**, shared by invoices and credit notes, starting again each year
+  or running on as the seller chose. The database enforces it; a collision is retried with the next
+  number. The format is fixed once the year has an invoice.
 * **Everything is filtered by the user.** An id that belongs to somebody else is a 404, the same
   as one that does not exist.
 * **A copy, not a link.** An invoice keeps the seller and the customer as they were on the day.
@@ -72,8 +73,14 @@ def status(current_user: CurrentUser) -> dict:
 COMPANY_FIELDS = (
     "name", "legal_form", "capital", "address", "zip", "city", "country", "siret", "tva_number", "rcs",
     "email", "phone", "iban", "bic", "tva_exempt", "payment_days", "late_rate", "prefix", "footer",
-    "color", "accent",
+    "color", "accent", "number_reset", "number_digits", "number_start",
 )
+#: What may not change once the year has an invoice.
+NUMBERING_FIELDS = ("prefix", "number_reset", "number_digits", "number_start")
+
+
+def _numbering_locked(db: DB, user: User) -> bool:
+    return db.query(Invoice.id).filter(Invoice.user_id == user.id, Invoice.year == today_utc().year).first() is not None
 
 
 def _company(db: DB, user: User) -> Optional[InvoiceCompany]:
@@ -89,7 +96,7 @@ def _logo_bytes(db: DB, user_id: str, name: Optional[str]) -> Optional[bytes]:
 
 def _company_out(db: DB, user: User, company: Optional[InvoiceCompany]) -> CompanyOut:
     if company is None:
-        return CompanyOut()
+        return CompanyOut(numbering_locked=_numbering_locked(db, user), last_issue_date=_last_issue_date(db, user))
     values = {f: getattr(company, f) for f in COMPANY_FIELDS}
     data = _logo_bytes(db, user.id, company.logo)
     return CompanyOut(
@@ -97,6 +104,8 @@ def _company_out(db: DB, user: User, company: Optional[InvoiceCompany]) -> Compa
         has_logo=data is not None,
         logo_data_url=("data:image/png;base64," + base64.b64encode(data).decode()) if data else None,
         complete=bool(company.name and company.siret and company.address),
+        numbering_locked=_numbering_locked(db, user),
+        last_issue_date=_last_issue_date(db, user),
     )
 
 
@@ -106,8 +115,13 @@ def get_company(user: InvoiceUser, db: DB):
 
 
 @router.put("/company", response_model=CompanyOut)
-def put_company(body: CompanyIn, user: InvoiceUser, db: DB):
+def put_company(body: CompanyIn, user: InvoiceUser, db: DB, accept_language: Optional[str] = Header(default=None)):
     company = _company(db, user)
+    if _numbering_locked(db, user):
+        # No stored row can happen after an import of invoices without company details.
+        current = company or CompanyIn()
+        if any(getattr(body, f) != getattr(current, f) for f in NUMBERING_FIELDS):
+            raise HTTPException(409, detail=error("INVOICE_NUMBERING_LOCKED", accept_language))
     if company is None:
         company = InvoiceCompany(user_id=user.id)
         db.add(company)
@@ -160,7 +174,8 @@ def delete_logo(user: InvoiceUser, db: DB):
 @router.get("/company/preview.pdf")
 def company_preview(user: InvoiceUser, db: DB, color: Optional[str] = None, accent: Optional[str] = None):
     """A sample invoice in the seller's own colours and logo. Nothing is saved."""
-    company = _company(db, user) or InvoiceCompany(user_id=user.id, prefix="FA", payment_days=30)
+    company = _company(db, user) or InvoiceCompany(user_id=user.id, prefix="FA", payment_days=30,
+                                                   number_reset="yearly", number_digits=4, number_start=1)
     return _sample_pdf(db, user, _seller_snapshot(company), company, color, accent)
 
 
@@ -184,7 +199,8 @@ def _sample_pdf(db: DB, user: User, seller: dict, company: InvoiceCompany,
     lines = [calc.make_line("Miel de fleurs 500 g", "Lot 2026-01", "10", "pot", calc.D("7.11"), "0" if exempt else "5.5"),
              calc.make_line("Bougie en cire d'abeille", "", "3", "pièce", calc.D("10"), "0" if exempt else "20")]
     ht, tva, ttc = calc.totals(lines)
-    inv = {"kind": "invoice", "number": f"{company.prefix or 'FA'}-{today.year}-0001", "issue_date": today.isoformat(),
+    inv = {"kind": "invoice", "number": calc.invoice_number(company.prefix or "FA", today.year, company.number_start or 1,
+                                                          company.number_reset, company.number_digits or 4), "issue_date": today.isoformat(),
            "delivery_date": today.isoformat(), "due_date": due.isoformat(), "operation": "Livraison de biens",
            "payment_method": "virement bancaire", "notes": "", "seller": seller,
            "customer": {"name": "Client Exemple SARL", "address": "12 rue de la Paix", "zip": "75002",
@@ -359,14 +375,45 @@ def _out(db: DB, user: User, row: Invoice) -> InvoiceOut:
     )
 
 
+def _last_issue_date(db: DB, user: User, year: Optional[int] = None) -> Optional[str]:
+    query = db.query(Invoice.issue_date).filter(Invoice.user_id == user.id)
+    if year is not None:
+        query = query.filter(Invoice.year == year)
+    return query.order_by(Invoice.issue_date.desc()).limit(1).scalar()
+
+
+def _check_issue_date(db: DB, user: User, day: date, lang: Optional[str]) -> None:
+    """Numbers follow the dates: nothing is dated before the last document of the same count, and
+    nothing in the future -- one mistyped year would otherwise block every invoice after it."""
+    if day > today_utc() + timedelta(days=1):
+        raise HTTPException(422, detail=error("INVOICE_DATE_IN_FUTURE", lang))
+    company = _company(db, user)
+    year = None if company and company.number_reset == "continuous" else day.year
+    last = _last_issue_date(db, user, year)
+    if last and day.isoformat() < last:
+        raise HTTPException(422, detail=error("INVOICE_DATE_TOO_EARLY", lang))
+
+
+def _next_seq(db: DB, user: User, year: int, company: Optional[InvoiceCompany]) -> int:
+    seqs = db.query(Invoice.seq).filter(Invoice.user_id == user.id).order_by(Invoice.seq.desc()).limit(1)
+    if seqs.scalar() is None:
+        # The very first invoice of the account takes the chosen start number.
+        return (company.number_start if company else None) or 1
+    if not (company and company.number_reset == "continuous"):
+        seqs = db.query(Invoice.seq).filter(Invoice.user_id == user.id, Invoice.year == year)\
+            .order_by(Invoice.seq.desc()).limit(1)
+    return (seqs.scalar() or 0) + 1
+
+
 def _insert_numbered(db: DB, user: User, year: int, prefix: str, make: callable) -> Invoice:
-    """Gives the new row the next number of the year. Two requests at the same moment may both
-    compute the same one; the database lets only the first through and the second tries again."""
+    """Gives the new row the next number. Two requests at the same moment may both compute the same
+    one; the database lets only the first through and the second tries again."""
     for _ in range(NUMBER_ATTEMPTS):
-        top = (db.query(Invoice.seq).filter(Invoice.user_id == user.id, Invoice.year == year)
-               .order_by(Invoice.seq.desc()).limit(1).scalar()) or 0
-        seq = top + 1
-        row = make(seq, f"{prefix}-{year}-{seq:04d}")
+        company = _company(db, user)
+        seq = _next_seq(db, user, year, company)
+        row = make(seq, calc.invoice_number(
+            prefix, year, seq, company.number_reset if company else "yearly",
+            (company.number_digits if company else None) or 4))
         db.add(row)
         try:
             db.commit()
@@ -390,13 +437,20 @@ def create_invoice(body: InvoiceIn, user: InvoiceUser, db: DB, accept_language: 
     if company is None or not (company.name and company.siret and company.address):
         raise HTTPException(422, detail=error("INVOICE_COMPANY_INCOMPLETE", accept_language))
     exempt = bool(company.tva_exempt)
+    _check_issue_date(db, user, body.issue_date, accept_language)
 
     lines = []
     for line in body.lines:
         rate = "0" if exempt else line.vat
         basis = "ht" if exempt else line.price_basis
         price = _price(basis, line.price_ht, line.price_ttc, rate)
-        lines.append(calc.make_line(line.name, line.desc, line.qty, line.unit, price, rate))
+        row = calc.make_line(line.name, line.desc, line.qty, line.unit, price, rate)
+        if not exempt and rate == "0":
+            if not body.vat_exemption.strip():
+                raise HTTPException(422, detail=error("INVOICE_VAT_EXEMPTION_REQUIRED", accept_language))
+            # Kept on the line, so that a credit note and a backup carry it along.
+            row["exemption"] = body.vat_exemption.strip()
+        lines.append(row)
     ht, tva, ttc = calc.totals(lines)
 
     customer = body.customer.model_dump()
@@ -458,7 +512,9 @@ def create_credit(invoice_id: str, body: CreditIn, user: InvoiceUser, db: DB,
     except calc.CreditError:
         raise HTTPException(422, detail=error("INVOICE_CREDIT_INVALID", accept_language))
     ht, tva, ttc = calc.totals(lines)
-    day = body.issue_date or today_utc()
+    # Without a date of its own, a credit note is never earlier than the document before it.
+    day = body.issue_date or max(today_utc(), date.fromisoformat(_last_issue_date(db, user) or "1900-01-01"))
+    _check_issue_date(db, user, day, accept_language)
 
     def make(seq: int, number: str) -> Invoice:
         return Invoice(

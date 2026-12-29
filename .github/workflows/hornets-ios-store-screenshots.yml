@@ -64,50 +64,14 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      - name: Select Xcode
-        # Whatever the image ships, like the other iOS jobs — a pinned version disappears with
-        # the next runner image. Still true; the step below is what makes it safe, by saying
-        # out loud what "whatever the image ships" turned out to be (#501).
-        run: sudo xcode-select -s /Applications/Xcode.app
-
-      - name: Check the iOS SDK
-        run: ./scripts/check_ios_sdk.sh
-
-      - name: Install XcodeGen and generate project
-        run: |
-          brew install xcodegen
-          cd ios && xcodegen generate
+      - name: Set up Xcode and generate the project
+        uses: ./.github/actions/setup-xcode-project
 
       - name: Resolve a simulator for the ${{ matrix.slot }} slot
-        env:
-          CANDIDATES: ${{ matrix.candidates }}
-        run: |
-          available=$(xcrun simctl list devices available)
-          # simctl prints "iPad Pro 13-inch (M4) (UUID) (Shutdown)". Splitting on brackets returns
-          # the chip, not the device — so the UUID is matched by its shape instead.
-          uuid_of() {
-            printf '%s\n' "$1" | grep -oE '[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}' | head -1
-          }
-          udid=''
-          IFS='|'
-          for candidate in $CANDIDATES
-          do
-            line=$(printf '%s\n' "$available" | grep -F "$candidate (" | head -1)
-            udid=$(uuid_of "$line")
-            if [ -n "$udid" ]; then
-              echo "Using $candidate ($udid)"
-              echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
-              echo "SIMULATOR_NAME=$candidate" >> "$GITHUB_ENV"
-              break
-            fi
-          done
-          unset IFS
-          if [ -z "$udid" ]; then
-            echo "::error::None of the candidate simulators exist on this runner image."
-            echo "Available iPhone and iPad simulators:"
-            printf '%s\n' "$available" | grep -E '^ *(iPhone|iPad)' || true
-            exit 1
-          fi
+        uses: ./.github/actions/resolve-simulator
+        with:
+          slot: ${{ matrix.slot }}
+          candidates: ${{ matrix.candidates }}
 
       - name: Capture
         run: |
@@ -129,45 +93,11 @@ jobs:
             -resultBundlePath "HornetStoreScreenshots-${{ matrix.device }}-${{ matrix.language }}"
 
       - name: Check the images are a size App Store Connect accepts
-        env:
-          ACCEPTED: ${{ matrix.accepted }}
-          # Through the environment, not into the script: the slot names carry a double
-          # quote (6.9" iPhone, 13" iPad), and substituted into a double-quoted shell
-          # string that quote ended it. All ten legs died on `syntax error near
-          # unexpected token '}'` -- the summary block below, three lines further on.
-          SLOT: ${{ matrix.slot }}
-        run: |
-          cd "$GITHUB_WORKSPACE/screenshots/${{ matrix.language }}"
-          count=$(ls -1 *.png 2>/dev/null | wc -l | tr -d ' ')
-          if [ "$count" -eq 0 ]; then
-            echo "::error::No screenshots were written although the capture step succeeded."
-            exit 1
-          fi
-          wrong=0
-          sizes=""
-          for f in *.png; do
-            read -r w h <<< "$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
-            case " $ACCEPTED " in
-              *" ${w}x${h} "*) ;;
-              *) echo "::warning file=$f::$f is ${w}x${h}, which the $SLOT slot does not accept"
-                 wrong=$((wrong + 1));;
-            esac
-            sizes="$sizes ${w}x${h}"
-          done
-          {
-            echo "### App Store screenshots"
-            echo ""
-            echo "- Slot: $SLOT"
-            echo "- Language: ${{ matrix.language }}"
-            echo "- Simulator: $SIMULATOR_NAME"
-            echo "- Images: $count, $wrong with a size the store does not accept"
-            echo "- Sizes seen:$(printf '%s\n' $sizes | sort -u | tr '\n' ' ')"
-          } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$wrong" -gt 0 ]; then
-            echo "::error::$wrong of $count images are not an accepted $SLOT size."
-            exit 1
-          fi
-          echo "All $count images are an accepted size"
+        uses: ./.github/actions/check-screenshot-sizes
+        with:
+          slot: ${{ matrix.slot }}
+          accepted: ${{ matrix.accepted }}
+          language: ${{ matrix.language }}
 
       - name: Number the pictures for the listing
         run: |

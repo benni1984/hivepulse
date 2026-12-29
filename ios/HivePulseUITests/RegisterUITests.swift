@@ -20,14 +20,16 @@ final class RegisterUITests: XCTestCase {
 
     // MARK: - Structure
 
-    func test_registerScreen_showsNameEmailPasswordFields() {
-        XCTAssertTrue(app.textFields["Name"].exists)
-        XCTAssertTrue(app.textFields["Email"].exists)
-        XCTAssertTrue(app.secureTextFields["Password"].exists)
-    }
+    func test_registerScreen_showsFieldsWithTheButtonDisabled() {
+        section("name, email, password") {
+            XCTAssertTrue(app.textFields["Name"].exists)
+            XCTAssertTrue(app.textFields["Email"].exists)
+            XCTAssertTrue(app.secureTextFields["Password"].exists)
+        }
 
-    func test_registerScreen_createAccountButtonDisabledWhenFieldsEmpty() {
-        XCTAssertFalse(app.buttons["Create Account"].isEnabled)
+        section("disabled while empty") {
+            XCTAssertFalse(app.buttons["Create Account"].isEnabled)
+        }
     }
 
     func test_registerScreen_buttonDisabledWithShortPassword() {
@@ -54,15 +56,15 @@ final class RegisterUITests: XCTestCase {
         navigateToRegister()
         fillForm(name: "Alice", email: "alice@example.com", password: "Password123")
         app.buttons["Create Account"].tap()
-        XCTAssertTrue(app.navigationBars["Apiaries"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
     }
 
     // MARK: - Helpers
 
     private func navigateToRegister() {
-        XCTAssertTrue(app.buttons["Create an account"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Create an account"].appears(within: 5))
         app.buttons["Create an account"].tap()
-        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["Name"].appears(within: 5))
     }
 
     private func fillForm(name: String, email: String, password: String) {

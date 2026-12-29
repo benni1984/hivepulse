@@ -617,6 +617,10 @@ class InvoiceCompany(Base):
     payment_days = Column(Integer, default=30, nullable=False)
     late_rate = Column(String(200), nullable=True, default="3 x le taux d'intérêt légal")
     prefix = Column(String(10), nullable=False, default="FA")
+    # "yearly" | "continuous"; see `calc.invoice_number`.
+    number_reset = Column(String(10), nullable=False, default="yearly", server_default="yearly")
+    number_digits = Column(Integer, nullable=False, default=4, server_default="4")
+    number_start = Column(Integer, nullable=False, default=1, server_default="1")
     footer = Column(Text, nullable=True)
     color = Column(String(7), nullable=True)
     accent = Column(String(7), nullable=True)

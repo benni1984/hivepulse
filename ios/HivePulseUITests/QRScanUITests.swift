@@ -36,13 +36,13 @@ final class QRScanUITests: XCTestCase {
         // By descendants rather than a guessed class: a SwiftUI shape's element type is not
         // something to assume, and a wrong guess here has cost whole CI rounds before.
         let frames = app.descendants(matching: .any).matching(identifier: "scanViewfinder")
-        XCTAssertTrue(frames.element(boundBy: 0).waitForExistence(timeout: 5),
+        XCTAssertTrue(frames.element(boundBy: 0).appears(within: 5),
                       "no viewfinder — the frame is what a person aims with")
     }
 
     func test_theInstructionSaysWhatToAimAt() {
         let instruction = app.staticTexts["scanInstruction"]
-        XCTAssertTrue(instruction.waitForExistence(timeout: 5))
+        XCTAssertTrue(instruction.appears(within: 5))
         XCTAssertEqual(instruction.label,
                        "Scan the QR code on your hive to open its record or set it up for the first time.")
     }
@@ -50,13 +50,13 @@ final class QRScanUITests: XCTestCase {
     func test_theScreenIsCalledTheSameThingAsOnAndroid() {
         // Android's screen_scan_qr. test_scan_screen_parity.py pins the two strings together;
         // this is what checks the iPhone actually puts it on the screen.
-        XCTAssertTrue(app.navigationBars["Scan QR Code"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Scan QR Code"].appears(within: 5))
     }
 
     // MARK: - Helper
 
     private func openScanTab() {
-        XCTAssertTrue(app.navigationBars["Apiaries"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 10))
         app.tabBars.buttons["Scan"].tap()
     }
 }

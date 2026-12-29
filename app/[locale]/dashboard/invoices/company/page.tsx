@@ -3,19 +3,20 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import InvoicingFrame from '@/components/invoicing/InvoicingFrame';
+import { exampleNumber } from '@/lib/invoicing';
 import {
   deleteInvoicingLogo, getInvoicingCompany, getInvoicingPreview, getInvoicingStatus,
   saveInvoicingCompany, uploadInvoicingLogo, type InvoicingCompany,
 } from '@/lib/api';
 
 type TextField = 'name' | 'legal_form' | 'capital' | 'address' | 'zip' | 'city' | 'country' | 'siret'
-  | 'tva_number' | 'rcs' | 'email' | 'phone' | 'iban' | 'bic' | 'late_rate' | 'prefix' | 'footer';
+  | 'tva_number' | 'rcs' | 'email' | 'phone' | 'iban' | 'bic' | 'late_rate' | 'footer';
 
 const FIELDS: [TextField, string][] = [
   ['name', 'name'], ['legal_form', 'legalForm'], ['capital', 'capital'], ['address', 'address'],
   ['zip', 'zip'], ['city', 'city'], ['country', 'country'], ['siret', 'siret'],
   ['tva_number', 'tvaNumber'], ['rcs', 'rcs'], ['email', 'email'], ['phone', 'phone'],
-  ['iban', 'iban'], ['bic', 'bic'], ['late_rate', 'lateRate'], ['prefix', 'prefix'], ['footer', 'footer'],
+  ['iban', 'iban'], ['bic', 'bic'], ['late_rate', 'lateRate'], ['footer', 'footer'],
 ];
 
 export default function CompanyPage() {
@@ -92,8 +93,37 @@ export default function CompanyPage() {
             <input id="co-days" type="number" min={0} max={365} value={company.payment_days}
               onChange={e => set('payment_days', Number(e.target.value))} />
           </div>
+          <fieldset disabled={company.numbering_locked} style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend><strong>{t('numbering')}</strong></legend>
+            {company.numbering_locked && <p><small>{t('numberingLocked')}</small></p>}
+            <div className="dash-form-group">
+              <label htmlFor="co-prefix">{t('prefix')}</label>
+              <input id="co-prefix" maxLength={10} value={company.prefix} onChange={e => set('prefix', e.target.value)} />
+            </div>
+            <div className="dash-form-group">
+              <label htmlFor="co-reset">{t('numberReset')}</label>
+              <select id="co-reset" value={company.number_reset}
+                onChange={e => set('number_reset', e.target.value as InvoicingCompany['number_reset'])}>
+                <option value="yearly">{t('numberYearly')}</option>
+                <option value="continuous">{t('numberContinuous')}</option>
+              </select>
+            </div>
+            <div className="dash-form-group">
+              <label htmlFor="co-digits">{t('numberDigits')}</label>
+              <input id="co-digits" type="number" min={3} max={8} value={company.number_digits}
+                onChange={e => set('number_digits', Number(e.target.value))} />
+            </div>
+            <div className="dash-form-group">
+              <label htmlFor="co-start">{t('numberStart')}</label>
+              <input id="co-start" type="number" min={1} max={900000} value={company.number_start}
+                onChange={e => set('number_start', Number(e.target.value))} />
+              <small>{t('numberStartHint')}</small>
+            </div>
+            <p>{t('numberExample', { number: exampleNumber(company.prefix, new Date().getFullYear(),
+              company.number_start, company.number_reset, company.number_digits) })}</p>
+          </fieldset>
           <div className="dash-form-group">
-            <label><input type="checkbox" checked={company.tva_exempt}
+            <label className="dash-inline-checkbox"><input type="checkbox" checked={company.tva_exempt}
               onChange={e => set('tva_exempt', e.target.checked)} /> {t('tvaExempt')}</label>
           </div>
           <div className="dash-form-group">

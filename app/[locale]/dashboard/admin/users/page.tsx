@@ -1,36 +1,34 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import DashboardShell from '@/components/DashboardShell';
 import { useDashboardReady } from '@/hooks/useDashboardAuth';
 import { adminGetUsers, adminSetSupporter, adminDeleteUser, adminRevokeTokens, type AdminUser, type Paginated } from '@/lib/api';
+import { useLoad } from '@/hooks/useLoad';
 
 export default function AdminUsersPage() {
   const t = useTranslations('dash');
   useDocumentTitle(t('admin.users.title'));
   const ready = useDashboardReady();
   const [data, setData] = useState<Paginated<AdminUser> | null>(null);
-  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [supporterFilter, setSupporterFilter] = useState<'all' | 'yes'>('all');
   const [page, setPage] = useState(1);
 
-  const load = useCallback(() => {
-    if (!ready) return;
-    setLoading(true);
-    adminGetUsers({
+  // Raised after a change, to fetch the same page again.
+  const [version, setVersion] = useState(0);
+  const load = () => setVersion(v => v + 1);
+  const loading = useLoad(
+    ready ? JSON.stringify([query, supporterFilter, page, version]) : null,
+    () => adminGetUsers({
       q: query || undefined,
       supporter: supporterFilter === 'yes' ? true : undefined,
       page,
       per_page: 20,
-    })
-      .then(setData)
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [ready, query, supporterFilter, page]);
-
-  useEffect(() => { load(); }, [load]);
+    }),
+    setData,
+  );
 
   async function toggleSupporter(user: AdminUser) {
     await adminSetSupporter(user.id, !user.is_supporter);

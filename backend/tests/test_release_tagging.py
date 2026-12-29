@@ -14,6 +14,8 @@ import pytest
 
 yaml = pytest.importorskip("yaml")
 
+from tests.actions_expand import expanded
+
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "android-release.yml"
 
@@ -23,7 +25,7 @@ def _job() -> dict:
 
 
 def _steps() -> list:
-    return _job()["steps"]
+    return expanded(_job()["steps"])
 
 
 def _tag_step() -> dict:
@@ -36,7 +38,8 @@ def _tag_step() -> dict:
 def test_the_release_tags_the_commit_it_built():
     step = _tag_step()
 
-    assert 'tag="v$VERSION"' in step["run"], "the tag is not named after the version"
+    assert 'tag="${PREFIX}$VERSION"' in step["run"] and step["env"]["PREFIX"] == "v", (
+        "the tag is not named after the version")
     assert "git push origin" in step["run"], "a tag that is never pushed helps nobody"
 
 

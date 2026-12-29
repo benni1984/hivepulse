@@ -19,6 +19,8 @@ import urllib.request
 POLL = 60
 GRACE = 20 * 60
 DEADLINE = 150 * 60
+IOS_SUMMARY = "iOS build & test"
+IOS_PART = "iOS tests ("
 
 
 def github_get(path):
@@ -52,6 +54,11 @@ def job_states(repo, sha, names, get):
                 states[name] = "cancelled"
             else:
                 states[name] = "failed"
+        # The iOS summary job fails when one of its parts never got a runner. That is the stranded
+        # case ios-runner-retry.yml starts again, so it counts as cancelled, not as a red test.
+        ends = [j.get("conclusion") for j in jobs if j["name"].startswith(IOS_PART)]
+        if states.get(IOS_SUMMARY) == "failed" and "cancelled" in ends and "failure" not in ends:
+            states[IOS_SUMMARY] = "cancelled"
         # A run still going may not list all its jobs yet; an older run must not answer for it.
         if run["status"] != "completed":
             for name in names:

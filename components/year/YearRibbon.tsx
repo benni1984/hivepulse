@@ -1,7 +1,7 @@
 'use client';
 import {
   type CSSProperties,
-  useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
+  useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
 } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { getCalendar, type CalendarEntry } from '@/lib/api';
@@ -11,6 +11,7 @@ import {
 } from '@/lib/yearRibbon';
 import { photoFor, type YearPhoto } from '@/lib/yearPhotos';
 import EntryIcon from './EntryIcon';
+import { useLoad } from '@/hooks/useLoad';
 
 /**
  * The beekeeper's year at a glance: what to do and when, with a picture for every job.
@@ -63,8 +64,7 @@ export default function YearRibbon({ year }: { year: number }) {
 
   const [entries, setEntries] = useState<CalendarEntry[]>([]);
   const [today, setToday] = useState<string | null>(null);
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [failedFor, setFailedFor] = useState<string | null>(null);
   const [open, setOpen] = useState<Bar | null>(null);
   // Where to put the tooltip, in viewport coordinates. Fixed, so the scrolling ribbon cannot
   // clip it at its edge — which is exactly where the bars that need it most sit.
@@ -79,24 +79,16 @@ export default function YearRibbon({ year }: { year: number }) {
   const todayRow = useRef<HTMLParagraphElement>(null);
   const centred = useRef(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError(false);
-    // One whole year, plus a fortnight either side so an entry that straddles New Year arrives
-    // with its real dates and can be drawn cut off at the edge rather than missing.
-    getCalendar(`${year - 1}-12-15`, 365 + 32, locale)
-      .then(chunk => {
-        if (cancelled) return;
-        setEntries(chunk.entries);
-        setToday(chunk.today);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!cancelled) { setError(true); setLoading(false); }
-      });
-    return () => { cancelled = true; };
-  }, [locale, year]);
+  // One whole year, plus a fortnight either side so an entry that straddles New Year arrives
+  // with its real dates and can be drawn cut off at the edge rather than missing.
+  const wanted = `${locale}:${year}`;
+  const loading = useLoad(
+    wanted,
+    () => getCalendar(`${year - 1}-12-15`, 365 + 32, locale),
+    chunk => { setEntries(chunk.entries); setToday(chunk.today); setFailedFor(null); },
+    () => setFailedFor(wanted),
+  );
+  const error = !loading && failedFor === wanted;
 
   const rows = useMemo(() => rowsFor(entries, year), [entries, year]);
   const months = useMemo(() => monthColumns(year), [year]);

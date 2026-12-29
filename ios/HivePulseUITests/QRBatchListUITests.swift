@@ -23,7 +23,7 @@ final class QRBatchListUITests: XCTestCase {
     }
 
     func test_qrBatchList_showsEmptyStateWhenNoBatches() {
-        XCTAssertTrue(app.staticTexts["No QR Batches"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["No QR Batches"].appears(within: 5))
     }
 
     func test_qrBatchList_hasNewBatchButtonAtTheBottomRight() {
@@ -35,8 +35,8 @@ final class QRBatchListUITests: XCTestCase {
 
     private func navigateToQRBatchList() {
         // Reached from the apiary list toolbar (same spot as Android), not from Settings
-        XCTAssertTrue(app.navigationBars["Apiaries"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
         app.buttons["qrBatchesButton"].tap()
-        XCTAssertTrue(app.navigationBars["QR Batches"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["QR Batches"].appears(within: 5))
     }
 }

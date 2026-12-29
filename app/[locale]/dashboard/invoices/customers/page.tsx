@@ -68,7 +68,7 @@ export default function CustomersPage() {
             </div>
           ))}
           <div className="dash-form-group">
-            <label><input type="checkbox" checked={form.data.is_business}
+            <label className="dash-inline-checkbox"><input type="checkbox" checked={form.data.is_business}
               onChange={e => setForm({ ...form, data: { ...form.data, is_business: e.target.checked } })} /> {t('isBusiness')}</label>
           </div>
           <div className="dash-form-actions">

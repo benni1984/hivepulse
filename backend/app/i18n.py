@@ -8,6 +8,13 @@ MESSAGES = {
         "es": "Hasta 10 colmenas son gratuitas. La suscripci\u00f3n Supporter quita el l\u00edmite; nada de lo que ya tienes se ve afectado.",
         "pl": "Do 10 rodzin pszczelich jest za darmo. Abonament Supporter znosi limit \u2014 to, co ju\u017c prowadzisz, pozostaje bez zmian.",
     },
+    "SUPPORTER_REQUIRED_TO_INVITE": {
+        "en": "To invite someone you need the supporter subscription, and this account does not have it. You find it in the app under Settings → Supporter, on the website under “Subscription”.",
+        "fr": "Pour inviter quelqu’un, il faut l’abonnement Supporter, et ce compte ne l’a pas. Vous le trouverez dans l’application sous Paramètres → Soutien, sur le site sous « Abonnement ».",
+        "de": "Zum Einladen brauchst du das Supporter-Abo, und dieses Konto hat es nicht. Du findest es in der App unter Einstellungen → Unterstützer, auf der Website unter „Abo“.",
+        "es": "Para invitar a alguien necesitas la suscripción Supporter, y esta cuenta no la tiene. La encuentras en la app en Ajustes → Colaborador, y en la web en «Suscripción».",
+        "pl": "Aby kogoś zaprosić, potrzebny jest abonament Supporter, a to konto go nie ma. Znajdziesz go w aplikacji w Ustawienia → Wspierający, a w serwisie pod „Abonament”.",
+    },
     "SUPPORTER_REQUIRED": {
         "en": "This is part of the supporter subscription.",
         "fr": "Cela fait partie de l\u2019abonnement Supporter.",
@@ -199,6 +206,34 @@ MESSAGES = {
         "de": "Diese Sicherung konnte nicht gelesen werden. Bitte eine ZIP-Datei verwenden, die HivePulse erstellt hat.",
         "es": "No se ha podido leer esta copia de seguridad. Usa un archivo ZIP creado por HivePulse.",
         "pl": "Nie udało się odczytać tej kopii. Użyj pliku ZIP utworzonego przez HivePulse.",
+    },
+    "INVOICE_VAT_EXEMPTION_REQUIRED": {
+        "en": "A line has 0 % VAT: please give the reason why no VAT is charged.",
+        "fr": "Une ligne est à 0 % de TVA : indiquez le motif de l’exonération.",
+        "de": "Eine Position hat 0 % MwSt.: Bitte den Grund für die Befreiung angeben.",
+        "es": "Una línea tiene un 0 % de IVA: indica el motivo de la exención.",
+        "pl": "Pozycja ma 0 % VAT: podaj podstawę zwolnienia.",
+    },
+    "INVOICE_NUMBERING_LOCKED": {
+        "en": "The number format cannot change once an invoice exists for this year.",
+        "fr": "Le format de numérotation ne peut plus changer dès qu’une facture existe pour cette année.",
+        "de": "Das Nummernformat kann nicht mehr geändert werden, sobald es für dieses Jahr eine Rechnung gibt.",
+        "es": "El formato de numeración no se puede cambiar cuando ya hay una factura de este año.",
+        "pl": "Formatu numeracji nie można zmienić, gdy istnieje już faktura z tego roku.",
+    },
+    "INVOICE_DATE_TOO_EARLY": {
+        "en": "The date is earlier than your last invoice. Numbers must follow the dates.",
+        "fr": "La date est antérieure à votre dernière facture. Les numéros doivent suivre les dates.",
+        "de": "Das Datum liegt vor deiner letzten Rechnung. Die Nummern müssen den Daten folgen.",
+        "es": "La fecha es anterior a tu última factura. Los números deben seguir las fechas.",
+        "pl": "Data jest wcześniejsza niż na ostatniej fakturze. Numery muszą iść zgodnie z datami.",
+    },
+    "INVOICE_DATE_IN_FUTURE": {
+        "en": "An invoice cannot be dated in the future.",
+        "fr": "Une facture ne peut pas être datée dans le futur.",
+        "de": "Eine Rechnung kann nicht in der Zukunft datiert werden.",
+        "es": "Una factura no puede tener fecha futura.",
+        "pl": "Faktura nie może mieć daty z przyszłości.",
     },
     "INVOICE_LIMIT_REACHED": {
         "en": "You have reached the limit for this list.",

@@ -11,7 +11,29 @@ Rules, from the standalone tool and kept exactly:
 """
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
-VAT_RATES = ("5.5", "20", "10", "2.1", "0")
+#: Every rate the French e-invoicing rules accept (BR-FR-16: mainland, Corsica, overseas and the
+#: earlier ones a credit or a late invoice may still need). A file with any other rate is rejected by
+#: the platform, and an issued invoice cannot be changed, so it is refused before it is issued.
+VAT_RATES = ("20", "10", "5.5", "2.1", "0", "8.5", "13", "19.6", "7", "20.6", "1.05", "0.9", "1.75",
+             "9.2", "9.6")
+
+
+def vat_rate(v) -> str | None:
+    """A VAT rate as the seller typed it, in one spelling ("5,50" -> "5.5"); `None` for anything
+    that is not one of `VAT_RATES`."""
+    try:
+        d = Decimal(str(v).replace(",", ".").strip())
+    except (InvalidOperation, ValueError):
+        return None
+    if not d.is_finite():
+        return None
+    return next((r for r in VAT_RATES if Decimal(r) == d), None)
+
+
+def invoice_number(prefix: str, year: int, seq: int, reset: str, digits: int) -> str:
+    """`FA-2026-0001` when the count starts again each year, `FA-0001` when it runs on."""
+    middle = "" if reset == "continuous" else f"{year}-"
+    return f"{prefix}-{middle}{seq:0{digits}d}"
 
 
 def D(v, default: str = "0") -> Decimal:

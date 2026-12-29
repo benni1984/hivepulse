@@ -1,0 +1,17 @@
+name: Set up Xcode and generate the project
+description: Selects the image's default Xcode, checks that its iOS SDK is still one the App Store accepts, installs XcodeGen and generates ios/HivePulse.xcodeproj. Needs the repository and a macOS runner.
+runs:
+  using: composite
+  steps:
+    # Whatever the image ships: a pinned version disappears with the next runner image. The step
+    # after it is what makes that safe, by saying out loud which SDK it turned out to be (#501).
+    - shell: bash
+      run: sudo xcode-select -s /Applications/Xcode.app
+
+    - shell: bash
+      run: ./scripts/check_ios_sdk.sh
+
+    - shell: bash
+      run: |
+        brew install xcodegen
+        cd ios && xcodegen generate --spec project.yml

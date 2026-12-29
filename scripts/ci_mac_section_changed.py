@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 CI = pathlib.Path(".github/workflows/ci.yml")
-MAC_JOBS = ("ios", "ios-hornets")
+MAC_JOBS = ("ios-tests", "ios", "ios-hornets")
 
 
 def top(text: str) -> str:

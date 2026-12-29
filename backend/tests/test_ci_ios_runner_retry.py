@@ -44,7 +44,7 @@ def test_it_runs_after_ci_and_only_when_ci_did_not_pass(workflow):
     assert "workflow_run" in triggers, "nothing would start it"
     assert triggers["workflow_run"]["workflows"] == [
         "CI", "Hornet Tracker iOS Store Screenshots", "Update help page screenshots",
-        "iOS Store Screenshots", "TestFlight", "Hornet Tracker TestFlight"]
+        "iOS Store Screenshots", "TestFlight", "Hornet Tracker TestFlight", "Release"]
     assert "completed" in triggers["workflow_run"]["types"]
 
     guard = workflow["jobs"]["retry"]["if"]
@@ -89,7 +89,7 @@ def test_the_watched_workflows_are_the_names_that_exist():
 
 
 def test_a_replaced_testflight_upload_is_not_retried(body):
-    """TestFlight starts on every push to main; an older upload retried behind a newer one is waste."""
+    """An older upload retried behind a newer one is waste, whatever started it."""
     assert 'WORKFLOW_NAME" != "CI"' in body
     assert '[ "$EVENT" = "push" ]' in body
 
@@ -147,7 +147,7 @@ def test_a_real_failure_is_not_started_again_with_the_stranded_ones(body):
     must not do, so the all-at-once call is only for runs where nothing but stranded jobs is
     not green; otherwise one stranded job goes through the single-job endpoint.
     """
-    assert 'select(.conclusion != "success" and .conclusion != "skipped")' in body
+    assert 'select(.conclusion != "success" and .conclusion != "skipped" and .name != "iOS build & test")' in body
     assert 'if [ "$not_green" -eq "$stranded_count" ]' in body
     assert "/jobs/$first/rerun" in body
 

@@ -352,7 +352,7 @@ paragraph says what the app is rather than greeting the reader.
 
 ### What's New — max 4000
 
-The release this describes is **1.1.2**. It is the App Store's release notes; Play takes its own
+The release this describes is **1.1.3**. It is the App Store's release notes; Play takes its own
 from `distribution/whatsnew/` during the automated upload. Keep the two apart: a fix that only
 happened on one platform belongs only in that platform's notes.
 
@@ -363,37 +363,27 @@ previous one: it grew that way until it retold every release since 1.0.
 
 **en**
 ```
-• After a scan the hive opens with its last visit: date, queen seen, brood, varroa and your note
-• A new visit has a second page with the earlier ones: tap or swipe, nothing you typed is lost
-• News in the app: Settings → News, in your language, with a mark for unread ones
+• Small fixes and stability improvements
 ```
 
 **de**
 ```
-• Nach dem Scan öffnet sich der Stock mit der letzten Kontrolle: Datum, Königin gesehen, Brut, Varroa und deine Notiz
-• Eine neue Kontrolle hat eine zweite Seite mit den früheren: antippen oder wischen, nichts Eingetipptes geht verloren
-• Neuigkeiten in der App: Einstellungen → Neuigkeiten, in deiner Sprache, Ungelesenes ist markiert
+• Kleine Korrekturen und mehr Stabilität
 ```
 
 **fr**
 ```
-• Après un scan, la ruche s'ouvre avec sa dernière visite : date, reine vue, couvain, varroa et votre note
-• Une nouvelle visite a une deuxième page avec les précédentes : touchez ou balayez, rien de saisi n'est perdu
-• Les actualités dans l'app : Réglages → Actualités, dans votre langue, les non lues sont marquées
+• Petites corrections et meilleure stabilité
 ```
 
 **es**
 ```
-• Tras escanear, la colmena se abre con su última revisión: fecha, reina vista, cría, varroa y tu nota
-• Una revisión nueva tiene una segunda página con las anteriores: toca o desliza, no se pierde nada de lo escrito
-• Novedades en la app: Ajustes → Novedades, en tu idioma, las no leídas marcadas
+• Pequeñas correcciones y mejoras de estabilidad
 ```
 
 **pl**
 ```
-• Po zeskanowaniu rodzina otwiera się z ostatnim przeglądem: data, matka widziana, czerw, varroa i Twoja notatka
-• Nowy przegląd ma drugą stronę z poprzednimi: dotknij lub przesuń, nic z wpisanego nie ginie
-• Aktualności w aplikacji: Ustawienia → Aktualności, w Twoim języku, nieprzeczytane oznaczone
+• Drobne poprawki i lepsza stabilność
 ```
 
 ## In-app purchase — what the stores show in the purchase sheet

@@ -273,6 +273,9 @@ def build_pdf(inv, logo=None, sample=False):
 
     if exempt:
         story += [Paragraph("<b>TVA non applicable, art. 293 B du CGI.</b>", base), Spacer(1, 3 * mm)]
+    else:
+        for reason in dict.fromkeys(l["exemption"] for l in inv["lines"] if l.get("exemption")):
+            story += [Paragraph(f"<b>Exonération de TVA : {escape(reason)}</b>", base), Spacer(1, 3 * mm)]
 
     if credit:
         txt = (f"Cet avoir annule ou corrige en tout ou partie la facture n° {escape(inv.get('ref_number') or '')} "

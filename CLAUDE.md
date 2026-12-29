@@ -197,8 +197,9 @@ Do not add one without asking.
 Two things about it that are easy to get wrong. **HivePulse is not a *plateforme de dématérialisation
 partenaire*:** it produces the Factur-X file (PDF with the EN 16931 XML), it does not send it, and
 that was said in the public announcement of 2026-11-27, so it has to stay true. And **it is on for
-everybody only during the closed test** (`INVOICES_ENABLED`, default on): before a public launch it is
-switched off or the legal questions are answered (see the comment in `backend/app/config.py`).
+everybody** (`INVOICES_ENABLED`, default on), public launch included: the owner decided on 2026-12-28
+that no legal review is a condition. The banner on the invoicing pages says that there is no tax or
+legal advice and that the issuer is responsible; keep it.
 Invoices are never changed or deleted; a mistake is a credit note.
 
 ## API Contract
@@ -331,7 +332,7 @@ rule is written down, and it is about **state, not about promises**:
 - **GitHub is the lock, not a message.** Before a merge to main, before starting a macOS workflow by
   hand, and before re-running an iOS job, look:
   `gh run list --status in_progress --json workflowName,headBranch,databaseId` and the same with
-  `--status queued`. A run of *Update help page screenshots*, of the iOS or Hornet store screenshots or
+  `--status queued`. A run of *Release*, of *Update help page screenshots*, of the iOS or Hornet store screenshots or
   of either TestFlight workflow, queued or in progress, means **wait**. The main `CI` run is not on
   that list: it follows the merge rules below (what it starts, and what the next merge waits for), so
   it does not block every merge for the 45 minutes its iOS jobs take. Another pull request's CI run
@@ -350,9 +351,11 @@ rule is written down, and it is about **state, not about promises**:
   follows a green CI counts as a Mac-runner workflow under the first bullet.
 - **Mac-runner workflows run one at a time.** Start a manual one only when nothing else is queued or
   running there, and put the run id in the report. A stranded iOS job (cancelled, 0 steps, empty
-  runner) is restarted by `ios-runner-retry.yml` once, and since #693 all stranded jobs of one run
-  together. A job that really failed may be restarted by whoever owns the run. Any further manual
-  restart happens when the user says so, and then for the whole run at once —
+  runner) is restarted by `ios-runner-retry.yml` up to three times (`MAX_RETRIES`), and since #693
+  all stranded jobs of one run together. While that workflow is queued or in progress for the run (it
+  pauses ten minutes from the second retry on), nobody restarts by hand: the two would collide. A job
+  that really failed may be restarted by whoever owns the run. Any further manual restart happens
+  when the user says so, and then for the whole run at once —
   `gh run rerun <id> --failed`, never job by job: two single-job restarts in a row get a 403.
   Note that `--failed` also restarts jobs that really failed (a red Play job, say). That is intended
   here, and nobody should be surprised by it.
@@ -362,6 +365,10 @@ rule is written down, and it is about **state, not about promises**:
   — and the session says so. A freeze with no run id has no end, so it is not valid. Nobody merges
   while one is in force. The user can lift a freeze at any time; the session then says which run the
   merge would cancel or disturb, and does what the user decides.
+- **The freeze is visible on GitHub, not only in messages.** Whoever calls it puts the label
+  `merge-freeze` on the protected pull request and writes the run id that ends it into that pull
+  request's description; lifting it is taking the label off. A session that never got the message,
+  or started later, learns of it there.
 - **A command that collides is answered before it is run.** When the user orders a merge, a restart or
   a workflow start that would collide with a running run, a freeze or the Mac queue, the session
   first says what the consequence is and makes a better proposal (wait for run N, merge together with
@@ -412,6 +419,8 @@ check can also mean a path-gated job reported success without running anything.
 
 ## CI/CD Pipeline
 
+**What runs when, with diagrams: `docs/ci.md`.** Change it with the workflow.
+
 **Pull request:** tests only. There is no preview deployment — it cost a Vercel deployment
 on every push, nobody ever opened it, and staging does the same job better with a stable
 URL and its own database.
@@ -459,14 +468,22 @@ none, in the same run and the same minute — so nothing in `ci.yml` explains it
 a queued request that finds no machine after about fifteen minutes; its documentation names no
 such limit, so that is observed behaviour and not a promise.
 
-`ios-runner-retry.yml` starts exactly those jobs again, once. It demands all three marks
+`ios-runner-retry.yml` starts exactly those jobs again, up to three times (`MAX_RETRIES`), with a
+ten-minute pause (`RETRY_PAUSE_SECONDS`) from the second retry on. It demands all three marks
 together, because a job that *ran* must stay red — run `46994530588` was cancelled **with** 16
-steps after 28 minutes, and restarting that one would have hidden it. A second stranded attempt
-is left red for a person. `backend/tests/test_ci_ios_runner_retry.py` holds both properties.
+steps after 28 minutes, and restarting that one would have hidden it. Only a fourth stranded attempt
+is left red for a person, so a red `iOS build & test` before that is not the end: look for a running
+*iOS runner retry* first. `backend/tests/test_ci_ios_runner_retry.py` holds both properties.
 
 Do not read such a job as a red suite, and do not read the green checks around it as proof that
 iOS was tested: the last time the real suite ran on `main` for `ios/` code is the one to quote
 (`48035384272`, commit `00a7f57`, 2796 s).
+
+**The testers get builds at night, the same way for both apps.** `nightly-upload.yml` starts
+`android-release.yml` (Play closed test) and `testflight.yml` (TestFlight) only for an app that changed
+since its last upload (`scripts/upload_due.py`, which reads the `play-alpha-*` and `ios-v*` tags). No
+merge uploads a build by itself; either workflow can still be started by hand. The Hornet Tracker is
+uploaded by hand on both.
 
 **A merge does not repeat a Mac job its pull request already ran.** On a push to main, `changes`
 runs `scripts/proven_in_pr.py`: when the squashed pull request's own CI run had `iOS build & test`
@@ -540,6 +557,9 @@ are retaken **automatically** when the interface changes. Nobody has to remember
 - `scripts/check_screenshot_freshness.py` hashes the views, strings and styles each platform's pictures show
   and compares against `docs/screenshot-manifest.json`. The always-on **Screenshot freshness** CI job only
   reports; it never blocks a merge.
+- **No merge starts an iPhone capture** (#819): it takes ten Mac runners. Actions → **Release** takes all
+  pictures of the commit it releases and puts texts and pictures into both stores (`dry_run` first). Web and
+  Android help images still follow every merge; iPhone help images follow a release.
 - After every green CI on `main`, **Update help page screenshots** (`update-help-screenshots.yml`) asks
   `--list-stale` which of web, Android and iPhone went stale and retakes only those: Playwright against
   staging (`scripts/web-screenshots.mjs`), the emulator (`scripts/android-screenshots.py`), the simulator

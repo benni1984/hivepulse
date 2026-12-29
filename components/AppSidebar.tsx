@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { usePathname } from 'next/navigation';
 import { getInvoicingStatus, logout, type User } from '@/lib/api';
 
@@ -155,6 +155,7 @@ export default function AppSidebar({ user, onLoggedOut }: { user: User; onLogged
             {nav('/dashboard/admin/map',    I.map,    t('admin.nav.map'))}
             {nav('/dashboard/admin/health', I.health, t('admin.nav.health'))}
             {nav('/dashboard/admin/year-proposals', I.cal, t('admin.nav.yearProposals'))}
+            {nav('/dashboard/admin/hornets', I.hornet, t('admin.nav.hornetPhotos'))}
             {nav('/dashboard/admin/news',   I.mail,   t('admin.nav.news'))}
           </>
         )}

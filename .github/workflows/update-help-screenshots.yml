@@ -8,6 +8,8 @@ name: Update help page screenshots
 #                       web      Playwright against staging            → help images
 #                       Android  emulator + adb                        → help images, and the Play sets
 #                       iPhone   ScreenshotUITests on a simulator      → help images, and the App Store sets
+#                     The iPhone costs ten Mac runners and is therefore never started by a merge: "Release"
+#                     takes it, or a person with platform "ios" or "all" (#819).
 #   3. commit         one pull request with the new help images and the manifest that records what they
 #                     were taken from — so the "stale" notice goes away when it is merged.
 #
@@ -31,6 +33,18 @@ on:
         description: 'Commit to photograph (CI sets it for its early start; empty: the branch head)'
         required: false
         type: string
+
+  # "Release" (release.yml), which needs the pictures of exactly the commit it releases.
+  workflow_call:
+    inputs:
+      platform:
+        required: false
+        type: string
+        default: 'all'
+      sha:
+        required: false
+        type: string
+        default: ''
 
   workflow_run:
     workflows: ['CI']
@@ -109,8 +123,8 @@ jobs:
           for platform in web android ios; do
             case "$PLATFORM" in
               all)   value=true ;;
-              stale) eval "value=\${STALE_$platform}" ;;
-              early) if [ "$platform" = "ios" ]; then value=false; else eval "value=\${STALE_$platform}"; fi ;;
+              # A merge never starts the iPhone: only a release or a person does (#819).
+              stale|early) if [ "$platform" = "ios" ]; then value=false; else eval "value=\${STALE_$platform}"; fi ;;
               *)     if [ "$PLATFORM" = "$platform" ]; then value=true; else value=false; fi ;;
             esac
             echo "$platform=$value" >> "$GITHUB_OUTPUT"
@@ -353,3 +367,40 @@ jobs:
             ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           committer: 'github-actions[bot] <github-actions[bot]@users.noreply.github.com>'
           author: 'github-actions[bot] <github-actions[bot]@users.noreply.github.com>'
+
+  # --------------------------------------------------------------------------
+  # 4. A red part says so by itself (#797): this run starts on its own after a merge, so nobody
+  #    watches it. One issue per part, closed again by the first run in which that part is green.
+  #    A skipped or cancelled part says nothing either way.
+  # --------------------------------------------------------------------------
+  report:
+    name: Report a failed capture
+    needs: [plan, web, android, store-android, store-ios, commit]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key) \(.value.result)"' | while read -r part result; do
+            case "$result" in failure|success) ;; *) continue;; esac
+            title="Screenshots: $part failed"
+            number=$(gh issue list --state open --label bug --search "\"$title\" in:title" --json number,title \
+              --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+            if [ "$result" = "failure" ]; then
+              body="Not green in $RUN_URL"
+              if [ -n "$number" ]; then
+                gh issue edit "$number" --body "$body"
+              else
+                gh issue create --title "$title" --label bug --body "$body"
+              fi
+            elif [ -n "$number" ]; then
+              gh issue close "$number" --comment "Green again: $RUN_URL"
+            fi
+          done

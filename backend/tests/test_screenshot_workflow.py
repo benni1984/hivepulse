@@ -317,8 +317,13 @@ def test_the_simulator_is_found_by_the_shape_of_its_uuid():
     """simctl prints "iPad Pro 13-inch (M4) (UUID) (Shutdown)". The iPhone step used to split on
     brackets and take the second field, which on an iPad is the chip, not the device - the
     destination would then be a name xcodebuild has never heard of."""
-    text = _text("ios-store-screenshots")
+    action = WORKFLOWS.parent / "actions" / "resolve-simulator" / "action.yml"
+    text = action.read_text(encoding="utf-8")
 
+    for name in ("ios-store-screenshots", "hornets-ios-store-screenshots"):
+        assert "uses: ./.github/actions/resolve-simulator" in _text(name), name
+        assert "uses: ./.github/actions/check-screenshot-sizes" in _text(name), name
+    assert "shell: bash -e {0}" in text, "pipefail would end the search at the first missing device"
     assert "[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}" in text
     assert "awk -F'[()]'" not in text, "back to splitting a device name on its brackets"
 
@@ -339,7 +344,7 @@ def test_the_upload_sends_both_sets_to_the_console():
     them in the console, and it has to ask for the iPad set by name."""
     text = _text("app-store-metadata")
 
-    assert "app-store-screenshots app-store-screenshots-ipad" in text
+    assert 'for artifact in "$PICTURES" "$PICTURES-ipad"; do' in text
     # And it must notice a run from before the iPad was supported instead of uploading half a
     # listing and leaving the 13" slot empty.
     assert "no iPad screenshots for $lang" in text
@@ -570,3 +575,48 @@ def test_the_capture_switches_system_dialogs_off_before_installing(script, funct
 
     assert 0 <= body.index("quiet_system_dialogs()") < body.index('adb("install"')
     assert '"hide_error_dialogs", "1"' in (ROOT / "scripts/android-screenshots.py").read_text(encoding="utf-8")
+
+
+# --- #819: the iPhone is photographed for a release, not for a merge -------------------------
+
+
+def test_no_merge_starts_the_iphone_capture():
+    decide = next(s for s in _workflow("update-help-screenshots")["jobs"]["plan"]["steps"]
+                  if s.get("name") == "Decide")["run"]
+
+    assert 'stale|early) if [ "$platform" = "ios" ]; then value=false' in decide
+
+
+def test_the_release_is_started_by_hand_and_sends_nothing_unless_asked():
+    release = _workflow("release")
+    triggers = _triggers(release)
+
+    assert list(triggers) == ["workflow_dispatch"]
+    assert triggers["workflow_dispatch"]["inputs"]["dry_run"]["default"] is True
+    assert release["jobs"]["pictures"]["needs"] == "check", "no Mac runner before the cheap checks"
+
+
+def test_the_release_uploads_the_pictures_it_took_itself():
+    jobs = _workflow("release")["jobs"]
+
+    assert jobs["pictures"]["with"]["platform"] == "all"
+    for store in ("app-store", "play"):
+        assert jobs[store]["needs"] == "pictures"
+        assert jobs[store]["with"]["screenshots"] == "run_id"
+        assert jobs[store]["with"]["screenshots_run_id"] == "${{ github.run_id }}"
+
+
+@pytest.mark.parametrize("name", ["update-help-screenshots", "app-store-metadata", "play-metadata"])
+def test_what_the_release_calls_takes_the_inputs_it_is_given(name):
+    calls = [j for j in _workflow("release")["jobs"].values() if j.get("uses", "").endswith(f"/{name}.yml")]
+    accepted = _triggers(_workflow(name))["workflow_call"]["inputs"]
+
+    assert len(calls) == 1
+    assert set(calls[0]["with"]) <= set(accepted)
+
+
+def test_the_upload_refuses_a_latest_set_that_shows_an_older_interface():
+    assert "app-store-screenshots-fingerprint" in _text("ios-store-screenshots")
+    upload = _text("app-store-metadata")
+    assert "--name app-store-screenshots-fingerprint" in upload
+    assert "--fingerprint ios" in upload

@@ -44,7 +44,8 @@ name: iOS runner retry
 on:
   workflow_run:
     workflows: ['CI', 'Hornet Tracker iOS Store Screenshots', 'Update help page screenshots',
-                'iOS Store Screenshots', 'TestFlight', 'Hornet Tracker TestFlight']
+                'iOS Store Screenshots', 'TestFlight', 'Hornet Tracker TestFlight',
+                'Release']
     types: [completed]
 
 permissions:
@@ -102,7 +103,7 @@ jobs:
           # cancels an older run when a newer one begins. Such a run has the three marks below
           # without being stranded, and starting its jobs again would photograph a commit that
           # is no longer main. Only the newest run of the workflow is retried.
-          # A TestFlight upload (a push to main) is judged the same way: a newer one is already on
+          # A TestFlight upload (started by the night or by hand) is judged the same way: a newer one is already on
           # its way, and the older build would only be uploaded behind it. CI on main is not,
           # because its runs are never cancelled and what it leaves red stays owed.
           if [ "$EVENT" = "workflow_dispatch" ] || [ "$EVENT" = "workflow_run" ] \
@@ -137,7 +138,7 @@ jobs:
           # photograph it again and hide the failure, so one stranded job goes back through the
           # single-job endpoint and the others are named in the log for a person.
           not_green=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --paginate \
-            --jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")] | length')
+            --jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .name != "iOS build & test")] | length')
           stranded_count=$(echo "$stranded" | wc -l)
 
           echo "$stranded" | while IFS=$'\t' read -r job_id job_name; do

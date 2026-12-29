@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import 'leaflet/dist/leaflet.css';
 import type { CommunityHeatmap, CommunityHeatmapProperties } from '@/lib/api';
 import { BLOB_HIT_SCALE, BLOB_RINGS, blobFor } from '@/lib/heatBlobs';
+import type { LayerGroup, Map as LeafletMap } from 'leaflet';
 
 type Overlay = 'varroa' | 'mood' | 'swarm' | 'brood';
 
@@ -89,12 +90,14 @@ export default function CommunityMap({ data }: { data: CommunityHeatmap }) {
   const t = useTranslations('dash.community') as T;
   const [overlay, setOverlay] = useState<Overlay>('varroa');
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<any>(null);
-  const geoLayerRef = useRef<any>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
+  const geoLayerRef = useRef<LayerGroup | null>(null);
   const overlayRef = useRef<Overlay>('varroa');
-  overlayRef.current = overlay;
+  useEffect(() => { overlayRef.current = overlay; }, [overlay]);
 
-  function drawLayer(L: any) {
+  function drawLayer(L: typeof import('leaflet')) {
+    const map = mapRef.current;
+    if (!map) return;
     if (geoLayerRef.current) {
       geoLayerRef.current.remove();
       geoLayerRef.current = null;
@@ -124,7 +127,7 @@ export default function CommunityMap({ data }: { data: CommunityHeatmap }) {
         .bindTooltip(tooltipHtml(feature.properties, t), { sticky: true })
         .addTo(group);
     }
-    geoLayerRef.current = group.addTo(mapRef.current);
+    geoLayerRef.current = group.addTo(map);
   }
 
   useEffect(() => {

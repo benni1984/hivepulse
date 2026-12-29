@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { Link } from '@/i18n/navigation';
 import DashboardShell from '@/components/DashboardShell';
 import { useDashboardReady } from '@/hooks/useDashboardAuth';
 import { getOverviewStats, type OverviewStats } from '@/lib/api';
+import { useLoad } from '@/hooks/useLoad';
 
 const PRESETS = ['30d', '90d', '365d', 'all'] as const;
 type Preset = typeof PRESETS[number];
@@ -15,17 +16,9 @@ export default function StatsPage() {
   useDocumentTitle(t('overview.title'));
   const ready = useDashboardReady();
   const [stats, setStats] = useState<OverviewStats | null>(null);
-  const [loading, setLoading] = useState(true);
   const [preset, setPreset] = useState<Preset>('365d');
 
-  useEffect(() => {
-    if (!ready) return;
-    setLoading(true);
-    getOverviewStats(preset)
-      .then(setStats)
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [ready, preset]);
+  const loading = useLoad(ready ? preset : null, () => getOverviewStats(preset), setStats);
 
   const presetLabel: Record<Preset, string> = {
     '30d': t('overview.preset30d'),

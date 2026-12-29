@@ -18,7 +18,7 @@ export default function InvoicingContentFr({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">1</span>
             <div className="help-step-body">
               <strong>Remplir l’onglet Entreprise</strong>
-              <p>Le nom, l’adresse et le SIRET sont requis avant la première facture ; le numéro de TVA, les coordonnées bancaires, un logo et les couleurs sont facultatifs. Si vous ne facturez pas de TVA (franchise en base), cochez la case : tous les prix sont pris tels quels. Modifier ces informations plus tard ne change jamais les factures déjà établies.</p>
+              <p>Le nom, l’adresse et le SIRET sont requis avant la première facture ; le numéro de TVA, les coordonnées bancaires, un logo et les couleurs sont facultatifs. Si vous ne facturez pas de TVA (franchise en base), cochez la case : tous les prix sont pris tels quels. Vous choisissez aussi ici la numérotation : préfixe, reprise chaque année ou suite continue, nombre de chiffres et, si vous avez déjà émis des factures ailleurs, le premier numéro. Dès qu’une facture existe pour l’année, le format reste jusqu’à l’année suivante. Modifier ces informations plus tard ne change jamais les factures déjà établies.</p>
             </div>
           </li>
           <li>
@@ -45,14 +45,14 @@ export default function InvoicingContentFr({ Screenshot }: { Screenshot: typeof 
             <span className="help-step-num">1</span>
             <div className="help-step-body">
               <strong>Choisir Nouvelle facture</strong>
-              <p>Choisissez un client enregistré ou saisissez-en un nouveau, puis réglez les dates. La date de livraison est par défaut celle de la facture, l’échéance suit votre délai de paiement.</p>
+              <p>Choisissez un client enregistré ou appuyez sur <strong>Nouveau client</strong> pour le saisir, puis indiquez les dates. La date de livraison est par défaut celle de la facture, l’échéance suit votre délai de paiement.</p>
             </div>
           </li>
           <li>
             <span className="help-step-num">2</span>
             <div className="help-step-body">
               <strong>Ajouter les lignes</strong>
-              <p>Choisissez un produit ou saisissez une ligne avec quantité, unité, taux de TVA et prix. La TVA est calculée par taux sur la somme des lignes, pour que les totaux ne dérivent pas d’un centime.</p>
+              <p>Vos produits enregistrés sont listés : saisissez une quantité pour chacun de ceux que vous vendez. Pour le reste, appuyez sur <strong>Nouveau produit</strong> et saisissez la ligne avec quantité, unité, taux de TVA et prix. La TVA est calculée par taux sur la somme des lignes, pour que les totaux ne dérivent pas d’un centime. Vous saisissez vous-même le taux ; il doit être accepté par les règles françaises de facturation électronique. Une ligne à 0 % demande le motif de l’exonération. Les numéros suivent les dates : une facture ne peut pas être datée avant la dernière, ni dans le futur.</p>
             </div>
           </li>
           <li>
@@ -74,7 +74,7 @@ export default function InvoicingContentFr({ Screenshot }: { Screenshot: typeof 
 
       <section className="help-section">
         <h2 className="help-section-title">Corriger une erreur</h2>
-        <p>Une facture émise <strong>n’est jamais modifiée ni supprimée</strong>, et une seule suite de numéros par an sert aux factures et aux avoirs ensemble. Une erreur se corrige par un avoir, numéroté AV-… .</p>
+        <p>Une facture émise <strong>n’est jamais modifiée ni supprimée</strong>, et une seule suite de numéros sert aux factures et aux avoirs ensemble. Une erreur se corrige par un avoir, numéroté AV-… .</p>
         <ol className="help-steps">
           <li>
             <span className="help-step-num">1</span>

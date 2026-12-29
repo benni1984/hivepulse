@@ -895,6 +895,27 @@ export async function adminGetFlaggedApiaries(): Promise<AdminApiary[]> {
   return res.json();
 }
 
+export interface AdminHornetSighting extends HornetSighting { report_count: number; hidden: boolean; }
+
+/** Photos that were reported or are hidden (#833). */
+export async function adminGetReportedSightings(params: { hidden?: boolean; page?: number } = {}): Promise<Paginated<AdminHornetSighting>> {
+  const qs = new URLSearchParams({ hidden: String(params.hidden ?? false), page: String(params.page ?? 1), per_page: '20' });
+  const res = await apiFetch(`/admin/hornets/sightings?${qs}`);
+  if (!res.ok) throw new Error('Failed to get reported sightings');
+  return res.json();
+}
+
+/** Says whether it is an Asian hornet. Either answer puts the photo back and clears the reports. */
+export async function adminSetSightingStatus(id: string, status: 'confirmed' | 'rejected'): Promise<void> {
+  const res = await apiFetch(`/admin/hornets/sightings/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) });
+  if (!res.ok) throw new Error('Failed to decide on sighting');
+}
+
+export async function adminHideSighting(id: string): Promise<void> {
+  const res = await apiFetch(`/admin/hornets/sightings/${id}/hide`, { method: 'PUT' });
+  if (!res.ok) throw new Error('Failed to hide sighting');
+}
+
 export async function adminSetPrivate(apiaryId: string): Promise<AdminApiary> {
   const res = await apiFetch(`/admin/apiaries/${apiaryId}/set-private`, { method: 'PUT' });
   if (!res.ok) throw new Error('Failed to set apiary private');
@@ -1625,7 +1646,9 @@ export interface InvoicingCompany {
   country: string; siret: string; tva_number: string; rcs: string; email: string; phone: string;
   iban: string; bic: string; tva_exempt: boolean; payment_days: number; late_rate: string;
   prefix: string; footer: string; color: string | null; accent: string | null;
-  has_logo: boolean; logo_data_url: string | null; complete: boolean;
+  number_reset: 'yearly' | 'continuous'; number_digits: number; number_start: number;
+  has_logo: boolean; logo_data_url: string | null; complete: boolean; numbering_locked: boolean;
+  last_issue_date: string | null;
 }
 
 export interface InvoicingCustomerInput {
@@ -1650,7 +1673,7 @@ export interface InvoicingLineInput {
 export interface InvoicingInvoiceInput {
   customer: InvoicingCustomerInput; save_customer: boolean; issue_date: string;
   delivery_date?: string; due_date?: string; operation: string; payment_method: string;
-  notes: string; lines: InvoicingLineInput[];
+  notes: string; lines: InvoicingLineInput[]; vat_exemption?: string;
 }
 export interface InvoicingSummary {
   id: string; number: string; kind: 'invoice' | 'credit'; year: number; issue_date: string;

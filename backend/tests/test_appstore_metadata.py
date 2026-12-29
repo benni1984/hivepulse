@@ -146,7 +146,7 @@ def test_latest_looks_for_the_artefact_not_for_a_workflow_name():
     text = WORKFLOW.read_text(encoding="utf-8")
 
     assert "actions/artifacts" in text
-    assert "-f name=app-store-screenshots-en" in text
+    assert '-f name="$PICTURES-en"' in text and "else PICTURES=app-store-screenshots; fi" in text
     assert "select(.expired == false)" in text
     assert "--workflow '" not in text, "back to resolving by workflow name"
 
@@ -158,7 +158,7 @@ def test_a_typed_run_id_is_checked_before_anything_is_downloaded():
     text = WORKFLOW.read_text(encoding="utf-8")
 
     check = text.index('actions/runs/$RUN/artifacts')
-    assert 'select(.name == "app-store-screenshots-en" and .expired == false)' in text
+    assert 'select(.name == env.PICTURES + "-en" and .expired == false)' in text
     assert check < text.index("Fetch the screenshots")
 
 

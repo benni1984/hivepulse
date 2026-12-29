@@ -108,7 +108,8 @@ See the help pages `hive-stats`, `community-stats`,
 
 **A hornet photo can be reported** (#661): every photo in the community has a "Report photo" link on web, iPhone and
 Android (`POST /hornets/sightings/{id}/report`). One report per client and photo; the third report hides it until
-an admin decides (`GET /admin/hornets/sightings`). Both stores require this for public user photos.
+an admin decides, on the website under Dashboard → Admin → Hornet photos (web only, #833): say whether it is an
+Asian hornet, which shows the photo again, or keep it hidden. Both stores require this for public user photos.
 
 **The nest map opens where the beekeeper is** (#555), close enough to tell one village from the
 next, and shows their own region even when nothing has been reported in it — that is an answer too.
@@ -167,20 +168,21 @@ businesses too.
 - **HivePulse produces the file; it does not send it.** It is not a *plateforme de dématérialisation partenaire*.
   The beekeeper uploads the PDF to their own approved platform or hands it to the accountant. The page says so.
 - **Invoices are never changed or deleted** — a mistake is corrected by a credit note. One number sequence per
-  year, shared by invoices and credit notes (`FA-2026-0001`, credit notes `AV-…`). An invoice keeps the seller and
+  seller, shared by invoices and credit notes (`FA-2026-0001`, credit notes `AV-…`). The seller chooses prefix,
+  yearly or running count, digits and the first number; the format is fixed once the year has an invoice. The VAT
+  rate is typed, limited to what BR-FR-16 accepts; a 0 % line needs a reason. Numbers follow the
+  dates: nothing is dated before the last document of the count, or in the future. An invoice keeps the seller and
   the customer as they were on the day.
 - **A ZIP backup** (every invoice and credit note as PDF and XML, plus the file the import reads) and an import of it.
   Deleting the account asks for a backup first, because the legal retention period (usually ten years in France) is
   the beekeeper's, not ours.
-- **On for everybody during the closed test** (`INVOICES_ENABLED`, default on). Before a public launch it is switched
-  off or the open legal questions are answered; the terms and the privacy text already say that it is for France
+- **On for everybody** (`INVOICES_ENABLED`, default on). A legal review is not a condition for the public launch
+  (decided on 2026-12-28, #567). The pages say that the issuer is responsible for the invoice; the terms and the privacy text already say that it is for France
   only, no tax or legal advice, no e-invoice delivery and no certified archive.
 - Contract: "Invoicing" in `docs/api-contract.md`. Tests: `backend/tests/test_invoices.py` (including the schematron
   check of the XML) and `test_invoice_backup.py`. Help page: `invoicing`.
 
-Open from the issue and not decided in code: whether invoicing belongs to the supporter subscription or to the
-second tier above, and which VAT cases beyond the standard rates and the franchise en base must be handled
-(régime agricole). They are for the readers of the French page to answer.
+Decided on 2026-12-27 (#567): invoicing is free, not part of the supporter subscription.
 
 ## What the supporter subscription includes
 

@@ -24,7 +24,9 @@ export default function BeekeepingYear() {
   const [loaded, setLoaded] = useState<{ from: string; to: string } | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState({ next: false, previous: false });
-  const [ready, setReady] = useState(false);
+  const opened = useRef(false);
+  // The layout effect below has scrolled to today before any passive effect sees this.
+  const hasEntries = loaded !== null;
   // The list is the default: it answers "what do I do now", which is why somebody opens this.
   const [view, setView] = useState<'list' | 'ribbon'>('list');
 
@@ -52,11 +54,11 @@ export default function BeekeepingYear() {
 
   // Opens at today.
   useLayoutEffect(() => {
-    if (loaded && !ready) {
+    if (loaded && !opened.current) {
       todayRef.current?.scrollIntoView({ block: 'center' });
-      setReady(true);
+      opened.current = true;
     }
-  }, [loaded, ready]);
+  }, [loaded]);
 
   useLayoutEffect(() => {
     if (heightBefore.current !== null) {
@@ -98,8 +100,10 @@ export default function BeekeepingYear() {
   }, [loaded, busy.previous, locale]);
 
   // Scrolling to either end asks for the next stretch; only once the page has opened at today.
-  useEffect(() => {
-    if (!ready || typeof IntersectionObserver === 'undefined') return;
+  // A layout effect, declared after the one that scrolls to today: the watching starts in the same
+  // commit the entries appear in, and never before the scroll.
+  useLayoutEffect(() => {
+    if (!hasEntries || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(found => {
       for (const item of found) {
         if (!item.isIntersecting) continue;
@@ -110,7 +114,7 @@ export default function BeekeepingYear() {
     if (topRef.current) observer.observe(topRef.current);
     if (bottomRef.current) observer.observe(bottomRef.current);
     return () => observer.disconnect();
-  }, [ready, loadNext, loadPrevious]);
+  }, [hasEntries, loadNext, loadPrevious]);
 
   const items = useMemo(() => buildTimeline(entries, today), [entries, today]);
   const monthName = useMemo(() => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }), [locale]);
