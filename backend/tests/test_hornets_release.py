@@ -11,10 +11,15 @@ from pathlib import Path
 
 import yaml
 
+from tests.actions_expand import expanded
+
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github/workflows"
 IOS = (WORKFLOWS / "hornets-testflight.yml").read_text(encoding="utf-8")
 ANDROID = (WORKFLOWS / "android-hornets-release.yml").read_text(encoding="utf-8")
+# The same job with the shared actions written out, comments gone.
+ANDROID_STEPS = yaml.safe_dump(expanded(yaml.safe_load(ANDROID)["jobs"]["bundle"]["steps"]),
+                               width=10_000, allow_unicode=True)
 HIVEPULSE_IOS = (WORKFLOWS / "testflight.yml").read_text(encoding="utf-8")
 PROJECT = (ROOT / "ios/project.yml").read_text(encoding="utf-8")
 LOCALES = ["de-DE", "en-US", "fr-FR", "es-ES", "pl-PL"]
@@ -63,7 +68,7 @@ def test_the_ios_workflow_never_puts_secrets_in_an_if():
 
 
 def test_the_android_workflow_builds_the_tracker_module_and_uploads_to_its_package():
-    code = _code(ANDROID)
+    code = ANDROID_STEPS
     assert ":hornets:bundleRelease" in code
     assert "packageName: com.hivepulse.hornets" in code
     assert "whatsNewDirectory: distribution/whatsnew-hornets" in code
@@ -76,7 +81,7 @@ def test_the_android_workflow_builds_the_tracker_module_and_uploads_to_its_packa
 
 def test_both_platforms_tag_with_their_own_prefix_so_they_cannot_collide_with_hivepulse():
     assert 'tag="hornets-ios-v$VERSION"' in IOS
-    assert 'tag="hornets-android-v$VERSION"' in ANDROID
+    assert "PREFIX: hornets-android-v\n" in ANDROID_STEPS
     assert 'tag="v$VERSION"' not in IOS + ANDROID
 
 
@@ -89,7 +94,10 @@ def test_the_release_notes_exist_fit_and_name_the_app_and_one_version():
         heads.add(text.splitlines()[0])
     assert heads == {"Hornet Tracker 1.0.0"}, heads
     # and the workflow compares against exactly that wording
-    assert '"Hornet Tracker $VERSION_NAME"' in ANDROID
+    step = next(s for s in expanded(yaml.safe_load(ANDROID)["jobs"]["bundle"]["steps"])
+                if "release notes exist" in s.get("name", ""))
+    assert step["env"]["APP_TITLE"] == "Hornet Tracker"
+    assert '"$APP_TITLE $VERSION_NAME"' in step["run"]
 
 
 def test_the_android_module_signs_with_the_upload_key_only_when_it_is_given():
@@ -116,3 +124,13 @@ def test_the_tracker_lists_all_four_orientations_or_app_store_connect_refuses_th
         "UIInterfaceOrientationLandscapeLeft",
         "UIInterfaceOrientationLandscapeRight",
     }
+
+
+def test_the_hivepulse_iphone_build_is_tagged_after_the_upload():
+    steps = yaml.safe_load(HIVEPULSE_IOS)["jobs"]["upload"]["steps"]
+    names = [s.get("name", "") for s in steps]
+    tag = names.index("Tag the commit this build was made from")
+
+    assert names.index("Export and upload to App Store Connect") < tag
+    assert 'tag="ios-v$VERSION-$BUILD_NUMBER"' in steps[tag]["run"]
+    assert yaml.safe_load(HIVEPULSE_IOS)["jobs"]["upload"]["permissions"] == {"contents": "write"}
