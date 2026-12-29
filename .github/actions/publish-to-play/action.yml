@@ -104,7 +104,7 @@ runs:
         whatsNewDirectory: ${{ inputs.notes-directory }}
         changesNotSentForReview: ${{ inputs.changes-not-sent-for-review }}
 
-    # What android-nightly.yml compares main with (#772).
+    # What nightly-upload.yml compares main with (#772).
     - name: Mark what the closed test has
       if: inputs.track == 'alpha' && inputs.alpha-marker != ''
       env:

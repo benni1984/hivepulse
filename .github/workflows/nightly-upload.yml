@@ -1,0 +1,64 @@
+name: Nightly upload to the testers
+
+# Once a night, the same for both apps (#772, #786): if the app changed since the last upload, start
+# its release workflow - Android to Play's closed test, iPhone to TestFlight. Each keeps its own
+# gate, and its run number stays the build number, which is why it is started here and not called.
+# No merge uploads anything by itself; both can still be started by hand.
+
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: nightly-upload
+
+jobs:
+  upload:
+    name: Start the ${{ matrix.platform }} upload if something changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            workflow: android-release.yml
+          - platform: ios
+            workflow: testflight.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # The tags and the history between them and now.
+          fetch-depth: 0
+
+      - name: Anything new for the testers?
+        id: due
+        run: python3 scripts/upload_due.py ${{ matrix.platform }}
+
+      - name: Start the upload
+        if: steps.due.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM: ${{ matrix.platform }}
+          WORKFLOW: ${{ matrix.workflow }}
+          VERSION: ${{ steps.due.outputs.version }}
+        run: |
+          busy=$(gh run list --workflow "$WORKFLOW" --limit 10 --json status \
+            --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$busy" != "0" ]; then
+            echo "::notice::An upload is already running; tomorrow night looks again."
+            exit 0
+          fi
+          if [ "$PLATFORM" = "android" ]; then
+            gh workflow run "$WORKFLOW" --ref main \
+              -f version_name="$VERSION" -f track=alpha -f status=completed
+          else
+            gh workflow run "$WORKFLOW" --ref main
+          fi
+          echo "Started $WORKFLOW" >> "$GITHUB_STEP_SUMMARY"

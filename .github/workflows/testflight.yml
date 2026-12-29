@@ -19,13 +19,6 @@ name: TestFlight
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'ios/HivePulse/**'
-      # The hornet screens HivePulse shows live in this package.
-      - 'ios/Packages/**'
-      - 'ios/project.yml'
 
 concurrency:
   group: testflight
@@ -58,7 +51,7 @@ jobs:
           pip install --quiet pyjwt cryptography
           python3 scripts/check_testflight_version.py com.hivepulse.app
 
-  # This starts on the same push as CI, so it waits for it here, on Linux.
+  # CI may still be running on the commit this was started for; wait for it here, on Linux.
   gate:
     name: Wait for CI on this commit
     runs-on: ubuntu-latest
@@ -237,3 +230,27 @@ jobs:
         run: |
           rm -f "$ASC_KEY_PATH" "$RUNNER_TEMP/asc_api_key.json" "$RUNNER_TEMP/dist.p12"
           if [ -n "$SIGNING_KEYCHAIN" ]; then security delete-keychain "$SIGNING_KEYCHAIN" || true; fi
+
+  # Nobody is watching a run the night started, and GitHub mails its failure to a bot.
+  alarm:
+    name: Say that the nightly upload failed
+    needs: [version, gate, upload]
+    if: ${{ failure() && github.actor == 'github-actions[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or extend the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="The automatic iPhone upload failed"
+          number=$(gh issue list --state open --label console-step --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "Failed again: $RUN"
+          else
+            gh issue create --title "$title" --label console-step --body "TestFlight did not get tonight's build: $RUN"
+          fi

@@ -89,7 +89,7 @@ def test_the_watched_workflows_are_the_names_that_exist():
 
 
 def test_a_replaced_testflight_upload_is_not_retried(body):
-    """TestFlight starts on every push to main; an older upload retried behind a newer one is waste."""
+    """An older upload retried behind a newer one is waste, whatever started it."""
     assert 'WORKFLOW_NAME" != "CI"' in body
     assert '[ "$EVENT" = "push" ]' in body
 

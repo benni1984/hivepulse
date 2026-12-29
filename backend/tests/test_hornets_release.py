@@ -108,8 +108,8 @@ def test_the_android_module_signs_with_the_upload_key_only_when_it_is_given():
 
 def test_hivepulses_own_testflight_runs_when_the_hornet_package_changes():
     """The Hornets tab of HivePulse is made of the package; a change there is a change to the app."""
-    triggers = _triggers(HIVEPULSE_IOS)
-    assert "ios/Packages/**" in triggers["push"]["paths"]
+    due = (ROOT / "scripts/upload_due.py").read_text(encoding="utf-8")
+    assert '"ios/Packages"' in due, "the night would not upload a change to the package"
 
 
 def test_the_tracker_lists_all_four_orientations_or_app_store_connect_refuses_the_upload():
