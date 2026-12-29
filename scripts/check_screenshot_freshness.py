@@ -73,7 +73,7 @@ WATCHED: dict[str, list[str]] = {
 
 # Help pages embed the web and app screenshots; the store listing uses its own set.
 PURPOSE = {
-    "ios": "App Store screenshots (Actions → iOS Store Screenshots) and the iOS help images",
+    "ios": "App Store screenshots and the iPhone help images, taken by the Release workflow",
     "android": "Play Store screenshots and the Android help images",
     "web": "the help-page screenshots under public/docs/screenshots",
 }
@@ -198,7 +198,7 @@ def check(strict: bool) -> int:
         message = (
             f"{platform}: the interface changed since the screenshots were taken on "
             f"{recorded['captured']} — {len(changed)} file(s). After the merge the "
-            f"\"Update help page screenshots\" workflow retakes them ({PURPOSE[platform]})."
+            f"\"Update help page screenshots\" workflow retakes web and Android; iPhone waits for a release ({PURPOSE[platform]})."
         )
         print(("::warning::" if in_ci else "WARNING: ") + message)
         for name in changed[:8]:
@@ -234,7 +234,11 @@ def main() -> int:
         "--platform", action="append", choices=sorted(WATCHED),
         help="with --update: record only this platform (repeatable)",
     )
+    parser.add_argument("--fingerprint", choices=sorted(WATCHED), help="print that platform's fingerprint")
     args = parser.parse_args()
+    if args.fingerprint:
+        print(fingerprint(args.fingerprint)[0])
+        return 0
     if args.list_stale:
         return list_stale()
     return update(args.platform) if args.update else check(args.strict)

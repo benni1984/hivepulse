@@ -54,6 +54,29 @@ on:
         required: false
         default: ''
         type: string
+  # Called by "Release" (release.yml).
+  workflow_call:
+    inputs:
+      dry_run:
+        required: false
+        type: boolean
+        default: true
+      app_version:
+        required: false
+        type: string
+        default: ''
+      include_release_notes:
+        required: false
+        type: boolean
+        default: false
+      screenshots:
+        required: false
+        type: string
+        default: 'latest'
+      screenshots_run_id:
+        required: false
+        type: string
+        default: ''
 
 concurrency:
   group: app-store-metadata
@@ -136,6 +159,13 @@ jobs:
               RUN=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name=app-store-screenshots-en -f per_page=30 --jq 'first(.artifacts[] | select(.expired == false) | .workflow_run.id) // empty')
               test -n "$RUN" || { echo "::error::no unexpired 'app-store-screenshots-en' artefact anywhere - run 'Update help page screenshots' first"; exit 1; }
               echo "Newest run holding the pictures: $RUN"
+              # The full set is only taken once per version (#819), so the newest one can be old.
+              # Choosing "run_id" sends a set on purpose, whatever it shows.
+              gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name app-store-screenshots-fingerprint --dir "$RUNNER_TEMP/shown" || true
+              if [ "$(cat "$RUNNER_TEMP/shown/fingerprint.txt" 2>/dev/null)" != "$(python3 scripts/check_screenshot_freshness.py --fingerprint ios)" ]; then
+                echo "::error::The pictures of run $RUN do not show the current interface - run 'Update help page screenshots' with platform 'ios-store' first."
+                exit 1
+              fi
               ;;
             run_id)
               RUN="$SHOTS_INPUT"

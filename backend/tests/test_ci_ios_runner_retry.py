@@ -44,7 +44,7 @@ def test_it_runs_after_ci_and_only_when_ci_did_not_pass(workflow):
     assert "workflow_run" in triggers, "nothing would start it"
     assert triggers["workflow_run"]["workflows"] == [
         "CI", "Hornet Tracker iOS Store Screenshots", "Update help page screenshots",
-        "iOS Store Screenshots", "TestFlight", "Hornet Tracker TestFlight"]
+        "iOS Store Screenshots", "TestFlight", "Hornet Tracker TestFlight", "Release"]
     assert "completed" in triggers["workflow_run"]["types"]
 
     guard = workflow["jobs"]["retry"]["if"]

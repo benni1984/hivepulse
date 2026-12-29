@@ -332,7 +332,7 @@ rule is written down, and it is about **state, not about promises**:
 - **GitHub is the lock, not a message.** Before a merge to main, before starting a macOS workflow by
   hand, and before re-running an iOS job, look:
   `gh run list --status in_progress --json workflowName,headBranch,databaseId` and the same with
-  `--status queued`. A run of *Update help page screenshots*, of the iOS or Hornet store screenshots or
+  `--status queued`. A run of *Release*, of *Update help page screenshots*, of the iOS or Hornet store screenshots or
   of either TestFlight workflow, queued or in progress, means **wait**. The main `CI` run is not on
   that list: it follows the merge rules below (what it starts, and what the next merge waits for), so
   it does not block every merge for the 45 minutes its iOS jobs take. Another pull request's CI run
@@ -549,6 +549,9 @@ are retaken **automatically** when the interface changes. Nobody has to remember
 - `scripts/check_screenshot_freshness.py` hashes the views, strings and styles each platform's pictures show
   and compares against `docs/screenshot-manifest.json`. The always-on **Screenshot freshness** CI job only
   reports; it never blocks a merge.
+- **No merge starts an iPhone capture** (#819): it takes ten Mac runners. Actions → **Release** takes all
+  pictures of the commit it releases and puts texts and pictures into both stores (`dry_run` first). Web and
+  Android help images still follow every merge; iPhone help images follow a release.
 - After every green CI on `main`, **Update help page screenshots** (`update-help-screenshots.yml`) asks
   `--list-stale` which of web, Android and iPhone went stale and retakes only those: Playwright against
   staging (`scripts/web-screenshots.mjs`), the emulator (`scripts/android-screenshots.py`), the simulator
