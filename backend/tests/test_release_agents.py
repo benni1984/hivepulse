@@ -73,3 +73,8 @@ def test_no_github_credential_is_left_for_an_agent_to_read():
     for job in AGENTS:
         checkout = next(s for s in _steps(job) if s.get("uses", "").startswith("actions/checkout"))
         assert checkout["with"]["persist-credentials"] is False, job
+
+
+def test_a_failing_agent_says_why_in_the_log():
+    for job, target in zip(AGENTS, ("answer.txt", "report.md")):
+        assert f"{{ cat .agent/{target}; exit 1; }}" in _agent_step(job)["run"], job
