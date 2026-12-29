@@ -1,5 +1,7 @@
 """The database move empties its target and freezes production (#849): the guards and the way back."""
 import importlib.util
+import io
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -99,3 +101,16 @@ def test_the_workflow_is_manual_and_keeps_nothing():
     assert not any(t in triggers for t in ("push:", "pull_request:", "schedule:", "workflow_run:"))
     assert "upload-artifact" not in text
     assert "group: deploy-production" in text
+
+
+def test_a_refusal_by_vercel_names_the_reason_without_a_traceback(monkeypatch):
+    def refuse(*args, **kwargs):
+        body = io.BytesIO(b'{"error": {"code": "forbidden"}}')
+        raise urllib.error.HTTPError("https://api.vercel.com", 403, "Forbidden", {}, body)
+
+    monkeypatch.setenv("VERCEL_ORG_ID", "team")
+    monkeypatch.setenv("VERCEL_TOKEN", "token")
+    monkeypatch.setattr(move_database.urllib.request, "urlopen", refuse)
+
+    with pytest.raises(move_database.MoveError, match="403 forbidden"):
+        move_database.vercel_api("GET", "/v9/projects/p/env")
