@@ -29,6 +29,8 @@ flowchart TD
     ALL --> ASM[App Store Metadata]
     ALL --> PLM[Play Metadata]
     ALL --> IMGPR
+    REL -->|rehearsal| TEXTS[Agent: draft the texts] --> TXTPR[Pull request with texts]
+    REL -->|failed| WHY[Agent: say why] --> ISSUE
 
     MONTH([1st of the month]) --> FULL[CI: every test job]
     FULL -->|red| ISSUE[Issue]
@@ -105,6 +107,19 @@ Actions → **Release** (`release.yml`), by hand, `dry_run` on by default.
 3. Sends texts and pictures of **this run** to the App Store and to Play.
 
 It uploads no app and submits nothing for review: that stays a click in App Store Connect and the Play Console.
+
+### The two agents
+
+They run in this workflow and nowhere else, on the Claude token `CLAUDE_CODE_OAUTH_TOKEN`.
+
+| Job | When | What it does |
+|---|---|---|
+| `texts`, then `texts-pr` | rehearsal (`dry_run`) | drafts release note, What's New and news in five languages as the pull request `chore/release-texts` |
+| `analysis` | a release failed | writes the cause into the issue "A release failed" |
+
+Neither has a shell, network tools or a GitHub token, and both are confined to the checkout. The writing agent
+runs on a runner that holds no other secret; only the four text paths leave it. The real release sends the
+texts that are on main, so merge the drafts first. Prompts: `.github/agents/`.
 
 Store texts on their own: **Play Metadata** and **App Store Metadata**, with `app` = `hivepulse` or `hornets`.
 Texts come from `docs/store-listing.md` and `docs/store-listing-hornets.md`.
