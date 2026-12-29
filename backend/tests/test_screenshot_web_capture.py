@@ -14,7 +14,7 @@ SCRIPT = ROOT / "scripts" / "web-screenshots.mjs"
 # A page whose spinner either goes away when waited for, or never does.
 HARNESS = """
 const { capture } = await import(process.argv[1]);
-const loads = process.argv[2] === 'loads';
+const loads = process.argv[2] !== 'stuck';
 const calls = [];
 const node = (who) => ({
   locator: () => ({ first: () => ({ waitFor: async () => {
@@ -27,7 +27,9 @@ const page = { ...node('page') };
 const spinnerLocator = page.locator;
 page.locator = (selector) => selector.includes('spinner')
   ? spinnerLocator(selector)
-  : { first: () => ({ ...node('element'), waitFor: async () => {} }) };
+  : { first: () => ({ ...node('element'), waitFor: async () => {
+      if (process.argv[2] === 'missing') throw new Error('timeout');
+    } }) };
 const written = await capture(page, 'x', 'x.png', { selector: process.argv[3] || undefined, timeout: 1 });
 console.log('RESULT ' + JSON.stringify({ written, calls }));
 """
@@ -53,6 +55,12 @@ def test_it_waits_for_the_spinner_before_the_picture(selector, who):
 @pytest.mark.parametrize("selector", ["", '[data-testid="p"]'])
 def test_a_spinner_that_stays_means_no_picture(selector):
     result = run("stuck", selector)
+    assert result["written"] is False
+    assert not [c for c in result["calls"] if c.endswith(":screenshot")]
+
+
+def test_a_missing_element_means_no_picture_of_the_page_instead():
+    result = run("missing", '[data-testid="p"]')
     assert result["written"] is False
     assert not [c for c in result["calls"] if c.endswith(":screenshot")]
 
