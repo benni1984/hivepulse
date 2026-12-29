@@ -1,4 +1,4 @@
-"""The two agents run with the release only, and can do less than the job around them (#786, stage 6)."""
+"""The agents run with the release only, and can do less than the job around them (#786, stage 6)."""
 from pathlib import Path
 
 import yaml
@@ -6,7 +6,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github/workflows"
 RELEASE = yaml.safe_load((WORKFLOWS / "release.yml").read_text(encoding="utf-8"))
-AGENTS = ("texts", "analysis")
+AGENTS = ("texts", "analysis", "review")
 
 
 def _steps(job):
@@ -46,12 +46,27 @@ def test_the_writing_agent_shares_no_runner_with_another_secret():
 
 
 def test_the_texts_are_drafted_in_the_rehearsal_and_only_texts_leave_the_run():
-    assert RELEASE["jobs"]["texts"]["if"] == "inputs.dry_run"
+    assert RELEASE["jobs"]["texts"]["if"] == "inputs.dry_run || inputs.new_version != ''"
     assert RELEASE["jobs"]["texts-pr"]["needs"] == "texts"
     paths = next(s for s in _steps("texts") if "upload-artifact" in s.get("uses", ""))["with"]["path"]
 
     assert sorted(paths.split()) == ["distribution/whatsnew/*", "docs/news-drafts/*.json",
                                      "docs/store-listing.md", "lib/releaseNotes.ts"]
+
+
+def test_preparing_a_version_takes_no_pictures_and_sends_nothing():
+    assert RELEASE["jobs"]["pictures"]["if"] == "inputs.new_version == ''"
+    for job in ("app-store", "play", "review"):
+        assert "pictures" in str(RELEASE["jobs"][job]["needs"]), job
+    for job in ("check", "texts", "texts-pr"):
+        run = next(s for s in _steps(job) if "raise_version.py" in s.get("run", ""))
+        assert run["env"] == {"NEW_VERSION": "${{ inputs.new_version }}"}, job
+        assert "inputs." not in run["run"], f"{job}: the typed text must not reach the shell as code"
+
+
+def test_the_pictures_are_looked_at_read_only():
+    assert '--allowedTools "Read,Grep,Glob"' in _agent_step("review")["run"]
+    assert RELEASE["jobs"]["review"]["if"] == "inputs.dry_run"
 
 
 def test_the_analysis_reads_only_and_runs_after_a_failure():
@@ -64,7 +79,7 @@ def test_the_analysis_reads_only_and_runs_after_a_failure():
 
 
 def test_the_prompts_the_workflow_names_exist():
-    for job, name in zip(AGENTS, ("release-texts.md", "failure-analysis.md")):
+    for job, name in zip(AGENTS, ("release-texts.md", "failure-analysis.md", "picture-review.md")):
         assert f".github/agents/{name}" in _agent_step(job)["run"]
         assert (ROOT / ".github/agents" / name).is_file()
 
@@ -76,5 +91,5 @@ def test_no_github_credential_is_left_for_an_agent_to_read():
 
 
 def test_a_failing_agent_says_why_in_the_log():
-    for job, target in zip(AGENTS, ("answer.txt", "report.md")):
+    for job, target in zip(AGENTS, ("answer.txt", "report.md", "review.md")):
         assert f"{{ cat .agent/{target}; exit 1; }}" in _agent_step(job)["run"], job

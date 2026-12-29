@@ -108,16 +108,21 @@ Actions → **Release** (`release.yml`), by hand, `dry_run` on by default.
 
 It uploads no app and submits nothing for review: that stays a click in App Store Connect and the Play Console.
 
-### The two agents
+**Preparing the next release** is the same button with `new_version` filled in (e.g. `1.2.0`): it raises the version
+in `Info.plist`, the Play release notes and the store listing, drafts the texts and opens them as one pull request.
+No picture is taken and nothing is sent.
+
+### The three agents
 
 They run in this workflow and nowhere else, on the Claude token `CLAUDE_CODE_OAUTH_TOKEN`.
 
 | Job | When | What it does |
 |---|---|---|
 | `texts`, then `texts-pr` | rehearsal (`dry_run`) | drafts release note, What's New and news in five languages as the pull request `chore/release-texts` |
+| `review` | rehearsal (`dry_run`) | looks at the English pictures; a broken one goes into the issue "Pictures to check before the release" |
 | `analysis` | a release failed | writes the cause into the issue "A release failed" |
 
-Neither has a shell, network tools or a GitHub token, and both are confined to the checkout. The writing agent
+None has a shell, network tools or a GitHub token, and all are confined to the checkout. The writing agent
 runs on a runner that holds no other secret; only the four text paths leave it. The real release sends the
 texts that are on main, so merge the drafts first. Prompts: `.github/agents/`.
 
