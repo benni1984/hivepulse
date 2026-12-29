@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hornet_listing  # noqa: E402
 from build_appstore_metadata import ListingError, _blocks, _find, _sections, _table  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -33,16 +34,18 @@ LOCALES = {"en": "en-US", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "pl": "pl
 LIMITS = {"title": 30, "short_description": 80, "full_description": 4000}
 
 
-def read_listing(text: str) -> dict[str, dict[str, str]]:
+def read_listing(text: str, app: str = "hivepulse") -> dict[str, dict[str, str]]:
     """{'en-US': {'title': ..., ...}, ...}, validated. Raises ListingError listing every problem."""
-    sections = _sections(text)
-    play = "Google Play"
-
-    per_field = {
-        "title": _table(_find(sections, play, "App name")),
-        "short_description": _blocks(_find(sections, play, "Short description")),
-        "full_description": _blocks(_find(sections, play, "Full description")),
-    }
+    if app == "hornets":
+        per_field = hornet_listing.fields(text, hornet_listing.PLAY)
+    else:
+        sections = _sections(text)
+        play = "Google Play"
+        per_field = {
+            "title": _table(_find(sections, play, "App name")),
+            "short_description": _blocks(_find(sections, play, "Short description")),
+            "full_description": _blocks(_find(sections, play, "Full description")),
+        }
 
     problems: list[str] = []
     result: dict[str, dict[str, str]] = {}
@@ -78,11 +81,13 @@ def write(out: Path, listing: dict[str, dict[str, str]]) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--listing", type=Path, default=LISTING)
+    parser.add_argument("--listing", type=Path)
+    parser.add_argument("--app", choices=["hivepulse", "hornets"], default="hivepulse")
     args = parser.parse_args()
 
     try:
-        listing = read_listing(args.listing.read_text(encoding="utf-8"))
+        source = args.listing or (hornet_listing.LISTING if args.app == "hornets" else LISTING)
+        listing = read_listing(source.read_text(encoding="utf-8"), args.app)
     except ListingError as problem:
         print(f"The listing cannot be uploaded:\n{problem}", file=sys.stderr)
         return 1

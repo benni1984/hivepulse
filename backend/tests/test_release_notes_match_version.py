@@ -21,12 +21,14 @@ import pytest
 yaml = pytest.importorskip("yaml")
 
 ROOT = Path(__file__).resolve().parents[2]
+from tests.actions_expand import expanded
+
 WORKFLOW = ROOT / ".github" / "workflows" / "android-release.yml"
 
 
 def _notes_step() -> dict:
     job = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["bundle"]
-    for step in job["steps"]:
+    for step in expanded(job["steps"]):
         if "release notes" in (step.get("name") or "").lower():
             return step
     raise AssertionError("the release workflow no longer checks the release notes at all")
@@ -39,7 +41,7 @@ def test_the_upload_refuses_notes_that_describe_another_version():
     assert "whatsnew-en-US" in run, (
         "the check no longer reads a release-notes file to compare against"
     )
-    assert 'HivePulse $VERSION_NAME' in run, (
+    assert '"$APP_TITLE $VERSION_NAME"' in run and step["env"]["APP_TITLE"] == "HivePulse", (
         "the check no longer compares the release notes against the version being uploaded -- "
         "this is what let 1.1.1 ship with the 1.1.0 notes"
     )

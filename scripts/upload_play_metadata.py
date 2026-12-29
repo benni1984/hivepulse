@@ -36,6 +36,12 @@ GRAPHICS = {
     "featureGraphic": REPO / "public" / "brand" / "play-feature-1024x500.png",
 }
 
+#: The Hornet Tracker (--app hornets) has no feature graphic in the repository; the console keeps its own.
+APPS = {
+    "hivepulse": (PACKAGE, GRAPHICS),
+    "hornets": ("com.hivepulse.hornets", {"icon": REPO / "distribution" / "icons-hornets" / "play-icon-512.png"}),
+}
+
 # Play accepts at most this many phone screenshots per language.
 MAX_SCREENSHOTS = 8
 
@@ -96,16 +102,17 @@ def _client(info: dict):
 
 
 def upload(listings: dict[str, dict[str, str]], shots: Path | None, info: dict,
-           changes_not_sent_for_review: bool = False) -> None:
+           changes_not_sent_for_review: bool = False, app: str = "hivepulse") -> None:
     from googleapiclient.http import MediaFileUpload                          # noqa: PLC0415
 
+    package, graphics = APPS[app]
     service = _client(info)
     edits = service.edits()
-    edit_id = edits.insert(packageName=PACKAGE, body={}).execute()["id"]
+    edit_id = edits.insert(packageName=package, body={}).execute()["id"]
 
     for locale, values in listings.items():
         edits.listings().update(
-            packageName=PACKAGE, editId=edit_id, language=locale,
+            packageName=package, editId=edit_id, language=locale,
             body={
                 "language": locale,
                 "title": values["title"],
@@ -115,31 +122,31 @@ def upload(listings: dict[str, dict[str, str]], shots: Path | None, info: dict,
         ).execute()
         print(f"  {locale}: texts")
 
-        for image_type, path in GRAPHICS.items():
+        for image_type, path in graphics.items():
             if not path.exists():
                 raise UploadError(f"{path} is missing — run scripts/make_store_graphics.py")
-            edits.images().deleteall(packageName=PACKAGE, editId=edit_id, language=locale,
+            edits.images().deleteall(packageName=package, editId=edit_id, language=locale,
                                     imageType=image_type).execute()
             edits.images().upload(
-                packageName=PACKAGE, editId=edit_id, language=locale, imageType=image_type,
+                packageName=package, editId=edit_id, language=locale, imageType=image_type,
                 media_body=MediaFileUpload(str(path), mimetype="image/png"),
             ).execute()
-        print(f"  {locale}: icon and feature graphic")
+        print(f"  {locale}: {' and '.join(graphics)}")
 
         pictures = screenshots_for(shots, locale)
         if pictures:
             # Replacing the set outright: otherwise the old ones stay beside the new ones.
-            edits.images().deleteall(packageName=PACKAGE, editId=edit_id, language=locale,
+            edits.images().deleteall(packageName=package, editId=edit_id, language=locale,
                                     imageType="phoneScreenshots").execute()
             for picture in pictures:
                 edits.images().upload(
-                    packageName=PACKAGE, editId=edit_id, language=locale,
+                    packageName=package, editId=edit_id, language=locale,
                     imageType="phoneScreenshots",
                     media_body=MediaFileUpload(str(picture), mimetype="image/png"),
                 ).execute()
             print(f"  {locale}: {len(pictures)} screenshots")
 
-    edits.commit(packageName=PACKAGE, editId=edit_id,
+    edits.commit(packageName=package, editId=edit_id,
                  changesNotSentForReview=changes_not_sent_for_review).execute()
     print(f"Committed edit {edit_id}.")
 
@@ -154,6 +161,7 @@ def main() -> int:
                         help="service account JSON; $PLAY_SERVICE_ACCOUNT_JSON when not given")
     parser.add_argument("--changes-not-sent-for-review", action="store_true",
                         help="pass when the console has other pending changes")
+    parser.add_argument("--app", choices=sorted(APPS), default="hivepulse")
     parser.add_argument("--dry-run", action="store_true",
                         help="say what would be sent and send nothing")
     args = parser.parse_args()
@@ -178,7 +186,7 @@ def main() -> int:
                               "$PLAY_SERVICE_ACCOUNT_JSON (see docs/android-release-setup.md)")
         info = service_account(raw)
         print(f"Uploading as {info['client_email']}")
-        upload(listings, args.screenshots, info, args.changes_not_sent_for_review)
+        upload(listings, args.screenshots, info, args.changes_not_sent_for_review, args.app)
     except UploadError as problem:
         print(f"The listing was not uploaded:\n{problem}", file=sys.stderr)
         return 1

@@ -477,6 +477,12 @@ Do not read such a job as a red suite, and do not read the green checks around i
 iOS was tested: the last time the real suite ran on `main` for `ios/` code is the one to quote
 (`48035384272`, commit `00a7f57`, 2796 s).
 
+**The testers get builds at night, the same way for both apps.** `nightly-upload.yml` starts
+`android-release.yml` (Play closed test) and `testflight.yml` (TestFlight) only for an app that changed
+since its last upload (`scripts/upload_due.py`, which reads the `play-alpha-*` and `ios-v*` tags). No
+merge uploads a build by itself; either workflow can still be started by hand. The Hornet Tracker is
+uploaded by hand on both.
+
 **A merge does not repeat a Mac job its pull request already ran.** On a push to main, `changes`
 runs `scripts/proven_in_pr.py`: when the squashed pull request's own CI run had `iOS build & test`
 (or the Hornet job) really pass, and every path that job's filter looks at is byte-for-byte the

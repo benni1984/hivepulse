@@ -1,0 +1,98 @@
+name: Export an iOS archive and upload it
+description: Print the distribution signature of $RUNNER_TEMP/<app>.xcarchive and upload it to App Store Connect.
+
+# The job's env carries the secrets (APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8,
+# DIST_P12_BASE64, DIST_P12_PASSWORD): a composite action sees the env of the job that calls it.
+
+inputs:
+  bundle-id:
+    description: Bundle identifier of the app
+    required: true
+  app:
+    description: Product name; the archive is $RUNNER_TEMP/<app>.xcarchive
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Diagnostics: export the same archive to an IPA first and print its code signature, so a rejected
+    # upload shows which certificate cloud signing actually applied (Apple Distribution vs. development/ad hoc).
+    - name: Inspect distribution signature
+      env:
+        APP_ID: ${{ inputs.bundle-id }}
+        APP_NAME: ${{ inputs.app }}
+      shell: bash -e {0}
+      run: |
+        cat > "$RUNNER_TEMP/ExportToFile.plist" <<PLIST
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>export</string>
+          <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+          <key>signingStyle</key><string>manual</string>
+          <key>signingCertificate</key><string>Apple Distribution</string>
+          <key>provisioningProfiles</key>
+          <dict>
+            <key>${APP_ID}</key><string>${PROFILE_NAME}</string>
+          </dict>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+        </dict>
+        </plist>
+        PLIST
+        xcodebuild -exportArchive \
+          -archivePath "$RUNNER_TEMP/${APP_NAME}.xcarchive" \
+          -exportOptionsPlist "$RUNNER_TEMP/ExportToFile.plist" \
+          -exportPath "$RUNNER_TEMP/ipa" \
+          -allowProvisioningUpdates \
+          -authenticationKeyPath "$ASC_KEY_PATH" \
+          -authenticationKeyID "$ASC_KEY_ID" \
+          -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+        mkdir -p "$RUNNER_TEMP/diag" && cd "$RUNNER_TEMP/diag"
+        unzip -q -o "$RUNNER_TEMP/ipa/${APP_NAME}.ipa"
+        APP="Payload/${APP_NAME}.app"
+        echo "=== archived app signature ==="
+        codesign -dvvv "$RUNNER_TEMP/${APP_NAME}.xcarchive/Products/Applications/${APP_NAME}.app" 2>&1 | grep -E "Authority|TeamIdentifier|Signature|Identifier=" || true
+        echo "=== exported app signature ==="
+        codesign -dvvv "$APP" 2>&1 | grep -E "Authority|TeamIdentifier|Signature|Identifier=|Format" || true
+        echo "=== exported entitlements ==="
+        codesign -d --entitlements - "$APP" 2>&1 | head -30 || true
+        echo "=== embedded profile ==="
+        security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | plutil -extract Name raw - 2>/dev/null || echo "no embedded.mobileprovision"
+        echo "=== strict verify (must satisfy its designated requirement, or App Store Connect rejects with 90035) ==="
+        codesign --verify --deep --strict --verbose=2 "$APP"
+
+    - name: Export & upload to App Store Connect
+      env:
+        APP_ID: ${{ inputs.bundle-id }}
+        APP_NAME: ${{ inputs.app }}
+      shell: bash -e {0}
+      run: |
+        cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+          <key>signingStyle</key><string>manual</string>
+          <key>signingCertificate</key><string>Apple Distribution</string>
+          <key>provisioningProfiles</key>
+          <dict>
+            <key>${APP_ID}</key><string>${PROFILE_NAME}</string>
+          </dict>
+          <key>uploadSymbols</key><true/>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+        </dict>
+        </plist>
+        PLIST
+        xcodebuild -exportArchive \
+          -archivePath "$RUNNER_TEMP/${APP_NAME}.xcarchive" \
+          -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+          -exportPath "$RUNNER_TEMP/export" \
+          -allowProvisioningUpdates \
+          -authenticationKeyPath "$ASC_KEY_PATH" \
+          -authenticationKeyID "$ASC_KEY_ID" \
+          -authenticationKeyIssuerID "$ASC_ISSUER_ID"
