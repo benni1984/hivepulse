@@ -1,0 +1,160 @@
+name: Publish a bundle to Play
+description: Check the service account and the release notes, upload the bundle to a Play track and tag the commit.
+
+inputs:
+  service-account:
+    description: PLAY_SERVICE_ACCOUNT_JSON
+    required: true
+  app-title:
+    description: Name as the first line of the release notes
+    required: true
+  package:
+    description: Play package name
+    required: true
+  bundle:
+    description: Path of the .aab
+    required: true
+  notes-directory:
+    description: Folder with whatsnew-<locale>
+    required: true
+  tag-prefix:
+    description: Prefix of the version tag
+    required: true
+  version-name:
+    description: Version as typed
+    required: true
+  version-code:
+    description: Play version code
+    required: true
+  track:
+    description: Play track
+    required: true
+  status:
+    description: Release status
+    required: true
+  changes-not-sent-for-review:
+    description: Passed to the upload
+    required: false
+    default: ''
+  alpha-marker:
+    description: Tag prefix that records what the closed test has
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Check the service account secret is present
+      env:
+        KEY: ${{ inputs.service-account }}
+      shell: bash -e {0}
+      run: |
+        if [ -z "$KEY" ]; then
+          echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set — see docs/android-release-setup.md step 5." >&2
+          exit 1
+        fi
+        # A truncated paste is the usual failure and the API error for it is unhelpful.
+        printf '%s' "$KEY" | python3 -c "import json,sys; d=json.load(sys.stdin); print('service account:', d['client_email'])"
+
+    - name: Check the release notes exist for every language
+      shell: bash -e {0}
+      run: |
+        missing=""
+        for locale in de-DE en-US fr-FR es-ES pl-PL; do
+          file="$NOTES_DIR/whatsnew-$locale"
+          if [ ! -s "$file" ]; then
+            missing="$missing $locale"
+          # Characters, not bytes: wc -c counts bytes and would reject a French text of
+          # 489 characters because its accents make it 494 bytes.
+          elif ! python3 -c "import sys,pathlib; t=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); sys.exit(0 if len(t) <= 500 else 1)" "$file"; then
+            echo "::error::$file is longer than the 500 characters Play allows" >&2
+            exit 1
+          fi
+        done
+        if [ -n "$missing" ]; then
+          echo "::error::release notes missing for:$missing" >&2
+          exit 1
+        fi
+        # And that they are the notes for *this* version. The files come from the commit
+        # this run checked out, which is not necessarily the commit that carries the notes:
+        # on 9 December a run started five minutes before the pull request with the 1.1.1
+        # notes merged, and Play got a bundle called 1.1.1 carrying the whole 1.1.0 feature
+        # text. Nothing failed, nothing warned, and it cost a version code to correct.
+        # ReleaseNotes.test.ts already holds the five files and Info.plist to one version,
+        # so comparing against en-US is comparing against all of them.
+        head="$(head -n 1 "$NOTES_DIR/whatsnew-en-US" | tr -d '\r')"
+        if [ "$head" != "$APP_TITLE $VERSION_NAME" ]; then
+          echo "::error::uploading $VERSION_NAME, but the release notes say '$head' -- merge the notes first, then run this from a commit that has them" >&2
+          exit 1
+        fi
+        echo "Release notes present, within the limit, and describing $VERSION_NAME"
+      env:
+        VERSION_NAME: ${{ inputs.version-name }}
+        NOTES_DIR: ${{ inputs.notes-directory }}
+        APP_TITLE: ${{ inputs.app-title }}
+
+    - name: Upload to Play
+      uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+      with:
+        serviceAccountJsonPlainText: ${{ inputs.service-account }}
+        packageName: ${{ inputs.package }}
+        releaseFiles: ${{ inputs.bundle }}
+        track: ${{ inputs.track }}
+        status: ${{ inputs.status }}
+        whatsNewDirectory: ${{ inputs.notes-directory }}
+        changesNotSentForReview: ${{ inputs.changes-not-sent-for-review }}
+
+    # What android-nightly.yml compares main with (#772).
+    - name: Mark what the closed test has
+      if: inputs.track == 'alpha' && inputs.alpha-marker != ''
+      env:
+        CODE: ${{ inputs.version-code }}
+        MARKER: ${{ inputs.alpha-marker }}
+      shell: bash -e {0}
+      run: |
+        git tag "$MARKER-$CODE"
+        git push origin "$MARKER-$CODE"
+
+    # Until now the version existed only as the string somebody typed into this form. Nothing in
+    # the repository said which commit was 1.0.4, and six releases had gone out that way before
+    # anybody noticed (#463). The tag is written here, after Play has accepted the upload, so a
+    # tag only ever marks a bundle that really went out - a build with track "none" is a build,
+    # not a release.
+    - name: Tag the commit this bundle was built from
+      env:
+        VERSION: ${{ inputs.version-name }}
+        CODE: ${{ inputs.version-code }}
+        TRACK: ${{ inputs.track }}
+        PREFIX: ${{ inputs.tag-prefix }}
+        APP_TITLE: ${{ inputs.app-title }}
+      shell: bash -e {0}
+      run: |
+        tag="${PREFIX}$VERSION"
+        # A re-run of a release must not fail on the tag it wrote the first time. Ask the
+        # remote, not the checkout: actions/checkout fetches no tags, so `git rev-parse` here
+        # always answered "no such tag" and the guard let every re-run fall through to a push
+        # that died with `! [rejected] v1.1.0 (already exists)` - after Play had taken the
+        # bundle, which is the worst possible moment to fail.
+        if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+          echo "- \`$tag\` already exists, left alone" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        git config user.name 'github-actions[bot]'
+        git config user.email 'github-actions[bot]@users.noreply.github.com'
+        git tag -a "$tag" -m "$APP_TITLE $VERSION (Play version code $CODE), uploaded to the $TRACK track."
+        git push origin "$tag"
+        echo "- Tagged \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Summary
+      shell: bash -e {0}
+      run: |
+        {
+          echo "### Uploaded to Play"
+          echo ""
+          echo "- Track: ${{ inputs.track }}"
+          echo "- Status: ${{ inputs.status }}"
+          echo "- Version: ${{ inputs.version-name }} (${{ inputs.version-code }})"
+          echo ""
+          echo "A draft still has to be rolled out in the console. Play reviews every"
+          echo "release, including closed tests, so being uploaded is not being available."
+        } >> "$GITHUB_STEP_SUMMARY"
