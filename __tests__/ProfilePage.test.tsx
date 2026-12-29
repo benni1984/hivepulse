@@ -54,7 +54,7 @@ vi.mock('@/i18n/navigation', () => ({
 
 vi.mock('next-intl', () => ({
   useLocale: () => mockSiteLocale.value,
-  useTranslations: () => (key: string) => {
+  useTranslations: () => (key: string, values?: Record<string, string>) => {
     const map: Record<string, string> = {
       'title': 'Profile',
       'editTitle': 'Edit Profile',
@@ -91,12 +91,19 @@ vi.mock('next-intl', () => ({
       'reminderEmailHint': 'Push notifications require the app. Email works on web too.',
       'reminderSave': 'Save Reminder Settings',
       'reminderSaved': 'Reminder settings saved.',
+      'reminderAllYear': 'Remind me all year',
+      'reminderSeasonAllYear': 'Reminders all year round.',
+      'reminderSeasonOne': 'Only in',
+      'reminderSeasonRange': 'Between',
+      'reminderSeasonWraps': 'Across the new year',
+      'reminderSeasonNone': 'Nothing in',
       'month.1': 'January', 'month.2': 'February', 'month.3': 'March',
       'month.4': 'April',   'month.5': 'May',       'month.6': 'June',
       'month.7': 'July',    'month.8': 'August',    'month.9': 'September',
       'month.10': 'October','month.11': 'November', 'month.12': 'December',
     };
-    return map[key] ?? key;
+    const text = map[key] ?? key;
+    return values ? `${text} ${Object.values(values).join(' ')}` : text;
   },
 }));
 
@@ -189,15 +196,14 @@ describe('ProfilePage — reminder settings', () => {
   it('shows email checkbox unchecked by default', async () => {
     render(<ProfilePage />);
     await waitFor(() => expect(screen.getByText('Inspection Reminders')).toBeTruthy());
-    const checkboxes = screen.getAllByRole('checkbox') as HTMLInputElement[];
-    expect(checkboxes).toHaveLength(2);
-    expect(checkboxes[1].checked).toBe(false);
+    const email = screen.getByRole('checkbox', { name: 'Also notify me by email' }) as HTMLInputElement;
+    expect(email.checked).toBe(false);
   });
 
   it('includes reminder_email_enabled when save is clicked after toggling the email checkbox', async () => {
     render(<ProfilePage />);
     await waitFor(() => expect(screen.getByText('Inspection Reminders')).toBeTruthy());
-    const [, emailCheckbox] = screen.getAllByRole('checkbox') as HTMLInputElement[];
+    const emailCheckbox = screen.getByRole('checkbox', { name: 'Also notify me by email' });
     fireEvent.click(emailCheckbox);
     fireEvent.click(screen.getByText('Save Reminder Settings'));
     await waitFor(() =>
@@ -497,5 +503,46 @@ describe('ProfilePage and the subscription nobody can cancel for you', () => {
       await waitFor(() => expect(mockInvoicingInvoices).toHaveBeenCalled());
       expect(screen.queryByTestId('delete-invoices-warning')).toBeNull();
     });
+  });
+});
+
+describe('ProfilePage — reminder season', () => {
+  async function renderWith(start: number, end: number) {
+    mockGetReminderSettings.mockResolvedValue({
+      ...DEFAULT_REMINDERS, reminder_season_start: start, reminder_season_end: end,
+    });
+    render(<ProfilePage />);
+    await waitFor(() => expect(screen.getByText('Remind me all year')).toBeTruthy());
+    return screen.getByRole('checkbox', { name: 'Remind me all year' }) as HTMLInputElement;
+  }
+
+  it('shows April to March as all year, without month fields, and saves January to December', async () => {
+    const allYear = await renderWith(4, 3);
+    expect(allYear.checked).toBe(true);
+    expect(screen.queryByLabelText('Season start (month)')).toBeNull();
+    expect(screen.getByText('Reminders all year round.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Save Reminder Settings'));
+    await waitFor(() =>
+      expect(mockUpdateReminderSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ reminder_season_start: 1, reminder_season_end: 12 })
+      )
+    );
+  });
+
+  it('offers April to August when "all year" is switched off', async () => {
+    fireEvent.click(await renderWith(1, 12));
+    expect((screen.getByLabelText('Season start (month)') as HTMLSelectElement).value).toBe('4');
+    expect((screen.getByLabelText('Season end (month)') as HTMLSelectElement).value).toBe('8');
+  });
+
+  it('says so when the selection is a single month', async () => {
+    await renderWith(4, 4);
+    expect(screen.getByText(/Only in April/)).toBeTruthy();
+  });
+
+  it('warns when this month is outside the season', async () => {
+    const next = (new Date().getUTCMonth() + 1) % 12 + 1;
+    await renderWith(next, next);
+    expect(screen.getByText(/Nothing in/)).toBeTruthy();
   });
 });

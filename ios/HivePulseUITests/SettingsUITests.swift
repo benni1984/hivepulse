@@ -50,6 +50,10 @@ final class SettingsUITests: XCTestCase {
             XCTAssertTrue(scrollDownUntilVisible(app.switches["reminderEnabledToggle"]) || app.switches["reminderEnabledToggle"].exists)
         }
 
+        section("all-year toggle") {
+            XCTAssertTrue(scrollDownUntilVisible(app.switches["reminderAllYearToggle"]), app.debugDescription)
+        }
+
         section("save reminder button") {
             XCTAssertTrue(scrollDownUntilVisible(app.buttons["saveReminderButton"]) || app.buttons["saveReminderButton"].exists)
         }

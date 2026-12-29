@@ -40,7 +40,7 @@ iPad as well (#581) and shows the same screens there, so an **I** means both.
 |---------|-------|:-:|:-:|:-:|----------|
 | Home screen: next inspection, state of the hives, upcoming treatments, optional announcement card | Top of the apiary list / dashboard | ✔ | ✔ | ✔ | Home Summary |
 | Planned treatments for a hive or an apiary: plan, mark done, reopen, delete | Hive page; apiary toolbar | ✔ | ✔ | ✔ | Planned Treatments |
-| Inspection reminders with interval and season | Settings | ✔ | ✔ | ✔ | Reminders |
+| Inspection reminders with interval and season ("all year" or first to last month, spelled out) | Settings | ✔ | ✔ | ✔ | Reminders |
 
 The announcement card is text the server sends (`announcement_*` settings); there is no advertising SDK.
 

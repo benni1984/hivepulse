@@ -291,8 +291,14 @@
 "section.reminders" = "Przypomnienia o przeglądach";
 "reminder.enabled" = "Wysyłaj przypomnienia o przeglądach";
 "reminder.intervalFormat" = "Przypominaj co %d dn.";
-"reminder.seasonStart" = "Początek sezonu";
-"reminder.seasonEnd" = "Koniec sezonu";
+"reminder.seasonStart" = "Od";
+"reminder.seasonEnd" = "Do";
+"reminder.allYear" = "Przypominaj przez cały rok";
+"reminder.seasonAllYear" = "Przypomnienia przez cały rok.";
+"reminder.seasonOne" = "Przypomnienia tylko w jednym miesiącu: %@.";
+"reminder.seasonRange" = "Przypomnienia: %@ – %@.";
+"reminder.seasonWraps" = "Przypomnienia: %@ – %@ (na przełomie roku).";
+"reminder.seasonNone" = "Brak przypomnień w tym miesiącu (%@).";
 "reminder.saveButton" = "Zapisz ustawienia przypomnień";
 "reminder.saved" = "Ustawienia przypomnień zapisane.";
 "reminder.emailEnabled" = "Powiadamiaj mnie też e-mailem";

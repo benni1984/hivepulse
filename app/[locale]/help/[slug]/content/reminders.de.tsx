@@ -45,7 +45,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             <span className="help-step-num">4</span>
             <div className="help-step-body">
               <strong>Saisonfenster festlegen</strong>
-              <p>Wählen Sie die Monate, in denen Erinnerungen aktiv sein sollen (z. B. April–September für gemäßigte Klimazonen). Außerhalb dieses Fensters werden keine Erinnerungen gesendet — es ist nicht nötig, ein überwintertes Volk wöchentlich zu inspizieren.</p>
+              <p>Wählen Sie die Monate, in denen Erinnerungen aktiv sein sollen (z. B. April–September für gemäßigte Klimazonen). Außerhalb dieses Fensters werden keine Erinnerungen gesendet — es ist nicht nötig, ein überwintertes Volk wöchentlich zu inspizieren. Mit „Ganzjährig erinnern“ bekommen Sie sie in jedem Monat. Sonst zählen der erste und der letzte Monat mit; ein einzelner Monat ist möglich, ebenso eine Saison über den Jahreswechsel. Die Zeile darunter nennt Ihre Auswahl.</p>
             </div>
           </li>
           <li>
@@ -69,14 +69,14 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Saisonbeginn</div>
+            <div className="help-stat-card-name">Von</div>
             <div className="help-stat-card-desc">
               Der erste Monat der aktiven Kontrollsaison. Erinnerungen werden vor diesem Monat nicht ausgelöst.
               In Nordeuropa ist dies typischerweise April oder Mai.
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Saisonende</div>
+            <div className="help-stat-card-name">Bis</div>
             <div className="help-stat-card-desc">
               Der letzte Monat der aktiven Saison. Nach diesem Monat werden Erinnerungen bis zum
               nächsten Saisonbeginn stummgeschaltet. In Nordeuropa ist dies typischerweise August oder September.
