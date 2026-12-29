@@ -116,6 +116,13 @@ jobs:
           echo "NDK_VERSION=$(basename "$ndk")" >> "$GITHUB_ENV"
           echo "Using NDK $(basename "$ndk") from $ndk"
 
+      # The repository holds a placeholder; without the real file the app gets no push token and
+      # nothing says so (#835).
+      - name: Write the Firebase config
+        env:
+          ANDROID_GOOGLE_SERVICES_JSON: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+        run: python3 scripts/write_google_services.py
+
       - name: Build the app bundle
         env:
           SENTRY_DSN_ANDROID: ${{ secrets.SENTRY_DSN_ANDROID }}
