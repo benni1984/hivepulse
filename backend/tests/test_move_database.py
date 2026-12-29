@@ -105,12 +105,12 @@ def test_the_workflow_is_manual_and_keeps_nothing():
 
 def test_a_refusal_by_vercel_names_the_reason_without_a_traceback(monkeypatch):
     def refuse(*args, **kwargs):
-        body = io.BytesIO(b'{"error": {"code": "forbidden"}}')
+        body = io.BytesIO(b'{"error": {"code": "forbidden", "message": "Not authorized", "invalidToken": true}}')
         raise urllib.error.HTTPError("https://api.vercel.com", 403, "Forbidden", {}, body)
 
     monkeypatch.setenv("VERCEL_ORG_ID", "team")
     monkeypatch.setenv("VERCEL_TOKEN", "token")
     monkeypatch.setattr(move_database.urllib.request, "urlopen", refuse)
 
-    with pytest.raises(move_database.MoveError, match="403 forbidden"):
+    with pytest.raises(move_database.MoveError, match="403 forbidden: Not authorized .invalidToken=True."):
         move_database.vercel_api("GET", "/v9/projects/p/env")
