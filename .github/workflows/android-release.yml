@@ -196,7 +196,7 @@ jobs:
           track: ${{ inputs.track }}
           status: ${{ inputs.status }}
           changes-not-sent-for-review: ${{ inputs.changes_not_sent_for_review }}
-          # What android-nightly.yml compares main with (#772).
+          # What nightly-upload.yml compares main with (#772).
           alpha-marker: play-alpha
 
   # Nobody is watching a run the night started, and GitHub mails its failure to a bot.

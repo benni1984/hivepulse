@@ -103,7 +103,7 @@ jobs:
           # cancels an older run when a newer one begins. Such a run has the three marks below
           # without being stranded, and starting its jobs again would photograph a commit that
           # is no longer main. Only the newest run of the workflow is retried.
-          # A TestFlight upload (a push to main) is judged the same way: a newer one is already on
+          # A TestFlight upload (started by the night or by hand) is judged the same way: a newer one is already on
           # its way, and the older build would only be uploaded behind it. CI on main is not,
           # because its runs are never cancelled and what it leaves red stays owed.
           if [ "$EVENT" = "workflow_dispatch" ] || [ "$EVENT" = "workflow_run" ] \
