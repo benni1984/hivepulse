@@ -579,7 +579,31 @@
         "map": "Carte",
         "health": "Qualité données",
         "yearProposals": "Propositions sur l’année",
-        "news": "Actualités"
+        "news": "Actualités",
+        "hornetPhotos": "Photos de frelons"
+      },
+      "hornetPhotos": {
+        "title": "Photos signalées",
+        "intro": "Les photos qui ont été signalées. Après trois signalements, une photo est masquée jusqu’à votre décision. Indiquer s’il s’agit d’un frelon asiatique la réaffiche et efface les signalements.",
+        "all": "Toutes les signalées",
+        "hidden": "Masquées",
+        "empty": "Aucune photo n’a été signalée.",
+        "photo": "Photo",
+        "details": "Détails",
+        "reports": "Signalements",
+        "state": "État",
+        "stateHidden": "Masquée",
+        "stateVisible": "Publique",
+        "status": {
+          "pending": "Non décidé",
+          "confirmed": "Frelon asiatique",
+          "rejected": "Pas un frelon asiatique"
+        },
+        "confirm": "Frelon asiatique",
+        "reject": "Pas un frelon asiatique",
+        "hide": "Masquer la photo",
+        "loadFailed": "Impossible de charger la liste.",
+        "decideFailed": "Impossible d’enregistrer la décision."
       },
       "stats": {
         "title": "Statistiques de la plateforme",
