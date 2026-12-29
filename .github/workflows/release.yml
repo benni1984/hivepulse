@@ -109,3 +109,121 @@ jobs:
       screenshots: run_id
       screenshots_run_id: ${{ github.run_id }}
     secrets: inherit
+
+  # The two agents run here and nowhere else (decided 2026-12-29): they cost Claude usage, not GitHub
+  # minutes. Neither gets a GitHub token; what leaves the run is done by the steps after them.
+  #
+  # Texts are drafted during the rehearsal, as a pull request to read and merge. The real run sends
+  # what was merged.
+  texts:
+    name: Draft the release texts
+    needs: check
+    if: inputs.dry_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # No credentials left in .git/config for the agent to read; the PR step brings its own.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Collect what changed since the texts were written
+        run: |
+          mkdir -p .agent
+          since=$(git log -1 --format=%H -- distribution/whatsnew/whatsnew-en-US)
+          git log --no-merges --format='--- %h %s%n%b' "$since"..HEAD > .agent/changes.txt
+          python3 -c 'import plistlib;print(plistlib.load(open("ios/HivePulse/Resources/Info.plist","rb"))["CFBundleShortVersionString"])' > .agent/version.txt
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+
+      - name: Draft the texts
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          claude -p "$(cat .github/agents/release-texts.md)" \
+            --allowedTools "Read,Grep,Glob,Edit,Write" --disallowedTools "Bash,WebFetch,WebSearch,Read(//proc/**)" \
+            | tee .agent/answer.txt
+          { echo '### Release texts'; cat .agent/answer.txt; } >> "$GITHUB_STEP_SUMMARY"
+
+      # Only these paths can leave the run, whatever the agent touched.
+      - name: Open the pull request with the drafts
+        uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c # v6
+        with:
+          token: ${{ secrets.SCREENSHOT_PAT }}
+          branch: chore/release-texts
+          title: 'chore: release texts, drafted for the next release'
+          commit-message: 'chore: draft the release texts'
+          body: |
+            Drafted by the release rehearsal. Read every language, then merge; the real release sends what is on main.
+
+            News: skip - the drafts are in the pull request itself
+          add-paths: |
+            lib/releaseNotes.ts
+            distribution/whatsnew/*
+            docs/store-listing.md
+            docs/news-drafts/*.json
+
+  analysis:
+    name: Say why the release failed
+    needs: [check, texts, pictures, app-store, play]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # A job without a single step never got a machine; ios-runner-retry.yml starts it again.
+      - name: Collect the logs of the failed jobs
+        id: logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .agent/failed
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" and (.steps | length) > 0) | "\(.id) \(.name | gsub("[^A-Za-z0-9]+"; "-"))"' |
+          while read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" | tail -n 300 > ".agent/failed/$name.log"
+          done
+          if [ -n "$(ls .agent/failed)" ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Install Claude Code
+        if: steps.logs.outputs.found == 'true'
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+
+      - name: Read the logs
+        if: steps.logs.outputs.found == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          claude -p "$(cat .github/agents/failure-analysis.md)" \
+            --allowedTools "Read,Grep,Glob" --disallowedTools "Bash,Edit,Write,WebFetch,WebSearch,Read(//proc/**)" \
+            > .agent/report.md
+          # The repository is public: a report that carries the token is not published.
+          if grep -qF "$CLAUDE_CODE_OAUTH_TOKEN" .agent/report.md; then
+            echo "::error::the report contains the token; not published" >&2
+            exit 1
+          fi
+
+      - name: Open or extend the issue
+        if: steps.logs.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="A release failed"
+          { echo "Run: $RUN_URL"; echo; cat .agent/report.md; } > .agent/issue.md
+          number=$(gh issue list --state open --label bug --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file .agent/issue.md
+          else
+            gh issue create --title "$title" --label bug --body-file .agent/issue.md
+          fi
