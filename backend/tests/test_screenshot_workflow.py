@@ -344,7 +344,7 @@ def test_the_upload_sends_both_sets_to_the_console():
     them in the console, and it has to ask for the iPad set by name."""
     text = _text("app-store-metadata")
 
-    assert "app-store-screenshots app-store-screenshots-ipad" in text
+    assert 'for artifact in "$PICTURES" "$PICTURES-ipad"; do' in text
     # And it must notice a run from before the iPad was supported instead of uploading half a
     # listing and leaving the 13" slot empty.
     assert "no iPad screenshots for $lang" in text

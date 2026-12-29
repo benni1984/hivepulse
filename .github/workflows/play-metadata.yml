@@ -20,6 +20,12 @@ name: Play Metadata
 on:
   workflow_dispatch:
     inputs:
+      app:
+        description: 'Whose listing'
+        required: true
+        default: hivepulse
+        type: choice
+        options: [hivepulse, hornets]
       dry_run:
         description: 'Only build and check the files; send nothing to Play.'
         required: true
@@ -50,6 +56,10 @@ on:
   # Called by "Release" (release.yml).
   workflow_call:
     inputs:
+      app:
+        required: false
+        type: string
+        default: 'hivepulse'
       dry_run:
         required: false
         type: boolean
@@ -79,6 +89,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       DRY_RUN: ${{ inputs.dry_run }}
+      APP: ${{ inputs.app }}
       SHOTS: ${{ inputs.screenshots }}
       SHOTS_INPUT: ${{ inputs.screenshots_run_id }}
       PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -93,7 +104,7 @@ jobs:
       - name: Build and check the texts
         run: |
           mkdir -p build
-          python scripts/build_play_metadata.py --out build/play | tee build/summary.txt || exit 1
+          python scripts/build_play_metadata.py --app "$APP" --out build/play | tee build/summary.txt || exit 1
           {
             echo '### Play listing texts'
             echo '```'
@@ -114,6 +125,10 @@ jobs:
       # pictures, so that is what is looked up.
       - name: Decide which pictures to send
         run: |
+          if [ "$APP" = "hornets" ] && [ "$SHOTS" != "keep" ]; then
+            echo "::notice::No workflow takes Android pictures of the Hornet Tracker; the texts go up, the pictures stay."
+            SHOTS=keep
+          fi
           case "$SHOTS" in
             keep)
               echo 'Texts only - the pictures in the console stay as they are.'
@@ -151,7 +166,7 @@ jobs:
       - name: Check what would be sent
         run: |
           if [ -n "$SHOTS_RUN" ]; then SHOTS=(--screenshots build/play-screenshots); else SHOTS=(); fi
-          python scripts/upload_play_metadata.py --metadata build/play "${SHOTS[@]}" --dry-run
+          python scripts/upload_play_metadata.py --app "$APP" --metadata build/play "${SHOTS[@]}" --dry-run
         shell: bash
 
       - uses: actions/upload-artifact@v4
@@ -182,6 +197,6 @@ jobs:
         if: env.DRY_RUN != 'true'
         run: |
           if [ -n "$SHOTS_RUN" ]; then SHOTS=(--screenshots build/play-screenshots); else SHOTS=(); fi
-          python scripts/upload_play_metadata.py --metadata build/play "${SHOTS[@]}" \
+          python scripts/upload_play_metadata.py --app "$APP" --metadata build/play "${SHOTS[@]}" \
             ${{ inputs.changes_not_sent_for_review && '--changes-not-sent-for-review' || '' }}
         shell: bash
