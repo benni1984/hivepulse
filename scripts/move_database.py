@@ -160,8 +160,16 @@ def vercel_api(method: str, path: str, body: dict | None = None) -> dict:
         data=json.dumps(body).encode() if body else None,
         headers={"Authorization": f"Bearer {os.environ['VERCEL_TOKEN']}", "Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        # Vercel's error code names the reason; the body of an error carries no values.
+        try:
+            code = json.load(error)["error"]["code"]
+        except (ValueError, KeyError, TypeError):
+            code = "unknown"
+        raise MoveError(f"Vercel refused {method} {path.split('/')[1]}: {error.code} {code}") from None
 
 
 def live_variable() -> tuple:
