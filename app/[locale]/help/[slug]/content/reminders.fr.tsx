@@ -45,7 +45,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             <span className="help-step-num">4</span>
             <div className="help-step-body">
               <strong>Définir la fenêtre de saison</strong>
-              <p>Choisissez les mois pendant lesquels les rappels doivent être actifs (ex. avril–septembre pour les climats tempérés). En dehors de cette fenêtre, aucun rappel n'est envoyé — il n'est pas nécessaire d'inspecter une colonie hivernée chaque semaine.</p>
+              <p>Choisissez les mois pendant lesquels les rappels doivent être actifs (ex. avril–septembre pour les climats tempérés). En dehors de cette fenêtre, aucun rappel n'est envoyé — il n'est pas nécessaire d'inspecter une colonie hivernée chaque semaine. Activez « Me rappeler toute l’année » pour en recevoir chaque mois. Sinon, le premier et le dernier mois sont compris ; un seul mois est possible, tout comme une saison d’une année sur l’autre. La ligne en dessous résume votre choix.</p>
             </div>
           </li>
           <li>
@@ -69,14 +69,14 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Début de saison</div>
+            <div className="help-stat-card-name">De</div>
             <div className="help-stat-card-desc">
               Le premier mois de la saison de visite active. Les rappels ne se déclencheront pas avant ce mois.
               En Europe du Nord, c'est typiquement avril ou mai.
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Fin de saison</div>
+            <div className="help-stat-card-name">À</div>
             <div className="help-stat-card-desc">
               Le dernier mois de la saison active. Après ce mois, les rappels sont mis en sourdine
               jusqu'au début de la saison suivante. En Europe du Nord, c'est typiquement août ou septembre.

@@ -291,8 +291,14 @@
 "section.reminders" = "Inspection Reminders";
 "reminder.enabled" = "Send inspection reminders";
 "reminder.intervalFormat" = "Remind me every %d days";
-"reminder.seasonStart" = "Season start";
-"reminder.seasonEnd" = "Season end";
+"reminder.seasonStart" = "From";
+"reminder.seasonEnd" = "To";
+"reminder.allYear" = "Remind me all year";
+"reminder.seasonAllYear" = "Reminders all year round.";
+"reminder.seasonOne" = "Reminders only in %@.";
+"reminder.seasonRange" = "Reminders from %@ to %@.";
+"reminder.seasonWraps" = "Reminders from %@ to %@ (across the new year).";
+"reminder.seasonNone" = "You will not get reminders in %@.";
 "reminder.saveButton" = "Save Reminder Settings";
 "reminder.saved" = "Reminder settings saved.";
 "reminder.emailEnabled" = "Also notify me by email";

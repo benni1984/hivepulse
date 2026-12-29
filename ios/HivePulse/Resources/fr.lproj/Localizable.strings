@@ -291,8 +291,14 @@
 "section.reminders" = "Rappels de visite";
 "reminder.enabled" = "Envoyer des rappels de visite";
 "reminder.intervalFormat" = "Me rappeler tous les %d jours";
-"reminder.seasonStart" = "Début de saison";
-"reminder.seasonEnd" = "Fin de saison";
+"reminder.seasonStart" = "De";
+"reminder.seasonEnd" = "À";
+"reminder.allYear" = "Me rappeler toute l’année";
+"reminder.seasonAllYear" = "Rappels toute l’année.";
+"reminder.seasonOne" = "Rappels uniquement en %@.";
+"reminder.seasonRange" = "Rappels : %@ – %@.";
+"reminder.seasonWraps" = "Rappels : %@ – %@ (d’une année sur l’autre).";
+"reminder.seasonNone" = "Aucun rappel en %@.";
 "reminder.saveButton" = "Enregistrer les réglages des rappels";
 "reminder.saved" = "Réglages des rappels enregistrés.";
 "reminder.emailEnabled" = "Me notifier aussi par e-mail";
