@@ -1,8 +1,9 @@
 # Store listing — Asian Hornet Tracker (standalone apps)
 
 Texts for the two standalone hornet apps (`com.hivepulse.hornets` on both stores; see `docs/hornet-apps.md`).
-**Not read by any upload script yet**: `build_play_metadata.py` and `build_appstore_metadata.py` are written
-for HivePulse's listing. Paste these into the consoles by hand, or teach the scripts a second app first.
+Actions → **Play Metadata** / **App Store Metadata** with `app` = `hornets` send these (`dry_run` first).
+App Store pictures come from the Hornet screenshot run; Android pictures and the feature graphic are still
+added in the Play Console by hand.
 `backend/tests/test_hornet_listing.py` holds the limits (title and subtitle 30, short description 80,
 keywords 100, promotional text 170, full description 4000, What's New 500).
 

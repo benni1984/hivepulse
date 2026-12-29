@@ -21,6 +21,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hornet_listing  # noqa: E402
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -88,7 +91,8 @@ def _field(text: str, label: str) -> str:
     return match.group(1).strip()
 
 
-def read_listing(text: str, release_notes: bool = False) -> dict[str, dict[str, str]]:
+def read_listing(text: str, release_notes: bool = False,
+                 app: str = "hivepulse") -> dict[str, dict[str, str]]:
     """{'en-US': {'name': ..., ...}, ...}, validated. Raises ListingError listing every problem."""
     sections = _sections(text)
     play, store = "Google Play", "App Store"
@@ -102,6 +106,11 @@ def read_listing(text: str, release_notes: bool = False) -> dict[str, dict[str, 
     }
     if release_notes:
         per_field["release_notes"] = _blocks(_find(sections, store, "What's New"))
+    if app == "hornets":
+        titles = dict(hornet_listing.APP_STORE)
+        if release_notes:
+            titles.update(hornet_listing.RELEASE_NOTES)
+        per_field = hornet_listing.fields(hornet_listing.LISTING.read_text(encoding="utf-8"), titles)
 
     urls = {
         "support_url": _field(text, "Support URL"),
@@ -152,10 +161,12 @@ def main() -> int:
     parser.add_argument("--release-notes", action="store_true",
                         help="also write release_notes.txt (not accepted on a first version)")
     parser.add_argument("--listing", type=Path, default=LISTING)
+    parser.add_argument("--app", choices=["hivepulse", "hornets"], default="hivepulse",
+                        help="whose texts; the addresses always come from --listing")
     args = parser.parse_args()
 
     try:
-        listing = read_listing(args.listing.read_text(encoding="utf-8"), args.release_notes)
+        listing = read_listing(args.listing.read_text(encoding="utf-8"), args.release_notes, args.app)
     except ListingError as problem:
         print(f"The listing cannot be uploaded:\n{problem}", file=sys.stderr)
         return 1

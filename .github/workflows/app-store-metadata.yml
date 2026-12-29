@@ -22,6 +22,12 @@ name: App Store Metadata
 on:
   workflow_dispatch:
     inputs:
+      app:
+        description: 'Whose listing'
+        required: true
+        default: hivepulse
+        type: choice
+        options: [hivepulse, hornets]
       dry_run:
         description: 'Only build and check the files; send nothing to Apple.'
         required: true
@@ -57,6 +63,10 @@ on:
   # Called by "Release" (release.yml).
   workflow_call:
     inputs:
+      app:
+        required: false
+        type: string
+        default: 'hivepulse'
       dry_run:
         required: false
         type: boolean
@@ -90,6 +100,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       DRY_RUN: ${{ inputs.dry_run }}
+      APP: ${{ inputs.app }}
       SHOTS: ${{ inputs.screenshots }}
       SHOTS_INPUT: ${{ inputs.screenshots_run_id }}
       ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -111,6 +122,10 @@ jobs:
           TYPED_VERSION: ${{ inputs.app_version }}
         run: |
           APP_VERSION="$TYPED_VERSION"
+          if [ "$APP" = "hornets" ] && [ -z "$APP_VERSION" ]; then
+            echo "::error::The Hornet Tracker's version is not in Info.plist; type it into app_version."
+            exit 1
+          fi
           if [ -z "$APP_VERSION" ]; then
             APP_VERSION=$(python3 -c 'import plistlib,sys;print(plistlib.load(open(sys.argv[1],"rb"))["CFBundleShortVersionString"])' ios/HivePulse/Resources/Info.plist)
             echo "Taking the version from Info.plist: $APP_VERSION"
@@ -128,7 +143,7 @@ jobs:
       - name: Build and check the texts
         run: |
           mkdir -p build
-          python3 scripts/build_appstore_metadata.py --out build/appstore \
+          python3 scripts/build_appstore_metadata.py --app "$APP" --out build/appstore \
             ${{ inputs.include_release_notes && '--release-notes' || '' }} | tee build/summary.txt || exit 1
           {
             echo '### App Store texts'
@@ -150,28 +165,33 @@ jobs:
       # pictures, so that is what is looked up.
       - name: Decide which pictures to send
         run: |
+          if [ "$APP" = "hornets" ]; then PICTURES=hornets-app-store-screenshots; else PICTURES=app-store-screenshots; fi
+          echo "PICTURES=$PICTURES" >> "$GITHUB_ENV"
           case "$SHOTS" in
             keep)
               echo 'Texts only - the pictures in the console stay as they are.'
               RUN=''
               ;;
             latest)
-              RUN=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name=app-store-screenshots-en -f per_page=30 --jq 'first(.artifacts[] | select(.expired == false) | .workflow_run.id) // empty')
-              test -n "$RUN" || { echo "::error::no unexpired 'app-store-screenshots-en' artefact anywhere - run 'Update help page screenshots' first"; exit 1; }
+              RUN=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name="$PICTURES-en" -f per_page=30 --jq 'first(.artifacts[] | select(.expired == false) | .workflow_run.id) // empty')
+              test -n "$RUN" || { echo "::error::no unexpired '$PICTURES-en' artefact anywhere - take the pictures first"; exit 1; }
               echo "Newest run holding the pictures: $RUN"
               # The full set is only taken once per version (#819), so the newest one can be old.
               # Choosing "run_id" sends a set on purpose, whatever it shows.
+              if [ "$APP" = "hivepulse" ]; then
               gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name app-store-screenshots-fingerprint --dir "$RUNNER_TEMP/shown" || true
               if [ "$(cat "$RUNNER_TEMP/shown/fingerprint.txt" 2>/dev/null)" != "$(python3 scripts/check_screenshot_freshness.py --fingerprint ios)" ]; then
                 echo "::error::The pictures of run $RUN do not show the current interface - run 'Update help page screenshots' with platform 'ios-store' first."
                 exit 1
               fi
+              fi
               ;;
             run_id)
               RUN="$SHOTS_INPUT"
               test -n "$RUN" || { echo "::error::'run_id' was chosen, so screenshots_run_id has to hold one"; exit 1; }
-              FOUND=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq 'first(.artifacts[] | select(.name == "app-store-screenshots-en" and .expired == false) | .name) // empty')
-              test -n "$FOUND" || { echo "::error::run $RUN has no unexpired 'app-store-screenshots-en' artefact - wrong run, or its artefacts have aged out"; exit 1; }
+              export PICTURES
+              FOUND=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq 'first(.artifacts[] | select(.name == env.PICTURES + "-en" and .expired == false) | .name) // empty')
+              test -n "$FOUND" || { echo "::error::run $RUN has no unexpired '$PICTURES-en' artefact - wrong run, or its artefacts have aged out"; exit 1; }
               echo "Run $RUN holds the pictures"
               ;;
           esac
@@ -189,7 +209,7 @@ jobs:
           for lang in en de fr es pl; do
             dir="build/appstore/screenshots/${FOLDER[$lang]}"
             mkdir -p "$dir"
-            for artifact in app-store-screenshots app-store-screenshots-ipad; do
+            for artifact in "$PICTURES" "$PICTURES-ipad"; do
               if ! gh run download "$SHOTS_RUN" --repo "$GITHUB_REPOSITORY" --name "$artifact-$lang" --dir "$dir"; then
                 echo "::error::run $SHOTS_RUN holds no '$artifact-$lang'. A run from before the iPad was"
                 echo "::error::supported has iPhone pictures only - retake them with 'Update help page screenshots'."
@@ -250,7 +270,7 @@ jobs:
 
           fastlane deliver \
             --api_key_path "$KEY_JSON" \
-            --app_identifier com.hivepulse.app \
+            --app_identifier "$([ "$APP" = hornets ] && echo com.hivepulse.hornets || echo com.hivepulse.app)" \
             --app_version "$APP_VERSION" \
             --metadata_path build/appstore/metadata \
             --screenshots_path build/appstore/screenshots \
