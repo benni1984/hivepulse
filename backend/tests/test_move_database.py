@@ -114,3 +114,20 @@ def test_a_refusal_by_vercel_names_the_reason_without_a_traceback(monkeypatch):
 
     with pytest.raises(move_database.MoveError, match="403 forbidden: Not authorized .invalidToken=True."):
         move_database.vercel_api("GET", "/v9/projects/p/env")
+
+
+def test_a_refused_call_is_tried_again_without_the_team(monkeypatch):
+    asked = []
+
+    def answer(request, timeout):
+        asked.append(request.full_url)
+        if "teamId" in request.full_url:
+            raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(b"{}"))
+        return io.BytesIO(b'{"envs": []}')
+
+    monkeypatch.setenv("VERCEL_ORG_ID", "team")
+    monkeypatch.setenv("VERCEL_TOKEN", "token")
+    monkeypatch.setattr(move_database.urllib.request, "urlopen", answer)
+
+    assert move_database.vercel_api("GET", "/v10/projects/p/env") == {"envs": []}
+    assert len(asked) == 2 and "teamId" not in asked[1]
