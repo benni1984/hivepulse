@@ -78,6 +78,9 @@ jobs:
     needs: [version, gate]
     runs-on: macos-latest
     timeout-minutes: 45
+    # Only for the tag at the end; everything else here reads.
+    permissions:
+      contents: write
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -194,6 +197,23 @@ jobs:
             echo "### Uploaded HivePulse $VERSION ($BUILD_NUMBER) to App Store Connect"
             echo "Processing takes about 5–15 minutes; the build then appears in TestFlight for internal testers."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # The other three apps leave a tag; this one did not, so nothing said which commit a build
+      # came from (#786, stage 5). One per build: the same version goes up again after every merge.
+      - name: Tag the commit this build was made from
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' ios/HivePulse/Resources/Info.plist)
+          tag="ios-v$VERSION-$BUILD_NUMBER"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "- \`$tag\` already exists, left alone" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git tag -a "$tag" -m "HivePulse $VERSION (iOS build $BUILD_NUMBER), uploaded to App Store Connect."
+          git push origin "$tag"
+          echo "- Tagged \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Collect Xcode distribution logs
         if: failure() && steps.secrets.outputs.ready == 'true'

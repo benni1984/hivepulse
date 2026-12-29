@@ -124,3 +124,13 @@ def test_the_tracker_lists_all_four_orientations_or_app_store_connect_refuses_th
         "UIInterfaceOrientationLandscapeLeft",
         "UIInterfaceOrientationLandscapeRight",
     }
+
+
+def test_the_hivepulse_iphone_build_is_tagged_after_the_upload():
+    steps = yaml.safe_load(HIVEPULSE_IOS)["jobs"]["upload"]["steps"]
+    names = [s.get("name", "") for s in steps]
+    tag = names.index("Tag the commit this build was made from")
+
+    assert names.index("Export and upload to App Store Connect") < tag
+    assert 'tag="ios-v$VERSION-$BUILD_NUMBER"' in steps[tag]["run"]
+    assert yaml.safe_load(HIVEPULSE_IOS)["jobs"]["upload"]["permissions"] == {"contents": "write"}
