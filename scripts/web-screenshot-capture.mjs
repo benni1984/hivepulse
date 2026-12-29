@@ -3,8 +3,9 @@
 export const SPINNERS = '.spinner, .dash-panel-spinner';
 
 /**
- * Writes the element behind `selector` (or the viewport) to `file`. A spinner that never goes away
- * means no picture at all: the one already on disk is better than a picture of a spinner.
+ * Writes the element behind `selector` (or the viewport) to `file`. An element that does not show up
+ * or a spinner that never goes away means no picture at all: the one already on disk is better than
+ * a picture of a spinner, or of the whole page under the name of one panel (#839).
  */
 export async function capture(page, name, file, { selector, timeout = 30_000 } = {}) {
   let target = page;
@@ -12,11 +13,12 @@ export async function capture(page, name, file, { selector, timeout = 30_000 } =
   if (selector) {
     const element = page.locator(selector).first();
     try {
-      await element.waitFor({ state: 'visible', timeout: 5_000 });
+      await element.waitFor({ state: 'visible', timeout });
       target = element;
       kind = ' (element)';
     } catch {
-      kind = ' (fallback)';
+      console.warn('! skipped', name, '-', selector, 'did not show up after', timeout, 'ms');
+      return false;
     }
   }
   try {
