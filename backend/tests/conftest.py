@@ -19,8 +19,14 @@ from sqlalchemy.pool import StaticPool
 from sqlalchemy.orm import sessionmaker
 
 from app.database import Base, get_db
+from app.routers import auth as auth_router, users as users_router
 from app.utils.geocoding import CityLocation
 from main import app
+
+# bcrypt is slow on purpose, and nearly every test registers or signs in somebody: two to three seconds
+# of hashing per fixture. Four rounds is the library's minimum; production keeps the default (#797).
+for _context in (auth_router.pwd_context, users_router._pwd):
+    _context.update(bcrypt__rounds=4)
 
 _CITY = CityLocation(name="TestCity", latitude=48.1, longitude=11.6)
 
