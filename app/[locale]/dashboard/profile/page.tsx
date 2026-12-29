@@ -14,6 +14,7 @@ import {
 } from '@/lib/api';
 import { countriesByName } from '@/lib/calendar';
 import { useDashboardAuth } from '@/hooks/useDashboardAuth';
+import { inSeason, seasonKind } from '@/lib/reminderSeason';
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -46,6 +47,7 @@ export default function ProfilePage() {
   const [reminderSeasonStart, setReminderSeasonStart] = useState(4);
   const [reminderSeasonEnd, setReminderSeasonEnd] = useState(8);
   const [reminderEmailEnabled, setReminderEmailEnabled] = useState(false);
+  const [reminderAllYear, setReminderAllYear] = useState(false);
   const [reminderLoaded, setReminderLoaded] = useState(false);
   const [reminderMsg, setReminderMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [reminderSaving, setReminderSaving] = useState(false);
@@ -73,8 +75,13 @@ export default function ProfilePage() {
       .then((s: ReminderSettings) => {
         setReminderEnabled(s.reminder_enabled);
         setReminderInterval(s.reminder_interval_days);
-        setReminderSeasonStart(s.reminder_season_start);
-        setReminderSeasonEnd(s.reminder_season_end);
+        // A whole year keeps the default months, for whoever switches "all year" off again.
+        const allYear = seasonKind(s.reminder_season_start, s.reminder_season_end) === 'allYear';
+        setReminderAllYear(allYear);
+        if (!allYear) {
+          setReminderSeasonStart(s.reminder_season_start);
+          setReminderSeasonEnd(s.reminder_season_end);
+        }
         setReminderEmailEnabled(s.reminder_email_enabled);
         setReminderLoaded(true);
       })
@@ -121,6 +128,27 @@ export default function ProfilePage() {
     }
   }
 
+  const seasonStart = reminderAllYear ? 1 : reminderSeasonStart;
+  const seasonEnd = reminderAllYear ? 12 : reminderSeasonEnd;
+  const thisMonth = new Date().getUTCMonth() + 1; // the server decides by the UTC month
+
+  // Month names are capitalised as list entries; inside a sentence French, Spanish and Polish are not.
+  function monthInSentence(m: number) {
+    const name = t(`month.${m}`);
+    return ['fr', 'es', 'pl'].includes(siteLocale) ? name.toLocaleLowerCase(siteLocale) : name;
+  }
+
+  function seasonSummary() {
+    const from = monthInSentence(seasonStart);
+    const to = monthInSentence(seasonEnd);
+    switch (seasonKind(seasonStart, seasonEnd)) {
+      case 'allYear': return t('reminderSeasonAllYear');
+      case 'one': return t('reminderSeasonOne', { month: from });
+      case 'range': return t('reminderSeasonRange', { from, to });
+      default: return t('reminderSeasonWraps', { from, to });
+    }
+  }
+
   async function handleReminderSave(e: React.FormEvent) {
     e.preventDefault();
     setReminderMsg(null);
@@ -129,8 +157,8 @@ export default function ProfilePage() {
       await updateReminderSettings({
         reminder_enabled: reminderEnabled,
         reminder_interval_days: reminderInterval,
-        reminder_season_start: reminderSeasonStart,
-        reminder_season_end: reminderSeasonEnd,
+        reminder_season_start: seasonStart,
+        reminder_season_end: seasonEnd,
         reminder_email_enabled: reminderEmailEnabled,
       });
       setReminderMsg({ type: 'ok', text: t('reminderSaved') });
@@ -338,6 +366,20 @@ export default function ProfilePage() {
                 </div>
               </div>
 
+              <div className="dash-form-group">
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={reminderAllYear}
+                    onChange={e => setReminderAllYear(e.target.checked)}
+                    style={{ width: 16, height: 16 }}
+                    disabled={!reminderEnabled}
+                  />
+                  {t('reminderAllYear')}
+                </label>
+              </div>
+
+              {!reminderAllYear && (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div className="dash-form-group">
                   <label htmlFor="profile-season-start">{t('reminderSeasonStart')}</label>
@@ -366,6 +408,13 @@ export default function ProfilePage() {
                   </select>
                 </div>
               </div>
+              )}
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.8125rem', marginTop: 4 }}>
+                {seasonSummary()}
+                {!inSeason(thisMonth, seasonStart, seasonEnd) && (
+                  <strong style={{ display: 'block' }}>{t('reminderSeasonNone', { month: monthInSentence(thisMonth) })}</strong>
+                )}
+              </p>
 
               <div className="dash-form-group" style={{ marginTop: 12 }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>

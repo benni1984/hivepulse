@@ -230,8 +230,14 @@
     <string name="reminder_email_hint">Les notifications push arrivent dans cette application. Les rappels par e-mail vous parviennent même si vous n’utilisez que le site web — les deux canaux partagent le même compte, ces réglages s’appliquent donc partout.</string>
     <string name="reminder_interval_label">Me rappeler tous les</string>
     <string name="reminder_interval_format">%1$d jours</string>
-    <string name="reminder_season_start">Début de saison</string>
-    <string name="reminder_season_end">Fin de saison</string>
+    <string name="reminder_season_start">De</string>
+    <string name="reminder_season_end">À</string>
+    <string name="reminder_all_year">Me rappeler toute l’année</string>
+    <string name="reminder_season_all_year">Rappels toute l’année.</string>
+    <string name="reminder_season_one">Rappels uniquement en %1$s.</string>
+    <string name="reminder_season_range">Rappels : %1$s – %2$s.</string>
+    <string name="reminder_season_wraps">Rappels : %1$s – %2$s (d’une année sur l’autre).</string>
+    <string name="reminder_season_none">Aucun rappel en %1$s.</string>
     <string name="reminder_save_button">Enregistrer les réglages des rappels</string>
     <string name="reminder_saved">Réglages des rappels enregistrés.</string>
 

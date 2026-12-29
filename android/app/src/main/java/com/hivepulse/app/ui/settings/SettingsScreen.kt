@@ -423,11 +423,16 @@ fun SettingsScreen(
                     var reminderInterval by remember(state.reminderSettings) {
                         mutableStateOf(state.reminderSettings?.reminderIntervalDays ?: 7)
                     }
+                    val storedStart = state.reminderSettings?.reminderSeasonStart ?: 4
+                    val storedEnd = state.reminderSettings?.reminderSeasonEnd ?: 8
+                    val storedAllYear = seasonKind(storedStart, storedEnd) == SeasonKind.ALL_YEAR
+                    var allYear by remember(state.reminderSettings) { mutableStateOf(storedAllYear) }
+                    // A whole year keeps the default months, for whoever switches "all year" off again.
                     var seasonStart by remember(state.reminderSettings) {
-                        mutableStateOf(state.reminderSettings?.reminderSeasonStart ?: 4)
+                        mutableStateOf(if (storedAllYear) 4 else storedStart)
                     }
                     var seasonEnd by remember(state.reminderSettings) {
-                        mutableStateOf(state.reminderSettings?.reminderSeasonEnd ?: 8)
+                        mutableStateOf(if (storedAllYear) 8 else storedEnd)
                     }
                     var emailEnabled by remember(state.reminderSettings) {
                         mutableStateOf(state.reminderSettings?.reminderEmailEnabled ?: false)
@@ -481,68 +486,14 @@ fun SettingsScreen(
                             max           = 365,
                         )
 
-                        val monthNames = listOf(
-                            "Jan","Feb","Mar","Apr","May","Jun",
-                            "Jul","Aug","Sep","Oct","Nov","Dec"
+                        ReminderSeasonFields(
+                            allYear = allYear,
+                            onAllYearChange = { allYear = it },
+                            start = seasonStart,
+                            onStartChange = { seasonStart = it },
+                            end = seasonEnd,
+                            onEndChange = { seasonEnd = it },
                         )
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                stringResource(R.string.reminder_season_start),
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f)
-                            )
-                            var expandStart by remember { mutableStateOf(false) }
-                            ExposedDropdownMenuBox(expanded = expandStart, onExpandedChange = { expandStart = it }) {
-                                OutlinedTextField(
-                                    value = monthNames[seasonStart - 1],
-                                    onValueChange = {},
-                                    readOnly = true,
-                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandStart) },
-                                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).width(110.dp)
-                                )
-                                ExposedDropdownMenu(expanded = expandStart, onDismissRequest = { expandStart = false }) {
-                                    monthNames.forEachIndexed { i, name ->
-                                        DropdownMenuItem(
-                                            text = { Text(name) },
-                                            onClick = { seasonStart = i + 1; expandStart = false }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                stringResource(R.string.reminder_season_end),
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f)
-                            )
-                            var expandEnd by remember { mutableStateOf(false) }
-                            ExposedDropdownMenuBox(expanded = expandEnd, onExpandedChange = { expandEnd = it }) {
-                                OutlinedTextField(
-                                    value = monthNames[seasonEnd - 1],
-                                    onValueChange = {},
-                                    readOnly = true,
-                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandEnd) },
-                                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).width(110.dp)
-                                )
-                                ExposedDropdownMenu(expanded = expandEnd, onDismissRequest = { expandEnd = false }) {
-                                    monthNames.forEachIndexed { i, name ->
-                                        DropdownMenuItem(
-                                            text = { Text(name) },
-                                            onClick = { seasonEnd = i + 1; expandEnd = false }
-                                        )
-                                    }
-                                }
-                            }
-                        }
                     }
                     Button(
                         onClick = {
@@ -550,8 +501,8 @@ fun SettingsScreen(
                                 ReminderSettingsUpdate(
                                     reminderEnabled   = reminderEnabled,
                                     reminderIntervalDays = reminderInterval,
-                                    reminderSeasonStart  = seasonStart,
-                                    reminderSeasonEnd    = seasonEnd,
+                                    reminderSeasonStart  = if (allYear) 1 else seasonStart,
+                                    reminderSeasonEnd    = if (allYear) 12 else seasonEnd,
                                     reminderEmailEnabled = emailEnabled
                                 )
                             )
