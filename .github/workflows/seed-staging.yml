@@ -2,6 +2,14 @@ name: Seed Staging
 
 on:
   workflow_dispatch:
+  # A change to the demo data reaches staging by itself; nobody has to remember the button.
+  push:
+    branches: [main]
+    paths: ['backend/scripts/seed_staging.py']
+
+concurrency:
+  group: seed-staging
+  cancel-in-progress: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
