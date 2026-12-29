@@ -3,14 +3,6 @@ description: Selects the image's default Xcode, checks that its iOS SDK is still
 runs:
   using: composite
   steps:
-    # Fetching the Swift packages takes about a minute in every Mac job (#819). This is the download
-    # cache SwiftPM keeps anyway; the key is the file that names the packages.
-    - uses: actions/cache@v4
-      with:
-        path: ~/Library/Caches/org.swift.swiftpm
-        key: swiftpm-${{ runner.os }}-${{ hashFiles('ios/project.yml') }}
-        restore-keys: swiftpm-${{ runner.os }}-
-
     # Whatever the image ships: a pinned version disappears with the next runner image. The step
     # after it is what makes that safe, by saying out loud which SDK it turned out to be (#501).
     - shell: bash
