@@ -20,10 +20,10 @@ on:
   # changed paths, so a fix that unblocks a deploy — a corrected e2e expectation, say — does
   # not itself trigger one, and Vercel's own Redeploy is rate limited on this plan.
   workflow_dispatch:
-  # Once a week every test job runs, whatever changed. It cannot deploy: the deploy jobs name
+  # Once a month every test job runs, whatever changed (weekly until #819: its Mac jobs cost an hour). It cannot deploy: the deploy jobs name
   # push and workflow_dispatch.
   schedule:
-    - cron: '23 1 * * 0'
+    - cron: '23 1 1 * *'
 
 # A new push to a pull request makes the run of the previous push worthless, and until now it
 # kept going anyway: the macOS runner for iOS is the expensive part (about 45 minutes), and
@@ -1017,9 +1017,9 @@ jobs:
           -f platform=early -f sha="$GITHUB_SHA"
 
   # The path filters test a component when its files change, so a break from outside (runner image,
-  # Xcode, a dependency) waits for somebody's unrelated pull request. The weekly run finds it (#781).
+  # Xcode, a dependency) waits for somebody's unrelated pull request. The monthly run finds it (#781, #819).
   weekly-report:
-    name: Report the weekly full run
+    name: Report the monthly full run
     needs: [backend, i18n, android-unit, android-ui, ios-tests, ios, android-hornets, ios-hornets, web]
     if: always() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
@@ -1033,7 +1033,7 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title="The weekly full run failed"
+          title="The monthly full run failed"
           red=$(echo "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success") | "- \(.key): \(.value.result)"')
           number=$(gh issue list --state open --label bug --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$red" ]; then

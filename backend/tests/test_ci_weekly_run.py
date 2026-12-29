@@ -1,4 +1,4 @@
-"""Once a week every test job runs, deploys nothing, and says so when one is red (#781)."""
+"""Once a month every test job runs, deploys nothing, and says so when one is red (#781)."""
 from pathlib import Path
 
 import pytest
@@ -11,11 +11,11 @@ CI = yaml.safe_load(TEXT)
 JOBS = CI["jobs"]
 
 
-def test_ci_runs_weekly():
+def test_ci_runs_every_test_job_once_a_month():
     triggers = CI.get("on") or CI.get(True)  # YAML reads a bare `on:` as True
     cron = triggers["schedule"][0]["cron"].split()
 
-    assert cron[2:4] == ["*", "*"] and cron[4] != "*"
+    assert cron[2].isdigit() and cron[3:] == ["*", "*"]
 
 
 def test_the_weekly_run_takes_every_component():
