@@ -49,9 +49,11 @@ def test_the_version_is_the_one_the_release_notes_name():
 def test_the_workflows_fit_together():
     nightly = (ROOT / ".github/workflows/android-nightly.yml").read_text(encoding="utf-8")
     release = (ROOT / ".github/workflows/android-release.yml").read_text(encoding="utf-8")
+    publish = (ROOT / ".github/actions/publish-to-play/action.yml").read_text(encoding="utf-8")
     assert "-f track=alpha -f status=completed" in nightly
     assert "actions: write" in nightly and "fetch-depth: 0" in nightly
-    assert release.index("name: Upload to Play") < release.index('git push origin "play-alpha-$CODE"')
+    assert publish.index("name: Upload to Play") < publish.index('git push origin "$MARKER-$CODE"')
+    assert "alpha-marker: play-alpha\n" in release
     assert "failure() && github.actor == 'github-actions[bot]'" in release
     # Started, never called: the run number of the release is the version code.
     assert "uses: ./.github/workflows/android-release.yml" not in nightly

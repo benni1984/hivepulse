@@ -1,0 +1,51 @@
+name: Android upload key
+description: Refuse a release without its signing secrets and write the upload keystore to $RUNNER_TEMP/upload.jks.
+
+inputs:
+  keystore:
+    description: ANDROID_KEYSTORE_BASE64
+    required: true
+  keystore-password:
+    description: ANDROID_KEYSTORE_PASSWORD
+    required: true
+  key-alias:
+    description: ANDROID_KEY_ALIAS
+    required: true
+  key-password:
+    description: ANDROID_KEY_PASSWORD
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Check the signing secrets are present
+      env:
+        KEYSTORE: ${{ inputs.keystore }}
+        KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+        KEY_ALIAS: ${{ inputs.key-alias }}
+        KEY_PASSWORD: ${{ inputs.key-password }}
+      shell: bash -e {0}
+      run: |
+        missing=""
+        [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+        [ -n "$KEYSTORE_PASSWORD" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+        [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
+        [ -n "$KEY_PASSWORD" ] || missing="$missing ANDROID_KEY_PASSWORD"
+        if [ -n "$missing" ]; then
+          echo "Missing repository secrets:$missing" >&2
+          echo "See docs/android-release-setup.md — an unsigned bundle would be rejected by Play." >&2
+          exit 1
+        fi
+
+    - name: Write the upload keystore from the secret
+      env:
+        KEYSTORE: ${{ inputs.keystore }}
+        KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+      shell: bash -e {0}
+      run: |
+        echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+        # A truncated or mis-pasted secret decodes into something unusable; fail here
+        # rather than two minutes into the build with an opaque Gradle error.
+        keytool -list -keystore "$RUNNER_TEMP/upload.jks" \
+          -storepass "$KEYSTORE_PASSWORD" > /dev/null
+        echo "Keystore decoded and readable"

@@ -29,6 +29,8 @@ yaml = pytest.importorskip("yaml")
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "check_native_debug_symbols.py"
+from tests.actions_expand import expanded
+
 WORKFLOW = ROOT / ".github" / "workflows" / "android-release.yml"
 
 # The six libraries the 1.0.4 bundle carried, none of them ours: ML Kit's barcode scanner,
@@ -252,7 +254,7 @@ def test_the_message_names_the_missing_toolchain(tmp_path, capsys):
 # ── The wiring, because a check nobody runs is a comment ─────────────────────────────────
 def _release_steps() -> list[dict]:
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    return workflow["jobs"]["bundle"]["steps"]
+    return expanded(workflow["jobs"]["bundle"]["steps"])
 
 
 def _index_of(steps: list[dict], needle: str) -> int:
