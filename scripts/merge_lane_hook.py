@@ -20,6 +20,7 @@ MAC_WORKFLOWS = {
     "TestFlight": "testflight.yml",
     "Hornet Tracker TestFlight": "hornets-testflight.yml",
     "Generate Xcode project": "generate-xcodeproj.yml",
+    "Release": "release.yml",
 }
 # Jobs of the previous main run the next merge waits for.
 GATE_JOBS = ("Backend (pytest)", "Web build & test")

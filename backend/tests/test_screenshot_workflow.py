@@ -52,7 +52,7 @@ def test_it_plans_exactly_the_platforms_the_freshness_check_knows():
     spec.loader.exec_module(module)
     plan = _workflow("update-help-screenshots")["jobs"]["plan"]
 
-    assert sorted(plan["outputs"]) == sorted(set(module.WATCHED) | {"ref", "ios_store"})
+    assert sorted(plan["outputs"]) == sorted(set(module.WATCHED) | {"ref"})
 
 
 def test_every_capture_runs_only_when_its_platform_is_stale():
@@ -61,8 +61,7 @@ def test_every_capture_runs_only_when_its_platform_is_stale():
     assert "outputs.web == 'true'" in jobs["web"]["if"]
     assert "outputs.android == 'true'" in jobs["android"]["if"]
     assert "outputs.android == 'true'" in jobs["store-android"]["if"]
-    assert "outputs.ios == 'true'" in jobs["ios-help"]["if"]
-    assert "outputs.ios_store == 'true'" in jobs["store-ios"]["if"]
+    assert "outputs.ios == 'true'" in jobs["store-ios"]["if"]
     for name in ("web", "android", "store-android", "store-ios"):
         assert "plan" in jobs[name]["needs"] if isinstance(jobs[name]["needs"], list) else jobs[name]["needs"] == "plan"
 
@@ -111,7 +110,7 @@ def test_the_iphone_help_images_do_not_hang_on_the_other_four_store_languages():
     record = steps["Record what the pictures were taken from"]
 
     # "Was it attempted at all", not "did all five go well".
-    assert download["if"] == "needs.ios-help.result == 'success' || needs.store-ios.result != 'skipped'"
+    assert download["if"] == "needs.store-ios.result != 'skipped'"
     assert download["continue-on-error"] is True, "a missing English set must not fail the job"
     # And everything after it asks the step before, not the matrix.
     assert cut["if"] == "steps." + download["id"] + ".outcome == 'success'"
@@ -578,46 +577,42 @@ def test_the_capture_switches_system_dialogs_off_before_installing(script, funct
     assert '"hide_error_dialogs", "1"' in (ROOT / "scripts/android-screenshots.py").read_text(encoding="utf-8")
 
 
-# --- #819: one simulator after a merge, the store sets once per version -----------------------
+# --- #819: the iPhone is photographed for a release, not for a merge -------------------------
 
 
-def _fresh():
-    spec = importlib.util.spec_from_file_location("fresh", ROOT / "scripts" / "check_screenshot_freshness.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def test_no_merge_starts_the_iphone_capture():
+    decide = next(s for s in _workflow("update-help-screenshots")["jobs"]["plan"]["steps"]
+                  if s.get("name") == "Decide")["run"]
+
+    assert 'stale|early) if [ "$platform" = "ios" ]; then value=false' in decide
 
 
-def test_a_merge_takes_one_iphone_set_in_english_and_never_names_it_a_store_set():
-    """"App Store Metadata" takes the newest run holding app-store-screenshots-en. The small run
-    must not produce that name, or four languages and the iPad would silently come from nowhere."""
-    job = _workflow("update-help-screenshots")["jobs"]["ios-help"]
+def test_the_release_is_started_by_hand_and_sends_nothing_unless_asked():
+    release = _workflow("release")
+    triggers = _triggers(release)
 
-    assert "strategy" not in job, "one simulator, not a matrix"
-    assert "outputs.ios_store != 'true'" in job["if"], "the full set already holds the English one"
-    names = [s["with"]["name"] for s in job["steps"] if "upload-artifact" in str(s.get("uses"))]
-    assert names == ["all-screenshots-en"]
+    assert list(triggers) == ["workflow_dispatch"]
+    assert triggers["workflow_dispatch"]["inputs"]["dry_run"]["default"] is True
+    assert release["jobs"]["pictures"]["needs"] == "check", "no Mac runner before the cheap checks"
 
 
-def test_the_store_sets_are_due_once_per_app_version(tmp_path, monkeypatch):
-    fresh = _fresh()
-    monkeypatch.setattr(fresh, "MANIFEST", tmp_path / "manifest.json")
-    monkeypatch.setattr(fresh, "REPO", tmp_path)
-    monkeypatch.setattr(fresh, "app_version", lambda: "2.0.0")
+def test_the_release_uploads_the_pictures_it_took_itself():
+    jobs = _workflow("release")["jobs"]
 
-    assert fresh.store_set_due(), "nothing recorded"
-    fresh.record_store_version()
-    assert not fresh.store_set_due()
-    monkeypatch.setattr(fresh, "app_version", lambda: "2.0.1")
-    assert fresh.store_set_due()
+    assert jobs["pictures"]["with"]["platform"] == "all"
+    for store in ("app-store", "play"):
+        assert jobs[store]["needs"] == "pictures"
+        assert jobs[store]["with"]["screenshots"] == "run_id"
+        assert jobs[store]["with"]["screenshots_run_id"] == "${{ github.run_id }}"
 
 
-def test_the_version_is_recorded_only_after_all_store_legs_worked():
-    steps = _workflow("update-help-screenshots")["jobs"]["commit"]["steps"]
-    record = next(s for s in steps if "--record-store-version" in str(s.get("run")))
+@pytest.mark.parametrize("name", ["update-help-screenshots", "app-store-metadata", "play-metadata"])
+def test_what_the_release_calls_takes_the_inputs_it_is_given(name):
+    calls = [j for j in _workflow("release")["jobs"].values() if j.get("uses", "").endswith(f"/{name}.yml")]
+    accepted = _triggers(_workflow(name))["workflow_call"]["inputs"]
 
-    assert record["if"] == "needs.store-ios.result == 'success'"
-    assert '"ios_store_version"' in (ROOT / "docs" / "screenshot-manifest.json").read_text(encoding="utf-8")
+    assert len(calls) == 1
+    assert set(calls[0]["with"]) <= set(accepted)
 
 
 def test_the_upload_refuses_a_latest_set_that_shows_an_older_interface():

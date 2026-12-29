@@ -8,9 +8,8 @@ name: Update help page screenshots
 #                       web      Playwright against staging            → help images
 #                       Android  emulator + adb                        → help images, and the Play sets
 #                       iPhone   ScreenshotUITests on a simulator      → help images, and the App Store sets
-#                     The iPhone takes one simulator, in English: that is what the help pages show. All five
-#                     languages on iPhone and iPad are taken when the app has a new version, or by hand
-#                     with platform "ios-store" or "all" (#819).
+#                     The iPhone costs ten Mac runners and is therefore never started by a merge: "Release"
+#                     takes it, or a person with platform "ios" or "all" (#819).
 #   3. commit         one pull request with the new help images and the manifest that records what they
 #                     were taken from — so the "stale" notice goes away when it is merged.
 #
@@ -29,11 +28,23 @@ on:
         required: false
         default: 'stale'
         type: choice
-        options: [stale, all, web, android, ios, ios-store, early]
+        options: [stale, all, web, android, ios, early]
       sha:
         description: 'Commit to photograph (CI sets it for its early start; empty: the branch head)'
         required: false
         type: string
+
+  # "Release" (release.yml), which needs the pictures of exactly the commit it releases.
+  workflow_call:
+    inputs:
+      platform:
+        required: false
+        type: string
+        default: 'all'
+      sha:
+        required: false
+        type: string
+        default: ''
 
   workflow_run:
     workflows: ['CI']
@@ -75,7 +86,6 @@ jobs:
       web: ${{ steps.pick.outputs.web }}
       android: ${{ steps.pick.outputs.android }}
       ios: ${{ steps.pick.outputs.ios }}
-      ios_store: ${{ steps.pick.outputs.ios_store }}
       ref: ${{ steps.pick.outputs.ref }}
     steps:
       - uses: actions/checkout@v4
@@ -113,21 +123,13 @@ jobs:
           for platform in web android ios; do
             case "$PLATFORM" in
               all)   value=true ;;
-              stale) eval "value=\${STALE_$platform}" ;;
-              early) if [ "$platform" = "ios" ]; then value=false; else eval "value=\${STALE_$platform}"; fi ;;
+              # A merge never starts the iPhone: only a release or a person does (#819).
+              stale|early) if [ "$platform" = "ios" ]; then value=false; else eval "value=\${STALE_$platform}"; fi ;;
               *)     if [ "$PLATFORM" = "$platform" ]; then value=true; else value=false; fi ;;
             esac
             echo "$platform=$value" >> "$GITHUB_OUTPUT"
             echo "- $platform: $value" >> "$GITHUB_STEP_SUMMARY"
           done
-          # The App Store sets (ten simulators) are due once per app version, or when asked for.
-          case "$PLATFORM" in
-            all|ios-store) store=true ;;
-            stale) store=$(python3 scripts/check_screenshot_freshness.py --store-set-due) ;;
-            *)     store=false ;;
-          esac
-          echo "ios_store=$store" >> "$GITHUB_OUTPUT"
-          echo "- App Store sets (all languages, iPhone and iPad): $store" >> "$GITHUB_STEP_SUMMARY"
           echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   # --------------------------------------------------------------------------
@@ -240,8 +242,7 @@ jobs:
 
   # --------------------------------------------------------------------------
   # 2c. The store sets, five languages each (artifacts for the listings). The iPhone help images
-  #     are cut from the English iPhone pictures: from the full set when that runs, otherwise from
-  #     one simulator of their own.
+  #     are cut from the English App Store set, so there is one simulator run, not two.
   # --------------------------------------------------------------------------
   store-android:
     name: Play store screenshots
@@ -251,44 +252,10 @@ jobs:
     with:
       ref: ${{ needs.plan.outputs.ref }}
 
-  ios-help:
-    name: iPhone help screenshots
-    needs: plan
-    if: needs.plan.outputs.ios == 'true' && needs.plan.outputs.ios_store != 'true'
-    runs-on: macos-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.plan.outputs.ref }}
-
-      - name: Set up Xcode and generate the project
-        uses: ./.github/actions/setup-xcode-project
-
-      - name: Resolve a simulator for the 6.9" iPhone slot
-        uses: ./.github/actions/resolve-simulator
-        with:
-          slot: '6.9" iPhone'
-          candidates: 'iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max|iPhone 17 Plus|iPhone 16 Plus'
-
-      - name: Capture
-        uses: ./.github/actions/capture-store-screenshots
-        with:
-          device: iphone
-          language: en
-
-      # Not "app-store-screenshots-en": "App Store Metadata" takes the newest run that has one.
-      - uses: actions/upload-artifact@v4
-        with:
-          name: all-screenshots-en
-          path: screenshots/en/*.png
-          if-no-files-found: error
-          retention-days: 30
-
   store-ios:
     name: App Store screenshots
     needs: plan
-    if: needs.plan.outputs.ios_store == 'true'
+    if: needs.plan.outputs.ios == 'true'
     uses: ./.github/workflows/ios-store-screenshots.yml
     with:
       ref: ${{ needs.plan.outputs.ref }}
@@ -298,12 +265,12 @@ jobs:
   # --------------------------------------------------------------------------
   commit:
     name: Commit screenshots
-    needs: [plan, web, android, ios-help, store-ios]
+    needs: [plan, web, android, store-ios]
     # Whatever succeeded is committed; a platform that failed stays stale and is retried next time.
     if: |
       always() && needs.plan.result == 'success' &&
       (needs.web.result == 'success' || needs.android.result == 'success' ||
-       needs.ios-help.result == 'success' || needs.store-ios.result != 'skipped')
+       needs.store-ios.result != 'skipped')
 
     runs-on: ubuntu-latest
 
@@ -347,7 +314,7 @@ jobs:
       # Ask the artifact whether there is anything to cut, not the matrix whether all went well.
       - name: Download the English App Store set
         id: ios_set
-        if: needs.ios-help.result == 'success' || needs.store-ios.result != 'skipped'
+        if: needs.store-ios.result != 'skipped'
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -382,10 +349,6 @@ jobs:
             python3 scripts/check_screenshot_freshness.py --update $args
           fi
 
-      - name: Record the version the App Store sets were taken for
-        if: needs.store-ios.result == 'success'
-        run: python3 scripts/check_screenshot_freshness.py --record-store-version
-
       - name: Commit and open PR for updated screenshots
         # No "[skip ci]" in the commit message: the branch protection waits for the CI checks, and a
         # skipped run leaves them pending forever (PR #402). The PAT makes the push start them.
@@ -412,7 +375,7 @@ jobs:
   # --------------------------------------------------------------------------
   report:
     name: Report a failed capture
-    needs: [plan, web, android, store-android, ios-help, store-ios, commit]
+    needs: [plan, web, android, store-android, store-ios, commit]
     if: always()
     runs-on: ubuntu-latest
     permissions:

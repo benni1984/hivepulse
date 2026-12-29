@@ -54,6 +54,29 @@ on:
         required: false
         default: ''
         type: string
+  # Called by "Release" (release.yml).
+  workflow_call:
+    inputs:
+      dry_run:
+        required: false
+        type: boolean
+        default: true
+      app_version:
+        required: false
+        type: string
+        default: ''
+      include_release_notes:
+        required: false
+        type: boolean
+        default: false
+      screenshots:
+        required: false
+        type: string
+        default: 'latest'
+      screenshots_run_id:
+        required: false
+        type: string
+        default: ''
 
 concurrency:
   group: app-store-metadata
