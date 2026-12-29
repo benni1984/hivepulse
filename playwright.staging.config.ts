@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e/staging',
   fullyParallel: false,
+  // The specs wait on the network, not on the runner's four cores, where the default is two workers
+  // (#797). Files run side by side; the tests of one file still run in order.
+  workers: 4,
   forbidOnly: true,
   retries: 1,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
