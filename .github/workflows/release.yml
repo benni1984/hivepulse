@@ -1,0 +1,111 @@
+# One start by hand for everything a release needs from the pipeline (#819): take the pictures of this
+# very commit, then put texts and pictures into both stores. The Mac runners the pictures need are
+# used here and nowhere else.
+#
+# What it does not do: build and upload the apps (TestFlight and the nightly Play upload do that on
+# their own), and submit for review, which stays a click in the two consoles.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Take the pictures and build the store files, but send nothing to the stores.'
+        required: true
+        default: true
+        type: boolean
+      include_release_notes:
+        description: 'Also send "What''s New" to the App Store.'
+        required: true
+        default: true
+        type: boolean
+      changes_not_sent_for_review:
+        description: 'Play: tick when the console has other pending changes.'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Ten Mac runners are not started for a release that cannot happen.
+  check:
+    name: Is this commit releasable
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Only main is released
+        if: github.ref != 'refs/heads/main' && !inputs.dry_run
+        run: |
+          echo "::error::A release is made from main, not from $GITHUB_REF."
+          exit 1
+
+      - name: Check the version is still open
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          pip install --quiet pyjwt cryptography
+          python3 scripts/check_testflight_version.py com.hivepulse.app
+
+      - name: Refuse a commit CI has not passed
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_commit_green.py "iOS build & test" "Android unit tests" "Android UI tests (emulator)" "Backend (pytest)"
+
+  # All platforms: the two store sets, and the help pages' pictures in one pull request.
+  pictures:
+    name: Pictures
+    needs: check
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    uses: ./.github/workflows/update-help-screenshots.yml
+    with:
+      platform: all
+      sha: ${{ github.sha }}
+    secrets: inherit
+
+  # "run_id" with this very run: never whatever set happens to be the newest.
+  app-store:
+    name: App Store
+    needs: pictures
+    # Reads the artifacts of this run.
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/app-store-metadata.yml
+    with:
+      dry_run: ${{ inputs.dry_run }}
+      include_release_notes: ${{ inputs.include_release_notes }}
+      screenshots: run_id
+      screenshots_run_id: ${{ github.run_id }}
+    secrets: inherit
+
+  play:
+    name: Play
+    needs: pictures
+    # Reads the artifacts of this run.
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/play-metadata.yml
+    with:
+      dry_run: ${{ inputs.dry_run }}
+      changes_not_sent_for_review: ${{ inputs.changes_not_sent_for_review }}
+      screenshots: run_id
+      screenshots_run_id: ${{ github.run_id }}
+    secrets: inherit

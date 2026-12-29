@@ -8,6 +8,8 @@ name: Update help page screenshots
 #                       web      Playwright against staging            → help images
 #                       Android  emulator + adb                        → help images, and the Play sets
 #                       iPhone   ScreenshotUITests on a simulator      → help images, and the App Store sets
+#                     The iPhone costs ten Mac runners and is therefore never started by a merge: "Release"
+#                     takes it, or a person with platform "ios" or "all" (#819).
 #   3. commit         one pull request with the new help images and the manifest that records what they
 #                     were taken from — so the "stale" notice goes away when it is merged.
 #
@@ -31,6 +33,18 @@ on:
         description: 'Commit to photograph (CI sets it for its early start; empty: the branch head)'
         required: false
         type: string
+
+  # "Release" (release.yml), which needs the pictures of exactly the commit it releases.
+  workflow_call:
+    inputs:
+      platform:
+        required: false
+        type: string
+        default: 'all'
+      sha:
+        required: false
+        type: string
+        default: ''
 
   workflow_run:
     workflows: ['CI']
@@ -109,8 +123,8 @@ jobs:
           for platform in web android ios; do
             case "$PLATFORM" in
               all)   value=true ;;
-              stale) eval "value=\${STALE_$platform}" ;;
-              early) if [ "$platform" = "ios" ]; then value=false; else eval "value=\${STALE_$platform}"; fi ;;
+              # A merge never starts the iPhone: only a release or a person does (#819).
+              stale|early) if [ "$platform" = "ios" ]; then value=false; else eval "value=\${STALE_$platform}"; fi ;;
               *)     if [ "$PLATFORM" = "$platform" ]; then value=true; else value=false; fi ;;
             esac
             echo "$platform=$value" >> "$GITHUB_OUTPUT"

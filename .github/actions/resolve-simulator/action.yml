@@ -1,0 +1,46 @@
+name: resolve-simulator
+description: >
+  Picks the first simulator of a preference list and puts SIMULATOR_UDID and SIMULATOR_NAME into the environment.
+inputs:
+  slot:
+    description: 'Name of the store slot, for the step title'
+    required: true
+  candidates:
+    description: 'Simulator names, separated by |'
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Resolve a simulator for the ${{ inputs.slot }} slot
+    env:
+      CANDIDATES: ${{ inputs.candidates }}
+    # As a workflow step runs it. Plain `bash` here would add pipefail, and the first
+    # candidate that is missing would end the step.
+    shell: bash -e {0}
+    run: |
+      available=$(xcrun simctl list devices available)
+      # simctl prints "iPad Pro 13-inch (M4) (UUID) (Shutdown)". Splitting on brackets returns
+      # the chip, not the device — so the UUID is matched by its shape instead.
+      uuid_of() {
+        printf '%s\n' "$1" | grep -oE '[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}' | head -1
+      }
+      udid=''
+      IFS='|'
+      for candidate in $CANDIDATES
+      do
+        line=$(printf '%s\n' "$available" | grep -F "$candidate (" | head -1)
+        udid=$(uuid_of "$line")
+        if [ -n "$udid" ]; then
+          echo "Using $candidate ($udid)"
+          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+          echo "SIMULATOR_NAME=$candidate" >> "$GITHUB_ENV"
+          break
+        fi
+      done
+      unset IFS
+      if [ -z "$udid" ]; then
+        echo "::error::None of the candidate simulators exist on this runner image."
+        echo "Available iPhone and iPad simulators:"
+        printf '%s\n' "$available" | grep -E '^ *(iPhone|iPad)' || true
+        exit 1
+      fi

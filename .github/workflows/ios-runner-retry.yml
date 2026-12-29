@@ -44,7 +44,8 @@ name: iOS runner retry
 on:
   workflow_run:
     workflows: ['CI', 'Hornet Tracker iOS Store Screenshots', 'Update help page screenshots',
-                'iOS Store Screenshots', 'TestFlight', 'Hornet Tracker TestFlight']
+                'iOS Store Screenshots', 'TestFlight', 'Hornet Tracker TestFlight',
+                'Release']
     types: [completed]
 
 permissions:
