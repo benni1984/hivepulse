@@ -695,5 +695,35 @@ def test_admin_sees_hidden_and_decision_restores_it(admin_client):
     assert [i["id"] for i in admin_client.get("/api/v1/hornets/sightings").json()["items"]] == [sid]
 
 
+def test_admin_can_keep_a_reported_photo_off_the_public_list(admin_client):
+    sid = _create_sighting(admin_client)
+    _report(admin_client, sid, "10.0.2.1")
+
+    assert admin_client.put(f"/api/v1/admin/hornets/sightings/{sid}/hide").status_code == 204
+
+    assert admin_client.get("/api/v1/hornets/sightings").json()["items"] == []
+    listed = admin_client.get("/api/v1/admin/hornets/sightings?hidden=true").json()["items"]
+    assert [(i["id"], i["report_count"], i["hidden"]) for i in listed] == [(sid, 1, True)]
+
+
+def test_a_hidden_photo_nobody_reported_stays_reviewable(admin_client):
+    sid = _create_sighting(admin_client)
+    admin_client.put(f"/api/v1/admin/hornets/sightings/{sid}/hide")
+    listed = admin_client.get("/api/v1/admin/hornets/sightings").json()["items"]
+    assert [i["id"] for i in listed] == [sid]
+
+
+def test_admin_hide_unknown_sighting_is_404(admin_client):
+    r = admin_client.put("/api/v1/admin/hornets/sightings/nope/hide")
+    assert r.status_code == 404
+    assert r.json()["detail"]["code"] == "HORNET_SIGHTING_NOT_FOUND"
+
+
+def test_admin_hide_requires_admin(client):
+    sid = _create_sighting(client)
+    assert client.put(f"/api/v1/admin/hornets/sightings/{sid}/hide").status_code in (401, 403)
+    assert [i["id"] for i in client.get("/api/v1/hornets/sightings").json()["items"]] == [sid]
+
+
 def test_admin_list_requires_admin(client):
     assert client.get("/api/v1/admin/hornets/sightings").status_code in (401, 403)

@@ -895,6 +895,27 @@ export async function adminGetFlaggedApiaries(): Promise<AdminApiary[]> {
   return res.json();
 }
 
+export interface AdminHornetSighting extends HornetSighting { report_count: number; hidden: boolean; }
+
+/** Photos that were reported or are hidden (#833). */
+export async function adminGetReportedSightings(params: { hidden?: boolean; page?: number } = {}): Promise<Paginated<AdminHornetSighting>> {
+  const qs = new URLSearchParams({ hidden: String(params.hidden ?? false), page: String(params.page ?? 1), per_page: '20' });
+  const res = await apiFetch(`/admin/hornets/sightings?${qs}`);
+  if (!res.ok) throw new Error('Failed to get reported sightings');
+  return res.json();
+}
+
+/** Says whether it is an Asian hornet. Either answer puts the photo back and clears the reports. */
+export async function adminSetSightingStatus(id: string, status: 'confirmed' | 'rejected'): Promise<void> {
+  const res = await apiFetch(`/admin/hornets/sightings/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) });
+  if (!res.ok) throw new Error('Failed to decide on sighting');
+}
+
+export async function adminHideSighting(id: string): Promise<void> {
+  const res = await apiFetch(`/admin/hornets/sightings/${id}/hide`, { method: 'PUT' });
+  if (!res.ok) throw new Error('Failed to hide sighting');
+}
+
 export async function adminSetPrivate(apiaryId: string): Promise<AdminApiary> {
   const res = await apiFetch(`/admin/apiaries/${apiaryId}/set-private`, { method: 'PUT' });
   if (!res.ok) throw new Error('Failed to set apiary private');

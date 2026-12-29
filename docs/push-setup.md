@@ -11,12 +11,20 @@ and carries on, so email reminders keep working either way.
 
 ## 1. Android — Firebase (you)
 
-`android/app/google-services.json` is still a placeholder
-(`project_id: hivepulse-placeholder`), so the app cannot even obtain a device token.
+`android/app/google-services.json` stays a placeholder (`project_id: hivepulse-placeholder`):
+this repository is public. The release build writes the real file over it from a GitHub secret,
+and stops if the secret is missing or wrong (`scripts/write_google_services.py`). A build from a
+checkout keeps the placeholder and gets no push token.
 
 1. Create a Firebase project at <https://console.firebase.google.com> (any name).
-2. **Add app → Android**, package name `com.hivepulse.app`. Download the real
-   `google-services.json` and replace `android/app/google-services.json`.
+2. **Add app → Android**, package name `com.hivepulse.app`. Download `google-services.json` and
+   put its whole content into the GitHub secret `ANDROID_GOOGLE_SERVICES_JSON`:
+
+   ```powershell
+   Get-Content -Raw google-services.json | gh secret set ANDROID_GOOGLE_SERVICES_JSON
+   ```
+
+   Do not commit the file.
 3. **Project settings → Service accounts → Generate new private key.** A JSON file
    downloads — this is the server credential, keep it out of the repository.
 4. Add two environment variables to the Vercel project (Settings → Environment Variables,
@@ -52,7 +60,7 @@ which is why the old stub could never have worked.
 
 ## 3. Checking it works
 
-- Android: install a build made with the real `google-services.json`, sign in, and look for
+- Android: install a build from the **Android Release Bundle** workflow, sign in, and look for
   `push_token_fcm` on your user (`GET /users/me` or the admin user list).
 - The daily run is Vercel Cron's (`vercel.json`, 06:00 UTC); a missed morning shows up as the
   Sentry cron monitor `send-reminders`.
