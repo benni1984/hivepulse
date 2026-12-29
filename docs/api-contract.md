@@ -1863,6 +1863,7 @@ They allow any citizen (no account needed) to report Asian hornet (*Vespa veluti
 | POST | `/hornets/sightings/{id}/report` | Public | Report a sighting as objectionable |
 | GET | `/admin/hornets/sightings` | Admin | Reported sightings, hidden ones included |
 | PUT | `/admin/hornets/sightings/{id}/status` | Admin | Override sighting status |
+| PUT | `/admin/hornets/sightings/{id}/hide` | Admin | Keep a photo off the public list |
 | GET | `/hornets/traps` | Auth | List traps owned by the current user |
 | POST | `/hornets/traps` | Public (optional auth) | Create a named trap |
 | GET | `/hornets/traps/nearby` | Public | Traps within `radius_m` of a GPS point |
@@ -2099,8 +2100,8 @@ any photo.
 
 ### GET `/admin/hornets/sightings`
 
-Admin only. Sightings that have been reported, newest first, so a hidden photo can be looked at and
-decided on. Query: `hidden=true` limits the list to the hidden ones; `page`, `per_page` as elsewhere.
+Admin only. Sightings that have been reported or are hidden, newest first, so a hidden photo can be
+looked at and decided on. Query: `hidden=true` limits the list to the hidden ones; `page`, `per_page` as elsewhere.
 
 **Response 200** — a paginated list of the HornetSighting object plus `report_count` and `hidden`.
 
@@ -2108,7 +2109,9 @@ decided on. Query: `hidden=true` limits the list to the hidden ones; `page`, `pe
 
 ### PUT `/admin/hornets/sightings/{id}/status`
 
-Admin-only override to set the status of a sighting to `confirmed` or `rejected`.
+Admin-only override to set the status of a sighting to `confirmed` or `rejected`. The status says
+whether it is an Asian hornet, so both put the photo back on the public list and clear the reports.
+To keep a photo off the list use `/hide`.
 
 **Request**
 
@@ -2117,6 +2120,17 @@ Admin-only override to set the status of a sighting to `confirmed` or `rejected`
 ```
 
 `status` must be `"confirmed"` or `"rejected"`.
+
+**Response 204** — no body.
+
+**Response 404** — `HORNET_SIGHTING_NOT_FOUND`
+
+---
+
+### PUT `/admin/hornets/sightings/{id}/hide`
+
+Admin only. Takes the photo off the public list, or keeps it off after reports hid it. Nothing is
+deleted and the reports are kept; a later `/status` call shows the photo again.
 
 **Response 204** — no body.
 
@@ -2340,6 +2354,7 @@ All endpoints in this section require `Authorization: Bearer <access_token>` for
 | DELETE | `/admin/users/{user_id}/tokens` | Revoke all sessions for one user |
 | GET | `/admin/hornets/sightings` | Reported hornet sightings, hidden ones included |
 | PUT | `/admin/hornets/sightings/{id}/status` | Override a hornet sighting status |
+| PUT | `/admin/hornets/sightings/{id}/hide` | Keep a hornet photo off the public list |
 | POST | `/admin/self-test/error` | Send a deliberate test error to the crash reporter |
 | GET | `/admin/health/configuration` | What the running server actually received — environment, signing key, reporting |
 

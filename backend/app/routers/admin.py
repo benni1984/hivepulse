@@ -565,9 +565,11 @@ def list_reported_sightings(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
 ) -> PaginatedResponse:
-    """Sightings somebody reported, newest first. `hidden=true` narrows it to the ones the
-    reports took off the public list, which is what an admin has to decide on."""
-    base = db.query(HornetSighting).filter(HornetSighting.report_count > 0)
+    """Sightings somebody reported or that are hidden, newest first. `hidden=true` narrows it to
+    the ones off the public list, which is what an admin has to decide on."""
+    base = db.query(HornetSighting).filter(
+        (HornetSighting.report_count > 0) | HornetSighting.hidden.is_(True)
+    )
     if hidden:
         base = base.filter(HornetSighting.hidden.is_(True))
     base = base.order_by(HornetSighting.created_at.desc())
@@ -596,6 +598,20 @@ def set_sighting_status(
     # An admin decision overrides the reports, in either direction.
     sighting.hidden = False
     sighting.report_count = 0
+    db.commit()
+
+
+@router.put("/hornets/sightings/{sighting_id}/hide", status_code=204)
+def hide_sighting(sighting_id: str, admin: CurrentAdmin, db: DB):
+    """Keeps a photo off the public list. The status decision above always shows it again, so
+    without this an objectionable photo could only be left undecided."""
+    sighting = db.get(HornetSighting, sighting_id)
+    if sighting is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "HORNET_SIGHTING_NOT_FOUND", "message": "Sighting not found."},
+        )
+    sighting.hidden = True
     db.commit()
 
 
