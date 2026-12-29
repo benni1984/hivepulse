@@ -579,7 +579,31 @@
         "map": "Karte",
         "health": "Datenqualität",
         "yearProposals": "Vorschläge zum Jahr",
-        "news": "News"
+        "news": "News",
+        "hornetPhotos": "Hornissenfotos"
+      },
+      "hornetPhotos": {
+        "title": "Gemeldete Fotos",
+        "intro": "Fotos, die gemeldet wurden. Nach drei Meldungen ist ein Foto ausgeblendet, bis du entscheidest. Wenn du sagst, ob es eine Asiatische Hornisse ist, wird es wieder angezeigt und die Meldungen werden gelöscht.",
+        "all": "Alle gemeldeten",
+        "hidden": "Ausgeblendet",
+        "empty": "Es wurde kein Foto gemeldet.",
+        "photo": "Foto",
+        "details": "Angaben",
+        "reports": "Meldungen",
+        "state": "Zustand",
+        "stateHidden": "Ausgeblendet",
+        "stateVisible": "Öffentlich",
+        "status": {
+          "pending": "Unentschieden",
+          "confirmed": "Asiatische Hornisse",
+          "rejected": "Keine Asiatische Hornisse"
+        },
+        "confirm": "Asiatische Hornisse",
+        "reject": "Keine Asiatische Hornisse",
+        "hide": "Foto ausblenden",
+        "loadFailed": "Die Liste konnte nicht geladen werden.",
+        "decideFailed": "Die Entscheidung konnte nicht gespeichert werden."
       },
       "stats": {
         "title": "Plattform-Statistiken",

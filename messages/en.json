@@ -579,7 +579,31 @@
         "map": "Map",
         "health": "Health",
         "yearProposals": "Year proposals",
-        "news": "News"
+        "news": "News",
+        "hornetPhotos": "Hornet photos"
+      },
+      "hornetPhotos": {
+        "title": "Reported photos",
+        "intro": "Photos that were reported. After three reports a photo is hidden until you decide. Saying whether it is an Asian hornet shows it again and clears the reports.",
+        "all": "All reported",
+        "hidden": "Hidden",
+        "empty": "No photo has been reported.",
+        "photo": "Photo",
+        "details": "Details",
+        "reports": "Reports",
+        "state": "State",
+        "stateHidden": "Hidden",
+        "stateVisible": "Public",
+        "status": {
+          "pending": "Undecided",
+          "confirmed": "Asian hornet",
+          "rejected": "Not an Asian hornet"
+        },
+        "confirm": "Asian hornet",
+        "reject": "Not an Asian hornet",
+        "hide": "Hide photo",
+        "loadFailed": "The list could not be loaded.",
+        "decideFailed": "The decision could not be saved."
       },
       "stats": {
         "title": "Platform Statistics",

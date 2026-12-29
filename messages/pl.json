@@ -579,7 +579,31 @@
         "map": "Mapa",
         "health": "Kondycja danych",
         "yearProposals": "Propozycje do roku",
-        "news": "Aktualności"
+        "news": "Aktualności",
+        "hornetPhotos": "Zdjęcia szerszeni"
+      },
+      "hornetPhotos": {
+        "title": "Zgłoszone zdjęcia",
+        "intro": "Zdjęcia, które zostały zgłoszone. Po trzech zgłoszeniach zdjęcie jest ukryte, dopóki nie zdecydujesz. Wskazanie, czy to szerszeń azjatycki, pokazuje je ponownie i usuwa zgłoszenia.",
+        "all": "Wszystkie zgłoszone",
+        "hidden": "Ukryte",
+        "empty": "Żadne zdjęcie nie zostało zgłoszone.",
+        "photo": "Zdjęcie",
+        "details": "Szczegóły",
+        "reports": "Zgłoszenia",
+        "state": "Stan",
+        "stateHidden": "Ukryte",
+        "stateVisible": "Publiczne",
+        "status": {
+          "pending": "Nierozstrzygnięte",
+          "confirmed": "Szerszeń azjatycki",
+          "rejected": "To nie szerszeń azjatycki"
+        },
+        "confirm": "Szerszeń azjatycki",
+        "reject": "To nie szerszeń azjatycki",
+        "hide": "Ukryj zdjęcie",
+        "loadFailed": "Nie udało się wczytać listy.",
+        "decideFailed": "Nie udało się zapisać decyzji."
       },
       "stats": {
         "title": "Statystyki platformy",

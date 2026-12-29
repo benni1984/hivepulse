@@ -579,7 +579,31 @@
         "map": "Mapa",
         "health": "Calidad datos",
         "yearProposals": "Propuestas del año",
-        "news": "Noticias"
+        "news": "Noticias",
+        "hornetPhotos": "Fotos de avispones"
+      },
+      "hornetPhotos": {
+        "title": "Fotos denunciadas",
+        "intro": "Las fotos que han sido denunciadas. Tras tres denuncias, una foto queda oculta hasta que decidas. Indicar si es una avispa asiática la vuelve a mostrar y borra las denuncias.",
+        "all": "Todas las denunciadas",
+        "hidden": "Ocultas",
+        "empty": "No se ha denunciado ninguna foto.",
+        "photo": "Foto",
+        "details": "Datos",
+        "reports": "Denuncias",
+        "state": "Estado",
+        "stateHidden": "Oculta",
+        "stateVisible": "Pública",
+        "status": {
+          "pending": "Sin decidir",
+          "confirmed": "Avispa asiática",
+          "rejected": "No es una avispa asiática"
+        },
+        "confirm": "Avispa asiática",
+        "reject": "No es una avispa asiática",
+        "hide": "Ocultar foto",
+        "loadFailed": "No se ha podido cargar la lista.",
+        "decideFailed": "No se ha podido guardar la decisión."
       },
       "stats": {
         "title": "Estadísticas de la plataforma",
