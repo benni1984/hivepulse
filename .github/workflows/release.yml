@@ -147,7 +147,8 @@ jobs:
           claude -p "$(cat .github/agents/release-texts.md)" --restricted --strict-mcp-config \
             --tools "Read,Grep,Glob,Edit,Write" \
             --allowedTools "Read,Grep,Glob,Edit(/lib/releaseNotes.ts),Edit(/distribution/whatsnew/**),Edit(/docs/store-listing.md),Edit(/docs/news-drafts/**)" \
-            --disallowedTools "Read(//proc/**)" > .agent/answer.txt
+            --disallowedTools "Read(//proc/**)" > .agent/answer.txt ||
+            { cat .agent/answer.txt; exit 1; }  # the reason is on stdout; the log masks the token
           # A backstop: GitHub masks secrets in logs, not in files that go into a pull request.
           if grep -rqF "$CLAUDE_CODE_OAUTH_TOKEN" lib/releaseNotes.ts distribution/whatsnew docs/store-listing.md docs/news-drafts .agent/answer.txt; then
             echo "::error::a draft contains the token; nothing leaves the run" >&2
@@ -242,7 +243,8 @@ jobs:
         run: |
           claude -p "$(cat .github/agents/failure-analysis.md)" --restricted --strict-mcp-config \
             --tools "Read,Grep,Glob" --allowedTools "Read,Grep,Glob" --disallowedTools "Read(//proc/**)" \
-            > .agent/report.md
+            > .agent/report.md ||
+            { cat .agent/report.md; exit 1; }  # the reason is on stdout; the log masks the token
           # The repository is public: a report that carries the token is not published.
           if grep -qF "$CLAUDE_CODE_OAUTH_TOKEN" .agent/report.md; then
             echo "::error::the report contains the token; not published" >&2
