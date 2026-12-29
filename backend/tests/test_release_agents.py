@@ -27,12 +27,28 @@ def test_the_agent_step_gets_the_claude_token_and_no_github_token():
     for job in AGENTS:
         step = _agent_step(job)
         assert list(step["env"]) == ["CLAUDE_CODE_OAUTH_TOKEN"], job
-        assert '"Bash,' in step["run"], f"{job}: an agent with a shell could do anything"
+
+
+def test_both_agents_are_confined_to_the_checkout_and_to_named_tools():
+    for job in AGENTS:
+        run = _agent_step(job)["run"]
+        assert "--restricted --strict-mcp-config" in run, job
+        tools = run.split('--tools "', 1)[1].split('"')[0].split(",")
+        assert "Bash" not in tools and "WebFetch" not in tools, job
+        allowed = run.split('--allowedTools "', 1)[1].split('"')[0].split(",")
+        assert "Edit" not in allowed and "Write" not in allowed, f"{job}: writing is allowed by path only"
+        assert 'grep -' in run and '"$CLAUDE_CODE_OAUTH_TOKEN"' in run, job
+
+
+def test_the_writing_agent_shares_no_runner_with_another_secret():
+    text = yaml.safe_dump(RELEASE["jobs"]["texts"])
+    assert "SCREENSHOT_PAT" not in text and "create-pull-request" not in text
 
 
 def test_the_texts_are_drafted_in_the_rehearsal_and_only_texts_leave_the_run():
     assert RELEASE["jobs"]["texts"]["if"] == "inputs.dry_run"
-    paths = next(s for s in _steps("texts") if "create-pull-request" in s.get("uses", ""))["with"]["add-paths"]
+    assert RELEASE["jobs"]["texts-pr"]["needs"] == "texts"
+    paths = next(s for s in _steps("texts") if "upload-artifact" in s.get("uses", ""))["with"]["path"]
 
     assert sorted(paths.split()) == ["distribution/whatsnew/*", "docs/news-drafts/*.json",
                                      "docs/store-listing.md", "lib/releaseNotes.ts"]
