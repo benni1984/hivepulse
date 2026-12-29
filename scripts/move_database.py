@@ -166,10 +166,11 @@ def vercel_api(method: str, path: str, body: dict | None = None) -> dict:
     except urllib.error.HTTPError as error:
         # Vercel's error code names the reason; the body of an error carries no values.
         try:
-            code = json.load(error)["error"]["code"]
+            body = json.load(error)["error"]
+            reason = f"{body['code']}: {body.get('message', '')} (invalidToken={body.get('invalidToken', False)})"
         except (ValueError, KeyError, TypeError):
-            code = "unknown"
-        raise MoveError(f"Vercel refused {method} {path.split('/')[1]}: {error.code} {code}") from None
+            reason = "unknown"
+        raise MoveError(f"Vercel refused {method} {path.split('/')[1]}: {error.code} {reason}") from None
 
 
 def live_variable() -> tuple:
