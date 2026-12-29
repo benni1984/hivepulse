@@ -24,6 +24,11 @@ on:
         required: false
         default: false
         type: boolean
+      new_version:
+        description: 'Only prepare the next release: raise the version to this and draft its texts (e.g. 1.2.0).'
+        required: false
+        default: ''
+        type: string
 
 concurrency:
   group: release
@@ -45,10 +50,16 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Only main is released
-        if: github.ref != 'refs/heads/main' && !inputs.dry_run
+        if: github.ref != 'refs/heads/main' && (!inputs.dry_run || inputs.new_version != '')
         run: |
           echo "::error::A release is made from main, not from $GITHUB_REF."
           exit 1
+
+      - name: Raise the version first
+        if: inputs.new_version != ''
+        env:
+          NEW_VERSION: ${{ inputs.new_version }}
+        run: python3 scripts/raise_version.py "$NEW_VERSION"
 
       - name: Check the version is still open
         env:
@@ -69,6 +80,7 @@ jobs:
   pictures:
     name: Pictures
     needs: check
+    if: inputs.new_version == ''
     permissions:
       contents: write
       pull-requests: write
@@ -110,7 +122,7 @@ jobs:
       screenshots_run_id: ${{ github.run_id }}
     secrets: inherit
 
-  # The two agents run here and nowhere else (decided 2026-12-29): they cost Claude usage, not GitHub
+  # The agents run here and nowhere else (decided 2026-12-29): they cost Claude usage, not GitHub
   # minutes. Neither gets a GitHub token. `--restricted` and `--tools` confine them: no shell, no
   # network, nothing outside the checkout. The one that writes runs on a runner of its own that holds
   # no other secret, because whatever it can change there could run in a later step.
@@ -120,7 +132,7 @@ jobs:
   texts:
     name: Draft the release texts
     needs: check
-    if: inputs.dry_run
+    if: inputs.dry_run || inputs.new_version != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -129,6 +141,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Raise the version
+        if: inputs.new_version != ''
+        env:
+          NEW_VERSION: ${{ inputs.new_version }}
+        run: python3 scripts/raise_version.py "$NEW_VERSION"
 
       - name: Collect what changed since the texts were written
         run: |
@@ -180,6 +198,13 @@ jobs:
           name: release-texts
           path: ${{ runner.temp }}/texts
 
+      # Here again, not out of the artifact: the runner the agent wrote on does not set the version.
+      - name: Raise the version
+        if: inputs.new_version != ''
+        env:
+          NEW_VERSION: ${{ inputs.new_version }}
+        run: python3 scripts/raise_version.py "$NEW_VERSION"
+
       # Copied by name: only these can reach the pull request.
       - name: Take over the drafts
         run: |
@@ -203,9 +228,65 @@ jobs:
 
             News: skip - the drafts are in the pull request itself
 
+  # Every job was green while three pictures were broken (#839), so somebody has to look. Advice only:
+  # it opens an issue and stops nothing.
+  review:
+    name: Look at the pictures
+    needs: pictures
+    if: inputs.dry_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # English only: the other languages show the same screens.
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{all-screenshots-en,all-screenshots-ipad-en,play-screenshots-en,web-screenshots,android-screenshots}'
+          path: .agent/pictures
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+
+      - name: Look at them
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          claude -p "$(cat .github/agents/picture-review.md)" --restricted --strict-mcp-config \
+            --tools "Read,Grep,Glob" --allowedTools "Read,Grep,Glob" --disallowedTools "Read(//proc/**)" \
+            > .agent/review.md ||
+            { cat .agent/review.md; exit 1; }  # the reason is on stdout; the log masks the token
+          if grep -qF "$CLAUDE_CODE_OAUTH_TOKEN" .agent/review.md; then
+            echo "::error::the report contains the token; not published" >&2
+            exit 1
+          fi
+          { echo '### Pictures'; cat .agent/review.md; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or extend the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if head -n 1 .agent/review.md | grep -q '^OK'; then exit 0; fi
+          title="Pictures to check before the release"
+          { echo "Run: $RUN_URL"; echo; echo '~~~~~~text'; head -c 20000 .agent/review.md; echo; echo '~~~~~~'; } > .agent/issue.md
+          number=$(gh issue list --state open --label bug --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file .agent/issue.md
+          else
+            gh issue create --title "$title" --label bug --body-file .agent/issue.md
+          fi
+
   analysis:
     name: Say why the release failed
-    needs: [check, texts, texts-pr, pictures, app-store, play]
+    needs: [check, texts, texts-pr, pictures, app-store, play, review]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 15
