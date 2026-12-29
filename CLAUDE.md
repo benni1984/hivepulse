@@ -419,6 +419,8 @@ check can also mean a path-gated job reported success without running anything.
 
 ## CI/CD Pipeline
 
+**What runs when, with diagrams: `docs/ci.md`.** Change it with the workflow.
+
 **Pull request:** tests only. There is no preview deployment — it cost a Vercel deployment
 on every push, nobody ever opened it, and staging does the same job better with a stable
 URL and its own database.
