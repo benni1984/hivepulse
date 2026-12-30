@@ -171,7 +171,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: web-screenshots
-          path: public/docs/screenshots/*.png
+          # Only the web pictures: the folder also holds the other platforms' pictures as main has
+          # them, and the commit job unpacks this over what the open pull request is holding (#859).
+          path: |
+            public/docs/screenshots/*.png
+            !public/docs/screenshots/android-*.png
+            !public/docs/screenshots/ios-*.png
           retention-days: 1
           if-no-files-found: warn
 

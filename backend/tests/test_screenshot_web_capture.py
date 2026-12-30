@@ -23,24 +23,31 @@ const node = (who) => ({
   } }) }),
   screenshot: async () => calls.push(who + ':screenshot'),
 });
-const page = { ...node('page') };
+const page = { ...node('page'), waitForTimeout: async (ms) => calls.push('pause:' + ms) };
 const spinnerLocator = page.locator;
 page.locator = (selector) => selector.includes('spinner')
   ? spinnerLocator(selector)
   : { first: () => ({ ...node('element'), waitFor: async () => {
       if (process.argv[2] === 'missing') throw new Error('timeout');
     } }) };
-const written = await capture(page, 'x', 'x.png', { selector: process.argv[3] || undefined, timeout: 1 });
+if (process.argv[4]) page.locator = (selector) => selector.includes('spinner')
+  ? spinnerLocator(selector)
+  : { first: () => ({ waitFor: async () => {
+      calls.push('chart:wait');
+      if (process.argv[4] === 'undrawn') throw new Error('timeout');
+    } }) };
+const written = await capture(page, 'x', 'x.png', {
+  selector: process.argv[3] || undefined, drawn: process.argv[4] ? '.chart canvas' : undefined, timeout: 1 });
 console.log('RESULT ' + JSON.stringify({ written, calls }));
 """
 
 
-def run(state: str, selector: str = "") -> dict:
+def run(state: str, selector: str = "", chart: str = "") -> dict:
     node = shutil.which("node")
     if node is None:
         pytest.skip("node is not installed")
     out = subprocess.run(
-        [node, "--input-type=module", "-e", HARNESS, CAPTURE.as_uri(), state, selector],
+        [node, "--input-type=module", "-e", HARNESS, CAPTURE.as_uri(), state, selector, chart],
         capture_output=True, text=True, encoding="utf-8", check=True,
     ).stdout
     return json.loads(out.split("RESULT ", 1)[1])
@@ -63,6 +70,22 @@ def test_a_missing_element_means_no_picture_of_the_page_instead():
     result = run("missing", '[data-testid="p"]')
     assert result["written"] is False
     assert not [c for c in result["calls"] if c.endswith(":screenshot")]
+
+
+def test_a_chart_is_waited_for_before_the_picture():
+    assert run("loads", chart="drawn") == {"written": True, "calls": [
+        "page:wait-for-spinner", "chart:wait", "pause:1500", "page:screenshot"]}
+
+
+def test_a_chart_that_is_never_drawn_means_no_picture():
+    result = run("loads", chart="undrawn")
+    assert result["written"] is False
+    assert "page:screenshot" not in result["calls"]
+
+
+def test_the_hive_picture_waits_for_its_chart():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert "'hive-detail-web', { drawn: '.dash-chart-box canvas' }" in source
 
 
 def test_the_web_script_takes_every_picture_through_it():
