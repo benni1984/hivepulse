@@ -153,9 +153,11 @@ def writes_are_refused(url: str) -> bool:
 
 # -- Vercel --------------------------------------------------------------------------------
 
-def vercel_api(method: str, path: str, body: dict | None = None) -> dict:
+def vercel_api(method: str, path: str, body: dict | None = None, team: bool = True) -> dict:
+    # A team- or project-scoped token needs no teamId; Vercel infers it from the token.
+    query = f"teamId={os.environ['VERCEL_ORG_ID']}&decrypt=true" if team else "decrypt=true"
     request = urllib.request.Request(
-        f"https://api.vercel.com{path}?teamId={os.environ['VERCEL_ORG_ID']}&decrypt=true",
+        f"https://api.vercel.com{path}?{query}",
         method=method,
         data=json.dumps(body).encode() if body else None,
         headers={"Authorization": f"Bearer {os.environ['VERCEL_TOKEN']}", "Content-Type": "application/json"},
@@ -164,10 +166,12 @@ def vercel_api(method: str, path: str, body: dict | None = None) -> dict:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
+        if error.code == 403 and team:
+            return vercel_api(method, path, body, team=False)
         # Vercel's error code names the reason; the body of an error carries no values.
         try:
-            body = json.load(error)["error"]
-            reason = f"{body['code']}: {body.get('message', '')} (invalidToken={body.get('invalidToken', False)})"
+            detail = json.load(error)["error"]
+            reason = f"{detail['code']}: {detail.get('message', '')} (invalidToken={detail.get('invalidToken', False)})"
         except (ValueError, KeyError, TypeError):
             reason = "unknown"
         raise MoveError(f"Vercel refused {method} {path.split('/')[1]}: {error.code} {reason}") from None
@@ -176,7 +180,7 @@ def vercel_api(method: str, path: str, body: dict | None = None) -> dict:
 def live_variable() -> tuple:
     """(id, value) of the production DATABASE_URL."""
     project = os.environ["VERCEL_PROJECT_ID"]
-    envs = vercel_api("GET", f"/v9/projects/{project}/env")["envs"]
+    envs = vercel_api("GET", f"/v10/projects/{project}/env")["envs"]
     matches = [e for e in envs if e["key"] == "DATABASE_URL" and "production" in e["target"]]
     if len(matches) != 1:
         raise MoveError(f"expected one production DATABASE_URL, found {len(matches)}")
