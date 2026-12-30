@@ -26,6 +26,9 @@ class OfflineCache @Inject constructor(
     suspend fun putApiaries(items: List<ApiaryOut>) =
         dao.putApiaries(items.map { CachedApiary(it.id, gson.toJson(it), now()) })
 
+    /** Drops the copies of apiaries the server no longer lists: deleted, or no longer shared. */
+    suspend fun keepApiaries(ids: List<String>) = dao.keepApiaries(ids)
+
     suspend fun apiaries(): List<ApiaryOut> =
         dao.apiaries().map { gson.fromJson(it.json, ApiaryOut::class.java) }
 

@@ -32,6 +32,11 @@ class ApiaryViewModel @Inject constructor(
 
     fun load() = viewModelScope.launch {
         _state.update { it.copy(isLoading = true, error = null) }
+        // The stored list first: the spinner is only for a phone that has nothing to show (#866).
+        if (_state.value.apiaries.isEmpty()) {
+            val cached = runCatching { repo.cached() }.getOrDefault(emptyList())
+            if (cached.isNotEmpty()) _state.update { it.copy(apiaries = cached) }
+        }
         runCatching { repo.list() }
             .onSuccess { list -> _state.update { it.copy(isLoading = false, apiaries = list) } }
             .onFailure { e  -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }

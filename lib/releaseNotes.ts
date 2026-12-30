@@ -35,6 +35,28 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-30',
+    title: t(
+      'Faster start',
+      'Schnellerer Start',
+      'Démarrage plus rapide',
+      'Inicio más rápido',
+      'Szybszy start',
+    ),
+    items: [
+      {
+        kind: 'changed',
+        text: t(
+          'The apps now show the apiary list stored on your phone right away and update it in the background. You no longer wait behind a spinner each time you open the app.',
+          'Die Apps zeigen jetzt sofort die auf deinem Handy gespeicherte Standliste und aktualisieren sie im Hintergrund. Du wartest nicht mehr bei jedem Öffnen auf den Spinner.',
+          'Les applications affichent immédiatement la liste des ruchers enregistrée sur votre téléphone et la mettent à jour en arrière-plan. Vous n’attendez plus à chaque ouverture.',
+          'Las apps muestran enseguida la lista de colmenares guardada en tu teléfono y la actualizan en segundo plano. Ya no tienes que esperar cada vez que abres la app.',
+          'Aplikacje od razu pokazują listę pasiek zapisaną w telefonie i aktualizują ją w tle. Nie czekasz już przy każdym otwarciu.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-29',
     title: t(
       'Reminder season made clear',

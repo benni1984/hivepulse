@@ -107,6 +107,19 @@ class SessionAuthenticatorTest {
     }
 
     @Test
+    fun `a token renewed by another request is used without renewing again`() {
+        every { tokenStore.accessToken } returns "new"
+        val refused = unauthorized().newBuilder()
+            .request(request().newBuilder().header("Authorization", "Bearer old").build())
+            .build()
+
+        val retry = authenticator.authenticate(null, refused)
+
+        assertEquals("Bearer new", retry?.header("Authorization"))
+        verify(exactly = 0) { api.refreshBlocking(any()) }
+    }
+
+    @Test
     fun `no refresh token at all ends it too`() {
         every { tokenStore.refreshToken } returns null
 
