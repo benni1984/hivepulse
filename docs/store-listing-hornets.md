@@ -2,8 +2,9 @@
 
 Texts for the two standalone hornet apps (`com.hivepulse.hornets` on both stores; see `docs/hornet-apps.md`).
 Actions → **Play Metadata** / **App Store Metadata** with `app` = `hornets` send these (`dry_run` first).
-App Store pictures come from the Hornet screenshot run; Android pictures and the feature graphic are still
-added in the Play Console by hand.
+App Store pictures come from the Hornet screenshot run, Play pictures from "Hornet Tracker Android Store
+Screenshots" (run it first; `scripts/android-hornets-store-screenshots.py`). The feature graphic is
+`distribution/icons-hornets/play-feature-1024x500.png`.
 `backend/tests/test_hornet_listing.py` holds the limits (title and subtitle 30, short description 80,
 keywords 100, promotional text 170, full description 4000, What's New 500).
 
