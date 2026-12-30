@@ -94,6 +94,19 @@ def test_the_old_database_stays_frozen_if_the_old_build_cannot_be_deployed(monke
     assert "read_only:False" not in calls
 
 
+def test_the_old_database_takes_writes_again_if_vercel_refuses_every_write(monkeypatch):
+    calls = _fake(monkeypatch)
+
+    def refuse(*args):
+        raise move_database.MoveError("403")
+
+    monkeypatch.setattr(move_database, "set_variable", refuse)
+    with pytest.raises(move_database.MoveError):
+        _run()
+    assert calls[-1] == "read_only:False"
+    assert not [call for call in calls if call.startswith("deploy")]
+
+
 def test_the_workflow_is_manual_and_keeps_nothing():
     text = (ROOT / ".github/workflows/move-database.yml").read_text(encoding="utf-8")
     triggers = text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
