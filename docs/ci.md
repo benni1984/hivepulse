@@ -158,6 +158,7 @@ Inspection reminders are sent by Vercel Cron (`vercel.json`); `send-reminders.ym
 | `android-store-screenshots.yml` | screenshots run, hand | Play store pictures |
 | `ios-store-screenshots.yml` | screenshots run, hand | App Store pictures, iPhone and iPad |
 | `hornets-ios-store-screenshots.yml` | hand | App Store pictures of the Hornet Tracker |
+| `hornets-android-store-screenshots.yml` | hand | Play pictures of the Hornet Tracker |
 | `app-store-metadata.yml` | release, hand | App Store texts and pictures |
 | `play-metadata.yml` | release, hand | Play texts, pictures, icon |
 | `play-listing-drift.yml` | weekly, hand | reports differences, changes nothing |
