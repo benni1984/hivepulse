@@ -37,6 +37,28 @@ export const RELEASES: Release[] = [
   {
     date: '2026-12-30',
     title: t(
+      'Reminders that pop up',
+      'Erinnerungen, die aufpoppen',
+      'Des rappels qui s’affichent',
+      'Recordatorios que aparecen',
+      'Przypomnienia na ekranie',
+    ),
+    items: [
+      {
+        kind: 'fixed',
+        text: t(
+          'Reminders now pop up on the phone, also while the app is open, and the Android app asks for the permission to notify you.',
+          'Erinnerungen erscheinen jetzt als Einblendung, auch bei geöffneter App, und die Android-App fragt nach der Erlaubnis für Benachrichtigungen.',
+          'Les rappels s’affichent désormais à l’écran, même quand l’application est ouverte, et l’application Android demande l’autorisation de vous notifier.',
+          'Los recordatorios ahora aparecen en pantalla, también con la app abierta, y la app de Android pide permiso para notificarte.',
+          'Przypomnienia wyświetlają się teraz na ekranie, także przy otwartej aplikacji, a aplikacja na Androida prosi o zgodę na powiadomienia.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-30',
+    title: t(
       'Faster start',
       'Schnellerer Start',
       'Démarrage plus rapide',

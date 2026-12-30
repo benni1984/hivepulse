@@ -25,6 +25,9 @@ class HiltTestRunner : AndroidJUnitRunner() {
     override fun callApplicationOnCreate(app: Application?) {
         super.callApplicationOnCreate(app)
         app?.let {
+            // The system's permission dialog would cover the screen under test (#875).
+            it.getSharedPreferences("hivepulse_onboarding", Context.MODE_PRIVATE)
+                .edit().putBoolean("notifications_asked", true).commit()
             WorkManagerTestInitHelper.initializeTestWorkManager(
                 it,
                 Configuration.Builder().setMinimumLoggingLevel(android.util.Log.DEBUG).build(),

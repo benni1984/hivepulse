@@ -12,7 +12,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
         </p>
         <div className="help-callout info">
           <i className="fas fa-info-circle" />
-          <p><strong>Push-Benachrichtigungen kommen bald.</strong> Sie können Ihre Einstellungen jetzt vornehmen und sie werden gespeichert. Benachrichtigungen beginnen, sobald die Push-Infrastruktur aktiviert wird.</p>
+          <p><strong>Benachrichtigungen erlauben.</strong> Die App fragt einmal nach der Anmeldung. Wenn du abgelehnt hast, schalte sie in den Handy-Einstellungen unter Apps → HivePulse → Benachrichtigungen ein.</p>
         </div>
         <Screenshot src="/docs/screenshots/android-settings-reminders.png" caption="Kontrollerinnerungs-Abschnitt in den Einstellungen mit Schalter und Intervall-Stepper" />
       </section>

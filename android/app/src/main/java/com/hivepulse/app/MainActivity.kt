@@ -151,6 +151,11 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                AskForNotifications(
+                    signedInOnHome = currentRoute == Routes.APIARY_LIST && tokenStore.isLoggedIn,
+                    store = onboardingStore,
+                )
+
                 TourHost(
                     onNavigate = { route ->
                         navController.navigate(route) {
