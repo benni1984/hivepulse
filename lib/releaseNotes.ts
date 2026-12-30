@@ -54,6 +54,16 @@ export const RELEASES: Release[] = [
           'Aplikacje od razu pokazują listę pasiek zapisaną w telefonie i aktualizują ją w tle. Nie czekasz już przy każdym otwarciu.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'An inspection reminder that could not be delivered no longer counts as sent; the next run tries again.',
+          'Eine Kontrollerinnerung, die nicht zugestellt werden konnte, zählt nicht mehr als verschickt; der nächste Lauf versucht es erneut.',
+          'Un rappel de visite qui n’a pas pu être distribué ne compte plus comme envoyé ; il est renvoyé au passage suivant.',
+          'Un recordatorio de revisión que no se pudo entregar ya no cuenta como enviado; se vuelve a intentar en la siguiente ronda.',
+          'Przypomnienie o przeglądzie, którego nie udało się dostarczyć, nie liczy się już jako wysłane; kolejne uruchomienie spróbuje ponownie.',
+        ),
+      },
     ],
   },
   {

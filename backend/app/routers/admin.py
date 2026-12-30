@@ -17,6 +17,7 @@ from app.models import (
 )
 from app.utils.accounts import delete_account
 from app.schemas import (
+    PushSelfTestResult,
     AdminApiaryOut, AdminPlatformStats, AdminUserDetail, AdminTokenOut,
     AdminTokenStats, HealthSummary, HornetSightingAdminOut, HornetSightingStatusUpdate, InactiveUserOut,
     NoVarroaApiaryOut, PaginatedResponse, SignupDay, SupporterUpdate, UserOut,
@@ -24,6 +25,8 @@ from app.schemas import (
 )
 from app.clock import now_utc
 from app.utils import entitlements
+from app.notifications_i18n import push_test
+from app.routers import notifications
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -77,6 +80,18 @@ def self_test_error(admin: CurrentAdmin) -> dict:
     needed, so it gets a button instead of a hope.
     """
     return send_self_test()
+
+
+@router.post("/self-test/push", response_model=PushSelfTestResult)
+def self_test_push(admin: CurrentAdmin, db: DB) -> PushSelfTestResult:
+    """Send a test notification to the admin's own devices and say what each platform answered.
+
+    A refused push is otherwise only a line in the server log, and the next reminder run is up to
+    a day away (#865).
+    """
+    title, body = push_test(admin.locale)
+    results = notifications._send_push(admin, title=title, body=body, db=db)
+    return PushSelfTestResult(**{platform: result.value for platform, result in results.items()})
 
 
 # ---------------------------------------------------------------------------

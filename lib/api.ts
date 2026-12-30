@@ -931,6 +931,15 @@ export async function adminSelfTestError(): Promise<CrashReportSelfTest> {
   return res.json();
 }
 
+export type PushTestResult = 'sent' | 'failed' | 'skipped' | 'unregistered' | 'no_token';
+export interface PushSelfTest { android: PushTestResult; ios: PushTestResult; }
+
+export async function adminSelfTestPush(): Promise<PushSelfTest> {
+  const res = await apiFetch('/admin/self-test/push', { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to send the test push');
+  return res.json();
+}
+
 export interface ConfigurationHealth {
   environment: string;
   signing_key_is_the_public_default: boolean;
