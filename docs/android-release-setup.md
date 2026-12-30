@@ -70,7 +70,11 @@ Without this, step 4 is clicking. With it, a release is a workflow run.
 5. Play Console → **Users and permissions → Invite new user** → the service account address
    (it ends in `.iam.gserviceaccount.com`, and is `client_email` in the JSON). Grant, for
    HivePulse only: *release to testing tracks*, *release to production*, *edit store
-   listing*. Not financial data, not user management.
+   listing*. Not financial data, not user management. (The German console calls the listing right
+   *App-Präsenz im Play Store verwalten*.) **Every further app needs its own grant**, and **an app
+   that is still a draft also needs *Edit and delete draft apps*** (*App-Entwürfe bearbeiten und
+   löschen*): without it the upload runs through and is refused at the last step with
+   `403 The caller does not have permission` (#873).
 6. GitHub secret **`PLAY_SERVICE_ACCOUNT_JSON`** = the whole file contents. Then delete the
    file or keep it in a password manager.
 
