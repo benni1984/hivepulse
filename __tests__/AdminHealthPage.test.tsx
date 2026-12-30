@@ -8,6 +8,7 @@ const mockAdminGetInactiveUsers = vi.hoisted(() => vi.fn());
 const mockAdminGetNoVarroaApiaries = vi.hoisted(() => vi.fn());
 const mockAdminGetZeroInspectionHives = vi.hoisted(() => vi.fn());
 const mockAdminSelfTestError = vi.hoisted(() => vi.fn());
+const mockAdminSelfTestPush = vi.hoisted(() => vi.fn());
 const mockAdminGetConfigurationHealth = vi.hoisted(() => vi.fn());
 const mockUseDashboardAuth = vi.hoisted(() => vi.fn());
 
@@ -29,6 +30,7 @@ vi.mock('@/lib/api', () => ({
   adminGetNoVarroaApiaries: mockAdminGetNoVarroaApiaries,
   adminGetZeroInspectionHives: mockAdminGetZeroInspectionHives,
   adminSelfTestError: mockAdminSelfTestError,
+  adminSelfTestPush: mockAdminSelfTestPush,
   adminGetConfigurationHealth: mockAdminGetConfigurationHealth,
   logout: vi.fn(),
 }));
@@ -285,5 +287,20 @@ describe('AdminHealthPage Paddle key expiry (#528)', () => {
     render(<AdminHealthPage />);
     await waitFor(() => expect(screen.getByText('admin.health.title')).toBeInTheDocument());
     expect(screen.queryByText(/paddleKey/)).toBeNull();
+  });
+
+  it('sends a test push and shows what each platform answered', async () => {
+    mockAdminSelfTestPush.mockResolvedValue({ android: 'sent', ios: 'no_token' });
+    render(<AdminHealthPage />);
+    fireEvent.click(await screen.findByText('admin.health.pushButton'));
+    expect(await screen.findByText('Android: admin.health.pushResult.sent')).toBeInTheDocument();
+    expect(screen.getByText('iPhone: admin.health.pushResult.no_token')).toBeInTheDocument();
+  });
+
+  it('says when the test push could not be run', async () => {
+    mockAdminSelfTestPush.mockRejectedValue(new Error('nope'));
+    render(<AdminHealthPage />);
+    fireEvent.click(await screen.findByText('admin.health.pushButton'));
+    expect(await screen.findByText('admin.health.pushTestFailed')).toBeInTheDocument();
   });
 });

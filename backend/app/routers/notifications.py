@@ -1,8 +1,8 @@
 """Notification router — inspection reminder push + email notifications.
 
 /send-reminders runs daily at 06:00 UTC: Vercel Cron calls it with GET and
-`Authorization: Bearer CRON_SECRET` (vercel.json). POST with X-Cron-Secret is the run by hand. Push delivery is stubbed until Firebase
-credentials are configured via the FIREBASE_SERVER_KEY environment variable.
+`Authorization: Bearer CRON_SECRET` (vercel.json). POST with X-Cron-Secret is the run by hand. Push goes out through
+app/utils/push.py (FCM and APNs), set up as docs/push-setup.md says.
 Email delivery (opt-in via reminder_email_enabled) is fully functional today
 via Resend, the same provider already used for password-reset emails -- it's
 the only channel available to web-only users, since push tokens are only
@@ -49,34 +49,40 @@ MONITOR = {
 # ---------------------------------------------------------------------------
 
 
-def _send_push(user, title: str, body: str, db) -> None:
+def _send_push(user, title: str, body: str, db) -> dict[str, PushResult]:
     """Deliver to whichever device tokens the account has, and forget dead ones.
 
     A token the platform reports as unregistered (app uninstalled, token replaced) would
     otherwise be retried on every cron run forever.
+
+    Returns what became of each token there was, keyed "android" / "ios".
     """
+    results: dict[str, PushResult] = {}
     if user.push_token_fcm:
-        if send_fcm(user.push_token_fcm, title, body) is PushResult.UNREGISTERED:
+        results["android"] = send_fcm(user.push_token_fcm, title, body)
+        if results["android"] is PushResult.UNREGISTERED:
             logger.info("Dropping dead FCM token for user %s", user.id)
             user.push_token_fcm = None
     if user.push_token_apns:
-        if send_apns(user.push_token_apns, title, body) is PushResult.UNREGISTERED:
+        results["ios"] = send_apns(user.push_token_apns, title, body)
+        if results["ios"] is PushResult.UNREGISTERED:
             logger.info("Dropping dead APNs token for user %s", user.id)
             user.push_token_apns = None
     db.commit()
+    return results
 
 
-def _send_reminder_email(to_email: str, overdue_count: int, locale: Optional[str] = None) -> None:
+def _send_reminder_email(to_email: str, overdue_count: int, locale: Optional[str] = None) -> bool:
     """Send an inspection-reminder email via Resend.
 
     Same provider/pattern as the password-reset email (auth.py's
     _send_reset_email) -- logs and returns rather than raising when
     RESEND_API_KEY is absent, since this must never break the cron run for
-    every other user just because one email failed to send.
+    every other user just because one email failed to send. True when Resend accepted it.
     """
     if not settings.resend_api_key:
         logger.warning("RESEND_API_KEY not configured — skipping reminder email to %s", to_email)
-        return
+        return False
     subject, html = reminder_email(overdue_count, settings.app_base_url, locale)
     try:
         resp = httpx.post(
@@ -94,8 +100,10 @@ def _send_reminder_email(to_email: str, overdue_count: int, locale: Optional[str
             logger.error("Resend API error %s: %s", resp.status_code, resp.text)
         else:
             logger.info("Reminder email sent to %s (id=%s)", to_email, resp.json().get("id"))
+            return True
     except Exception as exc:
         logger.error("Failed to send reminder email: %s", exc)
+    return False
 
 
 def _get_overdue_hive_count(user: User, interval_days: int, db) -> int:
@@ -152,6 +160,12 @@ def _claim(db, user_id: str) -> bool:
     return claimed == 1
 
 
+def _release(db, user_id: str, previous: Optional[datetime]) -> None:
+    """Takes back a claim whose message reached nobody, so that the next run tries again."""
+    db.query(User).filter(User.id == user_id).update({User.reminded_at: previous}, synchronize_session=False)
+    db.commit()
+
+
 def _require_secret(incoming: str) -> None:
     # Protect against empty cron_secret in dev by requiring non-empty match
     if not settings.cron_secret or not secrets.compare_digest(
@@ -196,6 +210,7 @@ def _run(db) -> ReminderSendResult:
     users = db.query(User).all()
 
     sent = 0
+    failed = 0
     skipped_off_season = 0
     skipped_disabled = 0
     skipped_no_channel = 0
@@ -223,15 +238,22 @@ def _run(db) -> ReminderSendResult:
             continue
 
         overdue = _get_overdue_hive_count(user, user.reminder_interval_days, db)
+        previous = user.reminded_at
         if overdue > 0 and _claim(db, user.id):
+            delivered = False
             # Independent channels -- a user with both a push token and
             # reminder_email_enabled gets both, not one-or-the-other.
             if has_push_token:
                 title, body = reminder_push(overdue, user.locale)
-                _send_push(user, title=title, body=body, db=db)
+                results = _send_push(user, title=title, body=body, db=db)
+                delivered = PushResult.SENT in results.values()
             if user.reminder_email_enabled:
-                _send_reminder_email(user.email, overdue, user.locale)
-            sent += 1
+                delivered = _send_reminder_email(user.email, overdue, user.locale) or delivered
+            if delivered:
+                sent += 1
+            else:
+                _release(db, user.id, previous)
+                failed += 1
 
     # The same daily run closes the gap a lost subscription webhook leaves. It lives here rather
     # than in a cron of its own because this one already runs every day and an extra schedule is
@@ -248,6 +270,7 @@ def _run(db) -> ReminderSendResult:
 
     return ReminderSendResult(
         sent=sent,
+        failed=failed,
         skipped_off_season=skipped_off_season,
         skipped_disabled=skipped_disabled,
         skipped_no_channel=skipped_no_channel,
