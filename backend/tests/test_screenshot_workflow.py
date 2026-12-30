@@ -83,6 +83,17 @@ def test_the_store_workflows_can_be_called_with_a_commit():
         assert "ref: ${{ inputs.ref }}" in _text(name)
 
 
+def test_the_web_artifact_holds_no_picture_of_another_platform():
+    """It is unpacked over what the open pull request already holds (#859)."""
+    steps = _workflow("update-help-screenshots")["jobs"]["web"]["steps"]
+    upload = next(s for s in steps if s.get("with", {}).get("name") == "web-screenshots")
+    assert upload["with"]["path"].split() == [
+        "public/docs/screenshots/*.png",
+        "!public/docs/screenshots/android-*.png",
+        "!public/docs/screenshots/ios-*.png",
+    ]
+
+
 def test_the_iphone_help_images_come_from_the_english_store_set():
     commit = _text("update-help-screenshots")
 
