@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "regions": ["fra1"],
   "ignoreCommand": "exit 0",
   "crons": [
     { "path": "/api/v1/notifications/send-reminders", "schedule": "0 6 * * *" }
