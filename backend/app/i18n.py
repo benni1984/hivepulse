@@ -270,6 +270,27 @@ MESSAGES = {
         "es": "Este código QR ya está vinculado a una colmena.",
         "pl": "Ten kod QR jest już przypisany do rodziny pszczelej.",
     },
+    "VERSION_CONFLICT": {
+        "en": "Somebody else changed this in the meantime.",
+        "fr": "Quelqu'un d'autre l'a modifié entre-temps.",
+        "de": "Jemand anderes hat das inzwischen geändert.",
+        "es": "Otra persona lo ha cambiado mientras tanto.",
+        "pl": "W międzyczasie ktoś inny to zmienił.",
+    },
+    "ID_ALREADY_USED": {
+        "en": "This id is already in use.",
+        "fr": "Cet identifiant est déjà utilisé.",
+        "de": "Diese Kennung ist schon vergeben.",
+        "es": "Este identificador ya está en uso.",
+        "pl": "Ten identyfikator jest już używany.",
+    },
+    "INVALID_CURSOR": {
+        "en": "The synchronisation has to start again.",
+        "fr": "La synchronisation doit recommencer.",
+        "de": "Der Abgleich muss neu beginnen.",
+        "es": "La sincronización tiene que empezar de nuevo.",
+        "pl": "Synchronizacja musi zacząć się od nowa.",
+    },
     "APIARY_HAS_HIVES": {
         "en": "Cannot delete an apiary that still contains hives.",
         "fr": "Impossible de supprimer un rucher qui contient encore des ruches.",

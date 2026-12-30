@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta
 from typing import Annotated, Any, Dict, List, Literal, Optional
+from uuid import UUID
 from pydantic import (
     AfterValidator,
     BaseModel,
@@ -519,6 +520,8 @@ class AdminPlatformStats(BaseModel):
 # ---------------------------------------------------------------------------
 
 class FieldDefinitionCreate(BaseModel):
+    #: Made by the client, so a repeat of the request does not create a second one.
+    id: Optional[UUID] = None
     target: str = Field(pattern="^(hive|inspection)$")
     name: str = Field(min_length=1, max_length=200)
     type: str = Field(pattern="^(text|number|boolean|date|select)$")
@@ -529,6 +532,8 @@ class FieldDefinitionCreate(BaseModel):
 
 
 class FieldDefinitionUpdate(BaseModel):
+    #: The version the edit was made on; outdated answers 409 VERSION_CONFLICT.
+    base_version: Optional[int] = None
     name: Optional[str] = Field(default=None, max_length=200)
     options: Optional[List[str]] = Field(default=None, max_length=100)
     required: Optional[bool] = None
@@ -537,6 +542,8 @@ class FieldDefinitionUpdate(BaseModel):
 
 
 class FieldDefinitionOut(BaseModel):
+    version: int = 1
+    updated_at: Optional[datetime] = None
     id: str
     scope: str
     apiary_id: Optional[str]
@@ -556,6 +563,8 @@ class FieldDefinitionOut(BaseModel):
 # ---------------------------------------------------------------------------
 
 class ApiaryCreate(BaseModel):
+    #: Made by the client, so a repeat of the request does not create a second one.
+    id: Optional[UUID] = None
     name: str = Field(min_length=1, max_length=200)
     description: Optional[str] = Field(default=None, max_length=2000)
     latitude: Optional[Latitude] = None
@@ -565,6 +574,8 @@ class ApiaryCreate(BaseModel):
 
 
 class ApiaryUpdate(BaseModel):
+    #: The version the edit was made on; outdated answers 409 VERSION_CONFLICT.
+    base_version: Optional[int] = None
     name: Optional[str] = Field(default=None, max_length=200)
     description: Optional[str] = Field(default=None, max_length=2000)
     latitude: Optional[Latitude] = None
@@ -574,6 +585,8 @@ class ApiaryUpdate(BaseModel):
 
 
 class ApiaryOut(BaseModel):
+    version: int = 1
+    updated_at: Optional[datetime] = None
     id: str
     name: str
     description: Optional[str]
@@ -629,6 +642,8 @@ class QrBatchSummary(BaseModel):
 # ---------------------------------------------------------------------------
 
 class HiveCreate(BaseModel):
+    #: Made by the client, so a repeat of the request does not create a second one.
+    id: Optional[UUID] = None
     name: str = Field(min_length=1, max_length=200)
     hive_type: str = Field(default="langstroth", pattern="^(langstroth|dadant|top_bar|warre|other)$")
     acquisition_date: Optional[Day] = None
@@ -636,6 +651,8 @@ class HiveCreate(BaseModel):
 
 
 class HiveInitialize(BaseModel):
+    #: Made by the client, so a repeat of the request does not create a second one.
+    id: Optional[UUID] = None
     qr_token: str
     apiary_id: str
     name: str = Field(min_length=1, max_length=200)
@@ -648,6 +665,8 @@ class HiveInitialize(BaseModel):
 
 
 class HiveUpdate(BaseModel):
+    #: The version the edit was made on; outdated answers 409 VERSION_CONFLICT.
+    base_version: Optional[int] = None
     apiary_id: Optional[str] = None
     name: Optional[str] = Field(default=None, max_length=200)
     hive_type: Optional[str] = Field(default=None, pattern="^(langstroth|dadant|top_bar|warre|other)$")
@@ -659,6 +678,8 @@ class HiveUpdate(BaseModel):
 
 
 class HiveOut(BaseModel):
+    version: int = 1
+    updated_at: Optional[datetime] = None
     id: str
     qr_token: str
     apiary_id: str
@@ -693,6 +714,8 @@ _Date = date
 
 
 class InspectionCreate(BaseModel):
+    #: Made by the client, so a repeat of the request does not create a second one.
+    id: Optional[UUID] = None
     date: Day
     queen_seen: Optional[bool] = None
     queen_color: Optional[str] = Field(default=None, pattern="^(white|yellow|red|green|blue)$")
@@ -714,6 +737,8 @@ class InspectionCreate(BaseModel):
 
 
 class InspectionUpdate(BaseModel):
+    #: The version the edit was made on; outdated answers 409 VERSION_CONFLICT.
+    base_version: Optional[int] = None
     date: Optional[Day] = None
     queen_seen: Optional[bool] = None
     queen_color: Optional[str] = Field(default=None, pattern="^(white|yellow|red|green|blue)$")
@@ -733,6 +758,8 @@ class InspectionUpdate(BaseModel):
 
 
 class InspectionOut(BaseModel):
+    version: int = 1
+    updated_at: Optional[datetime] = None
     id: str
     hive_id: str
     date: date
@@ -763,6 +790,8 @@ class InspectionOut(BaseModel):
 # ---------------------------------------------------------------------------
 
 class TreatmentCreate(BaseModel):
+    #: Made by the client, so a repeat of the request does not create a second one.
+    id: Optional[UUID] = None
     hive_id: Optional[str] = None
     apiary_id: Optional[str] = None
     product: str = Field(min_length=1, max_length=200)
@@ -783,6 +812,8 @@ class TreatmentCreate(BaseModel):
 
 
 class TreatmentUpdate(BaseModel):
+    #: The version the edit was made on; outdated answers 409 VERSION_CONFLICT.
+    base_version: Optional[int] = None
     product: Optional[str] = Field(default=None, min_length=1, max_length=200)
     due_on: Optional[PlannedDay] = None
     note: Optional[str] = Field(default=None, max_length=2000)
@@ -805,6 +836,8 @@ class TreatmentTarget(BaseModel):
 
 
 class PlannedTreatmentOut(BaseModel):
+    version: int = 1
+    updated_at: Optional[datetime] = None
     id: str
     target: TreatmentTarget
     apiary_name: Optional[str] = None
@@ -883,6 +916,8 @@ class HomeOut(BaseModel):
 # ---------------------------------------------------------------------------
 
 class NewApiaryForMove(BaseModel):
+    #: Made by the client, so a repeat of the request does not create a second one.
+    id: Optional[UUID] = None
     name: str = Field(min_length=1, max_length=200)
     address: Optional[str] = Field(default=None, max_length=500)
     latitude: Optional[Latitude] = None
@@ -890,6 +925,8 @@ class NewApiaryForMove(BaseModel):
 
 
 class MoveCreate(BaseModel):
+    #: Made by the client, so a repeat of the request does not create a second one.
+    id: Optional[UUID] = None
     hive_ids: List[str] = Field(min_length=1, max_length=200)
     to_apiary_id: Optional[str] = None
     new_apiary: Optional[NewApiaryForMove] = None
@@ -1297,3 +1334,18 @@ class BetaSignupOut(BaseModel):
 
 # Resolve forward references
 TokenResponse.model_rebuild()
+
+
+# ---------------------------------------------------------------------------
+# Offline sync
+# ---------------------------------------------------------------------------
+
+class SyncSnapshot(BaseModel):
+    apiaries: List[ApiaryOut] = Field(default_factory=list)
+    hives: List[HiveOut] = Field(default_factory=list)
+    inspections: List[InspectionOut] = Field(default_factory=list)
+    treatments: List[PlannedTreatmentOut] = Field(default_factory=list)
+    field_definitions: List[FieldDefinitionOut] = Field(default_factory=list)
+    moves: List[HiveMoveOut] = Field(default_factory=list)
+    qr_tokens: List[str] = Field(default_factory=list)
+    next_cursor: Optional[str] = None

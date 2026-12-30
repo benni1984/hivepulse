@@ -1,12 +1,13 @@
 import math
 from typing import Optional
 
-from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query, Response
 from sqlalchemy.orm import Session, selectinload
 
 from app.access import OWNER, PARTIAL, Scope, apiary_or_404, remove_shares
 from app.deps import CurrentUser, DB
 from app.i18n import error
+from app.offline import check_version, id_taken, new_id, stored
 from app.models import Apiary, Hive, HiveMove, Inspection, PlannedTreatment, User
 from app.schemas import ApiaryCreate, ApiaryOut, ApiaryUpdate, PaginatedResponse
 from app.utils.geocoding import forward_geocode, reverse_geocode_city
@@ -71,6 +72,8 @@ def _to_out(apiary: Apiary, scope: Scope) -> ApiaryOut:
         is_public=apiary.is_public,
         access=access,
         owner_name=None if access == OWNER else apiary.user.name,
+        version=apiary.version,
+        updated_at=apiary.updated_at,
         created_at=apiary.created_at,
     )
 
@@ -99,8 +102,20 @@ def list_apiaries(
 
 
 @router.post("", response_model=ApiaryOut, status_code=201)
-def create_apiary(body: ApiaryCreate, current_user: CurrentUser, db: DB):
-    apiary = Apiary(user_id=current_user.id, **body.model_dump())
+def create_apiary(
+    body: ApiaryCreate,
+    current_user: CurrentUser,
+    db: DB,
+    response: Response,
+    accept_language: Optional[str] = Header(default=None),
+):
+    existing = stored(db, Apiary, body.id)
+    if existing:
+        if existing.user_id != current_user.id:
+            raise id_taken(accept_language)
+        response.status_code = 200
+        return _to_out(existing, Scope(db, current_user))
+    apiary = Apiary(user_id=current_user.id, **new_id(body.id), **body.model_dump(exclude={"id"}))
     db.add(apiary)
     db.commit()
     db.refresh(apiary)
@@ -128,7 +143,9 @@ def update_apiary(
     accept_language: Optional[str] = Header(default=None),
 ):
     apiary, access, scope = apiary_or_404(db, current_user, apiary_id, accept_language, need="edit")
-    changes = body.model_dump(exclude_unset=True)
+    changes = body.model_dump(exclude_unset=True, exclude={"base_version"})
+    check_version(db, apiary, body.base_version, changes,
+                  lambda: _to_out(apiary, scope), accept_language)
     # Whether the apiary appears on the public map is the owner's decision alone: it exposes
     # the location of something a collaborator was only asked to help look after.
     if access != OWNER and changes.get("is_public", apiary.is_public) != apiary.is_public:
