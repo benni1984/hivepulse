@@ -2,7 +2,7 @@ import XCTest
 @testable import HivePulse
 
 /// An inspection recorded at the apiary must never be lost, must never be stored twice,
-/// and a rejection from the server must not disappear into the queue.
+/// and a rejection from the server must be told to the person who is still looking at the form.
 final class OfflineInspectionQueueTests: XCTestCase {
 
     private var directory: URL!
@@ -108,14 +108,97 @@ final class OfflineInspectionQueueTests: XCTestCase {
         XCTAssertEqual(remaining, 2, "nothing is lost while there is still no connection")
     }
 
-    func test_flushDropsAnEntryTheServerRefuses() async throws {
+    private var refusals: [APIError] {
+        [.rejected("forbidden"), .notFound("hive gone"), .conflict("taken"), .validation("brood_frames")]
+    }
+
+    private var forNow: [APIError] {
+        [.unauthorized, .tooManyRequests("slow down"), .server("503")]
+    }
+
+    func test_flushNeverDeletesAnEntryTheServerDidNotConfirm() async throws {
         service.createResult = .failure(offline)
         _ = try await queue.submit(hiveId: "h-1", request: request())
 
-        service.createResult = .failure(APIError.notFound("hive gone"))
+        for error in refusals + forNow {
+            service.createResult = .failure(error)
+            await queue.flush()
+            let count = await queue.count
+            XCTAssertEqual(count, 1, "\(error) must not cost the visit")
+        }
+    }
+
+    func test_aRefusedEntryDoesNotBlockTheOnesBehindIt() async throws {
+        service.createResult = .failure(offline)
+        _ = try await queue.submit(hiveId: "gone", request: request())
+        _ = try await queue.submit(hiveId: "h-2", request: request())
+
+        service.createResult = .success(makeInspection())
+        service.createErrorByHive = ["gone": APIError.notFound("hive gone")]
         let remaining = await queue.flush()
 
-        XCTAssertEqual(remaining, 0, "a refused entry must not block the queue")
+        XCTAssertEqual(remaining, 0, "nothing left that another try would help")
+        let parked = await queue.pending(hiveId: "gone")
+        XCTAssertEqual(parked.count, 1)
+        let sent = await queue.pending(hiveId: "h-2")
+        XCTAssertEqual(sent.count, 0)
+    }
+
+    func test_anExpiredSessionOrARateLimitStopsTheFlushAndKeepsEverything() async throws {
+        service.createResult = .failure(offline)
+        _ = try await queue.submit(hiveId: "h-1", request: request())
+        _ = try await queue.submit(hiveId: "h-2", request: request())
+
+        for error in [APIError.unauthorized, .tooManyRequests("slow down")] {
+            service.sentRequests = []
+            service.createResult = .failure(error)
+            let remaining = await queue.flush()
+            XCTAssertEqual(remaining, 2)
+            XCTAssertEqual(service.sentRequests.count, 1, "the rest would fare no better")
+        }
+    }
+
+    func test_aFirstAttemptThatFailsForNowLeavesTheVisitQueued() async throws {
+        for (index, error) in forNow.enumerated() {
+            service.createResult = .failure(error)
+            let result = try await queue.submit(hiveId: "h-1", request: request())
+            XCTAssertTrue(result.isPending, "\(error)")
+            let count = await queue.count
+            XCTAssertEqual(count, index + 1)
+        }
+    }
+
+    // MARK: - A queue file that cannot be read is never overwritten
+
+    private var queueFile: URL { directory.appendingPathComponent("pending-inspections.json") }
+
+    func test_aFileThatCannotBeDecodedIsKeptBesideTheNewQueue() async throws {
+        try Data("not a queue".utf8).write(to: queueFile)
+        service.createResult = .failure(offline)
+
+        _ = try await queue.submit(hiveId: "h-1", request: request())
+
+        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        XCTAssertTrue(files.contains { (try? Data(contentsOf: $0)) == Data("not a queue".utf8) },
+                      "what could not be read is still on the device: \(files)")
+        let count = await queue.count
+        XCTAssertEqual(count, 1, "and the new visit is queued")
+    }
+
+    func test_aFileThatCannotBeReadIsLeftAloneAndTheVisitIsNotClaimedAsStored() async throws {
+        // A directory in the file's place: reading fails the way a locked or damaged file does.
+        try FileManager.default.createDirectory(at: queueFile, withIntermediateDirectories: true)
+        let inside = queueFile.appendingPathComponent("keep")
+        try Data("keep".utf8).write(to: inside)
+        service.createResult = .failure(offline)
+
+        do {
+            _ = try await queue.submit(hiveId: "h-1", request: request())
+            XCTFail("a visit that is not stored must not be reported as queued")
+        } catch {}
+        await queue.flush()
+
+        XCTAssertEqual(try Data(contentsOf: inside), Data("keep".utf8))
     }
 
     func test_pendingVisitsAreListedForTheirOwnHive() async throws {
