@@ -110,7 +110,7 @@ class Apiary(Base):
     __tablename__ = "apiaries"
 
     id = Column(String, primary_key=True, default=_uuid)
-    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
     name = Column(String, nullable=False)
     description = Column(Text, nullable=True)
     latitude = Column(Float, nullable=True)
@@ -174,7 +174,7 @@ class Hive(Base):
 
     id = Column(String, primary_key=True, default=_uuid)
     qr_token = Column(String, ForeignKey("qr_tokens.token"), unique=True, nullable=False)
-    apiary_id = Column(String, ForeignKey("apiaries.id"), nullable=False)
+    apiary_id = Column(String, ForeignKey("apiaries.id"), nullable=False, index=True)
     user_id = Column(String, ForeignKey("users.id"), nullable=False)
     name = Column(String, nullable=False)
     hive_type = Column(
@@ -205,7 +205,7 @@ class Inspection(Base):
     __tablename__ = "inspections"
 
     id = Column(String, primary_key=True, default=_uuid)
-    hive_id = Column(String, ForeignKey("hives.id"), nullable=False)
+    hive_id = Column(String, ForeignKey("hives.id"), nullable=False, index=True)
     date = Column(Date, nullable=False)
     queen_seen = Column(Boolean, nullable=True)
     queen_color = Column(

@@ -2,7 +2,7 @@ import math
 from typing import Optional
 
 from fastapi import APIRouter, Header, HTTPException, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.access import OWNER, PARTIAL, Scope, apiary_or_404, remove_shares
 from app.deps import CurrentUser, DB
@@ -85,6 +85,9 @@ def list_apiaries(
     scope = Scope(db, current_user)
     q = db.query(Apiary).filter(scope.apiary_filter())
     total = q.count()
+    # _to_out reads each apiary's hives and, for a shared one, its owner: load them for the whole
+    # page at once instead of one query per apiary (#844).
+    q = q.options(selectinload(Apiary.hives), selectinload(Apiary.user))
     items = q.offset((page - 1) * per_page).limit(per_page).all()
     return PaginatedResponse(
         items=[_to_out(a, scope) for a in items],
