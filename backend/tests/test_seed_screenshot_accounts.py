@@ -11,6 +11,7 @@ import importlib
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import create_engine
@@ -20,6 +21,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
 from app.models import Apiary, Base, Hive, HiveMove, Inspection, PlannedTreatment, QrBatch, User  # noqa: E402
+from app.utils.scales import varroa_level_from_count  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -268,3 +270,32 @@ def test_every_language_the_capture_workflow_runs_has_a_seeded_account():
     assert "pl" in languages, "Polish is a store language and needs its screenshots"
     missing = [language for language in languages if language not in seed.SCREENSHOT_ACCOUNTS]
     assert not missing, f"no seeded screenshot account for {missing}"
+
+
+def test_demo_visits_carry_the_varroa_level_of_their_count(seeded):
+    seed, db = seeded
+    hive = SimpleNamespace(id="demo-hive-new")
+
+    seed.seed_inspections(db, hive, count=6, varroa_range=(0, 12))
+    db.flush()
+
+    visits = db.query(Inspection).filter_by(hive_id=hive.id).all()
+    assert len(visits) == 6
+    for visit in visits:
+        assert visit.varroa_level == varroa_level_from_count(visit.varroa_count)
+
+
+def test_reseeding_fills_in_the_level_of_older_demo_visits(seeded):
+    seed, db = seeded
+    hive = SimpleNamespace(id="demo-hive-old")
+    seed.seed_inspections(db, hive, count=3, varroa_range=(7, 7))
+    db.flush()
+    for visit in db.query(Inspection).filter_by(hive_id=hive.id):
+        visit.varroa_level = None
+    db.flush()
+
+    seed.seed_inspections(db, hive, count=3)
+    db.flush()
+
+    visits = db.query(Inspection).filter_by(hive_id=hive.id).all()
+    assert [v.varroa_level for v in visits] == [3, 3, 3]

@@ -155,11 +155,16 @@ NOTES = [
 
 
 def seed_inspections(db: Session, hive: Hive, count: int = 5, varroa_range: tuple = (0, 12)):
+    # Visits seeded before the level was written carry a count only, and the hive page
+    # shows "—" for them. Fill those in even when there is nothing left to add.
+    for old in db.query(Inspection).filter_by(hive_id=hive.id, varroa_level=None).all():
+        old.varroa_level = varroa_level_from_count(old.varroa_count)
     existing = db.query(Inspection).filter_by(hive_id=hive.id).count()
     if existing >= count:
         return
     for i in range(count - existing):
         days_ago = random.randint(5 + i * 12, 15 + i * 14)
+        varroa = random.randint(*varroa_range)
         insp = Inspection(
             id=_uuid(), hive_id=hive.id,
             date=_date_ago(days_ago),
@@ -169,7 +174,9 @@ def seed_inspections(db: Session, hive: Hive, count: int = 5, varroa_range: tupl
             queen_color=random.choice(QUEEN_COLORS + [None, None]),
             brood_frames=random.randint(2, 8),
             honey_frames=random.randint(0, 6),
-            varroa_count=random.randint(*varroa_range),
+            varroa_count=varroa,
+            # The API derives this from the count; this script writes past it.
+            varroa_level=varroa_level_from_count(varroa),
             mood=random.choice(MOODS),
             notes=random.choice(NOTES if i == 0 else NOTES + [None, None, None]),
             created_at=_ago(days_ago),
