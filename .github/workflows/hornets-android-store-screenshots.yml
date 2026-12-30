@@ -6,8 +6,6 @@ name: Hornet Tracker Android Store Screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches: [feat/831-hornet-play-pictures]
 
 concurrency:
   group: hornets-android-screenshots
