@@ -1,6 +1,8 @@
 import Foundation
 
 protocol ApiaryServiceProtocol {
+    /// What the phone already has, to show while `list` is on its way (#866).
+    func cached() -> [ApiaryOut]
     func list(page: Int) async throws -> PaginatedResponse<ApiaryOut>
     func get(_ id: String) async throws -> ApiaryOut
     func create(name: String, description: String?, latitude: Double?, longitude: Double?, address: String?, isPublic: Bool) async throws -> ApiaryOut
@@ -13,6 +15,7 @@ protocol ApiaryServiceProtocol {
 }
 
 extension ApiaryServiceProtocol {
+    func cached() -> [ApiaryOut] { [] }
     func list() async throws -> PaginatedResponse<ApiaryOut> { try await list(page: 1) }
 }
 
@@ -21,6 +24,10 @@ struct ApiaryService: ApiaryServiceProtocol {
     private let store: OfflineStore
 
     init(store: OfflineStore = .shared) { self.store = store }
+
+    func cached() -> [ApiaryOut] {
+        store.load([ApiaryOut].self, for: OfflineStore.Key.apiaries) ?? []
+    }
 
     /// Network first; the cached list is what keeps the app usable at the apiary.
     func list(page: Int = 1) async throws -> PaginatedResponse<ApiaryOut> {

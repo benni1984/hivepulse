@@ -43,6 +43,18 @@ class SessionAuthenticator @Inject constructor(
         // weak connection are indistinguishable from an app that is stuck (#599).
         if (response.priorResponse != null) return null
 
+        // One renewal at a time (#866): the requests of a screen are all refused together.
+        return synchronized(this) { renew(response) }
+    }
+
+    private fun renew(response: Response): Request? {
+        // Somebody else renewed the token while this request was out or waiting here.
+        val sent = response.request.header("Authorization")
+        val current = tokenStore.accessToken
+        if (sent != null && !current.isNullOrEmpty() && sent != "Bearer $current") {
+            return response.request.newBuilder().header("Authorization", "Bearer $current").build()
+        }
+
         val refresh = tokenStore.refreshToken ?: return endSession()
 
         val newToken = try {

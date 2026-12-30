@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-30",
+  "tag": "design",
+  "text": {
+    "en": {
+      "title": "Your apiaries appear at once",
+      "body": "The apps now show the apiary list stored on your phone right away and update it in the background. You no longer wait behind a spinner each time you open the app."
+    },
+    "de": {
+      "title": "Deine Bienenstände sind sofort da",
+      "body": "Die Apps zeigen jetzt sofort die auf deinem Handy gespeicherte Standliste und aktualisieren sie im Hintergrund. Du wartest nicht mehr bei jedem Öffnen auf den Spinner."
+    },
+    "fr": {
+      "title": "Vos ruchers s’affichent tout de suite",
+      "body": "Les applications affichent immédiatement la liste des ruchers enregistrée sur votre téléphone et la mettent à jour en arrière-plan. Vous n’attendez plus à chaque ouverture."
+    },
+    "es": {
+      "title": "Tus colmenares aparecen al instante",
+      "body": "Las apps muestran enseguida la lista de colmenares guardada en tu teléfono y la actualizan en segundo plano. Ya no tienes que esperar cada vez que abres la app."
+    },
+    "pl": {
+      "title": "Twoje pasieki widać od razu",
+      "body": "Aplikacje od razu pokazują listę pasiek zapisaną w telefonie i aktualizują ją w tle. Nie czekasz już przy każdym otwarciu."
+    }
+  }
+}

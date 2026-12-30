@@ -106,7 +106,9 @@ final class MockApiaryService: ApiaryServiceProtocol {
     var createResult: Result<ApiaryOut, Error> = .success(makeApiary())
     var updateResult: Result<ApiaryOut, Error> = .success(makeApiary())
     var deleteError: Error? = nil
+    var cachedApiaries: [ApiaryOut] = []
 
+    func cached() -> [ApiaryOut] { cachedApiaries }
     func list(page: Int) async throws -> PaginatedResponse<ApiaryOut> { try listResult.get() }
     func get(_ id: String) async throws -> ApiaryOut { makeApiary(id: id) }
     var lastCreateIsPublic: Bool?
