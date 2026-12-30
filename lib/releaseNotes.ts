@@ -35,6 +35,38 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-30',
+    title: t(
+      'Waiting inspections stay on the phone',
+      'Wartende Kontrollen bleiben auf dem Handy',
+      'Les visites en attente restent sur le téléphone',
+      'Las revisiones pendientes se quedan en el teléfono',
+      'Oczekujące przeglądy zostają w telefonie',
+    ),
+    items: [
+      {
+        kind: 'fixed',
+        text: t(
+          'An inspection waiting to upload is no longer dropped when the server has a fault or your session has expired. It is removed only once the server has it.',
+          'Eine Kontrolle, die auf das Hochladen wartet, geht bei einem Serverfehler oder abgelaufener Anmeldung nicht mehr verloren. Sie wird erst entfernt, wenn der Server sie hat.',
+          'Une visite en attente d’envoi n’est plus perdue en cas de panne du serveur ou de session expirée. Elle n’est retirée qu’une fois reçue par le serveur.',
+          'Una revisión pendiente de envío ya no se pierde si el servidor falla o tu sesión ha caducado. Solo se quita cuando el servidor la tiene.',
+          'Przegląd czekający na wysłanie nie przepada już przy błędzie serwera ani po wygaśnięciu sesji. Znika dopiero, gdy serwer go otrzyma.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Deleting your account in the app now also removes the data stored on the phone for offline use.',
+          'Wer das Konto in der App löscht, entfernt damit auch die für unterwegs gespeicherten Daten auf dem Handy.',
+          'Supprimer votre compte dans l’application efface désormais aussi les données gardées sur le téléphone pour le hors-ligne.',
+          'Al eliminar la cuenta en la app ahora se borran también los datos guardados en el teléfono para usarla sin conexión.',
+          'Usunięcie konta w aplikacji usuwa teraz także dane zapisane w telefonie do pracy bez zasięgu.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-29',
     title: t(
       'Reminder season made clear',
