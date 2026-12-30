@@ -35,6 +35,28 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-29',
+    title: t(
+      'Reminder season made clear',
+      'Erinnerungs-Saison verständlicher',
+      'Saison des rappels plus claire',
+      'Temporada de recordatorios más clara',
+      'Czytelniejszy sezon przypomnień',
+    ),
+    items: [
+      {
+        kind: 'changed',
+        text: t(
+          'Inspection reminders have an “all year” switch, and a line spells out in which months you will be reminded.',
+          'Die Kontrollerinnerungen haben einen Schalter „Ganzjährig“, und eine Zeile nennt, in welchen Monaten erinnert wird.',
+          'Les rappels de visite ont un interrupteur « toute l’année », et une ligne indique les mois concernés.',
+          'Los recordatorios de revisión tienen un interruptor «todo el año», y una línea indica en qué meses llegan.',
+          'Przypomnienia o przeglądzie mają przełącznik „cały rok”, a jeden wiersz mówi, w których miesiącach przychodzą.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: t(
       'Sharing: a clearer message',

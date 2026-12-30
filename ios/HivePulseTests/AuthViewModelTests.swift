@@ -244,3 +244,23 @@ final class AuthViewModelTests: XCTestCase {
                        ["a visit recorded with no signal"])
     }
 }
+
+final class ReminderSeasonTests: XCTestCase {
+    func test_aFirstMonthRightAfterTheLastOneIsTheWholeYear() {
+        XCTAssertEqual(ReminderSeason(start: 1, end: 12).kind, .allYear)
+        XCTAssertEqual(ReminderSeason(start: 4, end: 3).kind, .allYear)
+    }
+
+    func test_oneMonthARangeAndASeasonAcrossTheNewYearDiffer() {
+        XCTAssertEqual(ReminderSeason(start: 4, end: 4).kind, .one)
+        XCTAssertEqual(ReminderSeason(start: 4, end: 8).kind, .range)
+        XCTAssertEqual(ReminderSeason(start: 10, end: 2).kind, .wraps)
+    }
+
+    func test_bothEndsCountAlsoAcrossTheNewYear() {
+        XCTAssertTrue(ReminderSeason(start: 4, end: 4).contains(month: 4))
+        XCTAssertFalse(ReminderSeason(start: 4, end: 4).contains(month: 12))
+        XCTAssertTrue(ReminderSeason(start: 10, end: 2).contains(month: 12))
+        XCTAssertFalse(ReminderSeason(start: 10, end: 2).contains(month: 5))
+    }
+}

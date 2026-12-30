@@ -229,4 +229,15 @@ class SettingsScreenTest {
             apiService.updateReminderSettings(match { it.reminderEmailEnabled == true })
         }
     }
+
+    @Test
+    fun settings_reminderSeasonSpellsItselfOutAndOffersAllYear() {
+        navigateToSettings()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Reminders from April to August.").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("reminderAllYear").performScrollTo().performClick()
+        composeRule.onNodeWithText("Reminders all year round.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("From").assertDoesNotExist()
+    }
 }

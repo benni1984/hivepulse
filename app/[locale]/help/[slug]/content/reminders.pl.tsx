@@ -45,7 +45,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             <span className="help-step-num">4</span>
             <div className="help-step-body">
               <strong>Ustaw okno sezonu</strong>
-              <p>Wybierz miesiące, w których przypomnienia mają być aktywne (np. kwiecień–wrzesień w klimacie umiarkowanym). Poza tym oknem przypomnienia nie są wysyłane: nie trzeba co tydzień przeglądać rodziny w czasie zimowli.</p>
+              <p>Wybierz miesiące, w których przypomnienia mają być aktywne (np. kwiecień–wrzesień w klimacie umiarkowanym). Poza tym oknem przypomnienia nie są wysyłane: nie trzeba co tydzień przeglądać rodziny w czasie zimowli. Włącz „Przypominaj przez cały rok”, aby dostawać je w każdym miesiącu. W przeciwnym razie liczą się pierwszy i ostatni miesiąc; można wybrać jeden miesiąc albo sezon na przełomie roku. Wiersz poniżej opisuje Twój wybór.</p>
             </div>
           </li>
           <li>
@@ -69,14 +69,14 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Początek sezonu</div>
+            <div className="help-stat-card-name">Od</div>
             <div className="help-stat-card-desc">
               Pierwszy miesiąc aktywnego sezonu przeglądów. Przypomnienia nie pojawią się przed tym miesiącem.
               W Europie Północnej to zwykle kwiecień lub maj.
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Koniec sezonu</div>
+            <div className="help-stat-card-name">Do</div>
             <div className="help-stat-card-desc">
               Ostatni miesiąc aktywnego sezonu. Po nim przypomnienia milkną
               do początku następnego sezonu. W Europie Północnej to zwykle sierpień lub wrzesień.

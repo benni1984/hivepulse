@@ -65,6 +65,8 @@ extension MockURLProtocol {
 
     static let authenticatedHandlers: [(String, Int, String)] = [
         ("subscriptions/me",  200, sellingSubscriptionJSON),
+        // The hornet tracker asks as soon as it opens; "{}" is a decode error on the screen (#839).
+        ("hornets/stats",     200, hornetStatsJSON),
         ("hives/by-qr/tok-free", 200, qrUnlinkedJSON),   // before "hives"
         ("hives/by-qr/tok-h1",   200, qrLinkedHiveJSON),
         ("stats/overview",   200, overviewJSON),
@@ -298,6 +300,10 @@ extension MockURLProtocol {
     // Two neighbouring 0.5° cells in central Germany: a healthy one (west) and a struggling one (east).
     static let communityHeatmapJSON = """
     {"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[9.5,51.0],[10.0,51.0],[10.0,51.5],[9.5,51.5],[9.5,51.0]]]},"properties":{"avg_varroa":1.2,"mood_score":82,"avg_brood":6.1,"swarm_pct":5,"apiary_count":4,"inspection_count":21}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[10.0,51.0],[10.5,51.0],[10.5,51.5],[10.0,51.5],[10.0,51.0]]]},"properties":{"avg_varroa":5.8,"mood_score":35,"avg_brood":null,"swarm_pct":40,"apiary_count":2,"inspection_count":9}}]}
+    """
+
+    static let hornetStatsJSON = """
+    {"total_caught":128,"total_nests":14,"destroyed_nests":9,"pending_sightings":3,"confirmed_sightings":22,"total_traps":17}
     """
 
     static let publicStatsJSON = """

@@ -29,8 +29,8 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-async function shot(page, name) {
-  await capture(page, name, path.join(OUT, `${name}.png`));
+async function shot(page, name, options) {
+  await capture(page, name, path.join(OUT, `${name}.png`), options);
 }
 
 async function shotElement(page, name, selector) {
@@ -160,7 +160,7 @@ if (await apiaryCard.count() > 0) {
     await page.waitForURL('**/hive/**', { timeout: 20_000 });
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(800);
-    await shot(page, 'hive-detail-web');
+    await shot(page, 'hive-detail-web', { drawn: '.dash-chart-box canvas' });
 
     // Inspection form modal
     const inspBtn = page.locator('button').filter({ hasText: /new inspection/i }).first();

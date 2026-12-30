@@ -119,7 +119,8 @@ def test_a_screenshot_run_that_a_newer_one_replaced_is_not_retried(body):
     """That workflow's concurrency group cancels the older run on purpose; it carries the same
     three marks as a stranded one. Only the newest run of the workflow may be started again."""
     assert "WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}" in body
-    assert "actions/workflows/$WORKFLOW_ID/runs?per_page=1" in body
+    assert "actions/workflows/$WORKFLOW_ID/runs?event=$EVENT&per_page=1" in body, (
+        "a run of another kind, like the web-only run after a merge, does not replace a hand-started one")
     assert '[ "$newest" != "$RUN_ID" ]' in body
 
 

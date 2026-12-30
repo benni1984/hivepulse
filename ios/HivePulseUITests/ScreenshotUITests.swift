@@ -74,7 +74,9 @@ final class ScreenshotUITests: XCTestCase {
         let app = launch(["-resetKeychain", "-mockAuthenticatedSupporter"])
         XCTAssertTrue(app.tabButton(label("tab.members")).appears(within: 10))
         app.tabButton(label("tab.members")).tap()
-        sleep(2)
+        XCTAssertTrue(app.descendants(matching: .any)["communityHeatmapMap"].appears(within: 10))
+        // The tiles come from Apple's servers; two seconds gave a blank map (#839).
+        Thread.sleep(forTimeInterval: mapTileWait)
         snap("10-members-supporter", app)
     }
 
@@ -417,6 +419,11 @@ final class ScreenshotUITests: XCTestCase {
     }
 
     private func snap(_ name: String, _ app: XCUIApplication) {
+        // A picture with an error over it is worse than the one already published (#839).
+        if app.alerts.firstMatch.exists {
+            XCTFail("\(name): an alert covers the screen: \(app.alerts.firstMatch.debugDescription)")
+            return
+        }
         let screenshot = XCUIScreen.main.screenshot()
 
         let attachment = XCTAttachment(screenshot: screenshot)

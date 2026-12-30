@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-29",
+  "tag": "design",
+  "text": {
+    "en": {
+      "title": "Reminder season made clear",
+      "body": "Under Settings → Inspection reminders you can now switch on “Remind me all year”. Otherwise you pick the first and the last month, and the line below says when reminders will come."
+    },
+    "de": {
+      "title": "Erinnerungs-Saison verständlicher",
+      "body": "Unter Einstellungen → Kontrollerinnerungen gibt es jetzt „Ganzjährig erinnern“. Sonst wählst du den ersten und den letzten Monat, und die Zeile darunter sagt, wann erinnert wird."
+    },
+    "fr": {
+      "title": "La saison des rappels, plus claire",
+      "body": "Dans Paramètres → Rappels de visite, vous pouvez activer « Me rappeler toute l’année ». Sinon, choisissez le premier et le dernier mois : la ligne en dessous indique quand les rappels arrivent."
+    },
+    "es": {
+      "title": "La temporada de recordatorios, más clara",
+      "body": "En Ajustes → Recordatorios de revisión ya puedes activar «Recordarme todo el año». Si no, eliges el primer y el último mes, y la línea de abajo indica cuándo llegan."
+    },
+    "pl": {
+      "title": "Czytelniejszy sezon przypomnień",
+      "body": "W Ustawienia → Przypomnienia o przeglądzie można włączyć „Przypominaj przez cały rok”. W przeciwnym razie wybierasz pierwszy i ostatni miesiąc, a wiersz poniżej mówi, kiedy przyjdą przypomnienia."
+    }
+  }
+}
