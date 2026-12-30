@@ -1,3 +1,4 @@
+import UserNotifications
 import XCTest
 @testable import HivePulse
 
@@ -262,5 +263,13 @@ final class ReminderSeasonTests: XCTestCase {
         XCTAssertFalse(ReminderSeason(start: 4, end: 4).contains(month: 12))
         XCTAssertTrue(ReminderSeason(start: 10, end: 2).contains(month: 12))
         XCTAssertFalse(ReminderSeason(start: 10, end: 2).contains(month: 5))
+    }
+}
+
+final class PushPresentationTests: XCTestCase {
+    /// Without these iOS shows nothing while the app is open (#875).
+    func test_aPushShowsAsABannerWithSoundWhileTheAppIsOpen() {
+        XCTAssertTrue(AppDelegate.foregroundPresentation.contains(.banner))
+        XCTAssertTrue(AppDelegate.foregroundPresentation.contains(.sound))
     }
 }
