@@ -199,10 +199,27 @@ def tap_tab(A, words: dict, key: str):
 
 
 def keep_the_position_fixed():
-    """A fix sent once is often gone before the app asks, so it is sent again and again."""
+    """The emulator's GPS alone leaves the app without a position: it asks for a balanced one, which
+    comes from the network providers. So all three are stood in for, and fed again and again."""
+    def shell(*args):
+        done = subprocess.run(["adb", "shell", *args], capture_output=True, text=True)
+        said = (done.stdout + done.stderr).strip()
+        if said:
+            print(f"  [position] {' '.join(args)}: {said.splitlines()[0]}", flush=True)
+
+    providers = ("gps", "network", "fused")
+    shell("appops", "set", "com.android.shell", "android:mock_location", "allow")
+    shell("cmd", "location", "set-location-enabled", "true")
+    for name in providers:
+        shell("cmd", "location", "providers", "add-test-provider", name)
+        shell("cmd", "location", "providers", "set-test-provider-enabled", name, "true")
+
     def send():
         while True:
             subprocess.run(["adb", "emu", "geo", "fix", str(HERE[1]), str(HERE[0])], capture_output=True)
+            for name in providers:
+                shell("cmd", "location", "providers", "set-test-provider-location", name,
+                      "--location", f"{HERE[0]},{HERE[1]}")
             time.sleep(2)
     threading.Thread(target=send, daemon=True).start()
 
@@ -220,6 +237,22 @@ def install_in_language(A):
         raise RuntimeError(f"asked Android for {LANG} and it reports {said.strip() or 'no app locale'}")
     keep_the_position_fixed()
     A.adb("shell", "am", "start", "-n", f"{PACKAGE}/.MainActivity")
+
+
+def open_nearby_traps(A, words: dict, attempts: int = 4):
+    """The list asks for the position once, when it opens: without one it is opened again."""
+    for attempt in range(1, attempts + 1):
+        tap_tab(A, words, "hornet_tab_traps")
+        tap_text(A, words["hornet_traps_nearby"])
+        try:
+            wait_for(A, TRAP_NAMES[LANG][0], timeout=20)
+            return
+        except TimeoutError:
+            if attempt == attempts:
+                raise
+            print(f"  [traps] attempt {attempt}: no list yet, opening it again", flush=True)
+            # Leaving the tab is what forgets the open list.
+            tap_text(A, words["hornet_tab_community"])
 
 
 def capture(A, shoot):
@@ -240,9 +273,7 @@ def capture(A, shoot):
     time.sleep(3)  # the drawn photos
     shoot("03-community")
 
-    tap_tab(A, words, "hornet_tab_traps")
-    tap_text(A, words["hornet_traps_nearby"])
-    wait_for(A, TRAP_NAMES[LANG][0])
+    open_nearby_traps(A, words)
     time.sleep(1)
     shoot("04-traps")
 
