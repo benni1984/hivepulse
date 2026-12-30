@@ -15,6 +15,8 @@ final class ApiaryViewModel: ObservableObject {
     func load() async {
         isLoading = true
         errorMessage = nil
+        // The stored list first: the spinner is only for a phone that has nothing to show (#866).
+        if apiaries.isEmpty { apiaries = service.cached() }
         do {
             let resp = try await service.list()
             apiaries = resp.items

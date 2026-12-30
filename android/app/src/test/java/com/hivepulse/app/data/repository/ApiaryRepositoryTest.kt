@@ -19,6 +19,15 @@ class ApiaryRepositoryTest {
     @After  fun tearDown() = clearAllMocks()
 
     @Test
+    fun `a complete answer drops the stored apiaries it no longer lists`() = runTest {
+        coEvery { api.listApiaries(any(), any()) } returns PaginatedResponse(listOf(apiary("a1")), 1, 1, 1)
+
+        repo.list()
+
+        coVerify { cache.keepApiaries(listOf("a1")) }
+    }
+
+    @Test
     fun `list unwraps items from paginated response`() = runTest {
         val apiaries = listOf(apiary("a1"), apiary("a2"))
         coEvery { api.listApiaries(any(), any()) } returns PaginatedResponse(apiaries, 2, 1, 1)

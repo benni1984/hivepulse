@@ -12,9 +12,16 @@ class ApiaryRepository @Inject constructor(
     private val cache: OfflineCache,
 ) {
 
+    /** What the phone already has, to show while [list] is on its way (#866). */
+    suspend fun cached(): List<ApiaryOut> = cache.apiaries().sortedBy { it.createdAt }
+
     /** Network first; the cached list is what keeps the app usable at the apiary. */
     suspend fun list(): List<ApiaryOut> = try {
-        api.listApiaries().items.also { cache.putApiaries(it) }
+        val response = api.listApiaries()
+        cache.putApiaries(response.items)
+        // Only a complete answer says what is gone.
+        if (response.total <= response.items.size) cache.keepApiaries(response.items.map { it.id })
+        response.items
     } catch (e: Throwable) {
         if (e.isOffline()) cache.apiaries().ifEmpty { throw e } else throw e
     }
