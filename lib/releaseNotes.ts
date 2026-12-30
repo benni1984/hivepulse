@@ -45,6 +45,16 @@ export const RELEASES: Release[] = [
     ),
     items: [
       {
+        kind: 'fixed',
+        text: t(
+          'Reminders now pop up on the phone, also while the app is open, and the Android app asks for the permission to notify you.',
+          'Erinnerungen erscheinen jetzt als Einblendung, auch bei geöffneter App, und die Android-App fragt nach der Erlaubnis für Benachrichtigungen.',
+          'Les rappels s’affichent désormais à l’écran, même quand l’application est ouverte, et l’application Android demande l’autorisation de vous notifier.',
+          'Los recordatorios ahora aparecen en pantalla, también con la app abierta, y la app de Android pide permiso para notificarte.',
+          'Przypomnienia wyświetlają się teraz na ekranie, także przy otwartej aplikacji, a aplikacja na Androida prosi o zgodę na powiadomienia.',
+        ),
+      },
+      {
         kind: 'changed',
         text: t(
           'The apps now show the apiary list stored on your phone right away and update it in the background. You no longer wait behind a spinner each time you open the app.',

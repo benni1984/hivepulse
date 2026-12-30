@@ -19,6 +19,7 @@ class HivePulseApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        createReminderChannel(this)
         CrashReporting.start(
             context = this,
             dsn = BuildConfig.SENTRY_DSN,

@@ -615,4 +615,5 @@
     <string name="news_tag_design">Design</string>
     <string name="news_tag_release">Lancement</string>
     <string name="news_tag_privacy">Confidentialité</string>
+    <string name="push_channel_reminders">Rappels de visite</string>
 </resources>

@@ -12,7 +12,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
         </p>
         <div className="help-callout info">
           <i className="fas fa-info-circle" />
-          <p><strong>Dostarczanie powiadomień push będzie dostępne wkrótce.</strong> Możesz już teraz ustawić preferencje, a zostaną zapisane. Powiadomienia zaczną przychodzić po uruchomieniu infrastruktury push.</p>
+          <p><strong>Zezwól na powiadomienia.</strong> Aplikacja pyta o to raz po zalogowaniu. Jeśli wybrano odmowę, włącz je w ustawieniach telefonu: Aplikacje → HivePulse → Powiadomienia.</p>
         </div>
         <Screenshot src="/docs/screenshots/android-settings-reminders.png" caption="Sekcja Przypomnienia o przeglądach w Ustawieniach z przełącznikiem i ustawieniem odstępu" />
       </section>
