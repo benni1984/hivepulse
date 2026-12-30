@@ -46,7 +46,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             <span className="help-step-num">4</span>
             <div className="help-step-body">
               <strong>Establece la ventana de temporada</strong>
-              <p>Elige los meses en los que los recordatorios deben estar activos (p. ej. abril–septiembre en climas templados). Fuera de esta ventana no se envían recordatorios — no es necesario inspeccionar una colonia invernada cada semana.</p>
+              <p>Elige los meses en los que los recordatorios deben estar activos (p. ej. abril–septiembre en climas templados). Fuera de esta ventana no se envían recordatorios — no es necesario inspeccionar una colonia invernada cada semana. Activa «Recordarme todo el año» para recibirlos todos los meses. Si no, el primer y el último mes están incluidos; se puede elegir un solo mes o una temporada que pase al año siguiente. La línea de abajo resume tu elección.</p>
             </div>
           </li>
           <li>
@@ -70,14 +70,14 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Inicio de temporada</div>
+            <div className="help-stat-card-name">Desde</div>
             <div className="help-stat-card-desc">
               El primer mes de la temporada activa de revisión. Los recordatorios no se activarán antes de este mes.
               En Europa del Norte suele ser abril o mayo.
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Fin de temporada</div>
+            <div className="help-stat-card-name">Hasta</div>
             <div className="help-stat-card-desc">
               El último mes de la temporada activa. Después de este mes los recordatorios se silencian
               hasta el inicio de la siguiente temporada. En Europa del Norte suele ser agosto o septiembre.

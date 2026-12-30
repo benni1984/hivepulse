@@ -291,8 +291,14 @@
 "section.reminders" = "Recordatorios de revisión";
 "reminder.enabled" = "Enviar recordatorios de revisión";
 "reminder.intervalFormat" = "Recordarme cada %d días";
-"reminder.seasonStart" = "Inicio de temporada";
-"reminder.seasonEnd" = "Fin de temporada";
+"reminder.seasonStart" = "Desde";
+"reminder.seasonEnd" = "Hasta";
+"reminder.allYear" = "Recordarme todo el año";
+"reminder.seasonAllYear" = "Recordatorios todo el año.";
+"reminder.seasonOne" = "Recordatorios solo en %@.";
+"reminder.seasonRange" = "Recordatorios de %@ a %@.";
+"reminder.seasonWraps" = "Recordatorios de %@ a %@ (pasando al año siguiente).";
+"reminder.seasonNone" = "En %@ no recibirás recordatorios.";
 "reminder.saveButton" = "Guardar ajustes de recordatorio";
 "reminder.saved" = "Ajustes de recordatorio guardados.";
 "reminder.emailEnabled" = "Avisarme también por correo";

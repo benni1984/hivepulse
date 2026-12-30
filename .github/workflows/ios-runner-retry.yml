@@ -108,7 +108,9 @@ jobs:
           # because its runs are never cancelled and what it leaves red stays owed.
           if [ "$EVENT" = "workflow_dispatch" ] || [ "$EVENT" = "workflow_run" ] \
              || { [ "$EVENT" = "push" ] && [ "$WORKFLOW_NAME" != "CI" ]; }; then
-            newest=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?per_page=1" --jq '.workflow_runs[0].id')
+            # Only a run started the same way replaces this one: the automatic screenshot run after a
+            # merge takes no iPhone pictures, and it left a hand-started iPhone capture red (52610904222).
+            newest=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?event=$EVENT&per_page=1" --jq '.workflow_runs[0].id')
             if [ "$newest" != "$RUN_ID" ]; then
               echo "Run $RUN_ID is not the newest of its workflow ($newest is) -- superseded, not stranded; leaving it."
               exit 0

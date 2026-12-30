@@ -116,8 +116,14 @@
     <string name="reminder_enabled">Send inspection reminders</string>
     <string name="reminder_interval_label">Remind me every</string>
     <string name="reminder_interval_format">%1$d days</string>
-    <string name="reminder_season_start">Season start</string>
-    <string name="reminder_season_end">Season end</string>
+    <string name="reminder_season_start">From</string>
+    <string name="reminder_season_end">To</string>
+    <string name="reminder_all_year">Remind me all year</string>
+    <string name="reminder_season_all_year">Reminders all year round.</string>
+    <string name="reminder_season_one">Reminders only in %1$s.</string>
+    <string name="reminder_season_range">Reminders from %1$s to %2$s.</string>
+    <string name="reminder_season_wraps">Reminders from %1$s to %2$s (across the new year).</string>
+    <string name="reminder_season_none">You will not get reminders in %1$s.</string>
     <string name="reminder_save_button">Save Reminder Settings</string>
     <string name="reminder_saved">Reminder settings saved.</string>
     <string name="section_date">Date</string>

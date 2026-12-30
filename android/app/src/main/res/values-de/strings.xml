@@ -230,8 +230,14 @@
     <string name="reminder_email_hint">Push-Benachrichtigungen kommen in dieser App an. E-Mail-Erinnerungen erreichen dich auch, wenn du nur die Website nutzt — beide Kanäle gehören zum selben Konto, Einstellungen hier gelten also überall.</string>
     <string name="reminder_interval_label">Erinnern alle</string>
     <string name="reminder_interval_format">%1$d Tage</string>
-    <string name="reminder_season_start">Saisonbeginn</string>
-    <string name="reminder_season_end">Saisonende</string>
+    <string name="reminder_season_start">Von</string>
+    <string name="reminder_season_end">Bis</string>
+    <string name="reminder_all_year">Ganzjährig erinnern</string>
+    <string name="reminder_season_all_year">Erinnerungen das ganze Jahr.</string>
+    <string name="reminder_season_one">Erinnerungen nur im %1$s.</string>
+    <string name="reminder_season_range">Erinnerungen von %1$s bis %2$s.</string>
+    <string name="reminder_season_wraps">Erinnerungen von %1$s bis %2$s (über den Jahreswechsel).</string>
+    <string name="reminder_season_none">Im %1$s erhältst du keine Erinnerungen.</string>
     <string name="reminder_save_button">Erinnerungseinstellungen speichern</string>
     <string name="reminder_saved">Erinnerungseinstellungen gespeichert.</string>
 

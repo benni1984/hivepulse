@@ -107,8 +107,14 @@
     <string name="reminder_enabled">Enviar recordatorios de revisión</string>
     <string name="reminder_interval_label">Recordármelo cada</string>
     <string name="reminder_interval_format">%1$d días</string>
-    <string name="reminder_season_start">Inicio de temporada</string>
-    <string name="reminder_season_end">Fin de temporada</string>
+    <string name="reminder_season_start">Desde</string>
+    <string name="reminder_season_end">Hasta</string>
+    <string name="reminder_all_year">Recordarme todo el año</string>
+    <string name="reminder_season_all_year">Recordatorios todo el año.</string>
+    <string name="reminder_season_one">Recordatorios solo en %1$s.</string>
+    <string name="reminder_season_range">Recordatorios de %1$s a %2$s.</string>
+    <string name="reminder_season_wraps">Recordatorios de %1$s a %2$s (pasando al año siguiente).</string>
+    <string name="reminder_season_none">En %1$s no recibirás recordatorios.</string>
     <string name="reminder_save_button">Guardar ajustes de recordatorio</string>
     <string name="reminder_saved">Ajustes de recordatorio guardados.</string>
     <string name="section_date">Fecha</string>

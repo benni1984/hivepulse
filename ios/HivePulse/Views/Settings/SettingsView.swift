@@ -34,6 +34,7 @@ struct SettingsView: View {
     @State private var reminderSeasonStart = 4
     @State private var reminderSeasonEnd = 8
     @State private var reminderEmailEnabled = false
+    @State private var reminderAllYear = false
     @State private var isSavingReminder = false
     @State private var reminderSaveSuccess = false
 
@@ -182,11 +183,24 @@ struct SettingsView: View {
                         String(format: NSLocalizedString("reminder.intervalFormat", comment: ""), reminderIntervalDays),
                         value: $reminderIntervalDays, in: 1...365
                     )
-                    Picker(NSLocalizedString("reminder.seasonStart", comment: ""), selection: $reminderSeasonStart) {
-                        ForEach(1...12, id: \.self) { m in Text(monthName(m)).tag(m) }
+                    Toggle(NSLocalizedString("reminder.allYear", comment: ""), isOn: $reminderAllYear)
+                        .accessibilityIdentifier("reminderAllYearToggle")
+                    if !reminderAllYear {
+                        Picker(NSLocalizedString("reminder.seasonStart", comment: ""), selection: $reminderSeasonStart) {
+                            ForEach(1...12, id: \.self) { m in Text(monthName(m)).tag(m) }
+                        }
+                        Picker(NSLocalizedString("reminder.seasonEnd", comment: ""), selection: $reminderSeasonEnd) {
+                            ForEach(1...12, id: \.self) { m in Text(monthName(m)).tag(m) }
+                        }
                     }
-                    Picker(NSLocalizedString("reminder.seasonEnd", comment: ""), selection: $reminderSeasonEnd) {
-                        ForEach(1...12, id: \.self) { m in Text(monthName(m)).tag(m) }
+                    Text(seasonSummary)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    if !season.contains(month: ReminderSeason.serverMonth()) {
+                        Text(String(format: NSLocalizedString("reminder.seasonNone", comment: ""),
+                                    monthName(ReminderSeason.serverMonth())))
+                            .font(.caption)
+                            .foregroundColor(.orange)
                     }
                 }
                 if reminderSaveSuccess {
@@ -348,8 +362,12 @@ struct SettingsView: View {
             if let r = authVM.reminderSettings {
                 reminderEnabled       = r.reminderEnabled
                 reminderIntervalDays  = r.reminderIntervalDays
-                reminderSeasonStart   = r.reminderSeasonStart
-                reminderSeasonEnd     = r.reminderSeasonEnd
+                // A whole year keeps the default months, for whoever switches "all year" off again.
+                reminderAllYear       = ReminderSeason(start: r.reminderSeasonStart, end: r.reminderSeasonEnd).kind == .allYear
+                if !reminderAllYear {
+                    reminderSeasonStart = r.reminderSeasonStart
+                    reminderSeasonEnd   = r.reminderSeasonEnd
+                }
                 reminderEmailEnabled  = r.reminderEmailEnabled ?? false
             }
         }
@@ -481,14 +499,31 @@ struct SettingsView: View {
         testReportFailed = id == nil
     }
 
+    /// What gets saved: "all year" is January to December.
+    private var season: ReminderSeason {
+        reminderAllYear ? ReminderSeason(start: 1, end: 12)
+                        : ReminderSeason(start: reminderSeasonStart, end: reminderSeasonEnd)
+    }
+
+    private var seasonSummary: String {
+        let from = monthName(season.start)
+        let to = monthName(season.end)
+        switch season.kind {
+        case .allYear: return NSLocalizedString("reminder.seasonAllYear", comment: "")
+        case .one:     return String(format: NSLocalizedString("reminder.seasonOne", comment: ""), from)
+        case .range:   return String(format: NSLocalizedString("reminder.seasonRange", comment: ""), from, to)
+        case .wraps:   return String(format: NSLocalizedString("reminder.seasonWraps", comment: ""), from, to)
+        }
+    }
+
     private func saveReminderSettings() async {
         isSavingReminder = true
         reminderSaveSuccess = false
         let update = ReminderSettingsUpdate(
             reminderEnabled:      reminderEnabled,
             reminderIntervalDays: reminderIntervalDays,
-            reminderSeasonStart:  reminderSeasonStart,
-            reminderSeasonEnd:    reminderSeasonEnd,
+            reminderSeasonStart:  season.start,
+            reminderSeasonEnd:    season.end,
             reminderEmailEnabled: reminderEmailEnabled
         )
         await authVM.updateReminderSettings(update)
@@ -501,7 +536,7 @@ struct SettingsView: View {
     private func monthName(_ month: Int) -> String {
         let fmt = DateFormatter()
         fmt.locale = Locale.current
-        return fmt.monthSymbols[month - 1]
+        return fmt.standaloneMonthSymbols[month - 1]
     }
 
     private func doExport() async {
@@ -592,4 +627,30 @@ struct ShareSheet: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+/// The reminder season: a first and a last month, both included. A first month after the last one is
+/// a season across the new year, which is how the server reads it.
+struct ReminderSeason: Equatable {
+    enum Kind: Equatable { case allYear, one, range, wraps }
+
+    let start: Int
+    let end: Int
+
+    var kind: Kind {
+        if end % 12 + 1 == start { return .allYear }
+        if start == end { return .one }
+        return start < end ? .range : .wraps
+    }
+
+    func contains(month: Int) -> Bool {
+        start <= end ? (month >= start && month <= end) : (month >= start || month <= end)
+    }
+
+    /// The server decides by the UTC month.
+    static func serverMonth(_ now: Date = Date()) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return calendar.component(.month, from: now)
+    }
 }

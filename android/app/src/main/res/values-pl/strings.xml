@@ -116,8 +116,14 @@
     <string name="reminder_enabled">Wysyłaj przypomnienia o przeglądach</string>
     <string name="reminder_interval_label">Przypominaj co</string>
     <string name="reminder_interval_format">%1$d dn.</string>
-    <string name="reminder_season_start">Początek sezonu</string>
-    <string name="reminder_season_end">Koniec sezonu</string>
+    <string name="reminder_season_start">Od</string>
+    <string name="reminder_season_end">Do</string>
+    <string name="reminder_all_year">Przypominaj przez cały rok</string>
+    <string name="reminder_season_all_year">Przypomnienia przez cały rok.</string>
+    <string name="reminder_season_one">Przypomnienia tylko w jednym miesiącu: %1$s.</string>
+    <string name="reminder_season_range">Przypomnienia: %1$s – %2$s.</string>
+    <string name="reminder_season_wraps">Przypomnienia: %1$s – %2$s (na przełomie roku).</string>
+    <string name="reminder_season_none">Brak przypomnień w tym miesiącu (%1$s).</string>
     <string name="reminder_save_button">Zapisz ustawienia przypomnień</string>
     <string name="reminder_saved">Ustawienia przypomnień zapisane.</string>
     <string name="section_date">Data</string>

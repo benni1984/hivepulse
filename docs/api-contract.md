@@ -434,6 +434,9 @@ because nobody's right to delete their own data may depend on a third party answ
 
 Returns the current user's inspection reminder preferences.
 
+The season is a first and a last month (1–12), both included; a first month after the last one is a season
+across the new year. Clients show "all year" for any pair that covers twelve months and save it as 1 and 12.
+
 **Response 200**
 ```json
 {

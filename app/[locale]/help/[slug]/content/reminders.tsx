@@ -45,7 +45,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             <span className="help-step-num">4</span>
             <div className="help-step-body">
               <strong>Set the season window</strong>
-              <p>Choose the months when reminders should be active (e.g. April–September for temperate climates). Outside this window no reminders are sent — there is no need to inspect a wintered colony weekly.</p>
+              <p>Choose the months when reminders should be active (e.g. April–September for temperate climates). Outside this window no reminders are sent — there is no need to inspect a wintered colony weekly. Switch “Remind me all year” on if you want them in every month. Otherwise both the first and the last month count; a single month is possible, and so is a season across the new year. The line below spells out your choice.</p>
             </div>
           </li>
           <li>
@@ -69,14 +69,14 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Season start</div>
+            <div className="help-stat-card-name">From</div>
             <div className="help-stat-card-desc">
               The first month of the active inspection season. Reminders will not fire before this month.
               In Northern Europe this is typically April or May.
             </div>
           </div>
           <div className="help-stat-card">
-            <div className="help-stat-card-name">Season end</div>
+            <div className="help-stat-card-name">To</div>
             <div className="help-stat-card-desc">
               The last month of the active season. After this month reminders are silenced
               until the following season start. In Northern Europe this is typically August or September.
