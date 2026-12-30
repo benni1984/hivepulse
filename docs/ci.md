@@ -166,7 +166,7 @@ Inspection reminders are sent by Vercel Cron (`vercel.json`); `send-reminders.ym
 | `ios-runner-retry.yml` | after the Mac workflows | restarts stranded macOS jobs |
 | `expiry-watch.yml` | weekly, hand | expiring credentials |
 | `generate-xcodeproj.yml` | hand | regenerates the Xcode project |
-| `seed-staging.yml` | hand | demo data on staging |
+| `seed-staging.yml` | a merge that changes the seed script, hand | demo data on staging |
 | `migrate-staging.yml` | hand | database migration on staging |
 | `send-reminders.yml` | hand | inspection reminders now |
 | `move-database.yml` | hand | move the production database to Frankfurt, or rehearse it (#849) |
