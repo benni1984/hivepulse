@@ -507,7 +507,11 @@ Sentry cron monitor `send-reminders`, which raises an issue when a morning is mi
 An account is reminded at most once in 20 hours, however often the run is started; `sent` counts
 only those reminded by this run.
 
-For each eligible user (enabled, in season, has overdue hives) with a registered push token, sends a push notification (currently stubbed — see `_send_push` — until Firebase/APNs credentials are configured). Independently, for each eligible user with `reminder_email_enabled = true`, sends a real email via Resend regardless of push-token state. A user with both a push token and `reminder_email_enabled = true` receives both.
+A reminder counts only when at least one channel (FCM, APNs or email) accepted it. When none did,
+the account is counted in `failed` instead of `sent` and is **not** marked as reminded, so the next
+run tries again.
+
+For each eligible user (enabled, in season, has overdue hives) with a registered push token, sends a push notification (FCM for Android, APNs for iPhone). Independently, for each eligible user with `reminder_email_enabled = true`, sends a real email via Resend regardless of push-token state. A user with both a push token and `reminder_email_enabled = true` receives both.
 
 **Request headers**
 ```
@@ -518,6 +522,7 @@ X-Cron-Secret: <secret>
 ```json
 {
   "sent": 3,
+  "failed": 0,
   "skipped_off_season": 12,
   "skipped_disabled": 1,
   "skipped_no_channel": 5,
@@ -2359,7 +2364,25 @@ All endpoints in this section require `Authorization: Bearer <access_token>` for
 | PUT | `/admin/hornets/sightings/{id}/status` | Override a hornet sighting status |
 | PUT | `/admin/hornets/sightings/{id}/hide` | Keep a hornet photo off the public list |
 | POST | `/admin/self-test/error` | Send a deliberate test error to the crash reporter |
+| POST | `/admin/self-test/push` | Send a test push to the calling admin's own devices |
 | GET | `/admin/health/configuration` | What the running server actually received — environment, signing key, reporting |
+
+---
+
+### POST `/admin/self-test/push`
+
+Sends a test notification, in the account's language, to the device tokens of the **calling admin
+only**. A token the platform reports as dead is removed, as in the reminder run. No body.
+
+**Response 200:**
+
+```json
+{ "android": "sent", "ios": "no_token" }
+```
+
+Each value is one of `sent` (the platform accepted it), `failed` (refused or unreachable; the
+server log says why), `skipped` (no credentials on the server), `unregistered` (dead token, now
+removed) or `no_token` (no device of that kind is registered).
 
 ---
 

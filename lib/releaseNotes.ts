@@ -35,6 +35,28 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-30',
+    title: t(
+      'Reminders that did not arrive are tried again',
+      'Nicht angekommene Erinnerungen werden erneut versucht',
+      'Les rappels non parvenus sont renvoyés',
+      'Los recordatorios que no llegan se vuelven a intentar',
+      'Niedostarczone przypomnienia są ponawiane',
+    ),
+    items: [
+      {
+        kind: 'fixed',
+        text: t(
+          'An inspection reminder that could not be delivered no longer counts as sent; the next run tries again.',
+          'Eine Kontrollerinnerung, die nicht zugestellt werden konnte, zählt nicht mehr als verschickt; der nächste Lauf versucht es erneut.',
+          'Un rappel de visite qui n’a pas pu être distribué ne compte plus comme envoyé ; il est renvoyé au passage suivant.',
+          'Un recordatorio de revisión que no se pudo entregar ya no cuenta como enviado; se vuelve a intentar en la siguiente ronda.',
+          'Przypomnienie o przeglądzie, którego nie udało się dostarczyć, nie liczy się już jako wysłane; kolejne uruchomienie spróbuje ponownie.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-29',
     title: t(
       'Reminder season made clear',
