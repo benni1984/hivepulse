@@ -37,11 +37,11 @@ export const RELEASES: Release[] = [
   {
     date: '2026-12-30',
     title: t(
-      'Waiting inspections stay on the phone',
-      'Wartende Kontrollen bleiben auf dem Handy',
-      'Les visites en attente restent sur le téléphone',
-      'Las revisiones pendientes se quedan en el teléfono',
-      'Oczekujące przeglądy zostają w telefonie',
+      'Waiting inspections and reminders',
+      'Wartende Kontrollen und Erinnerungen',
+      'Visites en attente et rappels',
+      'Revisiones pendientes y recordatorios',
+      'Oczekujące przeglądy i przypomnienia',
     ),
     items: [
       {
@@ -62,6 +62,16 @@ export const RELEASES: Release[] = [
           'Supprimer votre compte dans l’application efface désormais aussi les données gardées sur le téléphone pour le hors-ligne.',
           'Al eliminar la cuenta en la app ahora se borran también los datos guardados en el teléfono para usarla sin conexión.',
           'Usunięcie konta w aplikacji usuwa teraz także dane zapisane w telefonie do pracy bez zasięgu.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'An inspection reminder that could not be delivered no longer counts as sent; the next run tries again.',
+          'Eine Kontrollerinnerung, die nicht zugestellt werden konnte, zählt nicht mehr als verschickt; der nächste Lauf versucht es erneut.',
+          'Un rappel de visite qui n’a pas pu être distribué ne compte plus comme envoyé ; il est renvoyé au passage suivant.',
+          'Un recordatorio de revisión que no se pudo entregar ya no cuenta como enviado; se vuelve a intentar en la siguiente ronda.',
+          'Przypomnienie o przeglądzie, którego nie udało się dostarczyć, nie liczy się już jako wysłane; kolejne uruchomienie spróbuje ponownie.',
         ),
       },
     ],

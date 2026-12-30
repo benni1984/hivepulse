@@ -207,6 +207,17 @@ class OfflineInspectionQueueTest {
     }
 
     @Test
+    fun `an unexpected error on the first attempt keeps the visit`() = runTest {
+        // Unknown is not a refusal: the server may or may not have it, and client_id makes a
+        // second send harmless.
+        coEvery { api.createInspection(any(), any()) } throws RuntimeException("unreadable answer")
+
+        assertTrue(queue.submit("h1", request).isPending())
+
+        coVerify(exactly = 0) { dao.delete(any()) }
+    }
+
+    @Test
     fun `a queued visit shows up in the hive's list`() = runTest {
         coEvery { dao.forHive("h1") } returns listOf(
             PendingInspection("c1", "h1", gson.toJson(request.copy(clientId = "c1")), 1L)

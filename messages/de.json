@@ -678,6 +678,18 @@
         "crashSent": "Als Ereignis {id} in der Umgebung {environment} gesendet. Es sollte innerhalb einer Minute in Sentry auftauchen — dort danach auf erledigt setzen.",
         "crashOff": "Es ist keine Absturzmeldung eingerichtet, es wurde nichts gesendet.",
         "crashFailed": "Der Test konnte nicht ausgeführt werden.",
+        "pushTitle": "Test-Push",
+        "pushDesc": "Schickt eine Benachrichtigung an dein eigenes Handy, an sonst niemanden.",
+        "pushButton": "Test-Push an mich senden",
+        "pushSending": "Wird gesendet…",
+        "pushTestFailed": "Der Test konnte nicht ausgeführt werden.",
+        "pushResult": {
+          "sent": "Gesendet. Sie sollte in wenigen Sekunden auf dem Gerät erscheinen.",
+          "failed": "Abgelehnt oder nicht erreichbar. Der Grund steht im Server-Log.",
+          "skipped": "Auf dem Server nicht eingerichtet.",
+          "unregistered": "Das Geräte-Token war nicht mehr gültig und wurde entfernt. Push in der App neu einschalten.",
+          "no_token": "Kein Gerät registriert. Push in der App einschalten."
+        },
         "crashDiagnosis": "Technisches Detail: Der Schlüssel hat {settingsChars} Zeichen in der Konfiguration und {envChars} in der Prozessumgebung. Zweimal null bedeutet, dass die Hosting-Plattform ihn nie an den Server weitergegeben hat.",
         "defaultSigningKey": "Warnung: Dieser Server signiert Anmeldungen mit dem öffentlichen Standardschlüssel aus dem Quelltext. Wer ihn kennt, kann einen Token für jedes Konto fälschen. Setze einen echten SECRET_KEY in der Hosting-Umgebung.",
         "pushAndroidMissing": "Android-Push ist nicht eingerichtet: Erinnerungen erreichen kein Android-Telefon. Dafür braucht es FIREBASE_PROJECT_ID und FIREBASE_SERVICE_ACCOUNT_JSON in der Hosting-Umgebung.",

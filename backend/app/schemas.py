@@ -428,8 +428,16 @@ class PushTokenRegister(BaseModel):
     token: str = Field(min_length=1)
 
 
+class PushSelfTestResult(BaseModel):
+    #: "sent", "failed", "skipped", "unregistered", or "no_token" when no device is registered.
+    android: str = "no_token"
+    ios: str = "no_token"
+
+
 class ReminderSendResult(BaseModel):
     sent: int
+    #: Due, but no channel accepted the message. These are not marked as reminded.
+    failed: int = 0
     skipped_off_season: int
     skipped_disabled: int
     skipped_no_channel: int

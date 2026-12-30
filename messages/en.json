@@ -678,6 +678,18 @@
         "crashSent": "Sent as event {id} in environment {environment}. It should appear in Sentry within a minute — resolve it there afterwards.",
         "crashOff": "No crash reporter is configured, so nothing was sent.",
         "crashFailed": "The test could not be run.",
+        "pushTitle": "Test push",
+        "pushDesc": "Sends a notification to your own phone, and to no one else.",
+        "pushButton": "Send test push to me",
+        "pushSending": "Sending…",
+        "pushTestFailed": "The test could not be run.",
+        "pushResult": {
+          "sent": "Sent. It should appear on the device within a few seconds.",
+          "failed": "Refused or not reachable. The server log says why.",
+          "skipped": "Not configured on the server.",
+          "unregistered": "The device token was no longer valid and has been removed. Switch push on again in the app.",
+          "no_token": "No device registered. Switch push on in the app."
+        },
         "crashDiagnosis": "Technical detail: the key has {settingsChars} characters in the configuration and {envChars} in the process environment. Two zeros mean the hosting platform never passed it to the server.",
         "defaultSigningKey": "Warning: this server signs logins with the public default key from the source code. Anyone who knows it can forge a token for any account. Set a real SECRET_KEY in the hosting environment.",
         "pushAndroidMissing": "Android push is not configured: reminders never reach an Android phone. Needs FIREBASE_PROJECT_ID and FIREBASE_SERVICE_ACCOUNT_JSON in the hosting environment.",
