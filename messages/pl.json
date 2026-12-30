@@ -678,6 +678,18 @@
         "crashSent": "Wysłano jako zdarzenie {id} w środowisku {environment}. Powinno pojawić się w Sentry w ciągu minuty; potem oznacz je tam jako rozwiązane.",
         "crashOff": "Nie skonfigurowano raportowania awarii, więc nic nie wysłano.",
         "crashFailed": "Nie udało się uruchomić testu.",
+        "pushTitle": "Testowy push",
+        "pushDesc": "Wysyła powiadomienie na twój własny telefon i do nikogo więcej.",
+        "pushButton": "Wyślij mi testowy push",
+        "pushSending": "Wysyłanie…",
+        "pushTestFailed": "Nie udało się uruchomić testu.",
+        "pushResult": {
+          "sent": "Wysłano. Powinno pojawić się na urządzeniu w ciągu kilku sekund.",
+          "failed": "Odrzucone lub usługa nieosiągalna. Powód jest w dzienniku serwera.",
+          "skipped": "Nie skonfigurowano na serwerze.",
+          "unregistered": "Token urządzenia był nieważny i został usunięty. Włącz powiadomienia w aplikacji ponownie.",
+          "no_token": "Brak zarejestrowanego urządzenia. Włącz powiadomienia w aplikacji."
+        },
         "crashDiagnosis": "Szczegół techniczny: klucz ma {settingsChars} znaków w konfiguracji i {envChars} w środowisku procesu. Dwa zera oznaczają, że platforma hostingowa nigdy nie przekazała go serwerowi.",
         "defaultSigningKey": "Ostrzeżenie: ten serwer podpisuje logowania publicznym kluczem domyślnym z kodu źródłowego. Każdy, kto go zna, może sfałszować token dla dowolnego konta. Ustaw prawdziwy SECRET_KEY w środowisku hostingu.",
         "pushAndroidMissing": "Push dla Androida nie jest skonfigurowany: przypomnienia nigdy nie dotrą do telefonu z Androidem. Wymaga FIREBASE_PROJECT_ID i FIREBASE_SERVICE_ACCOUNT_JSON w środowisku hostingu.",

@@ -100,7 +100,7 @@ def test_send_reminders_skips_user_with_no_channel(auth_client, db_session):
     assert data["sent"] == 0
 
 
-def test_send_reminders_email_only_channel_not_skipped(auth_client, db_session):
+def test_send_reminders_email_only_channel_not_skipped(auth_client, db_session, monkeypatch):
     """User with reminder_email_enabled=True and no push token must still be sent to."""
     from app.models import User, Apiary, Hive, QrBatch, QrToken
     import uuid
@@ -123,6 +123,9 @@ def test_send_reminders_email_only_channel_not_skipped(auth_client, db_session):
     )
     db_session.add_all([apiary, batch, qr, hive])
     db_session.commit()
+
+    from app.routers import notifications
+    monkeypatch.setattr(notifications, "_send_reminder_email", lambda *a: True)
 
     r = auth_client.post(ENDPOINT, headers=_cron_headers())
     assert r.status_code == 200
@@ -161,6 +164,10 @@ def test_send_reminders_counts_overdue_hives(auth_client, db_session, monkeypatc
     )
     db_session.add_all([apiary, batch, qr, hive])
     db_session.commit()
+
+    from app.routers import notifications
+    from app.utils.push import PushResult
+    monkeypatch.setattr(notifications, "send_fcm", lambda *a: PushResult.SENT)
 
     r = auth_client.post(ENDPOINT, headers=_cron_headers())
     assert r.status_code == 200
@@ -294,7 +301,43 @@ def test_a_failing_push_does_not_stop_the_run(auth_client, db_session, monkeypat
     r = auth_client.post(ENDPOINT, headers=_cron_headers())
 
     assert r.status_code == 200
-    assert r.json()["sent"] == 1
+    assert r.json()["sent"] == 0
+    assert r.json()["failed"] == 1
+
+
+def test_a_reminder_that_reached_nobody_is_tried_again_on_the_next_run(auth_client, db_session, monkeypatch):
+    from app.models import User
+    from app.routers import notifications
+    from app.utils.push import PushResult
+
+    _overdue_user_with_tokens(db_session)
+    monkeypatch.setattr(notifications, "send_fcm", lambda *a: PushResult.FAILED)
+    monkeypatch.setattr(notifications, "send_apns", lambda *a: PushResult.SKIPPED)
+    assert auth_client.post(ENDPOINT, headers=_cron_headers()).json()["failed"] == 1
+
+    db_session.expire_all()
+    user = db_session.query(User).filter(User.email == "test@example.com").first()
+    assert user.reminded_at is None
+
+    monkeypatch.setattr(notifications, "send_fcm", lambda *a: PushResult.SENT)
+    assert auth_client.post(ENDPOINT, headers=_cron_headers()).json()["sent"] == 1
+
+
+@pytest.mark.parametrize("accepted, sent", [(True, 1), (False, 0)])
+def test_the_email_decides_when_the_push_fails(auth_client, db_session, monkeypatch, accepted, sent):
+    from app.routers import notifications
+    from app.utils.push import PushResult
+
+    user = _overdue_user_with_tokens(db_session)
+    user.reminder_email_enabled = True
+    db_session.commit()
+    monkeypatch.setattr(notifications, "send_fcm", lambda *a: PushResult.FAILED)
+    monkeypatch.setattr(notifications, "send_apns", lambda *a: PushResult.FAILED)
+    monkeypatch.setattr(notifications, "_send_reminder_email", lambda *a: accepted)
+
+    data = auth_client.post(ENDPOINT, headers=_cron_headers()).json()
+
+    assert (data["sent"], data["failed"]) == (sent, 1 - sent)
 
 
 # ---------------------------------------------------------------------------
@@ -342,7 +385,8 @@ def test_a_second_run_does_not_remind_again_until_the_next_morning(auth_client, 
 
     _overdue_user_with_tokens(db_session)
     pushes = []
-    monkeypatch.setattr(notifications, "_send_push", lambda user, **_: pushes.append(user.id))
+    monkeypatch.setattr(notifications, "_send_push",
+                        lambda user, **_: pushes.append(user.id) or {"android": notifications.PushResult.SENT})
 
     assert auth_client.get(ENDPOINT, headers=_bearer()).json()["sent"] == 1
     assert auth_client.get(ENDPOINT, headers=_bearer()).json()["sent"] == 0

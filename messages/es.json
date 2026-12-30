@@ -678,6 +678,18 @@
         "crashSent": "Enviado como evento {id} en el entorno {environment}. Debería aparecer en Sentry en menos de un minuto; resuélvelo allí después.",
         "crashOff": "No hay ningún servicio de informes configurado, no se envió nada.",
         "crashFailed": "No se pudo ejecutar la prueba.",
+        "pushTitle": "Push de prueba",
+        "pushDesc": "Envía una notificación a tu propio teléfono y a nadie más.",
+        "pushButton": "Enviarme un push de prueba",
+        "pushSending": "Enviando…",
+        "pushTestFailed": "No se pudo ejecutar la prueba.",
+        "pushResult": {
+          "sent": "Enviada. Debería aparecer en el dispositivo en unos segundos.",
+          "failed": "Rechazada o sin conexión. El registro del servidor indica el motivo.",
+          "skipped": "No está configurado en el servidor.",
+          "unregistered": "El token del dispositivo ya no era válido y se ha eliminado. Vuelve a activar las notificaciones en la app.",
+          "no_token": "No hay ningún dispositivo registrado. Activa las notificaciones en la app."
+        },
         "crashDiagnosis": "Detalle técnico: la clave tiene {settingsChars} caracteres en la configuración y {envChars} en el entorno del proceso. Dos ceros significan que la plataforma de alojamiento nunca se la pasó al servidor.",
         "defaultSigningKey": "Advertencia: este servidor firma los inicios de sesión con la clave predeterminada pública del código fuente. Quien la conozca puede falsificar un token de cualquier cuenta. Define un SECRET_KEY real en el entorno de alojamiento.",
         "pushAndroidMissing": "El push de Android no está configurado: los recordatorios no llegan a ningún teléfono Android. Hacen falta FIREBASE_PROJECT_ID y FIREBASE_SERVICE_ACCOUNT_JSON en el entorno de alojamiento.",

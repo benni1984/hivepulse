@@ -27,7 +27,11 @@ checkout keeps the placeholder and gets no push token.
    Do not commit the file.
 3. **Project settings → Service accounts → Generate new private key.** A JSON file
    downloads — this is the server credential, keep it out of the repository.
-4. Add two environment variables to the Vercel project (Settings → Environment Variables,
+4. **Check that the service account may send.** In Google Cloud → IAM of the same project, the
+   account `firebase-adminsdk-…@….iam.gserviceaccount.com` needs the role **Firebase Cloud
+   Messaging API Admin**. It can be missing, and then FCM answers every message with
+   `403 PERMISSION_DENIED` (#865).
+5. Add two environment variables to the Vercel project (Settings → Environment Variables,
    Production **and** Preview):
 
    | Name | Value |
@@ -60,6 +64,8 @@ which is why the old stub could never have worked.
 
 ## 3. Checking it works
 
+- At once: **Dashboard → Admin → Data Health → Send test push to me** sends to your own devices
+  and shows what Google and Apple answered.
 - Android: install a build from the **Android Release Bundle** workflow, sign in, and look for
   `push_token_fcm` on your user (`GET /users/me` or the admin user list).
 - The daily run is Vercel Cron's (`vercel.json`, 06:00 UTC); a missed morning shows up as the

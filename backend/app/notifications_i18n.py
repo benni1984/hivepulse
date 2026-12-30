@@ -55,6 +55,20 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "es": "{hives} esperan una inspección",
         "pl": "Do przeglądu: {hives}",
     },
+    "test.push.title": {
+        "en": "Test notification",
+        "de": "Test-Benachrichtigung",
+        "fr": "Notification de test",
+        "es": "Notificación de prueba",
+        "pl": "Powiadomienie testowe",
+    },
+    "test.push.body": {
+        "en": "Push notifications from HivePulse are working.",
+        "de": "Push-Benachrichtigungen von HivePulse funktionieren.",
+        "fr": "Les notifications push de HivePulse fonctionnent.",
+        "es": "Las notificaciones push de HivePulse funcionan.",
+        "pl": "Powiadomienia push z HivePulse działają.",
+    },
     "reminder.email.subject": {
         "en": "Inspection due",
         "de": "Durchsicht fällig",
@@ -164,6 +178,10 @@ def hive_count(count: int, locale: Optional[str] = None) -> str:
     if normalize(locale) == "pl" and count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14):
         key = "hives.few"
     return render(key, locale, count=count)
+
+
+def push_test(locale: Optional[str] = None) -> tuple[str, str]:
+    return render("test.push.title", locale), render("test.push.body", locale)
 
 
 def reminder_push(count: int, locale: Optional[str] = None) -> tuple[str, str]:

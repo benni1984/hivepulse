@@ -6,9 +6,9 @@ import DashboardShell from '@/components/DashboardShell';
 import { useDashboardReady } from '@/hooks/useDashboardAuth';
 import {
   adminGetHealthSummary, adminGetInactiveUsers, adminGetNoVarroaApiaries, adminGetZeroInspectionHives,
-  adminSelfTestError, adminGetConfigurationHealth,
+  adminSelfTestError, adminSelfTestPush, adminGetConfigurationHealth,
   type HealthSummary, type InactiveUser, type NoVarroaApiary, type ZeroInspectionHive, type Paginated,
-  type CrashReportSelfTest, type ConfigurationHealth,
+  type CrashReportSelfTest, type ConfigurationHealth, type PushSelfTest,
 } from '@/lib/api';
 import { paddleKeyNotice, webCheckoutNotice } from '@/lib/adminHealthNotices';
 import { webCheckoutKey } from '@/lib/revenuecatWeb';
@@ -156,6 +156,7 @@ export default function AdminHealthPage() {
       )}
 
       <ConfigurationWarnings />
+      <PushDeliverySelfTest />
       <CrashReportingSelfTest />
     </DashboardShell>
   );
@@ -198,6 +199,40 @@ function ConfigurationWarnings() {
         <p key={i} className="dash-admin-config-warning">{notice}</p>
       ))}
     </>
+  );
+}
+
+/** A refused push only shows up in the server log, so it can be tried out here. */
+function PushDeliverySelfTest() {
+  const t = useTranslations('dash');
+  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle');
+  const [result, setResult] = useState<PushSelfTest | null>(null);
+
+  const run = () => {
+    setState('sending');
+    adminSelfTestPush()
+      .then(data => { setResult(data); setState('done'); })
+      .catch(() => setState('failed'));
+  };
+
+  return (
+    <section className="dash-admin-selftest">
+      <h2 className="dash-section-title">{t('admin.health.pushTitle')}</h2>
+      <p className="dash-admin-selftest-desc">{t('admin.health.pushDesc')}</p>
+      <button className="btn-outline" onClick={run} disabled={state === 'sending'}>
+        {state === 'sending' ? t('admin.health.pushSending') : t('admin.health.pushButton')}
+      </button>
+
+      {state === 'done' && result && (
+        <>
+          <p className="dash-admin-selftest-result">Android: {t(`admin.health.pushResult.${result.android}`)}</p>
+          <p className="dash-admin-selftest-result">iPhone: {t(`admin.health.pushResult.${result.ios}`)}</p>
+        </>
+      )}
+      {state === 'failed' && (
+        <p className="dash-admin-selftest-result error">{t('admin.health.pushTestFailed')}</p>
+      )}
+    </section>
   );
 }
 
