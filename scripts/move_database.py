@@ -271,13 +271,16 @@ def move(source: str, target: str, env_id: str, original: str, new_build: str, o
         check_production()
     except BaseException:
         print("::error::the move failed, putting the old state back", flush=True)
-        if switched:
-            set_variable(env_id, original)
         if deployed:
-            # If this fails, production may still write to the target: the old database stays
-            # read-only, so that nothing is written to both.
+            # If either step fails, production may still write to the target: the old database
+            # stays read-only, so that nothing is written to both.
+            set_variable(env_id, original)
             deploy(old_build)
         set_read_only(source, False)
+        if switched and not deployed:
+            # Nothing was deployed, so the old database is in use and is unfrozen first: Vercel
+            # may refuse this write for the same reason it refused the one before.
+            set_variable(env_id, original)
         print("the old state is back")
         raise
     print(f"moved. Writes were unavailable for {time.monotonic() - started:.0f} s.")
