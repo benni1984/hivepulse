@@ -1,0 +1,146 @@
+name: Hornet Tracker Android Store Screenshots
+
+# The Play pictures of the Asian Hornet Tracker, in the five store languages (#831). The app answers
+# from a little server inside the capture script, so no staging data and no real photo is in them.
+# "Play Metadata" with app = hornets picks the newest ones up. Runs on Linux, no Mac.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/831-hornet-play-pictures]
+
+concurrency:
+  group: hornets-android-screenshots
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-android-build
+
+      - name: Build debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew :hornets:assembleDebug --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=512m" \
+            -PBASE_URL="http://10.0.2.2:8765/api/v1/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hornets-debug-apk
+          path: android/hornets/build/outputs/apk/debug/hornets-debug.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  capture:
+    name: Hornet Play screenshots (${{ matrix.language }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [de, en, fr, es, pl]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: hornets-debug-apk
+          path: android/hornets/build/outputs/apk/debug
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - uses: ./.github/actions/enable-kvm
+
+      - uses: ./.github/actions/android-system-image
+
+      # Same second try as the HivePulse capture: a hosted emulator sometimes never gets going (#752).
+      - name: Capture
+        id: emulator
+        continue-on-error: true
+        uses: ./.github/actions/run-android-emulator
+        env:
+          SCREENSHOT_LANG: ${{ matrix.language }}
+          SCREENSHOT_DIR: store-screenshots
+        with:
+          script: python3 -u scripts/android-hornets-store-screenshots.py
+
+      - name: Say that the first try failed
+        if: steps.emulator.outcome == 'failure'
+        run: echo "::warning::The first emulator try failed, trying once more (#752)"
+
+      - name: Capture (second try)
+        if: steps.emulator.outcome == 'failure'
+        uses: ./.github/actions/run-android-emulator
+        env:
+          SCREENSHOT_LANG: ${{ matrix.language }}
+          SCREENSHOT_DIR: store-screenshots
+        with:
+          script: python3 -u scripts/android-hornets-store-screenshots.py
+
+      - name: Check the images are a size Play accepts
+        run: |
+          python3 - <<'CHECK'
+          import os
+          import sys
+          from pathlib import Path
+          from PIL import Image
+
+          folder = Path("store-screenshots/${{ matrix.language }}")
+          shots = sorted(folder.glob("*.png"))
+          if not shots:
+              print("::error::No screenshots were written although the capture step succeeded.")
+              sys.exit(1)
+          if len(shots) != 4:
+              print(f"::error::{len(shots)} screenshots — the listing has four per language.")
+              sys.exit(1)
+
+          problems = 0
+          lines = ["### Play screenshots", "", "- Language: ${{ matrix.language }}", f"- Images: {len(shots)}", ""]
+          for shot in shots:
+              with Image.open(shot) as image:
+                  w, h = image.size
+                  note = ""
+                  if image.mode != "RGB":
+                      note, problems = f" — {image.mode}, Play wants a 24-bit PNG", problems + 1
+                  elif not (320 <= w <= 3840 and 320 <= h <= 3840):
+                      note, problems = " — outside Play's 320–3840 px range", problems + 1
+                  lines.append(f"- `{shot.name}` {w}x{h}{note}")
+                  if note:
+                      print(f"::warning file={shot}::{shot.name} is {w}x{h} {image.mode}{note}")
+
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a").write("\n".join(lines) + "\n")
+          if problems:
+              print(f"::error::{problems} of {len(shots)} images are not acceptable to Play.")
+              sys.exit(1)
+          print(f"All {len(shots)} images are acceptable to Play")
+          CHECK
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hornets-play-screenshots-${{ matrix.language }}
+          path: store-screenshots/${{ matrix.language }}/*.png
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload capture diagnostics
+        if: failure() || steps.emulator.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hornets-play-screenshot-diagnostics-${{ matrix.language }}
+          path: _screenshot-debug/
+          retention-days: 3
+          if-no-files-found: ignore

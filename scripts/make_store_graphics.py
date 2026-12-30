@@ -168,6 +168,16 @@ def build_feature(path, size=(1024, 500)):
     print(f"{path.relative_to(REPO)}  {width}x{height}")
 
 
+def build_hornet_feature(path, size=(1024, 500)):
+    """The Hornet Tracker's: its icon on the icon's own green, wordless (its name differs per language)."""
+    icon = Image.open(REPO / "distribution" / "icons-hornets" / "play-icon-512.png").convert("RGB")
+    feature = Image.new("RGB", size, icon.getpixel((0, 0)))
+    side = size[1] - 40
+    feature.paste(icon.resize((side, side), Image.LANCZOS), ((size[0] - side) // 2, 20))
+    feature.save(path, "PNG")
+    print(f"{path.relative_to(REPO)}  {size[0]}x{size[1]}")
+
+
 if __name__ == "__main__":
     BRAND.mkdir(parents=True, exist_ok=True)
     build_icon(BRAND / "play-icon-512.png")
@@ -176,3 +186,4 @@ if __name__ == "__main__":
     # other around (#500). Paddle's product icon URL is
     # https://hivepulse.multihead.de/brand/product-icon-512.png
     build_icon(BRAND / "product-icon-512.png")
+    build_hornet_feature(REPO / "distribution" / "icons-hornets" / "play-feature-1024x500.png")

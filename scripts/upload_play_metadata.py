@@ -36,10 +36,12 @@ GRAPHICS = {
     "featureGraphic": REPO / "public" / "brand" / "play-feature-1024x500.png",
 }
 
-#: The Hornet Tracker (--app hornets) has no feature graphic in the repository; the console keeps its own.
 APPS = {
     "hivepulse": (PACKAGE, GRAPHICS),
-    "hornets": ("com.hivepulse.hornets", {"icon": REPO / "distribution" / "icons-hornets" / "play-icon-512.png"}),
+    "hornets": ("com.hivepulse.hornets", {
+        "icon": REPO / "distribution" / "icons-hornets" / "play-icon-512.png",
+        "featureGraphic": REPO / "distribution" / "icons-hornets" / "play-feature-1024x500.png",
+    }),
 }
 
 # Play accepts at most this many phone screenshots per language.
