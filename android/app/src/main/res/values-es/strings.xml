@@ -193,6 +193,10 @@
     <string name="alert_delete_apiary_has_hives">&quot;%1$s&quot; todavía contiene %2$d colmena(s). Elimina primero todas las colmenas y después el colmenar.</string>
     <string name="error_apiary_has_hives">Por favor, elimina todas las colmenas de este colmenar antes de eliminarlo.</string>
     <string name="alert_logout_confirm">¿Seguro que quieres cerrar sesión?</string>
+    <string name="alert_logout_pending">Revisiones aún sin enviar: %1$d. Solo están en este dispositivo.</string>
+    <string name="alert_logout_upload_incomplete">Siguen sin enviarse: %1$d. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="action_upload_now">Enviar ahora</string>
+    <string name="action_discard_logout">Descartar y cerrar sesión</string>
     <string name="alert_password_mismatch">Las contraseñas no coinciden.</string>
     <string name="alert_password_too_short">La contraseña debe tener al menos 8 caracteres.</string>
     <string name="alert_password_changed">Contraseña cambiada con éxito.</string>

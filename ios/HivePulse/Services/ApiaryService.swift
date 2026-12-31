@@ -26,20 +26,18 @@ struct ApiaryService: ApiaryServiceProtocol {
     init(store: OfflineStore = .shared) { self.store = store }
 
     func cached() -> [ApiaryOut] {
-        store.load([ApiaryOut].self, for: OfflineStore.Key.apiaries) ?? []
+        store.apiaries()
     }
 
     /// Network first; the cached list is what keeps the app usable at the apiary.
     func list(page: Int = 1) async throws -> PaginatedResponse<ApiaryOut> {
         do {
             let response: PaginatedResponse<ApiaryOut> = try await client.get("apiaries?page=\(page)&per_page=50")
-            if page == 1 { store.save(response.items, for: OfflineStore.Key.apiaries) }
+            if page == 1 { store.replaceApiaries(response.items) }
             return response
         } catch {
-            guard error.isOffline, page == 1,
-                  let cached = store.load([ApiaryOut].self, for: OfflineStore.Key.apiaries),
-                  !cached.isEmpty
-            else { throw error }
+            let cached = store.apiaries()
+            guard error.isOffline, page == 1, !cached.isEmpty else { throw error }
             return PaginatedResponse(items: cached, total: cached.count, page: 1, perPage: cached.count, pages: 1)
         }
     }
@@ -49,7 +47,7 @@ struct ApiaryService: ApiaryServiceProtocol {
             return try await client.get("apiaries/\(id)")
         } catch {
             guard error.isOffline,
-                  let cached = store.load([ApiaryOut].self, for: OfflineStore.Key.apiaries)?.first(where: { $0.id == id })
+                  let cached = store.apiaries().first(where: { $0.id == id })
             else { throw error }
             return cached
         }
@@ -70,13 +68,13 @@ struct ApiaryService: ApiaryServiceProtocol {
     }
 
     func fieldDefinitions(_ apiaryId: String) async throws -> [FieldDefinitionOut] {
-        let key = OfflineStore.Key.fieldDefinitions(apiaryId: apiaryId)
         do {
             let definitions: [FieldDefinitionOut] = try await client.get("apiaries/\(apiaryId)/field-definitions")
-            store.save(definitions, for: key)
+            store.replaceFieldDefinitions(definitions, apiaryId: apiaryId)
             return definitions
         } catch {
-            guard error.isOffline, let cached = store.load([FieldDefinitionOut].self, for: key) else { throw error }
+            let cached = store.fieldDefinitions(apiaryId: apiaryId)
+            guard error.isOffline, !cached.isEmpty else { throw error }
             return cached
         }
     }
@@ -90,13 +88,13 @@ struct ApiaryService: ApiaryServiceProtocol {
     }
 
     func userFieldDefinitions() async throws -> [FieldDefinitionOut] {
-        let key = OfflineStore.Key.fieldDefinitions(apiaryId: nil)
         do {
             let definitions: [FieldDefinitionOut] = try await client.get("field-definitions")
-            store.save(definitions, for: key)
+            store.replaceFieldDefinitions(definitions, apiaryId: nil)
             return definitions
         } catch {
-            guard error.isOffline, let cached = store.load([FieldDefinitionOut].self, for: key) else { throw error }
+            let cached = store.fieldDefinitions(apiaryId: nil)
+            guard error.isOffline, !cached.isEmpty else { throw error }
             return cached
         }
     }

@@ -130,6 +130,10 @@
 "alert.error" = "Błąd";
 "error.apiaryHasHives" = "Najpierw usuń wszystkie rodziny w tej pasiece, zanim ją usuniesz.";
 "alert.logoutConfirm" = "Czy na pewno chcesz się wylogować?";
+"alert.logoutPending" = "Niewysłane przeglądy: %d. Są zapisane tylko na tym urządzeniu.";
+"alert.logoutUploadIncomplete" = "Nadal niewysłane: %d. Sprawdź połączenie i spróbuj ponownie.";
+"action.uploadNow" = "Wyślij teraz";
+"action.discardLogout" = "Odrzuć i wyloguj się";
 "alert.batchCountHint" = "Podaj liczbę kodów QR do wygenerowania (1–50).";
 
 /* Stats */

@@ -26,16 +26,11 @@ struct HiveService: HiveServiceProtocol {
     func listForApiary(_ apiaryId: String, page: Int = 1) async throws -> PaginatedResponse<HiveOut> {
         do {
             let response: PaginatedResponse<HiveOut> = try await client.get("apiaries/\(apiaryId)/hives?page=\(page)&per_page=50")
-            if page == 1 {
-                store.save(response.items, for: OfflineStore.Key.hives(apiaryId: apiaryId))
-                store.rememberHives(response.items)
-            }
+            if page == 1 { store.replaceHives(response.items, apiaryId: apiaryId) }
             return response
         } catch {
-            guard error.isOffline, page == 1,
-                  let cached = store.load([HiveOut].self, for: OfflineStore.Key.hives(apiaryId: apiaryId)),
-                  !cached.isEmpty
-            else { throw error }
+            let cached = store.hives(apiaryId: apiaryId)
+            guard error.isOffline, page == 1, !cached.isEmpty else { throw error }
             return PaginatedResponse(items: cached, total: cached.count, page: 1, perPage: cached.count, pages: 1)
         }
     }
@@ -43,7 +38,7 @@ struct HiveService: HiveServiceProtocol {
     func get(_ id: String) async throws -> HiveOut {
         do {
             let hive: HiveOut = try await client.get("hives/\(id)")
-            store.rememberHives([hive])
+            store.rememberHive(hive)
             return hive
         } catch {
             guard error.isOffline, let cached = store.hive(id: id) else { throw error }
@@ -85,7 +80,7 @@ struct HiveService: HiveServiceProtocol {
             return .unlinked(token: unlinked.token)
         }
         let hive = try decoder.decode(HiveOut.self, from: data)
-        store.rememberHives([hive])
+        store.rememberHive(hive)
         return .linked(hive)
     }
 

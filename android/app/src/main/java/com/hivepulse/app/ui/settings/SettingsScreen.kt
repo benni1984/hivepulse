@@ -60,6 +60,11 @@ data class SettingsState(
     val exportMessage: String? = null,
     val error: String? = null,
     val loggedOut: Boolean = false,
+    /** The sign-out question: null when it is not asked, otherwise the inspections not uploaded yet. */
+    val logoutPending: Int? = null,
+    val isUploadingPending: Boolean = false,
+    /** "Upload now" left some behind, so the question says so. */
+    val uploadIncomplete: Boolean = false,
     val deleted: Boolean = false,
     /** Only to warn before deleting: a subscription this app cannot cancel (#494). */
     val subscription: SubscriptionOut? = null,
@@ -159,7 +164,29 @@ class SettingsViewModel @Inject constructor(
             .onFailure { e -> _state.update { it.copy(isExporting = false, error = e.displayMessage()) } }
     }
 
+    /** Signing out removes this account's data, so what is not uploaded yet is named first. */
+    fun askLogout() = viewModelScope.launch {
+        val pending = runCatching { repo.pendingCount() }.getOrDefault(0)
+        _state.update { it.copy(logoutPending = pending, uploadIncomplete = false) }
+    }
+
+    fun dismissLogout() = _state.update { it.copy(logoutPending = null, uploadIncomplete = false) }
+
+    fun uploadThenLogout() = viewModelScope.launch {
+        _state.update { it.copy(isUploadingPending = true, uploadIncomplete = false) }
+        val left = runCatching { repo.uploadPending() }.getOrDefault(_state.value.logoutPending ?: 0)
+        _state.update {
+            it.copy(
+                isUploadingPending = false,
+                logoutPending = if (left == 0) null else left,
+                uploadIncomplete = left > 0,
+            )
+        }
+        if (left == 0) logout()
+    }
+
     fun logout() = viewModelScope.launch {
+        _state.update { it.copy(logoutPending = null) }
         runCatching { repo.logout() }
         _state.update { it.copy(loggedOut = true) }
     }
@@ -204,7 +231,6 @@ fun SettingsScreen(
 
     var editName      by remember { mutableStateOf("") }
     var editingName   by remember { mutableStateOf(false) }
-    var showLogout    by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showExport    by remember { mutableStateOf(false) }
     var exportFormat  by remember { mutableStateOf("json") }
@@ -661,7 +687,7 @@ fun SettingsScreen(
 
                 // Log out, above the danger zone as on the iPhone
                 OutlinedButton(
-                    onClick  = { showLogout = true },
+                    onClick  = { vm.askLogout() },
                     modifier = Modifier.fillMaxWidth(),
                     colors   = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
@@ -685,18 +711,14 @@ fun SettingsScreen(
         }
     }
 
-    if (showLogout) {
-        AlertDialog(
-            onDismissRequest = { showLogout = false },
-            title   = { Text(stringResource(R.string.action_logout)) },
-            text    = { Text(stringResource(R.string.alert_logout_confirm)) },
-            confirmButton = {
-                TextButton(onClick = { vm.logout(); showLogout = false },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-                    Text(stringResource(R.string.action_logout))
-                }
-            },
-            dismissButton = { TextButton(onClick = { showLogout = false }) { Text(stringResource(R.string.action_cancel)) } }
+    state.logoutPending?.let { pending ->
+        LogoutDialog(
+            pending = pending,
+            isUploading = state.isUploadingPending,
+            uploadIncomplete = state.uploadIncomplete,
+            onUpload = { vm.uploadThenLogout() },
+            onLogout = { vm.logout() },
+            onDismiss = { vm.dismissLogout() },
         )
     }
 
@@ -784,4 +806,44 @@ fun SettingsScreen(
             dismissButton = { TextButton(onClick = { showExport = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
+}
+
+@Composable
+private fun LogoutDialog(
+    pending: Int,
+    isUploading: Boolean,
+    uploadIncomplete: Boolean,
+    onUpload: () -> Unit,
+    onLogout: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val danger = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.action_logout)) },
+        text = {
+            Text(
+                when {
+                    pending == 0 -> stringResource(R.string.alert_logout_confirm)
+                    uploadIncomplete -> stringResource(R.string.alert_logout_upload_incomplete, pending)
+                    else -> stringResource(R.string.alert_logout_pending, pending)
+                }
+            )
+        },
+        confirmButton = {
+            if (pending == 0) {
+                TextButton(onClick = onLogout, colors = danger) { Text(stringResource(R.string.action_logout)) }
+            } else {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = onUpload, enabled = !isUploading) {
+                        Text(stringResource(R.string.action_upload_now))
+                    }
+                    TextButton(onClick = onLogout, enabled = !isUploading, colors = danger) {
+                        Text(stringResource(R.string.action_discard_logout))
+                    }
+                }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }

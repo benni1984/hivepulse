@@ -5,8 +5,8 @@
 - QR scanning: `AVFoundation` / `DataScannerViewController`
 - Networking: `URLSession` async/await
 - Local persistence: auth tokens via `KeychainService`, plus the offline layer in `Storage/`:
-  `OfflineStore` (JSON files in Application Support, excluded from backups, complete file protection)
-  and `OfflineInspectionQueue` (an actor)
+  `OfflineStore` (SQLite via GRDB in Application Support, excluded from backups, readable after the
+  first unlock) and `OfflineInspectionQueue` (an actor)
 
 ## Offline — IMPORTANT
 
@@ -26,12 +26,16 @@ At the apiary there is usually no signal, so the field path works without one:
   background upload while the app is closed.
 - Queued visits carry the id prefix `pending:` (`InspectionOut.isPending`), show "Waiting to upload" in
   the hive list, and cannot be opened or deleted.
-- **Signing out** clears store and queue. **A session that ends by itself does not** (#467, #469):
-  the refresh token simply ran out, the same beekeeper is about to sign back in, and a queued
-  inspection exists nowhere else. What keeps one account's data from the next is `OfflineStore.adopt`,
-  called from `AuthViewModel.store(_:)` on every way in — it wipes the directory when a *different*
-  user signs in. The owner lives beside the files, never in the keychain, which is cleared the moment
-  a session ends.
+- **One database per account** (`offline-<userId>.db`, #882), with the schema the Android app has.
+  `OfflineStore.adopt`, called from `AuthViewModel.store(_:)` on every way in, switches to it:
+  another account can read and upload nothing of this one's, and this one's queue is still there
+  when it signs in again. The owner lives beside the databases, never in the keychain.
+- The JSON files of earlier versions are imported when their owner's database is opened; the queue
+  file goes only after its rows are stored. A database or queue file that cannot be decoded is moved
+  aside, never deleted. Migrations only add.
+- **Signing out** and deleting the account remove that account's database. With visits not uploaded
+  yet, sign-out says how many and offers to upload them first. **A session that ends by itself
+  removes nothing** (#467, #469): a queued inspection exists nowhere else.
 - A 401 from `/auth/refresh` means the session is over, not that a password was wrong. The call
   carries no `Authorization` header, so `decode` would read it as `invalidCredentials` and show the
   backend's sentence about tokens; `ensureTokenRefreshed` catches that, posts `.sessionExpired` and

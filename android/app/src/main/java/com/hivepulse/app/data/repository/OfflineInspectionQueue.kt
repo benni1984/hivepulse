@@ -5,10 +5,9 @@ import com.hivepulse.app.data.api.ApiService
 import com.hivepulse.app.data.api.InspectionCreateRequest
 import com.hivepulse.app.data.api.InspectionOut
 import com.hivepulse.app.data.local.PendingInspection
-import com.hivepulse.app.data.local.PendingInspectionDao
+import com.hivepulse.app.data.local.OfflineStorage
 import com.hivepulse.app.data.local.isOffline
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.Flow
 import retrofit2.HttpException
 import java.util.UUID
 import javax.inject.Inject
@@ -39,10 +38,10 @@ private fun Throwable.isRefusal(): Boolean =
 @Singleton
 class OfflineInspectionQueue @Inject constructor(
     private val api: ApiService,
-    private val dao: PendingInspectionDao,
+    private val storage: OfflineStorage,
     private val gson: Gson,
 ) {
-    fun pendingCount(): Flow<Int> = dao.countFlow()
+    private val dao get() = storage.db().pendingInspectionDao()
 
     suspend fun count(): Int = dao.count()
 
@@ -58,6 +57,8 @@ class OfflineInspectionQueue @Inject constructor(
             requestJson = gson.toJson(withId),
             createdAt = System.currentTimeMillis(),
         )
+        // The account may change while the request is out; the entry stays where it was written.
+        val dao = dao
         dao.put(entry)
         return try {
             val saved = api.createInspection(hiveId, withId)
@@ -84,8 +85,12 @@ class OfflineInspectionQueue @Inject constructor(
      * still go; it is not counted, or the worker would retry for it for ever.
      */
     suspend fun flush(): Int {
+        val owner = storage.ownerId
+        val dao = dao
         var refused = 0
         for (entry in dao.all()) {
+            // Somebody else signed in meanwhile: nothing of this account goes out under theirs.
+            if (storage.ownerId != owner) break
             try {
                 val request = gson.fromJson(entry.requestJson, InspectionCreateRequest::class.java)
                 api.createInspection(entry.hiveId, request)
@@ -103,8 +108,6 @@ class OfflineInspectionQueue @Inject constructor(
         }
         return (dao.count() - refused).coerceAtLeast(0)
     }
-
-    suspend fun clear() = dao.clear()
 
     private fun PendingInspection.asInspection(): InspectionOut {
         val request = gson.fromJson(requestJson, InspectionCreateRequest::class.java)

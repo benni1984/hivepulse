@@ -208,6 +208,10 @@
     <!-- Alerts -->
     <string name="alert_delete_apiary">Bienenstand „%1$s" löschen? Dies kann nicht rückgängig gemacht werden.</string>
     <string name="alert_logout_confirm">Möchten Sie sich wirklich abmelden?</string>
+    <string name="alert_logout_pending">Noch nicht übertragene Kontrollen: %1$d. Sie sind nur auf diesem Gerät gespeichert.</string>
+    <string name="alert_logout_upload_incomplete">Immer noch nicht übertragen: %1$d. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="action_upload_now">Jetzt übertragen</string>
+    <string name="action_discard_logout">Verwerfen und abmelden</string>
 
     <!-- Empty states -->
     <string name="empty_apiaries_title">Noch keine Bienenstände.\nTippe auf +, um deinen ersten Bienenstand anzulegen.</string>

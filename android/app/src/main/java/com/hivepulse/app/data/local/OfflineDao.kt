@@ -4,7 +4,6 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CacheDao {
@@ -45,18 +44,6 @@ interface CacheDao {
     @Query("SELECT * FROM cached_field_definitions WHERE apiaryId IS :apiaryId ORDER BY id")
     suspend fun fieldDefinitions(apiaryId: String?): List<CachedFieldDefinition>
 
-    /** Signing out must not leave another account's data on the device. */
-    @Query("DELETE FROM cached_apiaries")
-    suspend fun clearApiaries()
-
-    @Query("DELETE FROM cached_hives")
-    suspend fun clearHives()
-
-    @Query("DELETE FROM cached_inspections")
-    suspend fun clearInspections()
-
-    @Query("DELETE FROM cached_field_definitions")
-    suspend fun clearFieldDefinitions()
 }
 
 @Dao
@@ -71,10 +58,6 @@ interface PendingInspectionDao {
     @Query("SELECT * FROM pending_inspections WHERE hiveId = :hiveId ORDER BY createdAt")
     suspend fun forHive(hiveId: String): List<PendingInspection>
 
-    /** Drives the "waiting to upload" hint in the UI. */
-    @Query("SELECT COUNT(*) FROM pending_inspections")
-    fun countFlow(): Flow<Int>
-
     @Query("SELECT COUNT(*) FROM pending_inspections")
     suspend fun count(): Int
 
@@ -83,7 +66,4 @@ interface PendingInspectionDao {
 
     @Query("UPDATE pending_inspections SET attempts = attempts + 1, lastError = :error WHERE clientId = :clientId")
     suspend fun recordFailure(clientId: String, error: String?)
-
-    @Query("DELETE FROM pending_inspections")
-    suspend fun clear()
 }

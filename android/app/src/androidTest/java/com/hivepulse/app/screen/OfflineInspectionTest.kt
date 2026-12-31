@@ -5,7 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.hivepulse.app.MainActivity
 import com.hivepulse.app.data.api.*
-import com.hivepulse.app.data.local.PendingInspectionDao
+import com.hivepulse.app.data.local.OfflineStorage
 import com.hivepulse.app.data.local.TokenStore
 import com.hivepulse.app.di.NetworkModule
 import dagger.hilt.android.testing.*
@@ -57,7 +57,8 @@ class OfflineInspectionTest {
     }
 
     @Inject lateinit var tokenStore: TokenStore
-    @Inject lateinit var pendingDao: PendingInspectionDao
+    @Inject lateinit var storage: OfflineStorage
+    private val pendingDao get() = storage.db().pendingInspectionDao()
 
     @get:Rule(order = 0) val hiltRule = HiltAndroidRule(this)
     @get:Rule(order = 1) val setupRule = object : ExternalResource() {
@@ -65,12 +66,16 @@ class OfflineInspectionTest {
             hiltRule.inject()
             tokenStore.clear()
             tokenStore.accessToken = "test-access-token"
-            runBlocking { pendingDao.clear() }
+            emptyQueue()
         }
         override fun after() {
-            runBlocking { pendingDao.clear() }
+            emptyQueue()
         }
     }
+    private fun emptyQueue() = runBlocking {
+        pendingDao.all().forEach { pendingDao.delete(it.clientId) }
+    }
+
     @get:Rule(order = 2) val composeRule = createAndroidComposeRule<MainActivity>()
 
     private fun recordInspectionWithoutNetwork() {
@@ -122,7 +127,7 @@ class OfflineInspectionTest {
 
         val remaining = runBlocking {
             val queue = com.hivepulse.app.data.repository.OfflineInspectionQueue(
-                apiService, pendingDao, com.google.gson.Gson(),
+                apiService, storage, com.google.gson.Gson(),
             )
             queue.flush()
         }

@@ -168,39 +168,6 @@ final class OfflineInspectionQueueTests: XCTestCase {
         }
     }
 
-    // MARK: - A queue file that cannot be read is never overwritten
-
-    private var queueFile: URL { directory.appendingPathComponent("pending-inspections.json") }
-
-    func test_aFileThatCannotBeDecodedIsKeptBesideTheNewQueue() async throws {
-        try Data("not a queue".utf8).write(to: queueFile)
-        service.createResult = .failure(offline)
-
-        _ = try await queue.submit(hiveId: "h-1", request: request())
-
-        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        XCTAssertTrue(files.contains { (try? Data(contentsOf: $0)) == Data("not a queue".utf8) },
-                      "what could not be read is still on the device: \(files)")
-        let count = await queue.count
-        XCTAssertEqual(count, 1, "and the new visit is queued")
-    }
-
-    func test_aFileThatCannotBeReadIsLeftAloneAndTheVisitIsNotClaimedAsStored() async throws {
-        // A directory in the file's place: reading fails the way a locked or damaged file does.
-        try FileManager.default.createDirectory(at: queueFile, withIntermediateDirectories: true)
-        let inside = queueFile.appendingPathComponent("keep")
-        try Data("keep".utf8).write(to: inside)
-        service.createResult = .failure(offline)
-
-        do {
-            _ = try await queue.submit(hiveId: "h-1", request: request())
-            XCTFail("a visit that is not stored must not be reported as queued")
-        } catch {}
-        await queue.flush()
-
-        XCTAssertEqual(try Data(contentsOf: inside), Data("keep".utf8))
-    }
-
     func test_pendingVisitsAreListedForTheirOwnHive() async throws {
         service.createResult = .failure(offline)
         _ = try await queue.submit(hiveId: "h-1", request: request())
@@ -215,7 +182,7 @@ final class OfflineInspectionQueueTests: XCTestCase {
         service.createResult = .failure(offline)
         _ = try await queue.submit(hiveId: "h-1", request: request())
 
-        await queue.clear()
+        store.deleteCurrent()
 
         let count = await queue.count
         XCTAssertEqual(count, 0)

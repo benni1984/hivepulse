@@ -37,6 +37,10 @@ packages:
   RevenueCat:
     url: https://github.com/RevenueCat/purchases-ios-spm.git
     from: 5.0.0
+  # SQLite for the local copy and the upload queue (#882).
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: 7.0.0
 
 targets:
   HivePulse:
@@ -54,6 +58,8 @@ targets:
       # language and six more resource bundles into the archive.
       - package: RevenueCat
         product: RevenueCat
+      - package: GRDB
+        product: GRDB
     sources:
       - path: HivePulse
         excludes:

@@ -48,8 +48,14 @@ sentry {
     ignoredBuildTypes.set(setOf("debug"))
 }
 
+// The Room schema of every version is checked in: the migration test builds the old database from it.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 android {
     namespace   = "com.hivepulse.app"
+    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
     // Google Play requires new submissions to target API 36 (Android 16).
     compileSdk  = 36
 

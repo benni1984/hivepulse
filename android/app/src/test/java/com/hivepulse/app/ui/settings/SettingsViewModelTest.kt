@@ -313,6 +313,46 @@ class SettingsSubscriptionTest {
     }
     @After fun tearDown() { Dispatchers.resetMain(); clearAllMocks() }
 
+    @Test
+    fun `asking to sign out names what is not uploaded yet`() = runTest {
+        val vm = vm()
+        coEvery { repo.pendingCount() } returns 3
+
+        vm.askLogout()
+
+        assertEquals(3, vm.state.value.logoutPending)
+        assertFalse(vm.state.value.loggedOut)
+    }
+
+    @Test
+    fun `uploading everything signs out`() = runTest {
+        val vm = vm()
+        coEvery { repo.pendingCount() } returns 1
+        coEvery { repo.uploadPending() } returns 0
+        coEvery { repo.logout() } just runs
+        vm.askLogout()
+
+        vm.uploadThenLogout()
+
+        assertTrue(vm.state.value.loggedOut)
+        assertNull(vm.state.value.logoutPending)
+    }
+
+    @Test
+    fun `an upload that leaves something behind does not sign out`() = runTest {
+        val vm = vm()
+        coEvery { repo.pendingCount() } returns 2
+        coEvery { repo.uploadPending() } returns 1
+        vm.askLogout()
+
+        vm.uploadThenLogout()
+
+        assertEquals(1, vm.state.value.logoutPending)
+        assertTrue(vm.state.value.uploadIncomplete)
+        assertFalse(vm.state.value.loggedOut)
+        coVerify(exactly = 0) { repo.logout() }
+    }
+
     private fun vm() = SettingsViewModel(repo, apiaryRepo, exportRepo, subscriptionRepo)
 
     @Test
