@@ -29,17 +29,18 @@ validation answered before the dependency ran; a client refreshing on 401 sailed
 12. [Beekeeping Year](#beekeeping-year)
 13. [Moving Hives](#moving-hives)
 14. [Sharing](#sharing)
-15. [Stats](#stats)
-16. [Export](#export)
-17. [Public Dashboard](#public-dashboard)
-18. [Hornet Tracker](#hornet-tracker)
-19. [Admin](#admin)
-20. [News](#news)
-21. [Subscriptions](#subscriptions)
-22. [Invoicing](#invoicing)
-23. [Beta Programme](#beta-programme)
-24. [Object Reference](#object-reference)
-25. [Error Codes](#error-codes)
+15. [Offline Sync](#offline-sync)
+16. [Stats](#stats)
+17. [Export](#export)
+18. [Public Dashboard](#public-dashboard)
+19. [Hornet Tracker](#hornet-tracker)
+20. [Admin](#admin)
+21. [News](#news)
+22. [Subscriptions](#subscriptions)
+23. [Invoicing](#invoicing)
+24. [Beta Programme](#beta-programme)
+25. [Object Reference](#object-reference)
+26. [Error Codes](#error-codes)
 
 ---
 
@@ -1575,6 +1576,76 @@ passes to the collaborator who accepted first. A hive shared on its own passes t
 collaborator, in a new apiary of theirs with the old apiary's name. Everything the owner did
 not share is deleted as before. The collaborators' open invitations to the leaving owner's
 other things are removed.
+
+---
+
+## Offline Sync
+
+What the apps need to work without a connection: a full copy of what the caller may see, ids they
+can assign themselves, and updates that do not overwrite somebody else's work unnoticed. All of it
+is optional: a client that sends none of the new fields behaves as before.
+
+### `version` and `updated_at`
+
+Apiaries, hives, inspections, planned treatments and custom field definitions carry
+`"version": 1` and `"updated_at": "datetime"`. Every change of the object raises `version` by one.
+Recording an inspection does not change the version of its hive, although `last_inspection_at` does
+change.
+
+### `base_version` on PUT
+
+`PUT` on those five objects accepts an optional `base_version`: the version the client had when the
+user made the edit. A client sends **only the fields the user changed**, together with it.
+
+- `base_version` is current, or omitted: the update is applied.
+- `base_version` is out of date, but every sent value already equals the stored one (a resend whose
+  first answer was lost): 200 with the object, nothing changes.
+- otherwise: **409 `VERSION_CONFLICT`**, nothing changes. `detail.current` holds the object as it is
+  now; the client merges and sends again with its `version`.
+
+```json
+{ "detail": { "code": "VERSION_CONFLICT", "message": "...", "current": { } } }
+```
+
+### Client-assigned ids
+
+`POST` on apiaries (and `new_apiary` of a move), hives (both ways), inspections, treatments and custom
+field definitions accepts an optional `id`, a UUID made by the client. The server answers ids in
+lower case.
+
+- unknown id: created as usual, **201**.
+- the same request again (same caller, same parent): **200** with the stored object, which stays
+  unchanged. No plan limit is checked for it.
+- an id that is in use for anything else: **409 `ID_ALREADY_USED`**, without saying what holds it.
+
+`POST /hives/move` accepts `id` for the move itself: a repeat answers 200 with the moves already made.
+
+`POST /treatments/{id}/done` on a treatment already done, with the same day or none, changes nothing.
+
+A `DELETE` answered with 404 means the object is already gone; a client treats it as done.
+
+### GET `/sync/snapshot`
+
+Everything the caller may see, in pages. A client that reads all pages can replace its local copy
+with it (keeping what it has not uploaded yet): what is missing was deleted or is no longer shared.
+
+| Query param | Default | Description |
+|-------------|---------|-------------|
+| `limit` | 500 | Objects per page across all lists (1 to 1000) |
+| `cursor` | — | `next_cursor` of the previous page |
+
+```json
+{
+  "apiaries": [], "hives": [], "inspections": [], "treatments": [],
+  "field_definitions": [], "moves": [], "qr_tokens": ["string"],
+  "next_cursor": "string | null"
+}
+```
+
+The objects have the same shape as on their own endpoints. `qr_tokens` are the caller's codes that
+are not attached to a hive yet. Every object that exists for the whole time of the reading appears
+exactly once; a client does not upload while it is reading, or it could take its own new object for a
+deleted one. A cursor the server did not make answers **422 `INVALID_CURSOR`**.
 
 ---
 
@@ -3200,6 +3271,9 @@ protected no matter how many addresses the requests come from.
 | `APIARY_HAS_HIVES` | 409 | Cannot delete apiary while hives exist |
 | `QR_BATCH_IN_USE` | 409 | A code of the batch is attached to a hive |
 | `TREATMENT_NOT_FOUND` | 404 | Planned treatment that is not visible to the caller |
+| `VERSION_CONFLICT` | 409 | The object changed since `base_version`; `detail.current` holds it |
+| `ID_ALREADY_USED` | 409 | The client-assigned id is in use |
+| `INVALID_CURSOR` | 422 | Unknown `cursor` of `/sync/snapshot` |
 | `NOTHING_TO_MOVE` | 400 | Every hive of a move already stands in the target |
 | `OWNER_ONLY` | 403 | Visible to the caller as a collaborator, but only the owner may do this |
 | `SHARE_NOT_FOUND` | 404 | Invitation or share that is not the caller's |

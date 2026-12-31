@@ -3,12 +3,13 @@ import logging
 from datetime import date
 from typing import Optional
 
-from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query, Response
 from sqlalchemy import select
 
 from app.access import OWNER, Scope, apiary_or_404, hive_or_404
 from app.deps import CurrentUser, DB
 from app.i18n import error
+from app.offline import id_taken, new_id, stored
 from app.models import Apiary, Hive, HiveMove
 from app.routers.apiaries import _to_out
 from app.schemas import HiveMoveOut, MoveCreate, MovePlace, MoveResult
@@ -59,9 +60,20 @@ def move_hives(
     body: MoveCreate,
     current_user: CurrentUser,
     db: DB,
+    response: Response,
     accept_language: Optional[str] = Header(default=None),
 ):
     scope = Scope(db, current_user)
+
+    if body.id:
+        done = db.query(HiveMove).filter(
+            HiveMove.request_id == str(body.id), HiveMove.created_by_id == current_user.id).all()
+        if done:
+            # An app may repeat a move whose answer got lost: the hives are there already.
+            target, _, _ = apiary_or_404(db, current_user, done[0].to_apiary_id, accept_language)
+            response.status_code = 200
+            return MoveResult(moved=len(done), apiary=_to_out(target, scope),
+                              moves=[_out(m) for m in done])
 
     # Everything is checked before anything is changed: a move either happens for all the hives or not at all.
     hives: list[Hive] = []
@@ -80,8 +92,11 @@ def move_hives(
         if not to_move:
             raise HTTPException(400, detail=error("NOTHING_TO_MOVE", accept_language))
     else:
+        if stored(db, Apiary, body.new_apiary.id):
+            raise id_taken(accept_language)
         to_move = hives
         target = Apiary(
+            **new_id(body.new_apiary.id),
             user_id=current_user.id,
             name=body.new_apiary.name.strip(),
             address=body.new_apiary.address,
@@ -99,6 +114,7 @@ def move_hives(
         origin = hive.apiary
         move = HiveMove(
             hive_id=hive.id,
+            request_id=str(body.id) if body.id else None,
             from_apiary_id=origin.id,
             to_apiary_id=target.id,
             moved_on=moved_on,
