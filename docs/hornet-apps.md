@@ -62,7 +62,10 @@ Nothing here is done by a workflow yet.
      for `com.hivepulse.hornets`, so the App ID must exist first. Tags the commit `hornets-ios-v<version>`.
    - **Android:** Actions → "Hornet Tracker Android Release Bundle" → version, track. Reuses the upload
      keystore secrets of `android-release.yml`; the service account of `PLAY_SERVICE_ACCOUNT_JSON` has
-     to be allowed to release this app (Play Console → Users and permissions). **The first bundle of a
+     to be allowed to release this app (Play Console → Users and permissions). For the store listing
+     ("Play Metadata") it needs, on this app: *view app information*, *release to testing tracks*,
+     *manage store presence* and, while the app is a draft, *edit and delete draft apps* — without the
+     last one the upload ends in `403 The caller does not have permission` (#873). **The first bundle of a
      new app has to be uploaded in the console by hand**: the API cannot create a first release. Notes
      come from `distribution/whatsnew-hornets/`, whose first line must read `Hornet Tracker <version>`.
      Tags `hornets-android-v<version>`.
@@ -70,6 +73,6 @@ Nothing here is done by a workflow yet.
      The tests (`test_hornets_release.py`) pin the names, triggers and tags; the first real run is
      the test of the rest. Start with track `none` on Android, which only builds.
 4. **Texts and pictures:** store listing for five languages, screenshots (the tracker's tabs, per
-   language, iPhone and iPad), What's New. the texts are in `docs/store-listing-hornets.md` (five languages, limits pinned by a test); no upload script reads them yet, so paste them by hand.
+   language, iPhone and iPad), What's New. The texts are in `docs/store-listing-hornets.md` (five languages, limits pinned by a test). Actions → "Play Metadata" or "App Store Metadata" with app `hornets` sends them with the pictures.
 5. **Privacy page:** name the new apps and what they send (a catch, a nest or a photo with the position
    the person chose, nothing that identifies them).
