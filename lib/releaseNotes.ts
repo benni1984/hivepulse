@@ -37,13 +37,45 @@ export const RELEASES: Release[] = [
   {
     date: '2026-12-30',
     title: t(
-      'Reminders that did not arrive are tried again',
-      'Nicht angekommene Erinnerungen werden erneut versucht',
-      'Les rappels non parvenus sont renvoyés',
-      'Los recordatorios que no llegan se vuelven a intentar',
-      'Niedostarczone przypomnienia są ponawiane',
+      'Reminders that pop up',
+      'Erinnerungen, die aufpoppen',
+      'Des rappels qui s’affichent',
+      'Recordatorios que aparecen',
+      'Przypomnienia na ekranie',
     ),
     items: [
+      {
+        kind: 'fixed',
+        text: t(
+          'Reminders now pop up on the phone, also while the app is open, and the Android app asks for the permission to notify you.',
+          'Erinnerungen erscheinen jetzt als Einblendung, auch bei geöffneter App, und die Android-App fragt nach der Erlaubnis für Benachrichtigungen.',
+          'Les rappels s’affichent désormais à l’écran, même quand l’application est ouverte, et l’application Android demande l’autorisation de vous notifier.',
+          'Los recordatorios ahora aparecen en pantalla, también con la app abierta, y la app de Android pide permiso para notificarte.',
+          'Przypomnienia wyświetlają się teraz na ekranie, także przy otwartej aplikacji, a aplikacja na Androida prosi o zgodę na powiadomienia.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2026-12-30',
+    title: t(
+      'Faster start',
+      'Schnellerer Start',
+      'Démarrage plus rapide',
+      'Inicio más rápido',
+      'Szybszy start',
+    ),
+    items: [
+      {
+        kind: 'changed',
+        text: t(
+          'The apps now show the apiary list stored on your phone right away and update it in the background. You no longer wait behind a spinner each time you open the app.',
+          'Die Apps zeigen jetzt sofort die auf deinem Handy gespeicherte Standliste und aktualisieren sie im Hintergrund. Du wartest nicht mehr bei jedem Öffnen auf den Spinner.',
+          'Les applications affichent immédiatement la liste des ruchers enregistrée sur votre téléphone et la mettent à jour en arrière-plan. Vous n’attendez plus à chaque ouverture.',
+          'Las apps muestran enseguida la lista de colmenares guardada en tu teléfono y la actualizan en segundo plano. Ya no tienes que esperar cada vez que abres la app.',
+          'Aplikacje od razu pokazują listę pasiek zapisaną w telefonie i aktualizują ją w tle. Nie czekasz już przy każdym otwarciu.',
+        ),
+      },
       {
         kind: 'fixed',
         text: t(

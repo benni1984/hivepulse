@@ -12,7 +12,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
         </p>
         <div className="help-callout info">
           <i className="fas fa-info-circle" />
-          <p><strong>Push delivery is coming soon.</strong> You can set your preferences now and they will be saved. Notifications will begin arriving once the push infrastructure is activated.</p>
+          <p><strong>Allow notifications.</strong> The app asks once after you sign in. If you said no, turn them on in your phone's settings under Apps → HivePulse → Notifications.</p>
         </div>
         <Screenshot src="/docs/screenshots/android-settings-reminders.png" caption="Inspection Reminders section in Settings showing the toggle and interval stepper" />
       </section>

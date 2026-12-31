@@ -13,7 +13,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
         </p>
         <div className="help-callout info">
           <i className="fas fa-info-circle" />
-          <p><strong>Las notificaciones push llegarán pronto.</strong> Puedes configurar tus preferencias ahora y se guardarán. Las notificaciones comenzarán a llegar una vez que se active la infraestructura push.</p>
+          <p><strong>Permite las notificaciones.</strong> La app lo pregunta una vez después de iniciar sesión. Si dijiste que no, actívalas en los ajustes del teléfono, en Aplicaciones → HivePulse → Notificaciones.</p>
         </div>
         <Screenshot src="/docs/screenshots/android-settings-reminders.png" caption="Sección de recordatorios de revisión en Ajustes con el interruptor y el selector de intervalo" />
       </section>

@@ -39,6 +39,20 @@ final class ApiaryViewModelTests: XCTestCase {
         XCTAssertNil(vm.errorMessage)
     }
 
+    func test_load_keepsTheStoredApiariesWhenTheServerCannotBeAsked() async {
+        svc.cachedApiaries = [makeApiary(id: "stored")]
+        svc.listResult = .failure(APIError.server("down"))
+        await vm.load()
+        XCTAssertEqual(vm.apiaries.map(\.id), ["stored"])
+    }
+
+    func test_load_replacesTheStoredApiariesWithTheServersList() async {
+        svc.cachedApiaries = [makeApiary(id: "stored")]
+        svc.listResult = .success(makePage([makeApiary(id: "fresh")]))
+        await vm.load()
+        XCTAssertEqual(vm.apiaries.map(\.id), ["fresh"])
+    }
+
     func test_create_appendsApiary() async throws {
         let apiary = makeApiary(id: "a-new", name: "New Apiary")
         svc.createResult = .success(apiary)

@@ -497,6 +497,7 @@ def install_in_language():
     print(f"Installing and setting the app language to {LANG}", flush=True)
     A.quiet_system_dialogs()
     A.adb("install", "-r", A.APK_PATH)
+    A.shell("pm", "grant", A.PACKAGE, "android.permission.POST_NOTIFICATIONS")
     set_app_language()
     time.sleep(1)
 

@@ -49,6 +49,11 @@ class OnboardingStore @Inject constructor(@ApplicationContext context: Context) 
         get() = prefs.getBoolean(KEY_FEEDBACK_ASKED, false)
         set(value) { prefs.edit().putBoolean(KEY_FEEDBACK_ASKED, value).apply() }
 
+    /** The system dialog for notifications was shown; a "no" is not asked about again. */
+    var hasAskedForNotifications: Boolean
+        get() = prefs.getBoolean("notifications_asked", false)
+        set(value) { prefs.edit().putBoolean("notifications_asked", value).apply() }
+
     /**
      * News this device has opened, and important ones whose banner was dismissed (#736). Null
      * until the first fetch: that one records what exists as read, so a new install does not

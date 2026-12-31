@@ -12,6 +12,9 @@ interface CacheDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun putApiaries(items: List<CachedApiary>)
 
+    @Query("DELETE FROM cached_apiaries WHERE id NOT IN (:ids)")
+    suspend fun keepApiaries(ids: List<String>)
+
     @Query("SELECT * FROM cached_apiaries ORDER BY id")
     suspend fun apiaries(): List<CachedApiary>
 

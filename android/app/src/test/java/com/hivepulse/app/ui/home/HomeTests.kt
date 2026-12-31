@@ -218,12 +218,22 @@ class TreatmentRepositoryTest {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeSummaryViewModelTest {
-
     private val homeRepo = mockk<HomeRepository>()
     private val treatmentRepo = mockk<TreatmentRepository>()
 
     @Before fun setUp() { Dispatchers.setMain(UnconfinedTestDispatcher()) }
     @After fun tearDown() { Dispatchers.resetMain(); clearAllMocks() }
+
+    @Test
+    fun `asking again while the summary is on its way does not ask the server twice`() = runTest {
+        val answer = kotlinx.coroutines.CompletableDeferred<com.hivepulse.app.data.api.HomeSummaryOut>()
+        coEvery { homeRepo.home() } coAnswers { answer.await() }
+        val vm = HomeSummaryViewModel(homeRepo, treatmentRepo)
+
+        vm.load()
+
+        coVerify(exactly = 1) { homeRepo.home() }
+    }
 
     @Test
     fun `the summary is loaded when the screen opens`() = runTest {

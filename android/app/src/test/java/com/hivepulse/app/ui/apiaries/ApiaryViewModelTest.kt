@@ -24,6 +24,7 @@ class ApiaryViewModelTest {
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         coEvery { repo.list() } returns emptyList()
+        coEvery { repo.cached() } returns emptyList()
         every { context.getString(R.string.error_apiary_has_hives) } returns
             "Please delete all hives in this apiary before deleting it."
         vm = ApiaryViewModel(repo, context)
@@ -43,6 +44,18 @@ class ApiaryViewModelTest {
 
         assertEquals(apiaries, vm.state.value.apiaries)
         assertFalse(vm.state.value.isLoading)
+    }
+
+    @Test
+    fun `the stored apiaries are shown while the server has not answered`() = runTest {
+        val answer = kotlinx.coroutines.CompletableDeferred<List<ApiaryOut>>()
+        coEvery { repo.cached() } returns listOf(apiary("old"))
+        coEvery { repo.list() } coAnswers { answer.await() }
+        val vm = ApiaryViewModel(repo, context)
+
+        assertEquals(listOf(apiary("old")), vm.state.value.apiaries)
+        answer.complete(listOf(apiary("new")))
+        assertEquals(listOf(apiary("new")), vm.state.value.apiaries)
     }
 
     @Test

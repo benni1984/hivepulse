@@ -12,7 +12,7 @@ export default function RemindersContent({ Screenshot }: { Screenshot: typeof He
         </p>
         <div className="help-callout info">
           <i className="fas fa-info-circle" />
-          <p><strong>La livraison push arrive bientôt.</strong> Vous pouvez définir vos préférences maintenant et elles seront sauvegardées. Les notifications commenceront à arriver une fois l'infrastructure push activée.</p>
+          <p><strong>Autorisez les notifications.</strong> L’application le demande une fois après la connexion. En cas de refus, activez-les dans les réglages du téléphone, sous Applications → HivePulse → Notifications.</p>
         </div>
         <Screenshot src="/docs/screenshots/android-settings-reminders.png" caption="Section Rappels de visite dans les Paramètres montrant la bascule et le sélecteur d'intervalle" />
       </section>

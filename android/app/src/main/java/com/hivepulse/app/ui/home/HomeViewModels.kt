@@ -10,6 +10,7 @@ import com.hivepulse.app.data.api.TreatmentCreateRequest
 import com.hivepulse.app.data.repository.HomeRepository
 import com.hivepulse.app.data.repository.TreatmentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,17 +54,21 @@ class HomeSummaryViewModel @Inject constructor(
     private val _state = MutableStateFlow(HomeState())
     val state = _state.asStateFlow()
 
+    private var loading: Job? = null
+
     init { load() }
 
-    fun load() = viewModelScope.launch {
+    /** The screen asks as it appears, just after `init` did: a request that is under way is enough (#866). */
+    fun load(): Job = loading?.takeIf { it.isActive } ?: viewModelScope.launch {
         // The apiary list is usable without it: a failed load keeps what was there and shows no error of its own.
         runCatching { homeRepo.home() }.onSuccess { summary -> _state.update { it.copy(home = summary) } }
-    }
+    }.also { loading = it }
 
     fun markDone(treatment: PlannedTreatmentOut) = viewModelScope.launch {
         _state.update { it.copy(error = null) }
         runCatching { treatmentRepo.markDone(treatment.id) }
-            .onSuccess { load() }
+            // What is under way was asked before the treatment was done.
+            .onSuccess { loading?.cancel(); loading = null; load() }
             .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 

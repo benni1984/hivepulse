@@ -582,4 +582,5 @@
     <string name="news_tag_design">Diseño</string>
     <string name="news_tag_release">Lanzamiento</string>
     <string name="news_tag_privacy">Privacidad</string>
+    <string name="push_channel_reminders">Recordatorios de revisión</string>
 </resources>

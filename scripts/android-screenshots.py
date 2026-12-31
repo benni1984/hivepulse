@@ -404,6 +404,8 @@ def install_and_launch():
     quiet_system_dialogs()
     print("Installing APK…", flush=True)
     adb("install", "-r", APK_PATH)
+    # The system dialog would cover the first screen; before Android 13 this fails and nothing needs it.
+    shell("pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
     print("Launching app…", flush=True)
     shell("am", "start", "-n", MAIN_ACTIVITY)
     time.sleep(8)

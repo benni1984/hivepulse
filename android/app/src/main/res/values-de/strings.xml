@@ -615,4 +615,5 @@
     <string name="news_tag_design">Design</string>
     <string name="news_tag_release">Start</string>
     <string name="news_tag_privacy">Datenschutz</string>
+    <string name="push_channel_reminders">Kontrollerinnerungen</string>
 </resources>
