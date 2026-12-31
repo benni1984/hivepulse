@@ -173,6 +173,13 @@ the fastest store rejection there is and, since that page stopped asking for mon
 - Nothing outside `PurchaseService.swift` / `PurchaseGateway.kt` imports RevenueCat, so the screens
   and their tests see our own `SupporterOffer` and `PurchaseOutcome` and run without a store.
 
+### Offline is for the apps — decided, not a gap (#882)
+
+**The website stays online on purpose** (decided 2026-12-31): at the hive it is the phone that
+counts. The local database, the upload queue and everything else of offline support are Android
+and iOS work, and "every change lands on all three clients" does not extend to them. Do not add a
+service worker or a browser cache of the data without asking.
+
 ### The admin area is a desktop place — decided, not a gap
 
 **Administration is web-only on purpose.** The review of regional year proposals

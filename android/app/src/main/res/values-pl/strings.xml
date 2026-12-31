@@ -208,6 +208,10 @@
     <string name="alert_delete_apiary_has_hives">„%1$s” nadal zawiera rodziny (%2$d). Najpierw usuń wszystkie rodziny, potem pasiekę.</string>
     <string name="error_apiary_has_hives">Najpierw usuń wszystkie rodziny w tej pasiece, zanim ją usuniesz.</string>
     <string name="alert_logout_confirm">Czy na pewno chcesz się wylogować?</string>
+    <string name="alert_logout_pending">Niewysłane przeglądy: %1$d. Są zapisane tylko na tym urządzeniu.</string>
+    <string name="alert_logout_upload_incomplete">Nadal niewysłane: %1$d. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="action_upload_now">Wyślij teraz</string>
+    <string name="action_discard_logout">Odrzuć i wyloguj się</string>
     <string name="alert_password_mismatch">Hasła nie są takie same.</string>
     <string name="alert_password_too_short">Hasło musi mieć co najmniej 8 znaków.</string>
     <string name="alert_password_changed">Hasło zostało zmienione.</string>

@@ -3,7 +3,6 @@ import UIKit
 
 struct SettingsView: View {
     @EnvironmentObject var authVM: AuthViewModel
-    @State private var showLogoutConfirm = false
     @StateObject private var newsVM = NewsViewModel()
     /// Only to warn before deleting: a subscription this app cannot cancel (#494).
     @State private var subscription: SubscriptionOut?
@@ -317,7 +316,7 @@ struct SettingsView: View {
             // MARK: - Log Out
             Section {
                 Button(role: .destructive) {
-                    showLogoutConfirm = true
+                    Task { await authVM.askLogout() }
                 } label: {
                     Label(NSLocalizedString("action.logout", comment: ""), systemImage: "rectangle.portrait.and.arrow.right")
                 }
@@ -372,12 +371,30 @@ struct SettingsView: View {
             }
         }
         .confirmationDialog(
-            NSLocalizedString("alert.logoutConfirm", comment: ""),
-            isPresented: $showLogoutConfirm,
+            logoutQuestion,
+            isPresented: Binding(
+                get: { authVM.logoutPending != nil && !authVM.isUploadingPending },
+                // Dismissing answers the question; an upload that is running keeps it.
+                set: { if !$0 && !authVM.isUploadingPending { authVM.logoutPending = nil } }
+            ),
             titleVisibility: .visible
         ) {
-            Button(NSLocalizedString("action.logout", comment: ""), role: .destructive) {
-                Task { await authVM.logout() }
+            if (authVM.logoutPending ?? 0) == 0 {
+                Button(NSLocalizedString("action.logout", comment: ""), role: .destructive) {
+                    Task { await authVM.logout() }
+                }
+            } else {
+                Button(NSLocalizedString("action.uploadNow", comment: "")) {
+                    authVM.isUploadingPending = true
+                    Task {
+                        // The dialog has to be gone before it can ask again.
+                        try? await Task.sleep(nanoseconds: 600_000_000)
+                        await authVM.uploadThenLogout()
+                    }
+                }
+                Button(NSLocalizedString("action.discardLogout", comment: ""), role: .destructive) {
+                    Task { await authVM.logout() }
+                }
             }
         }
         .alert(
@@ -468,6 +485,13 @@ struct SettingsView: View {
         case "manual": return NSLocalizedString("delete.subManual", comment: "")
         default:       return NSLocalizedString("delete.subWeb", comment: "")
         }
+    }
+
+    private var logoutQuestion: String {
+        let pending = authVM.logoutPending ?? 0
+        if pending == 0 { return NSLocalizedString("alert.logoutConfirm", comment: "") }
+        let key = authVM.uploadIncomplete ? "alert.logoutUploadIncomplete" : "alert.logoutPending"
+        return String(format: NSLocalizedString(key, comment: ""), pending)
     }
 
     private func doDeleteAccount() async {

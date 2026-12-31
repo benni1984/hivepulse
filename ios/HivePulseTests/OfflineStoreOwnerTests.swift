@@ -32,39 +32,75 @@ final class OfflineStoreOwnerTests: XCTestCase {
         super.tearDown()
     }
 
-    private let queueKey = OfflineStore.Key.pendingInspections
+    private func visit(_ clientId: String = "c-1") -> PendingInspection {
+        PendingInspection(
+            clientId: clientId, hiveId: "h-1",
+            request: InspectionCreateRequest(
+                date: "2026-04-23", queenSeen: nil, queenColor: nil, broodFrames: nil,
+                honeyFrames: nil, mood: nil, populationStrength: nil, varroaLevel: nil,
+                swarmCellsSeen: nil, treatmentApplied: nil, feedingDone: nil,
+                feedingType: nil, weightKg: nil, notes: nil, customFields: [:]
+            ),
+            createdAt: Date()
+        )
+    }
 
-    func test_theSameBeekeeperFindsTheirQueuedVisitsWhereTheyLeftThem() {
+    private func queued() throws -> [String] {
+        try store.pendingInspections().map(\.clientId)
+    }
+
+    func test_theSameBeekeeperFindsTheirQueuedVisitsWhereTheyLeftThem() throws {
         store.adopt(userId: "u-1")
-        store.save(["a visit recorded with no signal"], for: queueKey)
+        try store.savePending(visit())
 
         store.adopt(userId: "u-1")
 
-        XCTAssertEqual(store.load([String].self, for: queueKey), ["a visit recorded with no signal"])
+        XCTAssertEqual(try queued(), ["c-1"])
         XCTAssertEqual(store.owner, "u-1")
     }
 
-    func test_aDifferentAccountFindsNothingToReadAndNothingToUpload() {
+    func test_aDifferentAccountFindsNothingToReadAndNothingToUpload() throws {
         store.adopt(userId: "u-1")
-        store.save(["a visit recorded with no signal"], for: queueKey)
-        store.save(["Meadow"], for: OfflineStore.Key.apiaries)
+        try store.savePending(visit())
+        store.replaceApiaries([makeApiary(id: "a-1")])
 
         store.adopt(userId: "u-2")
 
-        XCTAssertNil(store.load([String].self, for: queueKey))
-        XCTAssertNil(store.load([String].self, for: OfflineStore.Key.apiaries))
+        XCTAssertEqual(try queued(), [])
+        XCTAssertTrue(store.apiaries().isEmpty)
         XCTAssertEqual(store.owner, "u-2")
     }
 
-    func test_dataFromBeforeAnybodyWasRecordedBelongsToWhoeverIsSigningIn() {
-        // An install updating into this change has files and no owner. They were written by the
-        // account that is signing in — it is the only one this device has had — so taking them
-        // away would be the loss this whole arrangement exists to avoid.
-        store.save(["a visit recorded with no signal"], for: queueKey)
+    func test_theFirstAccountFindsItsQueueAgainAfterAnotherOneSignedIn() throws {
+        store.adopt(userId: "u-1")
+        try store.savePending(visit())
+        store.adopt(userId: "u-2")
 
         store.adopt(userId: "u-1")
 
-        XCTAssertEqual(store.load([String].self, for: queueKey), ["a visit recorded with no signal"])
+        XCTAssertEqual(try queued(), ["c-1"])
+    }
+
+    func test_dataFromBeforeAnybodyWasRecordedBelongsToWhoeverIsSigningIn() throws {
+        // Opened before any owner was recorded: it was written by the account that is signing in.
+        try store.savePending(visit())
+
+        store.adopt(userId: "u-1")
+
+        XCTAssertEqual(try queued(), ["c-1"])
+    }
+
+    func test_deletingRemovesOnlyTheSignedInAccount() throws {
+        store.adopt(userId: "u-1")
+        try store.savePending(visit("c-1"))
+        store.adopt(userId: "u-2")
+        try store.savePending(visit("c-2"))
+
+        store.deleteCurrent()
+
+        XCTAssertEqual(try queued(), [])
+        store.adopt(userId: "u-1")
+        XCTAssertEqual(try queued(), ["c-1"])
     }
 
     func test_theOwnerSurvivesAnotherStoreOpeningTheSameDirectory() {
@@ -73,5 +109,76 @@ final class OfflineStoreOwnerTests: XCTestCase {
         store.adopt(userId: "u-1")
 
         XCTAssertEqual(OfflineStore(directory: directory).owner, "u-1")
+    }
+
+    // MARK: - The files of earlier versions
+
+    private func writeLegacy<T: Encodable>(_ value: T, as name: String) throws {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try encoder.encode(value).write(to: directory.appendingPathComponent("\(name).json"))
+    }
+
+    private func exists(_ name: String) -> Bool {
+        FileManager.default.fileExists(atPath: directory.appendingPathComponent("\(name).json").path)
+    }
+
+    func test_queuedVisitsAndTheCacheOfAnEarlierVersionAreTakenOver() throws {
+        try writeLegacy([visit()], as: "pending-inspections")
+        try writeLegacy([makeApiary(id: "a-1")], as: "apiaries")
+        try writeLegacy(["h-1": makeHive(id: "h-1")], as: "hives-by-id")
+        try writeLegacy([makeInspection(id: "i-1")], as: "inspections-h-1")
+
+        XCTAssertEqual(try queued(), ["c-1"])
+        XCTAssertEqual(store.apiaries().map(\.id), ["a-1"])
+        XCTAssertNotNil(store.hive(id: "h-1"))
+        XCTAssertFalse(store.inspections(hiveId: makeInspection(id: "i-1").hiveId).isEmpty)
+        XCTAssertFalse(exists("pending-inspections"))
+        XCTAssertFalse(exists("apiaries"))
+    }
+
+    func test_theEarlierVersionsFilesGoToTheirOwnerWhenSomebodyElseSignsIn() throws {
+        try writeLegacy("u-1", as: "owner-user-id")
+        try writeLegacy([visit()], as: "pending-inspections")
+
+        store.adopt(userId: "u-2")
+
+        XCTAssertEqual(try queued(), [])
+        store.adopt(userId: "u-1")
+        XCTAssertEqual(try queued(), ["c-1"])
+    }
+
+    func test_aQueueFileThatCannotBeDecodedIsKeptOnTheDevice() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data("not a queue".utf8).write(to: directory.appendingPathComponent("pending-inspections.json"))
+
+        XCTAssertEqual(try queued(), [])
+
+        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        XCTAssertTrue(files.contains { (try? Data(contentsOf: $0)) == Data("not a queue".utf8) }, "\(files)")
+    }
+
+    func test_aQueueFileThatCannotBeReadStaysForTheNextTime() throws {
+        // A directory in the file's place: reading fails the way a locked file does.
+        let file = directory.appendingPathComponent("pending-inspections.json")
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+
+        try store.savePending(visit())
+
+        XCTAssertEqual(try queued(), ["c-1"])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    func test_aDatabaseThatIsNotOneIsMovedAsideNotDeleted() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let junk = Data(repeating: 0x41, count: 4096)
+        try junk.write(to: directory.appendingPathComponent("offline.db"))
+
+        try store.savePending(visit())
+
+        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        XCTAssertTrue(files.contains { (try? Data(contentsOf: $0)) == junk }, "\(files)")
+        XCTAssertEqual(try queued(), ["c-1"])
     }
 }

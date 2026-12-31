@@ -60,3 +60,34 @@ data class PendingInspection(
     val attempts: Int = 0,
     val lastError: String? = null,
 )
+
+/** A planned treatment, of a hive or of an apiary. */
+@Entity(tableName = "cached_treatments")
+data class CachedTreatment(
+    @PrimaryKey val id: String,
+    val hiveId: String?,
+    val apiaryId: String?,
+    val json: String,
+    val cachedAt: Long,
+)
+
+@Entity(tableName = "cached_moves")
+data class CachedMove(
+    @PrimaryKey val id: String,
+    val hiveId: String,
+    val json: String,
+    val cachedAt: Long,
+)
+
+/** A printed sticker code of this account that is on no hive yet. */
+@Entity(tableName = "cached_qr_tokens")
+data class CachedQrToken(
+    @PrimaryKey val token: String,
+)
+
+/** What is known about the local copy itself, such as when it was last synced. */
+@Entity(tableName = "sync_meta")
+data class SyncMeta(
+    @PrimaryKey val key: String,
+    val value: String,
+)

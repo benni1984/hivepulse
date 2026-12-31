@@ -53,7 +53,7 @@ struct InspectionService: InspectionServiceProtocol {
         let pending = page == 1 ? await queue.pending(hiveId: hiveId) : []
         do {
             let response = try await api.list(hiveId: hiveId, page: page)
-            store.save(response.items, for: OfflineStore.Key.inspections(hiveId: hiveId))
+            store.rememberInspections(response.items)
             return PaginatedResponse(
                 items: pending + response.items,
                 total: response.total + pending.count,
@@ -63,7 +63,7 @@ struct InspectionService: InspectionServiceProtocol {
             )
         } catch {
             guard error.isOffline else { throw error }
-            let cached = store.load([InspectionOut].self, for: OfflineStore.Key.inspections(hiveId: hiveId)) ?? []
+            let cached = store.inspections(hiveId: hiveId)
             if cached.isEmpty && pending.isEmpty { throw error }
             let items = pending + cached
             return PaginatedResponse(items: items, total: items.count, page: 1, perPage: items.count, pages: 1)

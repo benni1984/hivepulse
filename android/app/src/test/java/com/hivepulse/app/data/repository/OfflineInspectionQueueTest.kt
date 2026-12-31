@@ -5,6 +5,7 @@ import com.hivepulse.app.data.api.ApiService
 import com.hivepulse.app.data.api.InspectionCreateRequest
 import com.hivepulse.app.data.api.InspectionOut
 import com.hivepulse.app.data.local.PendingInspection
+import com.hivepulse.app.data.local.OfflineStorage
 import com.hivepulse.app.data.local.PendingInspectionDao
 import io.mockk.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,6 +27,11 @@ class OfflineInspectionQueueTest {
 
     private val api = mockk<ApiService>()
     private val dao = mockk<PendingInspectionDao>(relaxed = true)
+    private var account = "u1"
+    private val storage = mockk<OfflineStorage> {
+        every { db().pendingInspectionDao() } returns dao
+        every { ownerId } answers { account }
+    }
     private val gson = Gson()
     private lateinit var queue: OfflineInspectionQueue
 
@@ -46,7 +52,7 @@ class OfflineInspectionQueueTest {
 
     @Before
     fun setUp() {
-        queue = OfflineInspectionQueue(api, dao, gson)
+        queue = OfflineInspectionQueue(api, storage, gson)
     }
 
     @After
@@ -226,5 +232,18 @@ class OfflineInspectionQueueTest {
         assertEquals(1, pending.size)
         assertTrue(pending[0].isPending())
         assertEquals("c1", pending[0].clientId)
+    }
+    @Test
+    fun `nothing more goes out once somebody else signed in`() = runTest {
+        val entries = listOf("c1", "c2").map { PendingInspection(it, "h1", gson.toJson(request), 0) }
+        coEvery { dao.all() } returns entries
+        coEvery { api.createInspection(any(), any()) } answers {
+            account = "u2"
+            saved()
+        }
+
+        queue.flush()
+
+        coVerify(exactly = 1) { api.createInspection(any(), any()) }
     }
 }

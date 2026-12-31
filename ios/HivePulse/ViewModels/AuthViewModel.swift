@@ -21,13 +21,23 @@ final class AuthViewModel: ObservableObject {
     /// like "none": the email form used to appear at once and fold away behind its link the
     /// moment a provider turned up, which showed as a flicker at every start.
     @Published var providersLoaded = false
+    /// The sign-out question: nil when it is not asked, otherwise the inspections not uploaded yet.
+    @Published var logoutPending: Int?
+    @Published var isUploadingPending = false
+    /// "Upload now" left some behind, so the question says so.
+    @Published var uploadIncomplete = false
 
     private let service: any AuthServiceProtocol
     private let onboarding: OnboardingStore
+    private let queue: OfflineInspectionQueue
+    private let store: OfflineStore
 
-    init(service: any AuthServiceProtocol = AuthService(), onboarding: OnboardingStore = OnboardingStore()) {
+    init(service: any AuthServiceProtocol = AuthService(), onboarding: OnboardingStore = OnboardingStore(),
+         queue: OfflineInspectionQueue = .shared, store: OfflineStore = .shared) {
         self.service = service
         self.onboarding = onboarding
+        self.queue = queue
+        self.store = store
         isAuthenticated = KeychainService.shared.accessToken != nil
     }
 
@@ -117,7 +127,27 @@ final class AuthViewModel: ObservableObject {
         providersLoaded = true
     }
 
+    /// Signing out removes this account's data, so what is not uploaded yet is named first.
+    func askLogout() async {
+        uploadIncomplete = false
+        logoutPending = await queue.count
+    }
+
+    func uploadThenLogout() async {
+        isUploadingPending = true
+        await queue.flush()
+        let left = await queue.count
+        isUploadingPending = false
+        if left == 0 {
+            await logout()
+        } else {
+            uploadIncomplete = true
+            logoutPending = left
+        }
+    }
+
     func logout() async {
+        logoutPending = nil
         if let refresh = KeychainService.shared.refreshToken {
             try? await service.logout(refreshToken: refresh)
         }
@@ -126,10 +156,9 @@ final class AuthViewModel: ObservableObject {
         // subscription. Only here, not in `sessionExpired()`: an expiry is the same
         // beekeeper about to sign back in, and signing in rebinds anyway.
         await PurchaseServices.current.forget()
-        // The next account on this device must not see the previous one's hives, and a
-        // queued inspection could no longer be uploaded with the signed-out session.
-        await OfflineInspectionQueue.shared.clear()
-        OfflineStore.shared.clear()
+        // What is still queued could no longer be uploaded with the signed-out session; the
+        // screen asked about it before calling this.
+        store.deleteCurrent()
         currentUser = nil
         isAuthenticated = false
         showGuidedTour = false
@@ -141,8 +170,8 @@ final class AuthViewModel: ObservableObject {
     /// Everything `logout()` does to the keychain, and nothing it does to the offline data. The
     /// same beekeeper is about to sign back in, and an inspection waiting in the queue was
     /// recorded at a hive with no signal and exists nowhere else -- it must survive an expiry it
-    /// had nothing to do with. What keeps it from the *next* account is `OfflineStore.adopt`,
-    /// which wipes the directory when a different user signs in (#469).
+    /// had nothing to do with. What keeps it from the *next* account is that every account has a
+    /// database of its own, which `OfflineStore.adopt` switches to at sign-in (#469).
     ///
     /// The message is `error.unauthorized`: "Session expired. Please log in again." It has been
     /// written and translated into five languages all along, and until #467 it was shown to
@@ -190,8 +219,7 @@ final class AuthViewModel: ObservableObject {
             try await service.deleteMe()
             KeychainService.shared.clearAll()
             // Only after the server said yes: until then the account exists and so does its queue.
-            await OfflineInspectionQueue.shared.clear()
-            OfflineStore.shared.clear()
+            store.deleteCurrent()
             currentUser = nil
             isAuthenticated = false
         } catch {
@@ -234,10 +262,9 @@ final class AuthViewModel: ObservableObject {
     }
 
     private func store(_ resp: TokenResponse) {
-        // Before anything is read or uploaded: data left by a different account goes, data left
-        // by this one stays (#469). This is what keeps one beekeeper's hives from the next now
-        // that signing out is no longer the only way a session ends.
-        OfflineStore.shared.adopt(userId: resp.user.id)
+        // Before anything is read or uploaded: from here on this account's database is used, and
+        // no other account can read or upload what is in it (#469, #882).
+        store.adopt(userId: resp.user.id)
         // The store account is this account, bound here for the same reason the line above is
         // here: this is the one place every way in goes through. RevenueCat's app_user_id has to
         // be the HivePulse user.id, because the webhook matches purchases on it -- a purchase made

@@ -130,6 +130,10 @@
 "alert.error" = "Erreur";
 "error.apiaryHasHives" = "Veuillez supprimer toutes les ruches de ce rucher avant de le supprimer.";
 "alert.logoutConfirm" = "Êtes-vous sûr de vouloir vous déconnecter ?";
+"alert.logoutPending" = "Visites pas encore envoyées : %d. Elles n’existent que sur cet appareil.";
+"alert.logoutUploadIncomplete" = "Toujours pas envoyées : %d. Vérifiez votre connexion et réessayez.";
+"action.uploadNow" = "Envoyer maintenant";
+"action.discardLogout" = "Abandonner et se déconnecter";
 "alert.batchCountHint" = "Saisissez le nombre de codes QR à générer (1–50).";
 
 /* Stats */

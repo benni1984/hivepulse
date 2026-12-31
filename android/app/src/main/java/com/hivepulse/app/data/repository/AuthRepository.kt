@@ -1,8 +1,7 @@
 package com.hivepulse.app.data.repository
 
 import com.hivepulse.app.data.api.*
-import com.hivepulse.app.data.local.OfflineCache
-import com.hivepulse.app.data.local.OfflineOwner
+import com.hivepulse.app.data.local.OfflineStorage
 import com.hivepulse.app.data.local.TokenStore
 import com.hivepulse.app.data.sync.SyncScheduler
 import javax.inject.Inject
@@ -20,8 +19,7 @@ import javax.inject.Singleton
 class AuthRepository @Inject constructor(
     private val api: ApiService,
     private val tokenStore: TokenStore,
-    private val cache: OfflineCache,
-    private val owner: OfflineOwner,
+    private val storage: OfflineStorage,
     private val queue: OfflineInspectionQueue,
     private val syncScheduler: SyncScheduler,
     /** Only to bind and unbind the store account; nothing here ever asks it about access. With no
@@ -51,7 +49,9 @@ class AuthRepository @Inject constructor(
      * What every way in has to do, in one place so none of them can forget the first line.
      */
     private suspend fun store(resp: TokenResponse): UserOut {
-        adoptOfflineData(resp.user.id)
+        // Each account has its own database: a different one can read and upload nothing of this
+        // one's, and the same one finds its queue again after an expired session (#467, #469).
+        storage.switchTo(resp.user.id)
         tokenStore.accessToken  = resp.accessToken
         tokenStore.refreshToken = resp.refreshToken
         // The store account is this account. RevenueCat's app_user_id has to be the HivePulse
@@ -60,25 +60,6 @@ class AuthRepository @Inject constructor(
         // reason the line above is here: this is the one place every way in goes through.
         purchases.identify(resp.user.id)
         return resp.user
-    }
-
-    /**
-     * Data left by a *different* account is removed before this one can read or upload any of it;
-     * data left by the same account stays where it is (#469).
-     *
-     * This replaces "signing out clears everything" as the thing that keeps one beekeeper's hives
-     * from the next, and it is a stronger guarantee, because it does not depend on the previous
-     * person having signed out at all -- a session can simply run out (#467). It is also what
-     * lets an expired session keep the queue: an inspection recorded at a hive with no signal
-     * exists nowhere else until it uploads.
-     */
-    private suspend fun adoptOfflineData(userId: String) {
-        val previous = owner.userId
-        if (previous != null && previous != userId) {
-            cache.clear()
-            queue.clear()
-        }
-        owner.userId = userId
     }
 
     /**
@@ -100,11 +81,19 @@ class AuthRepository @Inject constructor(
         // Only on a deliberate sign-out, not on an expiry: an expiry is the same beekeeper about
         // to sign back in, and signing in rebinds anyway (#17).
         purchases.forget()
-        // The next account on this device must not see the previous one's hives, and a
-        // queued inspection could no longer be uploaded with the signed-out session.
-        cache.clear()
-        queue.clear()
+        // What is still queued could no longer be uploaded with the signed-out session; the
+        // screen asked about it before calling this.
         syncScheduler.cancel()
+        storage.delete()
+    }
+
+    /** Inspections recorded here that the server does not have yet. */
+    suspend fun pendingCount(): Int = queue.count()
+
+    /** Tries to upload them now and returns how many are still waiting. */
+    suspend fun uploadPending(): Int {
+        queue.flush()
+        return queue.count()
     }
 
     suspend fun getMe(): UserOut = api.getMe()
@@ -127,9 +116,8 @@ class AuthRepository @Inject constructor(
         api.deleteMe()
         tokenStore.clear()
         // Only after the server said yes: until then the account exists and so does its queue.
-        cache.clear()
-        queue.clear()
         syncScheduler.cancel()
+        storage.delete()
     }
 
     suspend fun getReminderSettings(): ReminderSettingsOut = api.getReminderSettings()

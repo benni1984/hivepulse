@@ -35,16 +35,7 @@ actor OfflineInspectionQueue {
         self.service = service
     }
 
-    private func load() throws -> [PendingInspection] {
-        try store.loadPreserving([PendingInspection].self, for: OfflineStore.Key.pendingInspections) ?? []
-    }
-
-    /// Reads, changes and writes in one go. Writes nothing when the file cannot be read.
-    private func update(_ change: ([PendingInspection]) -> [PendingInspection]) throws {
-        try store.saveOrThrow(change(try load()), for: OfflineStore.Key.pendingInspections)
-    }
-
-    private var entries: [PendingInspection] { (try? load()) ?? [] }
+    private var entries: [PendingInspection] { (try? store.pendingInspections()) ?? [] }
 
     var count: Int { entries.count }
 
@@ -60,7 +51,7 @@ actor OfflineInspectionQueue {
             clientId: clientId, hiveId: hiveId, request: withId, createdAt: Date()
         )
         var storageError: Error?
-        do { try update { $0 + [entry] } } catch { storageError = error }
+        do { try store.savePending(entry) } catch { storageError = error }
 
         do {
             let saved = try await service.create(hiveId: hiveId, request: withId)
@@ -86,8 +77,11 @@ actor OfflineInspectionQueue {
     /// still go.
     @discardableResult
     func flush() async -> Int {
+        let owner = store.owner
         var refused = 0
         for entry in entries {
+            // Somebody else signed in meanwhile: nothing of this account goes out under theirs.
+            if store.owner != owner { break }
             do {
                 _ = try await service.create(hiveId: entry.hiveId, request: entry.request)
                 remove(clientId: entry.clientId)
@@ -104,24 +98,15 @@ actor OfflineInspectionQueue {
         return max(entries.count - refused, 0)
     }
 
-    func clear() {
-        store.remove(OfflineStore.Key.pendingInspections)
-    }
-
     private func remove(clientId: String) {
-        try? update { $0.filter { $0.clientId != clientId } }
+        try? store.removePending(clientId: clientId)
     }
 
     private func recordFailure(clientId: String, error: Error) {
-        try? update { entries in
-            entries.map { entry in
-                guard entry.clientId == clientId else { return entry }
-                var updated = entry
-                updated.attempts += 1
-                updated.lastError = error.localizedDescription
-                return updated
-            }
-        }
+        guard var entry = entries.first(where: { $0.clientId == clientId }) else { return }
+        entry.attempts += 1
+        entry.lastError = error.localizedDescription
+        try? store.savePending(entry)
     }
 }
 

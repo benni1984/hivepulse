@@ -228,26 +228,26 @@ final class AuthViewModelTests: XCTestCase {
     }
 
     func test_deleteAccount_removesTheOfflineData() async {
-        defer { OfflineStore.shared.clear() }
+        defer { OfflineStore.shared.deleteCurrent() }
         await vm.login(email: "a@b.com", password: "pass")
-        OfflineStore.shared.save(["a cached hive"], for: OfflineStore.Key.apiaries)
-        OfflineStore.shared.save(["a queued visit"], for: OfflineStore.Key.pendingInspections)
+        OfflineStore.shared.replaceApiaries([makeApiary(id: "a-1")])
+        try? OfflineStore.shared.savePending(queuedVisit())
 
         await vm.deleteAccount()
 
-        XCTAssertNil(OfflineStore.shared.load([String].self, for: OfflineStore.Key.apiaries))
-        XCTAssertNil(OfflineStore.shared.load([String].self, for: OfflineStore.Key.pendingInspections))
+        XCTAssertTrue(OfflineStore.shared.apiaries().isEmpty)
+        XCTAssertEqual(try? OfflineStore.shared.pendingInspections().count, 0)
     }
 
     func test_deleteAccount_refused_keepsTheOfflineData() async {
-        defer { OfflineStore.shared.clear() }
+        defer { OfflineStore.shared.deleteCurrent() }
         await vm.login(email: "a@b.com", password: "pass")
-        OfflineStore.shared.save(["a queued visit"], for: OfflineStore.Key.pendingInspections)
+        try? OfflineStore.shared.savePending(queuedVisit())
         svc.deleteMeError = APIError.server("down")
 
         await vm.deleteAccount()
 
-        XCTAssertNotNil(OfflineStore.shared.load([String].self, for: OfflineStore.Key.pendingInspections))
+        XCTAssertEqual(try? OfflineStore.shared.pendingInspections().count, 1)
     }
 
     func test_sessionExpired_keepsTheOfflineData() async {
@@ -259,13 +259,72 @@ final class AuthViewModelTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = OfflineStore(directory: directory)
         store.adopt(userId: "u-1")
-        store.save(["a visit recorded with no signal"], for: OfflineStore.Key.pendingInspections)
+        try? store.savePending(queuedVisit())
 
         await vm.login(email: "a@b.com", password: "pass")
         vm.sessionExpired()
 
-        XCTAssertEqual(store.load([String].self, for: OfflineStore.Key.pendingInspections),
-                       ["a visit recorded with no signal"])
+        XCTAssertEqual(try? store.pendingInspections().count, 1)
+    }
+
+    // MARK: - Signing out with visits not uploaded yet
+
+    private func queuedVisit() -> PendingInspection {
+        PendingInspection(
+            clientId: "c-1", hiveId: "h-1",
+            request: InspectionCreateRequest(
+                date: "2026-04-23", queenSeen: nil, queenColor: nil, broodFrames: nil,
+                honeyFrames: nil, mood: nil, populationStrength: nil, varroaLevel: nil,
+                swarmCellsSeen: nil, treatmentApplied: nil, feedingDone: nil,
+                feedingType: nil, weightKg: nil, notes: nil, customFields: [:]
+            ),
+            createdAt: Date()
+        )
+    }
+
+    private func viewModelWithQueue(_ inspections: MockInspectionService) -> (AuthViewModel, OfflineStore, URL) {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("AuthViewModelTests-\(UUID().uuidString)", isDirectory: true)
+        let store = OfflineStore(directory: directory)
+        let queue = OfflineInspectionQueue(store: store, service: inspections)
+        return (AuthViewModel(service: svc, queue: queue, store: store), store, directory)
+    }
+
+    func test_askingToSignOutNamesWhatIsNotUploaded() async {
+        let (vm, store, directory) = viewModelWithQueue(MockInspectionService())
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try? store.savePending(queuedVisit())
+
+        await vm.askLogout()
+
+        XCTAssertEqual(vm.logoutPending, 1)
+    }
+
+    func test_anUploadThatLeavesSomethingBehindDoesNotSignOut() async {
+        let inspections = MockInspectionService()
+        inspections.createResult = .failure(URLError(.notConnectedToInternet))
+        let (vm, store, directory) = viewModelWithQueue(inspections)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        await vm.login(email: "a@b.com", password: "pass")
+        try? store.savePending(queuedVisit())
+
+        await vm.uploadThenLogout()
+
+        XCTAssertTrue(vm.isAuthenticated)
+        XCTAssertTrue(vm.uploadIncomplete)
+        XCTAssertEqual(vm.logoutPending, 1)
+    }
+
+    func test_uploadingEverythingSignsOut() async {
+        let (vm, store, directory) = viewModelWithQueue(MockInspectionService())
+        defer { try? FileManager.default.removeItem(at: directory) }
+        await vm.login(email: "a@b.com", password: "pass")
+        try? store.savePending(queuedVisit())
+
+        await vm.uploadThenLogout()
+
+        XCTAssertFalse(vm.isAuthenticated)
+        XCTAssertNil(vm.logoutPending)
     }
 }
 

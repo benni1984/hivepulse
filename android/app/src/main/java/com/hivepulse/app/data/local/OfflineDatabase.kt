@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -12,20 +14,41 @@ import androidx.room.RoomDatabase
         CachedInspection::class,
         CachedFieldDefinition::class,
         PendingInspection::class,
+        CachedTreatment::class,
+        CachedMove::class,
+        CachedQrToken::class,
+        SyncMeta::class,
     ],
-    version = 1,
-    exportSchema = false,
+    version = 2,
+    exportSchema = true,
 )
 abstract class OfflineDatabase : RoomDatabase() {
     abstract fun cacheDao(): CacheDao
     abstract fun pendingInspectionDao(): PendingInspectionDao
 
     companion object {
-        fun build(context: Context): OfflineDatabase =
-            Room.databaseBuilder(context, OfflineDatabase::class.java, "hivepulse-offline.db")
-                // The cache can always be refetched; a queued inspection cannot, so a
-                // schema change must migrate rather than wipe. Until there is a second
-                // version there is nothing to migrate.
+        /**
+         * The cache can always be refetched; a queued inspection cannot, so every schema change
+         * gets a migration and there is no destructive fallback.
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `cached_treatments` (`id` TEXT NOT NULL, `hiveId` TEXT, " +
+                        "`apiaryId` TEXT, `json` TEXT NOT NULL, `cachedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `cached_moves` (`id` TEXT NOT NULL, `hiveId` TEXT NOT NULL, " +
+                        "`json` TEXT NOT NULL, `cachedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL("CREATE TABLE IF NOT EXISTS `cached_qr_tokens` (`token` TEXT NOT NULL, PRIMARY KEY(`token`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `sync_meta` (`key` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`key`))")
+            }
+        }
+
+        fun build(context: Context, name: String): OfflineDatabase =
+            Room.databaseBuilder(context, OfflineDatabase::class.java, name)
+                .addMigrations(MIGRATION_1_2)
                 .build()
     }
 }

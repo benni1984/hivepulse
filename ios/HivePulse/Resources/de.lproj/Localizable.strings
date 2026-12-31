@@ -130,6 +130,10 @@
 "alert.error" = "Fehler";
 "error.apiaryHasHives" = "Bitte lösche erst alle Völker in diesem Bienenstand, bevor du ihn löschst.";
 "alert.logoutConfirm" = "Möchtest du dich wirklich abmelden?";
+"alert.logoutPending" = "Noch nicht übertragene Kontrollen: %d. Sie sind nur auf diesem Gerät gespeichert.";
+"alert.logoutUploadIncomplete" = "Immer noch nicht übertragen: %d. Prüfe deine Verbindung und versuche es erneut.";
+"action.uploadNow" = "Jetzt übertragen";
+"action.discardLogout" = "Verwerfen und abmelden";
 "alert.batchCountHint" = "Gib die Anzahl der QR-Codes ein (1–50).";
 
 /* Stats */
