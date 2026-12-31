@@ -7,7 +7,9 @@ import com.hivepulse.app.data.api.InspectionOut
 import com.hivepulse.app.data.local.PendingInspection
 import com.hivepulse.app.data.local.PendingInspectionDao
 import com.hivepulse.app.data.local.isOffline
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import retrofit2.HttpException
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -17,12 +19,22 @@ const val PENDING_ID_PREFIX = "pending:"
 
 fun InspectionOut.isPending(): Boolean = id.startsWith(PENDING_ID_PREFIX)
 
+private fun Throwable.httpCode(): Int? = (this as? HttpException)?.code()
+
+/**
+ * A real "no" from the server: sending the same thing again will not change the answer. An
+ * expired session (401), a timeout (408), a rate limit (429) and every 5xx pass with time.
+ */
+private fun Throwable.isRefusal(): Boolean =
+    httpCode().let { it != null && it in 400..499 && it != 401 && it != 408 && it != 429 }
+
 /**
  * Inspections recorded at the apiary without a connection.
  *
  * The queue is the reason an inspection is never lost: the entry is written before any
  * network attempt, carries a client_id so a retry cannot duplicate the visit on the
- * server, and is only removed once the server confirmed it.
+ * server, and is only removed once the server confirmed it. The one exception is a refusal of
+ * the first attempt, which the person still looking at the form is told about.
  */
 @Singleton
 class OfflineInspectionQueue @Inject constructor(
@@ -52,9 +64,10 @@ class OfflineInspectionQueue @Inject constructor(
             dao.delete(entry.clientId)
             saved
         } catch (e: Throwable) {
-            if (!e.isOffline()) {
-                // A rejection from the server (validation, deleted hive, expired session)
-                // will not pass on a retry — surface it instead of queueing silently.
+            if (e is CancellationException) throw e
+            if (e.isRefusal()) {
+                // Validation, a deleted hive, no write access: the form is still open and keeps
+                // what was typed, so say so there instead of queueing what cannot be sent.
                 dao.delete(entry.clientId)
                 throw e
             }
@@ -63,26 +76,32 @@ class OfflineInspectionQueue @Inject constructor(
     }
 
     /**
-     * Sends everything that is waiting. Returns the number still queued afterwards, so the
-     * worker can ask to be retried.
+     * Sends everything that is waiting. Returns how many are worth another try, so the worker
+     * can ask to be retried.
+     *
+     * Nothing is removed without the server's confirmation. An entry it refuses stays where it
+     * is (it goes again with the next upload, in case access came back) and the ones behind it
+     * still go; it is not counted, or the worker would retry for it for ever.
      */
     suspend fun flush(): Int {
+        var refused = 0
         for (entry in dao.all()) {
-            val request = gson.fromJson(entry.requestJson, InspectionCreateRequest::class.java)
             try {
+                val request = gson.fromJson(entry.requestJson, InspectionCreateRequest::class.java)
                 api.createInspection(entry.hiveId, request)
                 dao.delete(entry.clientId)
             } catch (e: Throwable) {
-                if (e.isOffline()) {
-                    dao.recordFailure(entry.clientId, e.message)
-                    break // still no connection — the rest will not fare better
-                }
-                // The server refused this entry; keeping it would block the queue forever.
+                if (e is CancellationException) throw e
                 dao.recordFailure(entry.clientId, e.message)
-                dao.delete(entry.clientId)
+                if (e.isRefusal()) {
+                    refused++
+                    continue
+                }
+                // No connection, no session, too many requests: the rest will not fare better.
+                if (e.isOffline() || e.httpCode() == 401 || e.httpCode() == 429) break
             }
         }
-        return dao.count()
+        return (dao.count() - refused).coerceAtLeast(0)
     }
 
     suspend fun clear() = dao.clear()

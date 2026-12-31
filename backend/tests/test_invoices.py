@@ -585,3 +585,14 @@ def test_a_credit_note_keeps_the_order_too(seller):
     refused_with(seller.post(url, json={**body, "issue_date": today().isoformat()}), "INVOICE_DATE_TOO_EARLY")
     # Without a date it takes one that fits.
     assert seller.post(url, json=body).json()["issue_date"] == tomorrow
+
+
+def test_a_credit_note_is_never_older_than_its_invoice_across_new_year(seller, monkeypatch):
+    """An invoice dated tomorrow on New Year's Eve counts in next year; its credit note must not be in the old one."""
+    from datetime import date
+    monkeypatch.setattr("app.routers.invoices.today_utc", lambda: date(2026, 12, 31))
+    invoice = make_invoice(seller, issue="2027-01-01").json()
+    url = f"{API}/invoices/{invoice['id']}/credit"
+    body = {"reason": "retour", "lines": [{"index": 0, "qty": "1"}]}
+    refused_with(seller.post(url, json={**body, "issue_date": "2026-12-31"}), "INVOICE_DATE_TOO_EARLY")
+    assert seller.post(url, json=body).json()["issue_date"] == "2027-01-01"

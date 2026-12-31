@@ -37,11 +37,11 @@ export const RELEASES: Release[] = [
   {
     date: '2026-12-30',
     title: t(
-      'Reminders that pop up',
-      'Erinnerungen, die aufpoppen',
-      'Des rappels qui s’affichent',
-      'Recordatorios que aparecen',
-      'Przypomnienia na ekranie',
+      'Faster start, nothing lost offline',
+      'Schnellerer Start, offline geht nichts verloren',
+      'Démarrage plus rapide, rien de perdu hors ligne',
+      'Inicio más rápido y nada se pierde sin conexión',
+      'Szybszy start, nic nie ginie offline',
     ),
     items: [
       {
@@ -54,18 +54,6 @@ export const RELEASES: Release[] = [
           'Przypomnienia wyświetlają się teraz na ekranie, także przy otwartej aplikacji, a aplikacja na Androida prosi o zgodę na powiadomienia.',
         ),
       },
-    ],
-  },
-  {
-    date: '2026-12-30',
-    title: t(
-      'Faster start',
-      'Schnellerer Start',
-      'Démarrage plus rapide',
-      'Inicio más rápido',
-      'Szybszy start',
-    ),
-    items: [
       {
         kind: 'changed',
         text: t(
@@ -74,6 +62,26 @@ export const RELEASES: Release[] = [
           'Les applications affichent immédiatement la liste des ruchers enregistrée sur votre téléphone et la mettent à jour en arrière-plan. Vous n’attendez plus à chaque ouverture.',
           'Las apps muestran enseguida la lista de colmenares guardada en tu teléfono y la actualizan en segundo plano. Ya no tienes que esperar cada vez que abres la app.',
           'Aplikacje od razu pokazują listę pasiek zapisaną w telefonie i aktualizują ją w tle. Nie czekasz już przy każdym otwarciu.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'An inspection waiting to upload is no longer dropped when the server has a fault or your session has expired. It is removed only once the server has it.',
+          'Eine Kontrolle, die auf das Hochladen wartet, geht bei einem Serverfehler oder abgelaufener Anmeldung nicht mehr verloren. Sie wird erst entfernt, wenn der Server sie hat.',
+          'Une visite en attente d’envoi n’est plus perdue en cas de panne du serveur ou de session expirée. Elle n’est retirée qu’une fois reçue par le serveur.',
+          'Una revisión pendiente de envío ya no se pierde si el servidor falla o tu sesión ha caducado. Solo se quita cuando el servidor la tiene.',
+          'Przegląd czekający na wysłanie nie przepada już przy błędzie serwera ani po wygaśnięciu sesji. Znika dopiero, gdy serwer go otrzyma.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Deleting your account in the app now also removes the data stored on the phone for offline use.',
+          'Wer das Konto in der App löscht, entfernt damit auch die für unterwegs gespeicherten Daten auf dem Handy.',
+          'Supprimer votre compte dans l’application efface désormais aussi les données gardées sur le téléphone pour le hors-ligne.',
+          'Al eliminar la cuenta en la app ahora se borran también los datos guardados en el teléfono para usarla sin conexión.',
+          'Usunięcie konta w aplikacji usuwa teraz także dane zapisane w telefonie do pracy bez zasięgu.',
         ),
       },
       {

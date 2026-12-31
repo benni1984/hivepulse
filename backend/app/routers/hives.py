@@ -2,7 +2,7 @@ import io
 import math
 from typing import Optional, Union
 
-from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
 
 from app.utils.qr import make_qr_png
@@ -10,6 +10,7 @@ from app.utils.qr import make_qr_png
 from app.access import PARTIAL, Scope, apiary_or_404, hive_or_404, remove_shares
 from app.deps import CurrentUser, DB
 from app.i18n import error
+from app.offline import check_version, id_taken, new_id, stored
 from app.models import Hive, PlannedTreatment, QrBatch, QrToken
 from app.schemas import HiveCreate, HiveInitialize, HiveOut, HiveUpdate, PaginatedResponse, QrScanUnlinked
 from app import limits
@@ -21,6 +22,19 @@ def _hive_out(hive: Hive, access: str) -> HiveOut:
     out = HiveOut.model_validate(hive)
     out.access = access
     return out
+
+
+def _replayed(db: DB, user, client_id, apiary_id: str, response: Response, lang) -> Optional[HiveOut]:
+    """The hive an earlier attempt of this very request made. Asked before the plan limit: a
+    repeat of the last free hive must not be refused."""
+    hive = stored(db, Hive, client_id)
+    if hive is None:
+        return None
+    access = Scope(db, user).hive_access(hive)
+    if access is None or hive.user_id != user.id or hive.apiary_id != apiary_id:
+        raise id_taken(lang)
+    response.status_code = 200
+    return _hive_out(hive, access)
 
 
 @router.get("/hives/by-qr/{token}", response_model=Union[HiveOut, QrScanUnlinked])
@@ -77,9 +91,13 @@ def create_hive(
     body: HiveCreate,
     current_user: CurrentUser,
     db: DB,
+    response: Response,
     accept_language: Optional[str] = Header(default=None),
 ):
     _, _, scope = apiary_or_404(db, current_user, apiary_id, accept_language, need="edit")
+    replay = _replayed(db, current_user, body.id, apiary_id, response, accept_language)
+    if replay:
+        return replay
     # Before the batch, so a refused attempt leaves no half-made QR code behind (#478).
     limits.require_room_for_a_hive(db, current_user, accept_language)
 
@@ -92,6 +110,7 @@ def create_hive(
     db.flush()
 
     hive = Hive(
+        **new_id(body.id),
         user_id=current_user.id,
         qr_token=token.token,
         apiary_id=apiary_id,
@@ -111,8 +130,12 @@ def initialize_hive(
     body: HiveInitialize,
     current_user: CurrentUser,
     db: DB,
+    response: Response,
     accept_language: Optional[str] = Header(default=None),
 ):
+    replay = _replayed(db, current_user, body.id, body.apiary_id, response, accept_language)
+    if replay:
+        return replay
     qr = db.get(QrToken, body.qr_token)
     if not qr or qr.user_id != current_user.id:
         raise HTTPException(404, detail=error("QR_TOKEN_NOT_FOUND", accept_language))
@@ -124,6 +147,7 @@ def initialize_hive(
     _, _, scope = apiary_or_404(db, current_user, body.apiary_id, accept_language, need="edit")
 
     hive = Hive(
+        **new_id(body.id),
         user_id=current_user.id,
         qr_token=body.qr_token,
         apiary_id=body.apiary_id,
@@ -161,12 +185,15 @@ def update_hive(
     accept_language: Optional[str] = Header(default=None),
 ):
     hive, access, scope = hive_or_404(db, current_user, hive_id, accept_language)
+    changes = body.model_dump(exclude_unset=True, exclude={"base_version"})
+    check_version(db, hive, body.base_version, changes,
+                  lambda: _hive_out(hive, access), accept_language)
     if body.apiary_id is not None and body.apiary_id != hive.apiary_id:
         # Taking a hive out of an apiary is the owner's call: a collaborator could otherwise walk
         # a hive that was shared with them into an apiary the owner never sees.
         hive_or_404(db, current_user, hive_id, accept_language, need="owner")
         apiary_or_404(db, current_user, body.apiary_id, accept_language, need="edit")
-    for field, value in body.model_dump(exclude_unset=True).items():
+    for field, value in changes.items():
         setattr(hive, field, value)
     db.commit()
     db.refresh(hive)

@@ -131,17 +131,90 @@ class OfflineInspectionQueueTest {
         coVerify(exactly = 0) { dao.delete(any()) }
     }
 
+    private fun httpError(code: Int) =
+        HttpException(Response.error<Any>(code, okhttp3.ResponseBody.create(null, "x")))
+
+    private fun entry(id: String, hive: String = "h1") =
+        PendingInspection(id, hive, gson.toJson(request.copy(clientId = id)), 1L)
+
     @Test
-    fun `flush drops an entry the server refuses so it cannot block the queue`() = runTest {
-        val entry = PendingInspection("c1", "h1", gson.toJson(request.copy(clientId = "c1")), 1L)
-        coEvery { dao.all() } returns listOf(entry)
-        coEvery { dao.count() } returns 0
-        coEvery { api.createInspection(any(), any()) } throws
-            HttpException(Response.error<Any>(404, okhttp3.ResponseBody.create(null, "gone")))
+    fun `flush never deletes an entry the server did not confirm`() = runTest {
+        for (code in listOf(400, 401, 403, 404, 408, 409, 422, 429, 500, 503)) {
+            clearMocks(api, dao)
+            coEvery { dao.all() } returns listOf(entry("c1"))
+            coEvery { dao.count() } returns 1
+            coEvery { api.createInspection(any(), any()) } throws httpError(code)
 
-        queue.flush()
+            queue.flush()
 
-        coVerify { dao.delete("c1") }
+            coVerify(exactly = 0) { dao.delete(any()) }
+            coVerify { dao.recordFailure("c1", any()) }
+        }
+    }
+
+    @Test
+    fun `an entry the server refuses does not block the ones behind it`() = runTest {
+        coEvery { dao.all() } returns listOf(entry("c1", "gone"), entry("c2"))
+        coEvery { dao.count() } returns 1
+        coEvery { api.createInspection("gone", any()) } throws httpError(404)
+        coEvery { api.createInspection("h1", any()) } returns saved()
+
+        // Nothing left that waiting would help: the worker must not retry for ever.
+        assertEquals(0, queue.flush())
+
+        coVerify { dao.delete("c2") }
+        coVerify(exactly = 0) { dao.delete("c1") }
+    }
+
+    @Test
+    fun `a server error on one entry does not block the others and is retried`() = runTest {
+        coEvery { dao.all() } returns listOf(entry("c1", "broken"), entry("c2"))
+        coEvery { dao.count() } returns 1
+        coEvery { api.createInspection("broken", any()) } throws httpError(500)
+        coEvery { api.createInspection("h1", any()) } returns saved()
+
+        assertEquals(1, queue.flush())
+
+        coVerify { dao.delete("c2") }
+    }
+
+    @Test
+    fun `an expired session or a rate limit stops the flush and keeps everything`() = runTest {
+        for (code in listOf(401, 429)) {
+            clearMocks(api, dao)
+            coEvery { dao.all() } returns listOf(entry("c1"), entry("c2"))
+            coEvery { dao.count() } returns 2
+            coEvery { api.createInspection(any(), any()) } throws httpError(code)
+
+            assertEquals(2, queue.flush())
+
+            coVerify(exactly = 1) { api.createInspection(any(), any()) }
+            coVerify(exactly = 0) { dao.delete(any()) }
+        }
+    }
+
+    @Test
+    fun `a first attempt that fails for now leaves the visit queued`() = runTest {
+        for (code in listOf(401, 429, 500, 503)) {
+            clearMocks(api, dao)
+            coEvery { api.createInspection(any(), any()) } throws httpError(code)
+
+            val result = queue.submit("h1", request)
+
+            assertTrue("HTTP $code", result.isPending())
+            coVerify(exactly = 0) { dao.delete(any()) }
+        }
+    }
+
+    @Test
+    fun `an unexpected error on the first attempt keeps the visit`() = runTest {
+        // Unknown is not a refusal: the server may or may not have it, and client_id makes a
+        // second send harmless.
+        coEvery { api.createInspection(any(), any()) } throws RuntimeException("unreadable answer")
+
+        assertTrue(queue.submit("h1", request).isPending())
+
+        coVerify(exactly = 0) { dao.delete(any()) }
     }
 
     @Test

@@ -270,12 +270,15 @@ final class MockInspectionService: InspectionServiceProtocol, @unchecked Sendabl
     var deleteError: Error? = nil
     /// Every create the queue attempted, so a test can check the retry carries the same client_id.
     var sentRequests: [InspectionCreateRequest] = []
+    /// Refusals for particular hives, ahead of `createResult`.
+    var createErrorByHive: [String: Error] = [:]
     var lastRequest: InspectionCreateRequest? { sentRequests.last }
 
     func list(hiveId: String, page: Int) async throws -> PaginatedResponse<InspectionOut> { try listResult.get() }
     func get(_ id: String) async throws -> InspectionOut { makeInspection(id: id) }
     func create(hiveId: String, request: InspectionCreateRequest) async throws -> InspectionOut {
         sentRequests.append(request)
+        if let error = createErrorByHive[hiveId] { throw error }
         return try createResult.get()
     }
     func update(_ id: String, request: InspectionCreateRequest) async throws -> InspectionOut { try updateResult.get() }

@@ -20,6 +20,9 @@ enum APIError: LocalizedError {
     /// A 429. For reporting a photo this means "you already did" (#661), not a failure.
     case tooManyRequests(String)
     case validation(String)
+    /// Any other 4xx: the server understood and said no, so asking again will not help. Told
+    /// apart from `server`, after which it may.
+    case rejected(String)
     case server(String)
     case network(Error)
     case decoding(Error)
@@ -32,6 +35,7 @@ enum APIError: LocalizedError {
         case .conflict(let m):  return m
         case .tooManyRequests(let m): return m
         case .validation(let m):return m
+        case .rejected(let m):  return m
         case .server(let m):    return m
         // No connection is not a fault, and the system's own sentence for it (on a phone without a
         // signal: the host name and "No address associated with hostname") reads like one (#704).
@@ -216,6 +220,8 @@ final class APIClient {
         case 409: throw APIError.conflict(msg)
         case 429: throw APIError.tooManyRequests(msg)
         case 422: throw APIError.validation(msg)
+        case 408: throw APIError.server(msg)
+        case 400..<500: throw APIError.rejected(msg)
         default:  throw APIError.server(msg)
         }
     }

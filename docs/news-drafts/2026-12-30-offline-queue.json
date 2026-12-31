@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-30",
+  "tag": "fix",
+  "text": {
+    "en": {
+      "title": "Waiting inspections stay on the phone",
+      "body": "If an inspection was waiting to upload and the server had a fault or your session had expired, the app could drop it. It now stays on the phone until the server has it. Deleting your account also removes the data stored for offline use."
+    },
+    "de": {
+      "title": "Wartende Kontrollen bleiben auf dem Handy",
+      "body": "Wartete eine Kontrolle auf das Hochladen und der Server hatte einen Fehler oder die Anmeldung war abgelaufen, konnte die App sie verwerfen. Jetzt bleibt sie auf dem Handy, bis der Server sie hat. Wer das Konto löscht, entfernt auch die für unterwegs gespeicherten Daten."
+    },
+    "fr": {
+      "title": "Les visites en attente restent sur le téléphone",
+      "body": "Si une visite attendait d’être envoyée pendant une panne du serveur ou après l’expiration de la session, l’application pouvait la perdre. Elle reste désormais sur le téléphone jusqu’à ce que le serveur l’ait reçue. Supprimer le compte efface aussi les données gardées pour le hors-ligne."
+    },
+    "es": {
+      "title": "Las revisiones pendientes se quedan en el teléfono",
+      "body": "Si una revisión esperaba a enviarse y el servidor fallaba o la sesión había caducado, la app podía descartarla. Ahora se queda en el teléfono hasta que el servidor la tiene. Al eliminar la cuenta se borran también los datos guardados para usarla sin conexión."
+    },
+    "pl": {
+      "title": "Oczekujące przeglądy zostają w telefonie",
+      "body": "Gdy przegląd czekał na wysłanie, a serwer miał błąd lub sesja wygasła, aplikacja mogła go usunąć. Teraz zostaje w telefonie, dopóki serwer go nie otrzyma. Usunięcie konta usuwa też dane zapisane do pracy bez zasięgu."
+    }
+  }
+}

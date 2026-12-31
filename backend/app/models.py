@@ -3,9 +3,9 @@ from datetime import date
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey,
-    Integer, LargeBinary, String, Text, JSON, UniqueConstraint, Enum as SAEnum, false
+    Integer, LargeBinary, String, Text, JSON, UniqueConstraint, Enum as SAEnum, event, false
 )
-from sqlalchemy.orm import backref, relationship
+from sqlalchemy.orm import backref, object_session, relationship
 
 from app.database import Base
 from app.clock import now_utc
@@ -13,6 +13,22 @@ from app.clock import now_utc
 
 def _uuid():
     return str(uuid.uuid4())
+
+
+class Versioned:
+    """What an app that edits offline needs to notice that somebody else was there first:
+    `version` goes up with every change. See "Offline Sync" in the API contract."""
+    version = Column(Integer, nullable=False, default=1, server_default="1")
+    updated_at = Column(DateTime, default=now_utc, nullable=True)
+
+
+@event.listens_for(Versioned, "before_update", propagate=True)
+def _next_version(mapper, connection, target):
+    # A flush also visits objects whose columns did not change, a parent that gained a child
+    # for one; those keep their version.
+    if object_session(target).is_modified(target, include_collections=False):
+        target.version = (target.version or 1) + 1
+        target.updated_at = now_utc()
 
 
 class User(Base):
@@ -106,7 +122,7 @@ class RateLimitHit(Base):
     created_at = Column(DateTime, default=now_utc, index=True)
 
 
-class Apiary(Base):
+class Apiary(Versioned, Base):
     __tablename__ = "apiaries"
 
     id = Column(String, primary_key=True, default=_uuid)
@@ -127,7 +143,7 @@ class Apiary(Base):
     field_definitions = relationship("FieldDefinition", back_populates="apiary", cascade="all, delete-orphan")
 
 
-class FieldDefinition(Base):
+class FieldDefinition(Versioned, Base):
     __tablename__ = "field_definitions"
 
     id = Column(String, primary_key=True, default=_uuid)
@@ -169,7 +185,7 @@ class QrToken(Base):
     hive = relationship("Hive", back_populates="qr_token_rel", uselist=False)
 
 
-class Hive(Base):
+class Hive(Versioned, Base):
     __tablename__ = "hives"
 
     id = Column(String, primary_key=True, default=_uuid)
@@ -201,7 +217,7 @@ class Hive(Base):
         return max(i.created_at for i in self.inspections)
 
 
-class Inspection(Base):
+class Inspection(Versioned, Base):
     __tablename__ = "inspections"
 
     id = Column(String, primary_key=True, default=_uuid)
@@ -258,6 +274,8 @@ class HiveMove(Base):
     from_apiary_id = Column(String, ForeignKey("apiaries.id", ondelete="SET NULL"), nullable=True)
     to_apiary_id = Column(String, ForeignKey("apiaries.id", ondelete="SET NULL"), nullable=True)
     moved_on = Column(Date, nullable=False, index=True)
+    #: The id the client gave this move, shared by its hives: a repeat finds it again.
+    request_id = Column(String, nullable=True, index=True)
     forage = Column(String(100), nullable=True)
     note = Column(Text, nullable=True)
     from_name = Column(String, nullable=False)
@@ -273,7 +291,7 @@ class HiveMove(Base):
     created_by = relationship("User", foreign_keys=[created_by_id])
 
 
-class PlannedTreatment(Base):
+class PlannedTreatment(Versioned, Base):
     """A treatment that is going to happen: which product, for which hive or apiary, by when.
 
     What has already happened stays the `treatment_applied` text of an inspection; this is the plan,

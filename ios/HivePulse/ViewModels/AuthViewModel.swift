@@ -189,6 +189,9 @@ final class AuthViewModel: ObservableObject {
         do {
             try await service.deleteMe()
             KeychainService.shared.clearAll()
+            // Only after the server said yes: until then the account exists and so does its queue.
+            await OfflineInspectionQueue.shared.clear()
+            OfflineStore.shared.clear()
             currentUser = nil
             isAuthenticated = false
         } catch {
