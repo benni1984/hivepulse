@@ -19,6 +19,9 @@ At the apiary there is usually no signal, so the field path works without one:
   is what the queue uses — routing the queue through `InspectionService` would put an entry back into it.
 - **Recording an inspection** always goes through `OfflineInspectionQueue`: stored before the request,
   sent with the `client_id` the server deduplicates on (api-contract.md), removed only once confirmed.
+  No error deletes a waiting entry (#868): a refusal (400/403/404/409/422) leaves it parked while the
+  others go; only a refused *first* attempt is dropped, because the open form shows the reason. A queue
+  file that cannot be read is never written over.
   The queue is flushed on launch and whenever the app becomes active (`scenePhase`); there is no
   background upload while the app is closed.
 - Queued visits carry the id prefix `pending:` (`InspectionOut.isPending`), show "Waiting to upload" in

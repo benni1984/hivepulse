@@ -126,6 +126,10 @@ class AuthRepository @Inject constructor(
     suspend fun deleteAccount() {
         api.deleteMe()
         tokenStore.clear()
+        // Only after the server said yes: until then the account exists and so does its queue.
+        cache.clear()
+        queue.clear()
+        syncScheduler.cancel()
     }
 
     suspend fun getReminderSettings(): ReminderSettingsOut = api.getReminderSettings()

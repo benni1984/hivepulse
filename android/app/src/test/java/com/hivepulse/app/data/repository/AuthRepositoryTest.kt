@@ -192,6 +192,28 @@ class AuthRepositoryTest {
     }
 
     @Test
+    fun `deleteAccount removes the offline cache and the queue`() = runTest {
+        coEvery { api.deleteMe() } returns mockk(relaxed = true)
+
+        repo.deleteAccount()
+
+        coVerify { cache.clear() }
+        coVerify { queue.clear() }
+        verify { syncScheduler.cancel() }
+    }
+
+    @Test
+    fun `a refused deletion keeps the offline data`() = runTest {
+        coEvery { api.deleteMe() } throws RuntimeException("server down")
+
+        runCatching { repo.deleteAccount() }
+
+        coVerify(exactly = 0) { cache.clear() }
+        coVerify(exactly = 0) { queue.clear() }
+        verify(exactly = 0) { tokenStore.clear() }
+    }
+
+    @Test
     fun `getReminderSettings delegates to api`() = runTest {
         val r = reminder()
         coEvery { api.getReminderSettings() } returns r
