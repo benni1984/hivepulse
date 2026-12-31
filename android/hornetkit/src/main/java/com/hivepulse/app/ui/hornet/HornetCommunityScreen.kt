@@ -15,6 +15,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
+import coil.request.ImageRequest
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 import com.hivepulse.hornetkit.R
 import com.hivepulse.app.data.api.HornetSightingOut
 import com.hivepulse.app.data.repository.ReportResult
@@ -76,7 +79,7 @@ private fun SightingCard(sighting: HornetSightingOut, vm: HornetViewModel) {
         Column {
             // Photo
             SubcomposeAsyncImage(
-                model = sighting.photoUrl,
+                model = sightingPhotoRequest(LocalContext.current, sighting.photoUrl),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().height(200.dp)
@@ -141,3 +144,10 @@ private fun SightingCard(sighting: HornetSightingOut, vm: HornetViewModel) {
         }
     }
 }
+
+// Wikimedia and others answer 403 to a bare "okhttp/x" agent (#880): say who is asking.
+internal fun sightingPhotoRequest(context: Context, url: String?): ImageRequest =
+    ImageRequest.Builder(context)
+        .data(url)
+        .addHeader("User-Agent", "HivePulse-Android (https://hivepulse.multihead.de)")
+        .build()

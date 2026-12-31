@@ -35,6 +35,28 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-31',
+    title: t(
+      'A truer Varroa chart',
+      'Genaueres Varroa-Diagramm',
+      'Un graphique Varroa plus fidèle',
+      'Un gráfico de varroa más fiel',
+      'Dokładniejszy wykres warrozy',
+    ),
+    items: [
+      {
+        kind: 'fixed',
+        text: t(
+          'On the website, the line in the Varroa chart no longer dips below the values you recorded.',
+          'Auf der Website läuft die Linie im Varroa-Diagramm nicht mehr unter die erfassten Werte.',
+          'Sur le site web, la courbe Varroa ne descend plus sous les valeurs que vous avez saisies.',
+          'En la web, la línea del gráfico de varroa ya no baja por debajo de los valores registrados.',
+          'Na stronie linia na wykresie warrozy nie schodzi już poniżej zapisanych wartości.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-30',
     title: t(
       'Faster start, nothing lost offline',

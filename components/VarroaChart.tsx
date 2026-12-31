@@ -23,7 +23,8 @@ export default function VarroaChart({ data, levelLabels }: { data: Point[]; leve
             data: data.map(p => p.value),
             borderColor: '#b91c1c',
             backgroundColor: 'rgba(185,28,28,0.08)',
-            tension: 0.3,
+            // Smooth, but never past a measured level: plain tension dipped below "none" (#881).
+            cubicInterpolationMode: 'monotone',
             fill: true,
             pointRadius: 4,
             pointBackgroundColor: '#b91c1c',
