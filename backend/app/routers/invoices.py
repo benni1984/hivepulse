@@ -513,8 +513,11 @@ def create_credit(invoice_id: str, body: CreditIn, user: InvoiceUser, db: DB,
         raise HTTPException(422, detail=error("INVOICE_CREDIT_INVALID", accept_language))
     ht, tva, ttc = calc.totals(lines)
     # Without a date of its own, a credit note is never earlier than the document before it.
-    day = body.issue_date or max(today_utc(), date.fromisoformat(_last_issue_date(db, user) or "1900-01-01"))
+    day = body.issue_date or max(today_utc(), date.fromisoformat(_last_issue_date(db, user) or "1900-01-01"), date.fromisoformat(original.issue_date))
     _check_issue_date(db, user, day, accept_language)
+    # Each year counts on its own, so the check above does not see an invoice of next year.
+    if day.isoformat() < original.issue_date:
+        raise HTTPException(422, detail=error("INVOICE_DATE_TOO_EARLY", accept_language))
 
     def make(seq: int, number: str) -> Invoice:
         return Invoice(
