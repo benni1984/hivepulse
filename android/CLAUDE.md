@@ -19,6 +19,8 @@ At the apiary there is usually no signal, so the field path works without one:
   *before* the request, carries a `client_id` the server uses to ignore a repeated POST (api-contract.md),
   and is deleted only once the server confirmed it. `InspectionSyncWorker` (WorkManager, network
   constraint, exponential backoff) uploads what is waiting.
+- **No error deletes a waiting entry** (#868): a refusal (400/403/404/409/422) leaves it parked while the
+  others go; only a refused *first* attempt is dropped, because the open form shows the reason.
 - Queued visits appear in the hive's list marked "Waiting to upload" (`offline_pending_upload`), cannot be
   opened or deleted, and carry the id prefix `pending:` (`InspectionOut.isPending()`).
 - **Signing out** clears cache and queue. **A session that ends by itself does not** (#467, #469):

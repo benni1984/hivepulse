@@ -64,6 +64,36 @@ final class OfflineStore {
         }
     }
 
+    // MARK: - What exists nowhere else
+    //
+    // A cache that cannot be read is fetched again. The upload queue cannot be, so for it "no
+    // file" and "a file that cannot be read" must not look alike: the next save would overwrite it.
+
+    /// Nil when there is no file. Throws, and touches nothing, when the file cannot be read (locked
+    /// device, I/O error). A file that reads but does not decode is moved aside, so its content
+    /// stays on the device and later entries can still be queued.
+    func loadPreserving<T: Decodable>(_ type: T.Type, for key: String) throws -> T? {
+        try queue.sync {
+            let url = file(key)
+            guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+            let data = try Data(contentsOf: url)
+            do {
+                return try decoder.decode(type, from: data)
+            } catch {
+                let aside = directory.appendingPathComponent("\(key).unreadable-\(UUID().uuidString).json")
+                try FileManager.default.moveItem(at: url, to: aside)
+                return nil
+            }
+        }
+    }
+
+    /// `save` for data that must not be lost quietly.
+    func saveOrThrow<T: Encodable>(_ value: T, for key: String) throws {
+        try queue.sync {
+            try encoder.encode(value).write(to: file(key), options: .completeFileProtection)
+        }
+    }
+
     func remove(_ key: String) {
         queue.sync { try? FileManager.default.removeItem(at: file(key)) }
     }

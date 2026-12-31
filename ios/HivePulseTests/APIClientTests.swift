@@ -91,6 +91,10 @@ extension APIClientTests {
         XCTAssertEqual(error.errorDescription, "Invalid email or password.")
     }
 
+    func test_aRefusalKeepsTheServersSentence() {
+        XCTAssertEqual(APIError.rejected("Read-only access.").errorDescription, "Read-only access.")
+    }
+
     func test_anExpiredSessionStillSaysTheSessionExpired() {
         // The other half: on a call that carried a token, a 401 does mean the session is over,
         // and that sentence is the right one. Fixing the first case must not lose this.

@@ -227,6 +227,29 @@ final class AuthViewModelTests: XCTestCase {
         XCTAssertNil(vm.errorMessage)
     }
 
+    func test_deleteAccount_removesTheOfflineData() async {
+        defer { OfflineStore.shared.clear() }
+        await vm.login(email: "a@b.com", password: "pass")
+        OfflineStore.shared.save(["a cached hive"], for: OfflineStore.Key.apiaries)
+        OfflineStore.shared.save(["a queued visit"], for: OfflineStore.Key.pendingInspections)
+
+        await vm.deleteAccount()
+
+        XCTAssertNil(OfflineStore.shared.load([String].self, for: OfflineStore.Key.apiaries))
+        XCTAssertNil(OfflineStore.shared.load([String].self, for: OfflineStore.Key.pendingInspections))
+    }
+
+    func test_deleteAccount_refused_keepsTheOfflineData() async {
+        defer { OfflineStore.shared.clear() }
+        await vm.login(email: "a@b.com", password: "pass")
+        OfflineStore.shared.save(["a queued visit"], for: OfflineStore.Key.pendingInspections)
+        svc.deleteMeError = APIError.server("down")
+
+        await vm.deleteAccount()
+
+        XCTAssertNotNil(OfflineStore.shared.load([String].self, for: OfflineStore.Key.pendingInspections))
+    }
+
     func test_sessionExpired_keepsTheOfflineData() async {
         // The opposite of logout(), and deliberately so: the same beekeeper is about to sign back
         // in, and a visit waiting in the queue exists nowhere else (#469). What keeps it from the

@@ -21,7 +21,8 @@ struct PendingInspection: Codable {
 ///
 /// The queue is the reason an inspection is never lost: the entry is written before any
 /// network attempt, carries a `client_id` so a retry cannot duplicate the visit on the
-/// server, and is only removed once the server confirmed it.
+/// server, and is only removed once the server confirmed it. The one exception is a refusal of
+/// the first attempt, which the person still looking at the form is told about.
 actor OfflineInspectionQueue {
 
     static let shared = OfflineInspectionQueue()
@@ -34,10 +35,16 @@ actor OfflineInspectionQueue {
         self.service = service
     }
 
-    private var entries: [PendingInspection] {
-        get { store.load([PendingInspection].self, for: OfflineStore.Key.pendingInspections) ?? [] }
-        set { store.save(newValue, for: OfflineStore.Key.pendingInspections) }
+    private func load() throws -> [PendingInspection] {
+        try store.loadPreserving([PendingInspection].self, for: OfflineStore.Key.pendingInspections) ?? []
     }
+
+    /// Reads, changes and writes in one go. Writes nothing when the file cannot be read.
+    private func update(_ change: ([PendingInspection]) -> [PendingInspection]) throws {
+        try store.saveOrThrow(change(try load()), for: OfflineStore.Key.pendingInspections)
+    }
+
+    private var entries: [PendingInspection] { (try? load()) ?? [] }
 
     var count: Int { entries.count }
 
@@ -52,16 +59,19 @@ actor OfflineInspectionQueue {
         let entry = PendingInspection(
             clientId: clientId, hiveId: hiveId, request: withId, createdAt: Date()
         )
-        entries.append(entry)
+        var storageError: Error?
+        do { try update { $0 + [entry] } } catch { storageError = error }
 
         do {
             let saved = try await service.create(hiveId: hiveId, request: withId)
             remove(clientId: clientId)
             return saved
         } catch {
-            guard error.isOffline else {
-                // A rejection from the server (validation, deleted hive, expired session)
-                // will not pass on a retry — surface it instead of queueing silently.
+            // Not stored: never claim that it is waiting. The form keeps what was typed.
+            if let storageError { throw storageError }
+            guard !error.isRefusal else {
+                // Validation, a deleted hive, no write access: the form is still open, so say
+                // so there instead of queueing what cannot be sent.
                 remove(clientId: clientId)
                 throw error
             }
@@ -69,23 +79,29 @@ actor OfflineInspectionQueue {
         }
     }
 
-    /// Sends everything that is waiting. Returns the number still queued afterwards.
+    /// Sends everything that is waiting. Returns how many are worth another try.
+    ///
+    /// Nothing is removed without the server's confirmation. An entry it refuses stays where it
+    /// is (it goes again with the next flush, in case access came back) and the ones behind it
+    /// still go.
     @discardableResult
     func flush() async -> Int {
+        var refused = 0
         for entry in entries {
             do {
                 _ = try await service.create(hiveId: entry.hiveId, request: entry.request)
                 remove(clientId: entry.clientId)
             } catch {
-                if error.isOffline {
-                    recordFailure(clientId: entry.clientId, error: error)
-                    break // still no connection — the rest will not fare better
+                recordFailure(clientId: entry.clientId, error: error)
+                if error.isRefusal {
+                    refused += 1
+                    continue
                 }
-                // The server refused this entry; keeping it would block the queue forever.
-                remove(clientId: entry.clientId)
+                // No connection, no session, too many requests: the rest will not fare better.
+                if error.isOffline || error.stopsTheUpload { break }
             }
         }
-        return entries.count
+        return max(entries.count - refused, 0)
     }
 
     func clear() {
@@ -93,16 +109,36 @@ actor OfflineInspectionQueue {
     }
 
     private func remove(clientId: String) {
-        entries = entries.filter { $0.clientId != clientId }
+        try? update { $0.filter { $0.clientId != clientId } }
     }
 
     private func recordFailure(clientId: String, error: Error) {
-        entries = entries.map { entry in
-            guard entry.clientId == clientId else { return entry }
-            var updated = entry
-            updated.attempts += 1
-            updated.lastError = error.localizedDescription
-            return updated
+        try? update { entries in
+            entries.map { entry in
+                guard entry.clientId == clientId else { return entry }
+                var updated = entry
+                updated.attempts += 1
+                updated.lastError = error.localizedDescription
+                return updated
+            }
+        }
+    }
+}
+
+private extension Error {
+    /// A real "no" from the server: sending the same thing again will not change the answer. An
+    /// expired session, a rate limit and a server error pass with time.
+    var isRefusal: Bool {
+        switch self as? APIError {
+        case .rejected, .notFound, .conflict, .validation: return true
+        default: return false
+        }
+    }
+
+    var stopsTheUpload: Bool {
+        switch self as? APIError {
+        case .unauthorized, .tooManyRequests: return true
+        default: return false
         }
     }
 }

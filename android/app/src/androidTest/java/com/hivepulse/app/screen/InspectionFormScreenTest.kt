@@ -9,9 +9,12 @@ import com.hivepulse.app.data.local.TokenStore
 import com.hivepulse.app.di.NetworkModule
 import dagger.hilt.android.testing.*
 import io.mockk.*
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.*
 import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
+import retrofit2.HttpException
+import retrofit2.Response
 import javax.inject.Inject
 
 @HiltAndroidTest
@@ -160,13 +163,15 @@ class InspectionFormScreenTest {
 
     @Test
     fun inspectionForm_showsErrorBannerOnSaveFailure() {
-        coEvery { apiService.createInspection(any(), any()) } throws RuntimeException("Server unavailable")
+        // A refusal: anything that may pass later is queued instead of shown (#868).
+        val refusal = HttpException(Response.error<Any>(422, "bad".toResponseBody()))
+        coEvery { apiService.createInspection(any(), any()) } throws refusal
         navigateToInspectionForm()
         composeRule.onNodeWithText("Save").performScrollTo().performClick()
         coVerify(timeout = 3_000) { apiService.createInspection(any(), any()) }
         composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithText("Server unavailable").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText(refusal.message!!).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Server unavailable").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(refusal.message!!).performScrollTo().assertIsDisplayed()
     }
 }
