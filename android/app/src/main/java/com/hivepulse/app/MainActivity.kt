@@ -45,6 +45,9 @@ import androidx.navigation.compose.rememberNavController
 import com.hivepulse.app.data.local.AppLanguage
 import com.hivepulse.app.data.local.TokenStore
 import com.hivepulse.app.data.session.SessionEvents
+import com.hivepulse.app.data.repository.SyncRepository
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.hivepulse.app.ui.navigation.HivePulseNavGraph
 import com.hivepulse.app.ui.navigation.Routes
 import com.hivepulse.app.ui.theme.Amber500
@@ -118,6 +121,13 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var tokenStore: TokenStore
     @Inject lateinit var onboardingStore: OnboardingStore
     @Inject lateinit var sessionEvents: SessionEvents
+    @Inject lateinit var syncRepository: SyncRepository
+
+    override fun onStart() {
+        super.onStart()
+        // Back in front: the local copy is brought up to date, if it is not fresh already.
+        lifecycleScope.launch { runCatching { syncRepository.syncIfStale() } }
+    }
 
     // Android 12 and older have no language per app; there it is applied here.
     override fun attachBaseContext(newBase: Context) {

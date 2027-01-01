@@ -71,6 +71,12 @@ interface ApiService {
     @GET("field-definitions")
     suspend fun listFieldDefinitions(): List<FieldDefinitionOut>
 
+    // Offline sync
+    @GET("sync/snapshot")
+    suspend fun syncSnapshot(@Query("cursor") cursor: String? = null): SyncSnapshot
+
+    // Custom fields, continued
+
     @POST("field-definitions")
     suspend fun createFieldDefinition(@Body body: FieldDefinitionCreate): FieldDefinitionOut
 

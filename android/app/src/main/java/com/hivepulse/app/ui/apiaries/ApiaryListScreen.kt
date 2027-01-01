@@ -26,6 +26,8 @@ import com.hivepulse.app.ui.home.HomeSummaryViewModel
 import com.hivepulse.app.ui.home.homeSummaryItems
 import com.hivepulse.app.ui.sharing.InvitationsViewModel
 import com.hivepulse.app.ui.sharing.invitationItems
+import com.hivepulse.app.ui.sync.SyncStatusLine
+import com.hivepulse.app.ui.sync.SyncStatusViewModel
 import com.hivepulse.app.ui.common.ErrorBanner
 import com.hivepulse.app.ui.feedback.FeedbackPromptCard
 import com.hivepulse.app.ui.feedback.FeedbackPromptViewModel
@@ -54,7 +56,9 @@ fun ApiaryListScreen(
     homeVm: HomeSummaryViewModel = hiltViewModel(),
     feedbackVm: FeedbackPromptViewModel = hiltViewModel(),
     newsVm: com.hivepulse.app.ui.news.NewsViewModel = hiltViewModel(),
+    syncVm: SyncStatusViewModel = hiltViewModel(),
 ) {
+    val syncStatus by syncVm.state.collectAsState()
     val news by newsVm.state.collectAsState()
     val state by vm.state.collectAsState()
     val home by homeVm.state.collectAsState()
@@ -62,7 +66,7 @@ fun ApiaryListScreen(
     var showCreate by remember { mutableStateOf(false) }
     var showRedeem by remember { mutableStateOf(false) }
     // Coming back from another screen is when an invitation may have arrived.
-    LaunchedEffect(Unit) { invitationsVm.load(); homeVm.load(); feedbackVm.refresh(); newsVm.load() }
+    LaunchedEffect(Unit) { invitationsVm.load(); homeVm.load(); feedbackVm.refresh(); newsVm.load(); syncVm.load() }
 
     Scaffold(
         topBar = {
@@ -128,6 +132,7 @@ fun ApiaryListScreen(
                     contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    item { SyncStatusLine(syncStatus) }
                     state.error?.takeIf { !showCreate }?.let { item { ErrorBanner(it) { vm.clearError() } } }
                     invitations.error?.let { item { ErrorBanner(it) { invitationsVm.clearError() } } }
                     if (invitations.linkInvalid) {

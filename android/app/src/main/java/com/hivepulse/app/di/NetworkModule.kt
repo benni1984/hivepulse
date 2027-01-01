@@ -2,6 +2,8 @@ package com.hivepulse.app.di
 
 import com.hivepulse.app.data.api.ApiService
 import com.hivepulse.app.data.local.TokenStore
+import com.hivepulse.app.data.local.WriteTracker
+import okhttp3.Interceptor
 import com.hivepulse.app.data.session.SessionAuthenticator
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -26,6 +28,7 @@ object NetworkModule {
         // Its own class now: an anonymous object here was unreachable for any test, and the
         // instrumented tests uninstall this module outright (#467).
         sessionAuthenticator: SessionAuthenticator,
+        writes: WriteTracker,
     ): OkHttpClient =
         OkHttpClient.Builder()
             // A limit on the whole call, which okhttp does not set by default (#599). The
@@ -45,6 +48,7 @@ object NetworkModule {
                 tokenStore.accessToken?.let { builder.header("Authorization", "Bearer $it") }
                 chain.proceed(builder.build())
             }
+            .addInterceptor(writeTrackingInterceptor(writes))
             .authenticator(sessionAuthenticator)
             .addInterceptor(HttpLoggingInterceptor().apply {
                 // BODY logging includes the Authorization: Bearer header — never ship
@@ -64,4 +68,18 @@ object NetworkModule {
     @Provides @Singleton
     fun provideApiService(retrofit: Retrofit): ApiService =
         retrofit.create(ApiService::class.java)
+}
+
+/** Notes every request that changes something, for the sync (see [WriteTracker]). */
+fun writeTrackingInterceptor(writes: WriteTracker) = Interceptor { chain ->
+    val request = chain.request()
+    // Signing in and renewing a token change nothing a snapshot holds.
+    val changes = request.method != "GET" && "auth" !in request.url.pathSegments
+    if (!changes) return@Interceptor chain.proceed(request)
+    writes.begin()
+    try {
+        chain.proceed(request)
+    } finally {
+        writes.end()
+    }
 }

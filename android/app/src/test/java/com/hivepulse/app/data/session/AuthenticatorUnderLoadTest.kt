@@ -76,7 +76,7 @@ class AuthenticatorUnderLoadTest {
             api = object : Lazy<ApiService> { override fun get() = service },
             sessionEvents = sessionEvents,
         )
-        val client = NetworkModule.provideOkHttpClient(tokenStore, authenticator)
+        val client = NetworkModule.provideOkHttpClient(tokenStore, authenticator, com.hivepulse.app.data.local.WriteTracker())
         service = Retrofit.Builder()
             .baseUrl(server.url("/api/v1/"))
             .client(client)

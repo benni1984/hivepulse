@@ -36,6 +36,7 @@ struct ApiaryListView: View {
     /// Important announcements (#736), shown above the list until dismissed.
     @StateObject private var newsVM = NewsViewModel()
     @State private var showNews = false
+    @StateObject private var syncStatus = SyncStatusModel()
     @State private var showCreate = false
     /// Asked once, three days in (#546). `false` until the store has been read in `.task`, so
     /// the card never flashes at somebody who has already answered.
@@ -198,6 +199,13 @@ struct ApiaryListView: View {
                 }
             } else {
                 List {
+                    if let status = syncStatus.text {
+                        Text(status)
+                            .font(.dmSans(13))
+                            .foregroundColor(.secondary)
+                            .listRowBackground(Color.clear)
+                            .accessibilityIdentifier("syncStatus")
+                    }
                     if newsVM.banner != nil {
                         // An important announcement above the question: it is news the beekeeper
                         // should read, the card below is only us asking.
@@ -302,6 +310,7 @@ struct ApiaryListView: View {
             await invitationsVM.load()
             await homeVM.load()
             await newsVM.load()
+            await syncStatus.load()
         }
         .sheet(isPresented: $showNews) {
             NavigationStack { NewsView(onClose: { showNews = false }) }
@@ -310,6 +319,7 @@ struct ApiaryListView: View {
             await apiaryVM.load()
             await invitationsVM.load()
             await homeVM.load()
+            await syncStatus.load(force: true)
         }
         .sheet(isPresented: $showCreate) {
             ApiaryFormView(mode: .create) { name, desc, lat, lon, addr, isPublic in

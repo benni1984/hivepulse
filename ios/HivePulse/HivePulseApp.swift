@@ -130,10 +130,15 @@ struct HivePulseApp: App {
                             // Inspections recorded at the apiary go up as soon as the app
                             // is open again with a connection.
                             await OfflineInspectionQueue.shared.flush()
+                            // Reading comes after the upload, so the copy has what was just sent.
+                            await SyncService.shared.syncIfStale()
                         }
                         .onChange(of: scenePhase) { _, phase in
                             if phase == .active {
-                                Task { await OfflineInspectionQueue.shared.flush() }
+                                Task {
+                                    await OfflineInspectionQueue.shared.flush()
+                                    await SyncService.shared.syncIfStale()
+                                }
                             }
                         }
                         .onReceive(NotificationCenter.default.publisher(for: .apnsTokenReceived)) { note in
