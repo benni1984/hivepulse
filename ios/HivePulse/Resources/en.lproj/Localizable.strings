@@ -130,6 +130,10 @@
 "alert.error" = "Error";
 "error.apiaryHasHives" = "Please delete all hives in this apiary before deleting it.";
 "alert.logoutConfirm" = "Are you sure you want to log out?";
+"alert.logoutPending" = "Inspections not uploaded yet: %d. They exist only on this device.";
+"alert.logoutUploadIncomplete" = "Still not uploaded: %d. Check your connection and try again.";
+"action.uploadNow" = "Upload now";
+"action.discardLogout" = "Discard and log out";
 "alert.batchCountHint" = "Enter the number of QR codes to generate (1–50).";
 
 /* Stats */

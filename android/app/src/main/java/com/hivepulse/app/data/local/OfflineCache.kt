@@ -18,9 +18,11 @@ import javax.inject.Singleton
  */
 @Singleton
 class OfflineCache @Inject constructor(
-    private val dao: CacheDao,
+    private val storage: OfflineStorage,
     private val gson: Gson,
 ) {
+    private val dao get() = storage.db().cacheDao()
+
     private fun now() = System.currentTimeMillis()
 
     suspend fun putApiaries(items: List<ApiaryOut>) =
@@ -62,13 +64,6 @@ class OfflineCache @Inject constructor(
     suspend fun fieldDefinitions(apiaryId: String?): List<FieldDefinitionOut> =
         dao.fieldDefinitions(apiaryId).map { gson.fromJson(it.json, FieldDefinitionOut::class.java) }
 
-    /** Called on sign-out: another account must not see these rows. */
-    suspend fun clear() {
-        dao.clearApiaries()
-        dao.clearHives()
-        dao.clearInspections()
-        dao.clearFieldDefinitions()
-    }
 }
 
 /**

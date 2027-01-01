@@ -99,7 +99,7 @@ struct HivePulseApp: App {
             KeychainService.shared.refreshToken = "ui-test-refresh"
             MockURLProtocol.configure(MockURLProtocol.apiaryWithHiveHandlers)
             MockURLProtocol.failWritesAsOffline = true
-            OfflineStore.shared.clear()
+            OfflineStore.shared.deleteCurrent()
             APIClient.shared = .forUITesting()
         } else if args.contains("-mockServer") {
             MockURLProtocol.configure(MockURLProtocol.unauthenticatedHandlers)

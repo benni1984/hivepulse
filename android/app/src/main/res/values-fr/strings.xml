@@ -208,6 +208,10 @@
     <!-- Alerts -->
     <string name="alert_delete_apiary">Supprimer le rucher « %1$s » ? Cette action est irréversible.</string>
     <string name="alert_logout_confirm">Voulez-vous vraiment vous déconnecter ?</string>
+    <string name="alert_logout_pending">Visites pas encore envoyées : %1$d. Elles n’existent que sur cet appareil.</string>
+    <string name="alert_logout_upload_incomplete">Toujours pas envoyées : %1$d. Vérifiez votre connexion et réessayez.</string>
+    <string name="action_upload_now">Envoyer maintenant</string>
+    <string name="action_discard_logout">Abandonner et se déconnecter</string>
 
     <!-- Empty states -->
     <string name="empty_apiaries_title">Aucun rucher.\nAppuyez sur + pour ajouter votre premier rucher.</string>

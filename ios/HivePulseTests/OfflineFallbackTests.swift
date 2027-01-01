@@ -40,44 +40,50 @@ final class OfflineFallbackTests: XCTestCase {
     // MARK: - The store itself
 
     func test_storedValuesSurviveANewStoreOnTheSameFolder() {
-        store.save([makeApiary(id: "a-1")], for: OfflineStore.Key.apiaries)
+        store.replaceApiaries([makeApiary(id: "a-1")])
 
-        let reopened = OfflineStore(directory: directory)
-        let cached = reopened.load([ApiaryOut].self, for: OfflineStore.Key.apiaries)
+        let cached = OfflineStore(directory: directory).apiaries()
 
-        XCTAssertEqual(cached?.count, 1)
-        XCTAssertEqual(cached?.first?.id, "a-1")
+        XCTAssertEqual(cached.map(\.id), ["a-1"])
     }
 
-    func test_inspectionsRoundTripIncludingTheirDates() throws {
+    func test_inspectionsRoundTripIncludingTheirDates() {
         let inspection = makeInspection(id: "i-1")
-        store.save([inspection], for: OfflineStore.Key.inspections(hiveId: "h-1"))
+        store.rememberInspections([inspection])
 
-        let cached = store.load([InspectionOut].self, for: OfflineStore.Key.inspections(hiveId: "h-1"))
+        let cached = store.inspections(hiveId: inspection.hiveId)
 
-        XCTAssertEqual(cached?.first?.id, "i-1")
+        XCTAssertEqual(cached.first?.id, "i-1")
         XCTAssertEqual(
-            cached?.first?.createdAt.timeIntervalSince1970 ?? 0,
+            cached.first?.createdAt.timeIntervalSince1970 ?? 0,
             inspection.createdAt.timeIntervalSince1970,
             accuracy: 1
         )
     }
 
     func test_aScannedQrCodeFindsItsHive() {
-        store.rememberHives([makeHive(id: "h-1")])
+        store.rememberHive(makeHive(id: "h-1"))
 
         XCTAssertEqual(store.hive(qrToken: makeHive(id: "h-1").qrToken)?.id, "h-1")
         XCTAssertEqual(store.hive(id: "h-1")?.id, "h-1")
         XCTAssertNil(store.hive(qrToken: "unknown-token"))
     }
 
+    func test_aNewApiaryListReplacesTheStoredOne() {
+        store.replaceApiaries([makeApiary(id: "a-1"), makeApiary(id: "a-2")])
+
+        store.replaceApiaries([makeApiary(id: "a-2")])
+
+        XCTAssertEqual(store.apiaries().map(\.id), ["a-2"])
+    }
+
     func test_signingOutRemovesEverything() {
-        store.save([makeApiary(id: "a-1")], for: OfflineStore.Key.apiaries)
-        store.rememberHives([makeHive(id: "h-1")])
+        store.replaceApiaries([makeApiary(id: "a-1")])
+        store.rememberHive(makeHive(id: "h-1"))
 
-        store.clear()
+        store.deleteCurrent()
 
-        XCTAssertNil(store.load([ApiaryOut].self, for: OfflineStore.Key.apiaries))
+        XCTAssertTrue(store.apiaries().isEmpty)
         XCTAssertNil(store.hive(id: "h-1"))
     }
 
@@ -99,7 +105,7 @@ final class OfflineFallbackTests: XCTestCase {
     }
 
     func test_offlineTheListCombinesQueuedAndCachedVisits() async throws {
-        store.save([makeInspection(id: "i-1")], for: OfflineStore.Key.inspections(hiveId: "h-1"))
+        store.rememberInspections([makeInspection(id: "i-1")])
         let queue = OfflineInspectionQueue(store: store, service: MockInspectionService().offline())
         _ = try? await queue.submit(hiveId: "h-1", request: minimalRequest())
 
@@ -128,7 +134,7 @@ final class OfflineFallbackTests: XCTestCase {
     }
 
     func test_aServerErrorIsNotAnsweredFromTheCache() async {
-        store.save([makeInspection(id: "i-1")], for: OfflineStore.Key.inspections(hiveId: "h-1"))
+        store.rememberInspections([makeInspection(id: "i-1")])
         let api = MockInspectionService()
         api.listResult = .failure(APIError.unauthorized)
         let queue = OfflineInspectionQueue(store: store, service: api)

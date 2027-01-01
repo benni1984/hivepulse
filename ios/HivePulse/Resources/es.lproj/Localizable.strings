@@ -130,6 +130,10 @@
 "alert.error" = "Error";
 "error.apiaryHasHives" = "Por favor, elimina todas las colmenas de este colmenar antes de eliminarlo.";
 "alert.logoutConfirm" = "¿Seguro que quieres cerrar sesión?";
+"alert.logoutPending" = "Revisiones aún sin enviar: %d. Solo están en este dispositivo.";
+"alert.logoutUploadIncomplete" = "Siguen sin enviarse: %d. Comprueba tu conexión e inténtalo de nuevo.";
+"action.uploadNow" = "Enviar ahora";
+"action.discardLogout" = "Descartar y cerrar sesión";
 "alert.batchCountHint" = "Introduce el número de códigos QR a generar (1–50).";
 
 /* Stats */
