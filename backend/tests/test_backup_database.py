@@ -80,6 +80,11 @@ def test_nothing_is_stored_or_deleted_when_a_step_fails(monkeypatch, step):
     assert calls[-1] == step
 
 
+def test_age_is_a_checked_release_new_enough_for_a_post_quantum_key():
+    assert "age-v1.4.0-linux-amd64.tar.gz" in WORKFLOW and "sha256sum --check" in WORKFLOW
+    assert "apt-get install -y postgresql-client-17\n" in WORKFLOW
+
+
 def test_the_workflow_keeps_the_dump_out_of_the_public_repository():
     assert "upload-artifact" not in WORKFLOW
     assert "access: 'private'" in (ROOT / "scripts/blob_store.mjs").read_text(encoding="utf-8")

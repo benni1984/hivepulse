@@ -35,10 +35,15 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install the Postgres 17 client, age and the Blob client
+      - name: Install the Postgres 17 client, a current age and the Blob client
         run: |
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y postgresql-client-17 age
+          sudo apt-get install -y postgresql-client-17
+          # Ubuntu's age is too old for a post-quantum key (age1pq1...): a fixed release, checked.
+          curl -fsSL -o "$RUNNER_TEMP/age.tar.gz" https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  $RUNNER_TEMP/age.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/age" >> "$GITHUB_PATH"
           mkdir -p "$RUNNER_TEMP/blob"
           cp scripts/blob_store.mjs "$RUNNER_TEMP/blob/"
           npm install --prefix "$RUNNER_TEMP/blob" --no-audit --no-fund @vercel/blob@2.3

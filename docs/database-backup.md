@@ -10,7 +10,8 @@ Neon's own point-in-time restore on the Free plan reaches back 6 hours only.
 ## Set up (once, by the owner)
 
 1. Install age and make a key: `age-keygen -o hivepulse-backup.key`. It prints the public key
-   (`age1…`). **Keep the key file somewhere safe outside this computer too: without it no backup
+   (`age1…`; with a post-quantum key it is very long and starts `age1pq1…`, which needs age 1.3 or
+   newer to encrypt and decrypt). **Keep the key file somewhere safe outside this computer too: without it no backup
    can be read.** It never goes into GitHub, Vercel or this repository.
 2. GitHub → Settings → Secrets and variables → Actions → Variables: `BACKUP_AGE_RECIPIENT` =
    the public key.

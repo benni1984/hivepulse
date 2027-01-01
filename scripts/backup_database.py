@@ -90,7 +90,7 @@ def main() -> None:
         verify(dump, os.environ["CHECK_DATABASE_URL"])
         print("The dump restores into an empty database.")
         encrypted = dump.with_name(dump.name + ".age")
-        run("encrypt", ["age", "-r", os.environ["BACKUP_AGE_RECIPIENT"], "-o", str(encrypted), str(dump)])
+        run("encrypt", ["age", "-r", os.environ["BACKUP_AGE_RECIPIENT"].strip(), "-o", str(encrypted), str(dump)])
         store("put", str(encrypted), PREFIX + encrypted.name)
         print(f"Stored {PREFIX}{encrypted.name}")
     old = expired(json.loads(store("list", PREFIX)), now)
