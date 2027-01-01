@@ -24,6 +24,7 @@ import com.hivepulse.app.R
 import com.hivepulse.app.data.api.PlannedTreatmentOut
 import com.hivepulse.app.data.api.isOverdue
 import com.hivepulse.app.ui.common.ErrorBanner
+import com.hivepulse.app.ui.sync.ReloadOnSync
 import com.hivepulse.app.ui.moves.DateField
 import com.hivepulse.app.ui.common.StatusBadge
 import androidx.compose.foundation.layout.Spacer
@@ -212,6 +213,8 @@ fun LazyListScope.homeSummaryItems(
 @Composable
 fun TreatmentsScreen(onBack: () -> Unit, vm: TreatmentsViewModel = hiltViewModel()) {
     val state by vm.state.collectAsState()
+
+    ReloadOnSync(onChanged = { vm.load() })
     var toDelete by remember { mutableStateOf<PlannedTreatmentOut?>(null) }
 
     val context = LocalContext.current

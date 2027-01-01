@@ -12,11 +12,14 @@
 
 At the apiary there is usually no signal, so the field path works without one:
 
-- **Reads** (`ApiaryService`, `HiveService`, `InspectionService`) come from the local copy while it
+- **Reads** (`ApiaryService`, `HiveService`, `InspectionService`, `TreatmentService`, `MoveService`)
+  come from the local copy while it
   is current (`OfflineStore.isCurrent`: a sync filled it and this phone changed nothing since); the
   screens refresh it with `.reloadOnSync`. Otherwise they try the network first and fall back to
   `OfflineStore` **only** when `error.isOffline` — an HTTP 401/404/422 must keep surfacing, stale data
   must never hide a real answer.
+- **The home summary** is the server's answer; without a connection `HomeFromCopy` works it out by the
+  rules of `backend/app/routers/home.py`, held to the server by `home_cases.json`.
 - **`InspectionService` is the offline-aware one**; `InspectionAPIService` talks to the API directly and
   is what the queue uses — routing the queue through `InspectionService` would put an entry back into it.
 - **Recording an inspection** always goes through `OfflineInspectionQueue`: stored before the request,

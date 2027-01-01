@@ -12,11 +12,16 @@
 
 At the apiary there is usually no signal, so the field path works without one:
 
-- **Reads** (`ApiaryRepository`, `HiveRepository`, `InspectionRepository`) come from the local copy
+- **Reads** (`ApiaryRepository`, `HiveRepository`, `InspectionRepository`, `TreatmentRepository`,
+  `MoveRepository`) come from the local copy
   while it is current (`OfflineCache.isCurrent()`: a sync filled it and this phone changed nothing
   since); the screens refresh it with `ReloadOnSync`. Otherwise they try the network first and
   fall back to `OfflineCache` **only** when the failure is an `IOException` (see `Throwable.isOffline()`).
   An HTTP error (401, 404, 422) must keep surfacing — stale data must never hide a real answer.
+- **The home summary** is the server's answer; without a connection `homeFromCopy` works it out by the
+  rules of `backend/app/routers/home.py`. A change there changes both apps too: the shared cases
+  (`home/cases.json`, the iPhone's `home_cases.json`) are answered by the server in
+  `backend/tests/test_home_fixtures.py`.
 - **Recording an inspection** always goes through `OfflineInspectionQueue`: the entry is written to Room
   *before* the request, carries a `client_id` the server uses to ignore a repeated POST (api-contract.md),
   and is deleted only once the server confirmed it. `InspectionSyncWorker` (WorkManager, network

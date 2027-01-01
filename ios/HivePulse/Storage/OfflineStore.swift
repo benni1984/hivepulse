@@ -415,6 +415,45 @@ final class OfflineStore {
         return (found ?? 0) > 0
     }
 
+    /// True once a sync filled the copy: what is missing from it then does not exist.
+    var hasSynced: Bool { lastSyncedAt() != nil }
+
+    func allHives() -> [HiveOut] { rows("SELECT json FROM cached_hives") }
+
+    func allInspections() -> [InspectionOut] { rows("SELECT json FROM cached_inspections") }
+
+    func treatments() -> [PlannedTreatmentOut] { rows("SELECT json FROM cached_treatments") }
+
+    func rememberTreatment(_ treatment: PlannedTreatmentOut) {
+        change { db in try insert(treatment, db) }
+    }
+
+    func forgetTreatment(id: String) {
+        change { db in try db.execute(sql: "DELETE FROM cached_treatments WHERE id = ?", arguments: [id]) }
+    }
+
+    func moves() -> [HiveMoveOut] { rows("SELECT json FROM cached_moves") }
+
+    func rememberMoves(_ items: [HiveMoveOut]) {
+        change { db in for item in items { try insert(item, db) } }
+    }
+
+    /// The last home summary the server gave: it knows things the copy does not, such as the settings.
+    func lastHome() -> HomeSummary? {
+        let value = try? database().read { db in
+            try String.fetchOne(db, sql: "SELECT value FROM sync_meta WHERE key = 'last_home'")
+        }
+        return value.flatMap { try? decoder.decode(HomeSummary.self, from: Data($0.utf8)) }
+    }
+
+    func rememberHome(_ home: HomeSummary) {
+        guard let data = try? encoder.encode(home), let text = String(data: data, encoding: .utf8) else { return }
+        change { db in
+            try db.execute(sql: "INSERT OR REPLACE INTO sync_meta (key, value) VALUES ('last_home', ?)",
+                           arguments: [text])
+        }
+    }
+
     /// For tests: makes the copy count as never synced.
     func forgetLastSync() {
         change { db in try db.execute(sql: "DELETE FROM sync_meta") }

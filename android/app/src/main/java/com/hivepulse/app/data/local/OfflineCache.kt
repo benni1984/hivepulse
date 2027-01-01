@@ -3,8 +3,11 @@ package com.hivepulse.app.data.local
 import com.google.gson.Gson
 import com.hivepulse.app.data.api.ApiaryOut
 import com.hivepulse.app.data.api.FieldDefinitionOut
+import com.hivepulse.app.data.api.HiveMoveOut
 import com.hivepulse.app.data.api.HiveOut
+import com.hivepulse.app.data.api.HomeSummaryOut
 import com.hivepulse.app.data.api.InspectionOut
+import com.hivepulse.app.data.api.PlannedTreatmentOut
 import com.hivepulse.app.data.repository.SyncRepository
 import java.io.IOException
 import javax.inject.Inject
@@ -32,6 +35,42 @@ class OfflineCache @Inject constructor(
      * once, and this phone has changed nothing since that the copy might not have (#882).
      */
     suspend fun isCurrent(): Boolean = writes.reflected() && dao.meta(SyncRepository.LAST_SYNCED) != null
+
+    /** True once a sync filled the copy: what is missing from it then does not exist. */
+    suspend fun hasSynced(): Boolean = dao.meta(SyncRepository.LAST_SYNCED) != null
+
+    suspend fun allHives(): List<HiveOut> = dao.allHives().map { gson.fromJson(it.json, HiveOut::class.java) }
+
+    suspend fun allInspections(): List<InspectionOut> =
+        dao.allInspections().map { gson.fromJson(it.json, InspectionOut::class.java) }
+
+    suspend fun treatments(): List<PlannedTreatmentOut> =
+        dao.treatments().map { gson.fromJson(it.json, PlannedTreatmentOut::class.java) }
+
+    suspend fun putTreatment(item: PlannedTreatmentOut) = dao.putTreatments(
+        listOf(
+            CachedTreatment(
+                id = item.id,
+                hiveId = item.target.id.takeIf { item.target.type == "hive" },
+                apiaryId = item.target.id.takeIf { item.target.type == "apiary" },
+                json = gson.toJson(item),
+                cachedAt = now(),
+            )
+        )
+    )
+
+    suspend fun removeTreatment(id: String) = dao.removeTreatment(id)
+
+    suspend fun moves(): List<HiveMoveOut> = dao.moves().map { gson.fromJson(it.json, HiveMoveOut::class.java) }
+
+    suspend fun putMoves(items: List<HiveMoveOut>) =
+        dao.putMoves(items.map { CachedMove(it.id, it.hiveId, gson.toJson(it), now()) })
+
+    /** The last home summary the server gave: it knows things the copy does not, such as the settings. */
+    suspend fun lastHome(): HomeSummaryOut? =
+        dao.meta(LAST_HOME)?.let { gson.fromJson(it, HomeSummaryOut::class.java) }
+
+    suspend fun putHome(home: HomeSummaryOut) = dao.setMeta(SyncMeta(LAST_HOME, gson.toJson(home)))
 
     suspend fun removeApiary(id: String) = dao.removeApiary(id)
 
@@ -81,6 +120,9 @@ class OfflineCache @Inject constructor(
     suspend fun fieldDefinitions(apiaryId: String?): List<FieldDefinitionOut> =
         dao.fieldDefinitions(apiaryId).map { gson.fromJson(it.json, FieldDefinitionOut::class.java) }
 
+    private companion object {
+        const val LAST_HOME = "last_home"
+    }
 }
 
 /**

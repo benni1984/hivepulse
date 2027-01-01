@@ -3,6 +3,7 @@ package com.hivepulse.app.ui.home
 import androidx.lifecycle.SavedStateHandle
 import com.google.gson.Gson
 import com.hivepulse.app.data.api.*
+import com.hivepulse.app.data.local.OfflineCache
 import com.hivepulse.app.data.repository.HomeRepository
 import com.hivepulse.app.data.repository.ExportRepository
 import com.hivepulse.app.data.repository.SavedDownload
@@ -152,9 +153,10 @@ class FormatDayTest {
 class TreatmentRepositoryTest {
 
     private val api = mockk<ApiService>()
+    private val cache = mockk<OfflineCache>(relaxed = true)
     private lateinit var repo: TreatmentRepository
 
-    @Before fun setUp() { repo = TreatmentRepository(api) }
+    @Before fun setUp() { repo = TreatmentRepository(api, cache) }
     @After fun tearDown() = clearAllMocks()
 
     @Test
@@ -210,7 +212,7 @@ class TreatmentRepositoryTest {
         coEvery { api.home() } returns summary()
 
         assertEquals("t1", repo.reopen("t1").id)
-        assertEquals(2, HomeRepository(api).home().hiveCount)
+        assertEquals(2, HomeRepository(api, cache, mockk()).home().hiveCount)
     }
 }
 

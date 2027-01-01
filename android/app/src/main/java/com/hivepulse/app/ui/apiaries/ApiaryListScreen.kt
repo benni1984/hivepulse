@@ -62,7 +62,7 @@ fun ApiaryListScreen(
     val syncStatus by syncVm.state.collectAsState()
     val news by newsVm.state.collectAsState()
     val state by vm.state.collectAsState()
-    ReloadOnSync(onChanged = { vm.load() })
+    ReloadOnSync(onChanged = { vm.load(); homeVm.load() })
     val home by homeVm.state.collectAsState()
     val invitations by invitationsVm.state.collectAsState()
     var showCreate by remember { mutableStateOf(false) }
