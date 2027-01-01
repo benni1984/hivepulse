@@ -619,3 +619,16 @@ data class CommunityHeatmapProperties(
     @SerializedName("apiary_count")     val apiaryCount: Int,
     @SerializedName("inspection_count") val inspectionCount: Int
 )
+
+// MARK: - Offline sync
+/** One page of `GET /sync/snapshot`. */
+data class SyncSnapshot(
+    val apiaries: List<ApiaryOut> = emptyList(),
+    val hives: List<HiveOut> = emptyList(),
+    val inspections: List<InspectionOut> = emptyList(),
+    val treatments: List<PlannedTreatmentOut> = emptyList(),
+    @SerializedName("field_definitions") val fieldDefinitions: List<FieldDefinitionOut> = emptyList(),
+    val moves: List<HiveMoveOut> = emptyList(),
+    @SerializedName("qr_tokens") val qrTokens: List<String> = emptyList(),
+    @SerializedName("next_cursor") val nextCursor: String? = null,
+)

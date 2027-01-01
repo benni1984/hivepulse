@@ -194,6 +194,11 @@ final class APIClient {
     }
 
     private func execute(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        // Noted for the sync, which must not replace the local copy with a reading that may
+        // lack what this request creates.
+        let changes = WriteTracker.isChange(request)
+        if changes { WriteTracker.shared.begin() }
+        defer { if changes { WriteTracker.shared.end() } }
         do {
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else { throw APIError.network(URLError(.badServerResponse)) }

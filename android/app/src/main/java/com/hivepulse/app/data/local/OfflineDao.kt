@@ -4,6 +4,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
+import com.hivepulse.app.data.repository.LocalCopy
 
 @Dao
 interface CacheDao {
@@ -66,4 +68,76 @@ interface PendingInspectionDao {
 
     @Query("UPDATE pending_inspections SET attempts = attempts + 1, lastError = :error WHERE clientId = :clientId")
     suspend fun recordFailure(clientId: String, error: String?)
+}
+
+/** Replaces the copy of the server's data as a whole. The queue is not among these tables. */
+@Dao
+interface SyncDao {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertApiaries(items: List<CachedApiary>)
+
+    @Query("DELETE FROM cached_apiaries")
+    suspend fun clearApiaries()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertHives(items: List<CachedHive>)
+
+    @Query("DELETE FROM cached_hives")
+    suspend fun clearHives()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertInspections(items: List<CachedInspection>)
+
+    @Query("DELETE FROM cached_inspections")
+    suspend fun clearInspections()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTreatments(items: List<CachedTreatment>)
+
+    @Query("DELETE FROM cached_treatments")
+    suspend fun clearTreatments()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFieldDefinitions(items: List<CachedFieldDefinition>)
+
+    @Query("DELETE FROM cached_field_definitions")
+    suspend fun clearFieldDefinitions()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMoves(items: List<CachedMove>)
+
+    @Query("DELETE FROM cached_moves")
+    suspend fun clearMoves()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertQrTokens(items: List<CachedQrToken>)
+
+    @Query("DELETE FROM cached_qr_tokens")
+    suspend fun clearQrTokens()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun setMeta(item: SyncMeta)
+
+    @Query("SELECT value FROM sync_meta WHERE `key` = :key")
+    suspend fun meta(key: String): String?
+
+    @Transaction
+    suspend fun replace(copy: LocalCopy, synced: SyncMeta) {
+        clearApiaries()
+        insertApiaries(copy.apiaries)
+        clearHives()
+        insertHives(copy.hives)
+        clearInspections()
+        insertInspections(copy.inspections)
+        clearTreatments()
+        insertTreatments(copy.treatments)
+        clearFieldDefinitions()
+        insertFieldDefinitions(copy.fieldDefinitions)
+        clearMoves()
+        insertMoves(copy.moves)
+        clearQrTokens()
+        insertQrTokens(copy.qrTokens)
+        setMeta(synced)
+    }
 }

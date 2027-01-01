@@ -22,6 +22,7 @@ class NetworkModuleTest {
         val client = NetworkModule.provideOkHttpClient(
             tokenStore = mockk(relaxed = true),
             sessionAuthenticator = mockk(relaxed = true),
+            writes = com.hivepulse.app.data.local.WriteTracker(),
         )
         assertTrue(
             "the OkHttp client has no call timeout, so a request that never answers never " +

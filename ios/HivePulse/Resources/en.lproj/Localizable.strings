@@ -425,6 +425,8 @@
 "screen.hiveStats" = "Hive Statistics";
 "offline.pendingUpload" = "Waiting to upload";
 "offline.savedLocally" = "Recorded without a connection. It uploads by itself as soon as you are online.";
+"sync.asOf" = "As of %@";
+"sync.notUploaded" = "Not uploaded yet: %d";
 "offline.notice" = "You are offline. The app still works here; inspections you record are sent as soon as you are back online.";
 
 /* Diagnostics */

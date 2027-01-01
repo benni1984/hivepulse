@@ -1160,3 +1160,24 @@ struct APIErrorEnvelope: Decodable {
         }
     }
 }
+
+// MARK: - Offline sync
+
+/// One page of `GET /sync/snapshot`. Every list is required: an answer without them is not a
+/// snapshot, and must not empty the local copy.
+struct SyncSnapshot: Codable {
+    let apiaries: [ApiaryOut]
+    let hives: [HiveOut]
+    let inspections: [InspectionOut]
+    let treatments: [PlannedTreatmentOut]
+    let fieldDefinitions: [FieldDefinitionOut]
+    let moves: [HiveMoveOut]
+    let qrTokens: [String]
+    var nextCursor: String? = nil
+    enum CodingKeys: String, CodingKey {
+        case apiaries, hives, inspections, treatments, moves
+        case fieldDefinitions = "field_definitions"
+        case qrTokens = "qr_tokens"
+        case nextCursor = "next_cursor"
+    }
+}

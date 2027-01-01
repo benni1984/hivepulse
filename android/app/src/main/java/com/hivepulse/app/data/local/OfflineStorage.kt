@@ -32,6 +32,10 @@ class OfflineStorage @Inject constructor(
         }
     }
 
+    /** False once [database] was deleted or another account signed in. */
+    @Synchronized
+    fun isCurrent(database: OfflineDatabase): Boolean = open[fileName(owner.userId)] === database
+
     /**
      * Called for every sign-in. The single database of earlier versions holds what the account
      * recorded so far queued or cached, so it goes to that account first, even when somebody

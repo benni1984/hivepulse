@@ -15,6 +15,7 @@ final class OfflineStore {
     private let directory: URL
     private let lock = NSRecursiveLock()
     private var open: (name: String, queue: DatabaseQueue)?
+    private var changesOfData = 0
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
@@ -41,6 +42,10 @@ final class OfflineStore {
         try? cacheDirectory.setResourceValues(resourceValues)
     }
 
+    /// Goes up with every sign-in and removal: what was read before belongs to somebody else, or to
+    /// data that is gone.
+    var generation: Int { lock.withLock { changesOfData } }
+
     // MARK: - Whose data this is
 
     /// The account signed in last, written beside the databases so the data and the name of its
@@ -60,6 +65,7 @@ final class OfflineStore {
     /// exists nowhere else until it uploads, and an expired session must not cost it.
     func adopt(userId: String) {
         lock.withLock {
+            changesOfData += 1
             let previous = owner
             if let previous, previous != userId { _ = try? database() }
             close()
@@ -71,6 +77,7 @@ final class OfflineStore {
     /// Removes the signed-in account's data, queue included.
     func deleteCurrent() {
         lock.withLock {
+            changesOfData += 1
             let name = fileName(owner)
             close()
             removeDatabase(name)
@@ -245,6 +252,18 @@ final class OfflineStore {
                        arguments: [definition.id, apiaryId, try encoder.encode(definition)])
     }
 
+    private func insert(_ treatment: PlannedTreatmentOut, _ db: Database) throws {
+        let target = treatment.target
+        try db.execute(sql: "INSERT OR REPLACE INTO cached_treatments (id, hiveId, apiaryId, json) VALUES (?, ?, ?, ?)",
+                       arguments: [treatment.id, target.type == "hive" ? target.id : nil,
+                                   target.type == "apiary" ? target.id : nil, try encoder.encode(treatment)])
+    }
+
+    private func insert(_ move: HiveMoveOut, _ db: Database) throws {
+        try db.execute(sql: "INSERT OR REPLACE INTO cached_moves (id, hiveId, json) VALUES (?, ?, ?)",
+                       arguments: [move.id, move.hiveId, try encoder.encode(move)])
+    }
+
     private func insert(_ entry: PendingInspection, _ db: Database) throws {
         try db.execute(sql: "INSERT OR REPLACE INTO pending_inspections (clientId, hiveId, json, createdAt) VALUES (?, ?, ?, ?)",
                        arguments: [entry.clientId, entry.hiveId, try encoder.encode(entry),
@@ -318,6 +337,62 @@ final class OfflineStore {
             try db.execute(sql: "DELETE FROM cached_field_definitions WHERE apiaryId IS ?", arguments: [apiaryId])
             for item in items { try insert(item, apiaryId: apiaryId, db) }
         }
+    }
+
+    // MARK: - Sync
+
+    /// Replaces the whole copy of the server's data with the pages of a snapshot, unless the
+    /// account changed since `generation` was read. The queue is not among these tables.
+    func replaceAll(_ pages: [SyncSnapshot], syncedAt: Date, ifGeneration generation: Int) -> Bool {
+        lock.withLock {
+            guard changesOfData == generation else { return false }
+            do {
+                try database().write { db in
+                    for table in ["cached_apiaries", "cached_hives", "cached_inspections", "cached_treatments",
+                                  "cached_field_definitions", "cached_moves", "cached_qr_tokens"] {
+                        try db.execute(sql: "DELETE FROM \(table)")
+                    }
+                    for page in pages {
+                        for item in page.apiaries { try insert(item, db) }
+                        for item in page.hives { try insert(item, db) }
+                        for item in page.inspections { try insert(item, db) }
+                        for item in page.treatments { try insert(item, db) }
+                        for item in page.fieldDefinitions { try insert(item, apiaryId: item.apiaryId, db) }
+                        for item in page.moves { try insert(item, db) }
+                        for token in page.qrTokens {
+                            try db.execute(sql: "INSERT OR REPLACE INTO cached_qr_tokens (token) VALUES (?)",
+                                           arguments: [token])
+                        }
+                    }
+                    try db.execute(sql: "INSERT OR REPLACE INTO sync_meta (key, value) VALUES ('last_synced_at', ?)",
+                                   arguments: [String(syncedAt.timeIntervalSince1970)])
+                }
+                return true
+            } catch {
+                return false
+            }
+        }
+    }
+
+    func lastSyncedAt() -> Date? {
+        let value = try? database().read { db in
+            try String.fetchOne(db, sql: "SELECT value FROM sync_meta WHERE key = 'last_synced_at'")
+        }
+        return value.flatMap { Double($0) }.map { Date(timeIntervalSince1970: $0) }
+    }
+
+    /// For tests: makes the copy count as never synced.
+    func forgetLastSync() {
+        change { db in try db.execute(sql: "DELETE FROM sync_meta") }
+    }
+
+    /// For tests: the keys of a cache table, in the order the server gave them.
+    func ids(in table: String) -> [String] {
+        let column = table == "cached_qr_tokens" ? "token" : "id"
+        let ids = try? database().read { db in
+            try String.fetchAll(db, sql: "SELECT \(column) FROM \(table) ORDER BY rowid")
+        }
+        return ids ?? []
     }
 
     // MARK: - The upload queue

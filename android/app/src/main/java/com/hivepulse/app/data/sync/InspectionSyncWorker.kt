@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.hivepulse.app.data.repository.OfflineInspectionQueue
+import com.hivepulse.app.data.repository.SyncRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
@@ -28,10 +29,14 @@ class InspectionSyncWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val queue: OfflineInspectionQueue,
+    private val sync: SyncRepository,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = try {
-        if (queue.flush() == 0) Result.success() else Result.retry()
+        // Reading comes after the upload, so the copy has what was just sent.
+        val waiting = queue.flush()
+        sync.sync()
+        if (waiting == 0) Result.success() else Result.retry()
     } catch (e: Throwable) {
         Result.retry()
     }

@@ -30,6 +30,11 @@ At the apiary there is usually no signal, so the field path works without one:
   `OfflineStore.adopt`, called from `AuthViewModel.store(_:)` on every way in, switches to it:
   another account can read and upload nothing of this one's, and this one's queue is still there
   when it signs in again. The owner lives beside the databases, never in the keychain.
+- **Sync** (`SyncService`, `GET /sync/snapshot`): after the upload on launch and on becoming active
+  (not more than every five minutes), and on pull-to-refresh of the apiary list. It replaces every
+  `cached_*` table in one transaction; the queue is not touched. A reading during which the app
+  changed something (`WriteTracker`), or the account changed, is not applied. The cases in
+  `HivePulseTests/Fixtures/sync_cases.json` are the Android app's `sync/cases.json`.
 - The JSON files of earlier versions are imported when their owner's database is opened; the queue
   file goes only after its rows are stored. A database or queue file that cannot be decoded is moved
   aside, never deleted. Migrations only add.

@@ -25,6 +25,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 abstract class OfflineDatabase : RoomDatabase() {
     abstract fun cacheDao(): CacheDao
     abstract fun pendingInspectionDao(): PendingInspectionDao
+    abstract fun syncDao(): SyncDao
 
     companion object {
         /**
