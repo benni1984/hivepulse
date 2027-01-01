@@ -1,0 +1,26 @@
+{
+  "date": "2027-01-01",
+  "tag": "feature",
+  "text": {
+    "en": {
+      "title": "Your records, also without a signal",
+      "body": "The iPhone and Android apps now keep a copy of your data and read it at the apiary: apiaries, hives, inspections, treatments, move history and the home screen. The copy is refreshed whenever there is a connection. Changes other than new inspections still need one."
+    },
+    "de": {
+      "title": "Deine Daten, auch ohne Netz",
+      "body": "Die Apps für iPhone und Android halten jetzt eine Kopie deiner Daten und lesen sie am Bienenstand: Bienenstände, Völker, Kontrollen, Behandlungen, Umzugsverlauf und Startseite. Die Kopie wird bei jeder Verbindung aktualisiert. Änderungen außer neuen Kontrollen brauchen weiterhin Netz."
+    },
+    "fr": {
+      "title": "Vos données, même sans réseau",
+      "body": "Les applications iPhone et Android gardent maintenant une copie de vos données et la lisent au rucher : ruchers, ruches, visites, traitements, historique des déplacements et accueil. La copie est mise à jour dès qu’il y a du réseau. Les modifications, hors nouvelles visites, demandent toujours une connexion."
+    },
+    "es": {
+      "title": "Tus datos, también sin cobertura",
+      "body": "Las apps de iPhone y Android guardan ahora una copia de tus datos y la leen en el colmenar: colmenares, colmenas, revisiones, tratamientos, historial de traslados y pantalla de inicio. La copia se actualiza cada vez que hay conexión. Los cambios, salvo las revisiones nuevas, siguen necesitando conexión."
+    },
+    "pl": {
+      "title": "Twoje dane także bez zasięgu",
+      "body": "Aplikacje na iPhone’a i Androida trzymają teraz kopię danych i czytają ją na pasiece: pasieki, rodziny, przeglądy, zabiegi, historię przewozów i ekran główny. Kopia odświeża się przy każdym połączeniu. Zmiany inne niż nowe przeglądy nadal wymagają sieci."
+    }
+  }
+}

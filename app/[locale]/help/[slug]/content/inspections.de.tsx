@@ -68,6 +68,9 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
           Beide Apps (iPhone und Android) erfassen Kontrollen auch ohne Netz. Die Kontrolle wird zuerst auf dem Telefon gespeichert und in der Liste mit <strong>Wartet auf Upload</strong> gekennzeichnet; sie wird gesendet, sobald wieder eine Verbindung besteht. Nichts geht verloren, wenn das Netz mitten in der Kontrolle abreißt.
         </p>
         <p>
+          Beide Apps zeigen auch ohne Netz, was sie schon haben: Bienenstände, Völker, Kontrollen, geplante Behandlungen, den Umzugsverlauf, eigene Felder, die Startseite und gescannte Völker. Die Kopie auf dem Telefon wird bei jeder Verbindung aktualisiert; die Zeile über der Liste der Bienenstände sagt, von wann sie ist. Behandlungen planen oder abhaken, Völker umziehen und Bearbeiten brauchen weiterhin eine Verbindung, ebenso Statistik und Imkerjahr.
+        </p>
+        <p>
           Die Website braucht eine Verbindung.
         </p>
       </section>
