@@ -39,6 +39,13 @@ describe('VarroaChart', () => {
     expect(config.data.labels).toEqual(['Jan 1, 2024', 'Feb 1, 2024']);
   });
 
+  it('never draws the curve below a level that was measured (#881)', async () => {
+    render(<VarroaChart data={[{ date: '2024-01-01', value: 1 }, { date: '2024-02-01', value: 0 }]} />);
+    await waitFor(() => expect(MockChart).toHaveBeenCalled());
+    const [, config] = MockChart.mock.calls[0] as [HTMLCanvasElement, { data: { datasets: { cubicInterpolationMode?: string }[] } }];
+    expect(config.data.datasets[0].cubicInterpolationMode).toBe('monotone');
+  });
+
   it('shows the varroa levels 0–3 as words on the y axis', async () => {
     render(<VarroaChart data={[{ date: '2024-01-01', value: 2 }]} levelLabels={['None', 'Low', 'Medium', 'High']} />);
     await waitFor(() => expect(MockChart).toHaveBeenCalled());
