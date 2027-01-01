@@ -533,6 +533,7 @@
     <string name="region_error">The region could not be saved.</string>
     <string name="region_not_located">That postal code was not found, so the dates follow your first apiary or central Germany.</string>
     <string name="session_expired">Session expired. Please log in again.</string>
+    <string name="session_expired_banner">Your session has expired. What you record stays on this phone until you sign in again.</string>
 
     <!-- The supporter paywall (#17). From Settings and from the Members gate. -->
     <string name="supporter_title">Supporter</string>

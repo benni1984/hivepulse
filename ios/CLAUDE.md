@@ -45,11 +45,14 @@ At the apiary there is usually no signal, so the field path works without one:
   aside, never deleted. Migrations only add.
 - **Signing out** and deleting the account remove that account's database. With visits not uploaded
   yet, sign-out says how many and offers to upload them first. **A session that ends by itself
-  removes nothing** (#467, #469): a queued inspection exists nowhere else.
+  removes nothing** (#467, #469): a queued inspection exists nowhere else. Nor does it sign anybody out
+  of the app (#882): the tokens go, `KeychainService.sessionExpired` is set, requests that need a session
+  fail as `.network(SessionExpiredError)` (offline to every cache and the queue), and the apiary list
+  offers to sign in.
 - A 401 from `/auth/refresh` means the session is over, not that a password was wrong. The call
   carries no `Authorization` header, so `decode` would read it as `invalidCredentials` and show the
   backend's sentence about tokens; `ensureTokenRefreshed` catches that, posts `.sessionExpired` and
-  throws `.unauthorized`. Everything else — no connection, a 500 — leaves the session alone.
+  throws `.network(SessionExpiredError())`. Everything else — no connection, a 500 — leaves the session alone.
 - Tests: `OfflineInspectionQueueTests`, `OfflineFallbackTests` (unit) and `OfflineInspectionUITests`
   (UI, launch argument `-mockApiaryOffline`: reads succeed, writes fail like a missing connection).
 - Build: open `ios/HivePulse.xcodeproj` in Xcode (requires macOS)

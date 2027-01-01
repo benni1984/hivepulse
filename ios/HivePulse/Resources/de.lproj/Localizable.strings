@@ -5,6 +5,7 @@
 "action.createAccount" = "Konto erstellen";
 "screen.register" = "Konto erstellen";
 "error.unauthorized" = "Sitzung abgelaufen. Bitte erneut anmelden.";
+"session.expiredBanner" = "Deine Anmeldung ist abgelaufen. Was du erfasst, bleibt auf diesem Gerät, bis du dich wieder anmeldest.";
 "error.cameraNotAvailable" = "Kamera ist auf diesem Gerät nicht verfügbar.";
 
 /* Tabs */

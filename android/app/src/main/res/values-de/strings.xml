@@ -531,6 +531,7 @@
     <string name="region_error">Die Region konnte nicht gespeichert werden.</string>
     <string name="region_not_located">Diese Postleitzahl wurde nicht gefunden, die Termine richten sich deshalb nach deinem ersten Bienenstand oder Mitteldeutschland.</string>
     <string name="session_expired">Sitzung abgelaufen. Bitte erneut anmelden.</string>
+    <string name="session_expired_banner">Deine Anmeldung ist abgelaufen. Was du erfasst, bleibt auf diesem Handy, bis du dich wieder anmeldest.</string>
 
     <!-- Die Unterstützer-Seite (#17). Aus den Einstellungen und aus der Mitglieder-Sperre. -->
     <string name="supporter_title">Unterstützer</string>

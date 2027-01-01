@@ -68,7 +68,7 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
           Both apps (iPhone and Android) record inspections without a signal. The inspection is saved on the phone first and marked <strong>Waiting to upload</strong> in the list; it is sent as soon as there is a connection. Nothing is lost if you walk out of range in the middle of a visit.
         </p>
         <p>
-          Both apps also show what they already have: apiaries, hives, inspections, planned treatments, move history, custom fields, the home screen and hives you scan. The copy on the phone is brought up to date whenever there is a connection; the line above the apiary list says how old it is. Planning or ticking off treatments, moving hives and editing still need a connection, as do statistics and the beekeeping year.
+          Both apps also show what they already have: apiaries, hives, inspections, planned treatments, move history, custom fields, the home screen and hives you scan. The copy on the phone is brought up to date whenever there is a connection; the line above the apiary list says how old it is. Planning or ticking off treatments, moving hives and editing still need a connection, as do statistics and the beekeeping year. If your sign-in expires, the apps stay open: you keep reading and recording, and the apiary list offers to sign in again. What you recorded is uploaded then.
         </p>
         <p>
           The website needs a connection.

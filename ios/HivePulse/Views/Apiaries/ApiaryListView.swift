@@ -37,6 +37,7 @@ struct ApiaryListView: View {
     @StateObject private var newsVM = NewsViewModel()
     @State private var showNews = false
     @StateObject private var syncStatus = SyncStatusModel()
+    @EnvironmentObject private var authVM: AuthViewModel
     @State private var showCreate = false
     /// Asked once, three days in (#546). `false` until the store has been read in `.task`, so
     /// the card never flashes at somebody who has already answered.
@@ -258,6 +259,12 @@ struct ApiaryListView: View {
                         }
                     }
                 }
+            }
+        }
+        // Above the list and above the empty page alike.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if authVM.sessionHasExpired {
+                SessionExpiredBanner { authVM.askSignIn() }
             }
         }
         .navigationTitle(NSLocalizedString("screen.apiaries", comment: ""))

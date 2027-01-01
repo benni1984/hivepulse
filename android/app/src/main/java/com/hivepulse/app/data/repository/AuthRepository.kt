@@ -52,8 +52,13 @@ class AuthRepository @Inject constructor(
         // Each account has its own database: a different one can read and upload nothing of this
         // one's, and the same one finds its queue again after an expired session (#467, #469).
         storage.switchTo(resp.user.id)
+        // Also forgets that a session had expired.
+        tokenStore.clear()
         tokenStore.accessToken  = resp.accessToken
         tokenStore.refreshToken = resp.refreshToken
+        // What waited for this sign-in goes now, not when an earlier attempt's back-off ends.
+        syncScheduler.cancel()
+        syncScheduler.requestSync()
         // The store account is this account. RevenueCat's app_user_id has to be the HivePulse
         // user.id, because the webhook matches purchases on it -- a purchase made while the SDK
         // still holds an anonymous id is a payment that reaches nobody (#17). Here for the same

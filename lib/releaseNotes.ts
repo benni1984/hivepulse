@@ -54,6 +54,16 @@ export const RELEASES: Release[] = [
           'Na pasiece obie aplikacje pokazują teraz bez zasięgu pasieki, rodziny, przeglądy, zabiegi, historię przewozów i ekran główny, według stanu z ostatniej synchronizacji.',
         ),
       },
+      {
+        kind: 'added',
+        text: t(
+          'When your session expires, the apps no longer send you back to the sign-in screen: you keep reading and recording, and sign in again when it suits you.',
+          'Läuft deine Anmeldung ab, werfen dich die Apps nicht mehr auf die Anmeldeseite: Du liest und erfasst weiter und meldest dich an, wenn es passt.',
+          'Quand votre session expire, les applications ne vous renvoient plus à la connexion : vous continuez à consulter et à saisir, et vous reconnectez quand cela vous convient.',
+          'Cuando caduca tu sesión, las apps ya no te devuelven a la pantalla de acceso: sigues consultando y anotando, e inicias sesión cuando te venga bien.',
+          'Gdy sesja wygaśnie, aplikacje nie odsyłają już do ekranu logowania: nadal przeglądasz i zapisujesz, a zalogujesz się, kiedy ci wygodnie.',
+        ),
+      },
     ],
   },
   {

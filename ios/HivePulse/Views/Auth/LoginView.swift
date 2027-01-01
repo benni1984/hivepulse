@@ -13,6 +13,8 @@ struct SafariView: UIViewControllerRepresentable {
 
 struct LoginView: View {
     @EnvironmentObject var authVM: AuthViewModel
+    /// Set when the form lies over the app (after an expired session), so it can be put away.
+    private let onCancel: (() -> Void)?
     @State private var email = ""
     @State private var password = ""
     @State private var showRegister = false
@@ -28,6 +30,11 @@ struct LoginView: View {
         showEmailForm || (authVM.providersLoaded && !providerOnOffer)
     }
 
+    // Written out: with private state the memberwise initializer would be private too.
+    init(onCancel: (() -> Void)? = nil) {
+        self.onCancel = onCancel
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -37,6 +44,13 @@ struct LoginView: View {
                     .padding(.bottom, 32)
             }
             .background(Color.hpStone50.ignoresSafeArea())
+            .toolbar {
+                if let onCancel {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(NSLocalizedString("action.cancel", comment: ""), action: onCancel)
+                    }
+                }
+            }
             .navigationDestination(isPresented: $showRegister) {
                 RegisterView().environmentObject(authVM)
             }

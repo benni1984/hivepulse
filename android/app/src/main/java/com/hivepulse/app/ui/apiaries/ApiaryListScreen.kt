@@ -52,6 +52,8 @@ fun ApiaryListScreen(
     onNewsClick: () -> Unit = {},
     /** The apiary open in the detail pane of a tablet, marked in the list. */
     selectedId: String? = null,
+    onSignInClick: () -> Unit = {},
+    sessionVm: com.hivepulse.app.ui.sync.SessionViewModel = hiltViewModel(),
     vm: ApiaryViewModel = hiltViewModel(),
     invitationsVm: InvitationsViewModel = hiltViewModel(),
     homeVm: HomeSummaryViewModel = hiltViewModel(),
@@ -60,6 +62,7 @@ fun ApiaryListScreen(
     syncVm: SyncStatusViewModel = hiltViewModel(),
 ) {
     val syncStatus by syncVm.state.collectAsState()
+    val sessionExpired by sessionVm.expired.collectAsState()
     val news by newsVm.state.collectAsState()
     val state by vm.state.collectAsState()
     ReloadOnSync(onChanged = { vm.load(); homeVm.load() })
@@ -105,7 +108,9 @@ fun ApiaryListScreen(
             )
         }
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
+        Column(Modifier.padding(padding).fillMaxSize()) {
+        if (sessionExpired) com.hivepulse.app.ui.sync.SessionExpiredCard(onSignInClick)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 state.isLoading && state.apiaries.isEmpty() -> LoadingScreen()
                 // A failed load is not "no apiaries yet": the banner below says what happened (#704).
@@ -184,6 +189,7 @@ fun ApiaryListScreen(
                 onClick = { showRedeem = true },
                 modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
             )
+        }
         }
     }
 

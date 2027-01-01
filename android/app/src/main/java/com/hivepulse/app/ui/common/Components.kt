@@ -43,7 +43,7 @@ import com.hivepulse.app.ui.theme.Stone900
 @Composable
 fun ErrorBanner(message: String, onDismiss: (() -> Unit)? = null) {
     // No connection is not an error: a calm card, not the red one (#704).
-    val offline = message.isOfflineError
+    val offline = message.isOfflineError || message == SESSION_EXPIRED_ERROR
     val container = if (offline) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer
     val content = if (offline) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onErrorContainer
     Card(

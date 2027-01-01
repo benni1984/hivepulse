@@ -38,13 +38,16 @@ At the apiary there is usually no signal, so the field path works without one:
   `OfflineOwner` (its own preferences file, never `TokenStore`).
 - **Signing out** and deleting the account remove that account's database. With visits not uploaded
   yet, sign-out says how many and offers to upload them first. **A session that ends by itself
-  removes nothing** (#467, #469): a queued inspection exists nowhere else.
+  removes nothing** (#467, #469): a queued inspection exists nowhere else. Nor does it sign anybody out
+  of the app (#882): `TokenStore.expire()` keeps `isLoggedIn`, the authenticator throws
+  `SessionExpiredException` (an `IOException`, so offline to every repository and the queue) and the
+  apiary list offers to sign in.
 - **Schema changes get a migration**, never a destructive fallback. The schema of every version is
   checked in under `app/schemas/`, and `OfflineStorageTest` migrates from it.
 - `SessionAuthenticator` (its own class, so a test can reach it — the instrumented tests uninstall
   `NetworkModule`) renews the access token and tells a dead session apart from a bad connection: a
-  **401 from the refresh call** clears the tokens and emits `SessionEvents.expired`, which
-  `MainActivity` turns into a message and a return to the sign-in screen. Any other failure leaves
+  **401 from the refresh call** drops the tokens and emits `SessionEvents.expired`, which
+  `MainActivity` turns into a message. Any other failure leaves
   the session alone, because at the apiary there is usually no signal.
 - Tests: `OfflineInspectionQueueTest`, `OfflineFallbackTest` (unit) and `OfflineInspectionTest`
   (instrumented, real Room, network mocked as offline).
