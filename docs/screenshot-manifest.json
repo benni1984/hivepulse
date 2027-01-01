@@ -1,6 +1,6 @@
 {
   "android": {
-    "captured": "2026-12-30",
+    "captured": "2027-01-01",
     "files": {
       "android/app/src/main/java/com/hivepulse/app/ui/admin/AdminScreen.kt": "27b3a9b8f9e3876e673a1a13027c6534443ea35608eec10a4a0d8d696c843023",
       "android/app/src/main/java/com/hivepulse/app/ui/admin/AdminViewModel.kt": "eb73d5770efd54d27f71f96681e755b23a2811a82db7637979934aabbe4bdc05",
@@ -55,7 +55,7 @@
       "android/app/src/main/java/com/hivepulse/app/ui/qr/QRScanScreen.kt": "beaddbc5111e670df90de0249dbd6bbd6de13201670b7afb55066306a2afb367",
       "android/app/src/main/java/com/hivepulse/app/ui/qr/QRViewModel.kt": "70547dae1c76bec95d8289fc7fa52514bda8d484cdd250b4ef940fb1c8981e51",
       "android/app/src/main/java/com/hivepulse/app/ui/settings/ReminderSeason.kt": "f8d33ff57325477e82f44936d24c84c12903ce03f91e37b7a05e148b849e8773",
-      "android/app/src/main/java/com/hivepulse/app/ui/settings/SettingsScreen.kt": "51404c217b64dfa74c62cc64a0c26438590e4209ad368468af5cb904b7112617",
+      "android/app/src/main/java/com/hivepulse/app/ui/settings/SettingsScreen.kt": "980b08eec73d76b02d889b6c9963599318e2d136559dadbf65d3c17f975aff5c",
       "android/app/src/main/java/com/hivepulse/app/ui/sharing/InvitationLink.kt": "ff109c22064798ba37b8a8dc4ce66e3ba63805d9c60933df914adb905461bc13",
       "android/app/src/main/java/com/hivepulse/app/ui/sharing/SharingScreen.kt": "2e5d9058025337c9847cb5f3c3503ff68ebc927ad4a8438f775c99904bc88e6d",
       "android/app/src/main/java/com/hivepulse/app/ui/sharing/SharingViewModels.kt": "a624be96bdea284dc47f4d8f43b62dcd7d7900d405f5d5c237e8293007ad399c",
@@ -65,16 +65,16 @@
       "android/app/src/main/java/com/hivepulse/app/ui/theme/Color.kt": "55e228c79b0fd11ace29a749bb0f51a61d30a1cd247b26d79f6d9fca6792b420",
       "android/app/src/main/java/com/hivepulse/app/ui/theme/Theme.kt": "9fe29380419548a57237af0b2e99f09226b1fbfa9a23b940bcdcb70506aa8cda",
       "android/app/src/main/java/com/hivepulse/app/ui/theme/Type.kt": "d42cf5d4f17cc4bba5e5dd9ac6c87446438a46e24f896c36b8cc35b333408128",
-      "android/app/src/main/res/values-de/strings.xml": "ad8d6e0580a268612fc1ccf3ac5990cef850c48a48a4a889e175e70d96d11f88",
-      "android/app/src/main/res/values-es/strings.xml": "b0a823ebad65a4ebf5dafdc53a463db403b51ea99fa23ffe1a83c94495eb55c4",
-      "android/app/src/main/res/values-fr/strings.xml": "b974c4e689e9c6e0452078d0402991bdc1340e19e7fddb062f9fae1af1605852",
-      "android/app/src/main/res/values-pl/strings.xml": "949e34d10f8104eea10ab37164b8153c977245608e5ea4963e5bb672428a5559",
-      "android/app/src/main/res/values/strings.xml": "5a51e5faa63ddde8c96188c693315e0e08a715b84a245e3caa55b9a951a21370",
+      "android/app/src/main/res/values-de/strings.xml": "194575711e1dfa506f66753fdaef828d0df61d75d7c935553f917d3f17da08a3",
+      "android/app/src/main/res/values-es/strings.xml": "b955467b84a233aa5a4b7b3b98a5af349cd0c863054edeb6f34e15225e17ddab",
+      "android/app/src/main/res/values-fr/strings.xml": "2f33e7fcf2e5645e6f6a614724372d31d44da04781278d59e31422998fd48718",
+      "android/app/src/main/res/values-pl/strings.xml": "5b9d78d0ccb6d9ebe4f8e3bd1e75de5b408fa2f685f4fe63468577ad25992d51",
+      "android/app/src/main/res/values/strings.xml": "ea9ef974e30e321b9d3343155fa7a160f71aa13d4ab965daa6943540f0830e1d",
       "android/hornetkit/src/main/AndroidManifest.xml": "daa0fb1f32ba7ea85a07ef6302ab3d58c3407d7fd2aa03ec132cb9e38e8d9849",
       "android/hornetkit/src/main/java/com/hivepulse/app/data/api/HornetApi.kt": "209f54fbca0fd2a3a116c60023b993b5e728507d3688c66141e5b889416937e1",
       "android/hornetkit/src/main/java/com/hivepulse/app/data/api/HornetDtos.kt": "149a6bf8385bc23a0210f26b64abb061ea40df3ab5107d8502b2cbd130dd1d27",
       "android/hornetkit/src/main/java/com/hivepulse/app/data/repository/HornetRepository.kt": "82adc3d4eae66efaf6cf35480c369fc9964c09974ccf330f7460b924ad897fe8",
-      "android/hornetkit/src/main/java/com/hivepulse/app/ui/hornet/HornetCommunityScreen.kt": "f938b1cebf65d4b9c8bb0860228e413a4a283407780c29d2ecf7e63317df4a39",
+      "android/hornetkit/src/main/java/com/hivepulse/app/ui/hornet/HornetCommunityScreen.kt": "37d2ae6d74aeb52f43f7b8ca0e664caedb3027371d44a286dab040332b671503",
       "android/hornetkit/src/main/java/com/hivepulse/app/ui/hornet/HornetHomeScreen.kt": "26abe5eae318256951ade2e95ec35bd4b31d2d5e97ce27a79ea8f3083a1581e7",
       "android/hornetkit/src/main/java/com/hivepulse/app/ui/hornet/HornetInfoScreen.kt": "738313878453f13a52f3f3fe21f1690436b76b606d945290e8bb811d159bbd53",
       "android/hornetkit/src/main/java/com/hivepulse/app/ui/hornet/HornetMapCamera.kt": "6607fd6acabba546b8f566134d578358175e9d1cbd269ebd438992fc419a67d9",
@@ -89,7 +89,7 @@
       "android/hornetkit/src/main/res/values-pl/strings.xml": "476ef3d0a1a720081982831a5f421c6975991b8687227fef83ada94d22fa15b0",
       "android/hornetkit/src/main/res/values/strings.xml": "04574a81b53ade52fe022cd39bd6616fabe15355fd782c1fad0ef6126d32d855"
     },
-    "fingerprint": "b1157b0ece5b609beba9f760eb715ed90ac1fc7a16395fa32f61933d155c9075"
+    "fingerprint": "83b4c36c65fbc7252a67f1156448050233ecf66ceeabd1b9b8ef123f722d46cf"
   },
   "ios": {
     "captured": "2026-12-30",
@@ -158,7 +158,7 @@
     "fingerprint": "648cc2c331fa7873173a6ce78ccf3478eccbf81970fab98c97be333c81b3a3fe"
   },
   "web": {
-    "captured": "2026-12-30",
+    "captured": "2027-01-01",
     "files": {
       "app/CLAUDE.md": "709195bac9e7b142a5e02ada5a00b76cb3d8c332cb45694d4c54798cd894dfe4",
       "app/[locale]/apiary/page.tsx": "576850ea1ca11f28f2a4c8a940634d57970bb44cf2230acacc9718f8639e5803",
@@ -357,7 +357,7 @@
       "components/TourHint.tsx": "569609180005201a77999164f5070d63965b506093e8733cd3e1f54a9df5e9a5",
       "components/TourList.tsx": "bc8e10723731d3c4f9f620204d2b295ce29a9050c2457ce0fc7212770aab3613",
       "components/TreatmentsPanel.tsx": "aa3be17e2f8b188854d31ae0c61c62efec994c935e5f3f89e7fd5d6c6a6b4ad1",
-      "components/VarroaChart.tsx": "ff8c7627e23567cf8bae5d9621cb1c5e1359ad8a04f090c357779a1da204d527",
+      "components/VarroaChart.tsx": "b6909941f8f317073fe11e1d7dece017f7c05773911574111bf6da64dae9fce0",
       "components/YearFeedback.tsx": "05eeae99b14d2958f7afeff714d6e9310cb4ae3ebc856a69666f4885098954ac",
       "components/invoicing/BackupCard.tsx": "cf462e4afc93c0760eeca70dbdf72576403f1c5c4367b97228df7f98fc79cc1f",
       "components/invoicing/InvoiceDeleteWarning.tsx": "57bdee016d459f2ae72a27c432311e60be8ed6f6c3a93ba1adb3e5ef95254dae",
@@ -373,6 +373,6 @@
       "web/landing.css": "751f5693db853b2497788e9ea09d0adce75d94165d1880f93e67f05cb616223d",
       "web/style.css": "817b2f4eaaab81f6a155f7a344270e295de2bcdc0c23a5967229b00aa9c856d7"
     },
-    "fingerprint": "4888ac8f68458d97a34745bc0e189a7fa7e9cc8c23b6cbfe0ba85cebe3f089b0"
+    "fingerprint": "8aa6b1bd10e25eb6380a2647a3910d3adb3b8b90bd8e3ddd79eb5cab85802045"
   }
 }
