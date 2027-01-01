@@ -3,6 +3,11 @@ package com.hivepulse.app.ui.sync
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -41,6 +46,28 @@ class SyncStatusViewModel @Inject constructor(
         runCatching { SyncStatus(sync.lastSyncedAt(), queue.count()) }
             .onSuccess { _state.value = it }
     }
+}
+
+@HiltViewModel
+class SyncRefreshViewModel @Inject constructor(private val sync: SyncRepository) : ViewModel() {
+
+    val revision = sync.revision
+
+    fun refresh() = viewModelScope.launch { sync.syncIfStale(SCREEN_MAX_AGE_MILLIS) }
+
+    private companion object {
+        /** A shared apiary changes under the reader's eyes, so a screen asks sooner than the app does. */
+        const val SCREEN_MAX_AGE_MILLIS = 60 * 1000L
+    }
+}
+
+/** For a screen that reads the local copy: refreshes it on opening and reloads when it changed. */
+@Composable
+fun ReloadOnSync(onChanged: () -> Unit, vm: SyncRefreshViewModel = hiltViewModel()) {
+    val revision by vm.revision.collectAsState()
+    val seen = remember { vm.revision.value }
+    LaunchedEffect(Unit) { vm.refresh() }
+    LaunchedEffect(revision) { if (revision != seen) onChanged() }
 }
 
 /** The time of day for a copy from today, the date with it for an older one. */

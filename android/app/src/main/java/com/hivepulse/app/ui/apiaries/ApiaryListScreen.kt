@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.apiaries
 
+import com.hivepulse.app.ui.sync.ReloadOnSync
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
@@ -61,6 +62,7 @@ fun ApiaryListScreen(
     val syncStatus by syncVm.state.collectAsState()
     val news by newsVm.state.collectAsState()
     val state by vm.state.collectAsState()
+    ReloadOnSync(onChanged = { vm.load() })
     val home by homeVm.state.collectAsState()
     val invitations by invitationsVm.state.collectAsState()
     var showCreate by remember { mutableStateOf(false) }

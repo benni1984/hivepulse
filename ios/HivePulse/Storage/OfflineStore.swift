@@ -381,6 +381,40 @@ final class OfflineStore {
         return value.flatMap { Double($0) }.map { Date(timeIntervalSince1970: $0) }
     }
 
+    /// True when the screens can read from here without asking the server: a sync filled the copy
+    /// once, and this phone has changed nothing since that the copy might not have (#882).
+    func isCurrent(_ writes: WriteTracker) -> Bool {
+        writes.reflected && lastSyncedAt() != nil
+    }
+
+    func apiary(id: String) -> ApiaryOut? {
+        rows("SELECT json FROM cached_apiaries WHERE id = ?", [id]).first
+    }
+
+    func rememberApiary(_ apiary: ApiaryOut) {
+        change { db in try insert(apiary, db) }
+    }
+
+    func forgetApiary(id: String) {
+        change { db in try db.execute(sql: "DELETE FROM cached_apiaries WHERE id = ?", arguments: [id]) }
+    }
+
+    func forgetHive(id: String) {
+        change { db in try db.execute(sql: "DELETE FROM cached_hives WHERE id = ?", arguments: [id]) }
+    }
+
+    func forgetInspection(id: String) {
+        change { db in try db.execute(sql: "DELETE FROM cached_inspections WHERE id = ?", arguments: [id]) }
+    }
+
+    /// A printed sticker of this account that is on no hive yet.
+    func isFreeToken(_ token: String) -> Bool {
+        let found = try? database().read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM cached_qr_tokens WHERE token = ?", arguments: [token])
+        }
+        return (found ?? 0) > 0
+    }
+
     /// For tests: makes the copy count as never synced.
     func forgetLastSync() {
         change { db in try db.execute(sql: "DELETE FROM sync_meta") }

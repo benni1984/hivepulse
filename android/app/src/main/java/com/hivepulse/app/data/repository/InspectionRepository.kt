@@ -19,6 +19,11 @@ class InspectionRepository @Inject constructor(
      */
     suspend fun list(hiveId: String, page: Int = 1): PaginatedResponse<InspectionOut> {
         val pending = if (page == 1) queue.pendingForHive(hiveId) else emptyList()
+        // A hive the copy does not know may be newer than the last sync: ask for it.
+        if (page == 1 && cache.isCurrent() && cache.hive(hiveId) != null) {
+            val items = pending + cache.inspectionsForHive(hiveId)
+            return PaginatedResponse(items = items, total = items.size, page = 1, pages = 1)
+        }
         return try {
             val response = api.listInspections(hiveId, page)
             cache.putInspections(hiveId, response.items)
@@ -37,11 +42,17 @@ class InspectionRepository @Inject constructor(
         queue.submit(hiveId, request)
 
     suspend fun update(id: String, request: InspectionCreateRequest): InspectionOut =
-        api.updateInspection(id, request)
+        api.updateInspection(id, request).also { cache.putInspections(it.hiveId, listOf(it)) }
 
-    suspend fun delete(id: String) { api.deleteInspection(id) }
+    suspend fun delete(id: String) {
+        api.deleteInspection(id)
+        cache.removeInspection(id)
+    }
 
-    suspend fun listFieldDefinitions(): List<FieldDefinitionOut> = try {
+    suspend fun listFieldDefinitions(): List<FieldDefinitionOut> =
+        if (cache.isCurrent()) cache.fieldDefinitions(null) else fetchFieldDefinitions()
+
+    private suspend fun fetchFieldDefinitions(): List<FieldDefinitionOut> = try {
         api.listFieldDefinitions().also { cache.putFieldDefinitions(null, it) }
     } catch (e: Throwable) {
         if (e.isOffline()) cache.fieldDefinitions(null) else throw e

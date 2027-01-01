@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.apiaries
 
+import com.hivepulse.app.ui.sync.ReloadOnSync
 import com.hivepulse.app.ui.common.displayMessage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -132,6 +133,7 @@ fun ApiaryDetailScreen(
     vm: ApiaryDetailViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
+    ReloadOnSync(onChanged = { vm.load() })
     var showEdit by remember { mutableStateOf(false) }
     var showNewHive by remember { mutableStateOf(false) }
     // Coming back from the move screen: the hives that left must be gone from this list.
@@ -195,7 +197,7 @@ fun ApiaryDetailScreen(
         )
     }) { padding ->
         when {
-            state.isLoading -> LoadingScreen()
+            state.isLoading && state.apiary == null -> LoadingScreen()
             else -> LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
                 state.error?.takeIf { !showNewHive && !showEdit }?.let { item { ErrorBanner(it) { vm.clearError() } } }
                 if (state.hives.isEmpty() && state.apiary != null) {

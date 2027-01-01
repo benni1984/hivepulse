@@ -315,6 +315,7 @@ struct ApiaryListView: View {
         .sheet(isPresented: $showNews) {
             NavigationStack { NewsView(onClose: { showNews = false }) }
         }
+        .reloadOnSync { await apiaryVM.load() }
         .refreshable {
             await apiaryVM.load()
             await invitationsVM.load()

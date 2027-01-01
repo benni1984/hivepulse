@@ -13,6 +13,7 @@ import javax.inject.Singleton
 class WriteTracker @Inject constructor() {
     private val changes = AtomicLong()
     private val running = AtomicInteger()
+    private val synced = AtomicLong()
 
     fun begin() {
         changes.incrementAndGet()
@@ -28,4 +29,10 @@ class WriteTracker @Inject constructor() {
     fun mark(): Long = changes.get()
 
     fun quietSince(mark: Long): Boolean = running.get() == 0 && changes.get() == mark
+
+    /** The local copy now holds everything up to [mark]. */
+    fun synced(mark: Long) = synced.set(mark)
+
+    /** False once something was changed on the server that no sync has brought back yet. */
+    fun reflected(): Boolean = quietSince(synced.get())
 }

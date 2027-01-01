@@ -20,10 +20,18 @@ extension HiveServiceProtocol {
 struct HiveService: HiveServiceProtocol {
     private let client = APIClient.shared
     private let store: OfflineStore
+    private let writes: WriteTracker
 
-    init(store: OfflineStore = .shared) { self.store = store }
+    init(store: OfflineStore = .shared, writes: WriteTracker = .shared) {
+        self.store = store
+        self.writes = writes
+    }
 
     func listForApiary(_ apiaryId: String, page: Int = 1) async throws -> PaginatedResponse<HiveOut> {
+        if page == 1, store.isCurrent(writes) {
+            let local = store.hives(apiaryId: apiaryId).sorted { $0.createdAt < $1.createdAt }
+            return PaginatedResponse(items: local, total: local.count, page: 1, perPage: local.count, pages: 1)
+        }
         do {
             let response: PaginatedResponse<HiveOut> = try await client.get("apiaries/\(apiaryId)/hives?page=\(page)&per_page=50")
             if page == 1 { store.replaceHives(response.items, apiaryId: apiaryId) }
@@ -36,6 +44,7 @@ struct HiveService: HiveServiceProtocol {
     }
 
     func get(_ id: String) async throws -> HiveOut {
+        if store.isCurrent(writes), let local = store.hive(id: id) { return local }
         do {
             let hive: HiveOut = try await client.get("hives/\(id)")
             store.rememberHive(hive)
@@ -47,23 +56,34 @@ struct HiveService: HiveServiceProtocol {
     }
 
     func initialize(request: HiveInitializeRequest) async throws -> HiveOut {
-        try await client.post("hives/initialize", body: request)
+        let hive: HiveOut = try await client.post("hives/initialize", body: request)
+        store.rememberHive(hive)
+        return hive
     }
 
     func create(apiaryId: String, request: HiveCreateRequest) async throws -> HiveOut {
-        try await client.post("apiaries/\(apiaryId)/hives", body: request)
+        let hive: HiveOut = try await client.post("apiaries/\(apiaryId)/hives", body: request)
+        store.rememberHive(hive)
+        return hive
     }
 
     func update(_ id: String, request: HiveUpdateRequest) async throws -> HiveOut {
-        try await client.put("hives/\(id)", body: request)
+        let hive: HiveOut = try await client.put("hives/\(id)", body: request)
+        store.rememberHive(hive)
+        return hive
     }
 
     func delete(_ id: String) async throws {
         try await client.delete("hives/\(id)")
+        store.forgetHive(id: id)
     }
 
-    /// Scanning a hive QR code works offline as long as that hive was loaded before.
+    /// A code the local copy knows needs no connection at all.
     func resolveQR(token: String) async throws -> QRScanResult {
+        if store.isCurrent(writes) {
+            if let hive = store.hive(qrToken: token) { return .linked(hive) }
+            if store.isFreeToken(token) { return .unlinked(token: token) }
+        }
         // getRawData, not get(): `get` is generic over Decodable, so `Data` there decodes a base64
         // *string* — against the real backend that threw "isn't in the correct format" for every scan.
         let data: Data

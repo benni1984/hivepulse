@@ -171,6 +171,7 @@ struct HiveDetailView: View {
             showAddInspection = true
         }
         .task { await inspectionVM.load(hiveId: hive.id) }
+        .reloadOnSync { await inspectionVM.load(hiveId: hive.id) }
         .refreshable { await inspectionVM.load(hiveId: hive.id) }
         .sheet(isPresented: $showAddInspection) {
             InspectionFormView(hiveId: hive.id, apiaryId: apiaryId, mode: .create,

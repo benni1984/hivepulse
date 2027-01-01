@@ -22,6 +22,21 @@ interface CacheDao {
     @Query("SELECT * FROM cached_apiaries WHERE id = :id")
     suspend fun apiary(id: String): CachedApiary?
 
+    @Query("DELETE FROM cached_apiaries WHERE id = :id")
+    suspend fun removeApiary(id: String)
+
+    @Query("DELETE FROM cached_hives WHERE id = :id")
+    suspend fun removeHive(id: String)
+
+    @Query("DELETE FROM cached_inspections WHERE id = :id")
+    suspend fun removeInspection(id: String)
+
+    @Query("SELECT COUNT(*) FROM cached_qr_tokens WHERE token = :token")
+    suspend fun freeTokens(token: String): Int
+
+    @Query("SELECT value FROM sync_meta WHERE `key` = :key")
+    suspend fun meta(key: String): String?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun putHives(items: List<CachedHive>)
 

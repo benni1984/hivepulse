@@ -33,6 +33,9 @@ class HiveDetailScreenTest {
 
     @BindValue @JvmField
     val apiService: ApiService = mockk<ApiService>(relaxed = true).also {
+        // No sync here: a relaxed mock would answer with an empty snapshot, and the screens
+        // would then rightly show an empty local copy instead of what this test serves.
+        coEvery { it.syncSnapshot(any()) } throws java.io.IOException("no sync in this test")
         coEvery { it.listApiaries(any(), any()) } returns PaginatedResponse(listOf(apiary), 1, 1, 1)
         coEvery { it.getApiary(any()) } returns apiary
         coEvery { it.listHives(any(), any(), any()) } returns PaginatedResponse(listOf(hive), 1, 1, 1)

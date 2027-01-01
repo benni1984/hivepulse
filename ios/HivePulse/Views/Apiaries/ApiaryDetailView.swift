@@ -158,6 +158,7 @@ struct ApiaryDetailView: View {
             }
         }
         .task { await hiveVM.load(apiaryId: apiary.id) }
+        .reloadOnSync { await hiveVM.load(apiaryId: apiary.id) }
         .refreshable { await hiveVM.load(apiaryId: apiary.id) }
         .sheet(isPresented: $showAddHive) {
             HiveEditView { name, hiveType, acquisitionDate, notes in

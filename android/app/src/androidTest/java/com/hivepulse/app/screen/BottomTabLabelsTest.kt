@@ -22,6 +22,7 @@ import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
+import io.mockk.coEvery
 import io.mockk.mockk
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,7 +53,11 @@ import javax.inject.Inject
 class BottomTabLabelsTest {
 
     @BindValue @JvmField
-    val apiService: ApiService = mockk(relaxed = true)
+    val apiService: ApiService = mockk<ApiService>(relaxed = true).also {
+        // No sync here: a relaxed mock would answer with an empty snapshot, and the screens
+        // would then rightly show an empty local copy instead of what this test serves.
+        coEvery { it.syncSnapshot(any()) } throws java.io.IOException("no sync in this test")
+    }
 
     @Inject lateinit var tokenStore: TokenStore
     @Inject lateinit var onboardingStore: OnboardingStore
