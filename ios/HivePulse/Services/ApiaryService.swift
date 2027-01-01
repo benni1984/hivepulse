@@ -22,15 +22,24 @@ extension ApiaryServiceProtocol {
 struct ApiaryService: ApiaryServiceProtocol {
     private let client = APIClient.shared
     private let store: OfflineStore
+    private let writes: WriteTracker
 
-    init(store: OfflineStore = .shared) { self.store = store }
-
-    func cached() -> [ApiaryOut] {
-        store.apiaries()
+    init(store: OfflineStore = .shared, writes: WriteTracker = .shared) {
+        self.store = store
+        self.writes = writes
     }
 
-    /// Network first; the cached list is what keeps the app usable at the apiary.
+    func cached() -> [ApiaryOut] {
+        store.apiaries().sorted { $0.createdAt < $1.createdAt }
+    }
+
+    /// From the local copy when it is current, so nothing waits for the network (#882); otherwise
+    /// network first, and the cached list is what keeps the app usable at the apiary.
     func list(page: Int = 1) async throws -> PaginatedResponse<ApiaryOut> {
+        if page == 1, store.isCurrent(writes) {
+            let local = cached()
+            return PaginatedResponse(items: local, total: local.count, page: 1, perPage: local.count, pages: 1)
+        }
         do {
             let response: PaginatedResponse<ApiaryOut> = try await client.get("apiaries?page=\(page)&per_page=50")
             if page == 1 { store.replaceApiaries(response.items) }
@@ -43,31 +52,36 @@ struct ApiaryService: ApiaryServiceProtocol {
     }
 
     func get(_ id: String) async throws -> ApiaryOut {
+        if store.isCurrent(writes), let local = store.apiary(id: id) { return local }
         do {
             return try await client.get("apiaries/\(id)")
         } catch {
-            guard error.isOffline,
-                  let cached = store.apiaries().first(where: { $0.id == id })
-            else { throw error }
+            guard error.isOffline, let cached = store.apiary(id: id) else { throw error }
             return cached
         }
     }
 
     func create(name: String, description: String?, latitude: Double?, longitude: Double?, address: String?, isPublic: Bool) async throws -> ApiaryOut {
         let body = ApiaryCreate(name: name, description: description, latitude: latitude, longitude: longitude, address: address, isPublic: isPublic)
-        return try await client.post("apiaries", body: body)
+        let created: ApiaryOut = try await client.post("apiaries", body: body)
+        store.rememberApiary(created)
+        return created
     }
 
     func update(_ id: String, name: String?, description: String?, latitude: Double?, longitude: Double?, address: String?, isPublic: Bool?) async throws -> ApiaryOut {
         let body = ApiaryCreate(name: name ?? "", description: description, latitude: latitude, longitude: longitude, address: address, isPublic: isPublic)
-        return try await client.put("apiaries/\(id)", body: body)
+        let updated: ApiaryOut = try await client.put("apiaries/\(id)", body: body)
+        store.rememberApiary(updated)
+        return updated
     }
 
     func delete(_ id: String) async throws {
         try await client.delete("apiaries/\(id)")
+        store.forgetApiary(id: id)
     }
 
     func fieldDefinitions(_ apiaryId: String) async throws -> [FieldDefinitionOut] {
+        if store.isCurrent(writes) { return store.fieldDefinitions(apiaryId: apiaryId) }
         do {
             let definitions: [FieldDefinitionOut] = try await client.get("apiaries/\(apiaryId)/field-definitions")
             store.replaceFieldDefinitions(definitions, apiaryId: apiaryId)
@@ -88,6 +102,7 @@ struct ApiaryService: ApiaryServiceProtocol {
     }
 
     func userFieldDefinitions() async throws -> [FieldDefinitionOut] {
+        if store.isCurrent(writes) { return store.fieldDefinitions(apiaryId: nil) }
         do {
             let definitions: [FieldDefinitionOut] = try await client.get("field-definitions")
             store.replaceFieldDefinitions(definitions, apiaryId: nil)

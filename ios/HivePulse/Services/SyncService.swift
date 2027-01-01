@@ -1,4 +1,23 @@
 import Foundation
+import SwiftUI
+
+extension Notification.Name {
+    /// A sync replaced the local copy; screens that show it read it again.
+    static let localCopyReplaced = Notification.Name("localCopyReplaced")
+}
+
+extension View {
+    /// For a screen that reads the local copy: refreshes it on opening and reloads when it
+    /// changed. A shared apiary changes under the reader's eyes, so a screen asks sooner than
+    /// the app does.
+    func reloadOnSync(_ reload: @escaping () async -> Void) -> some View {
+        task { await SyncService.shared.syncIfStale(maxAge: 60) }
+            .onReceive(NotificationCenter.default.publisher(for: .localCopyReplaced)
+                .receive(on: DispatchQueue.main)) { _ in
+                Task { await reload() }
+            }
+    }
+}
 
 protocol SnapshotSource {
     func snapshot(cursor: String?) async throws -> SyncSnapshot
@@ -45,10 +64,11 @@ actor SyncService {
 
     /// `sync()`, unless the copy is younger than `maxAge`.
     @discardableResult
-    func syncIfStale() async -> Bool {
+    func syncIfStale(maxAge: TimeInterval = SyncService.maxAge) async -> Bool {
         // Signed out there is nothing to ask for, and no database to open for it.
         guard signedIn() else { return false }
-        if let last = store.lastSyncedAt(), (0..<Self.maxAge).contains(Date().timeIntervalSince(last)) {
+        if writes.reflected, let last = store.lastSyncedAt(),
+           (0..<maxAge).contains(Date().timeIntervalSince(last)) {
             return false
         }
         return await sync()
@@ -75,7 +95,10 @@ actor SyncService {
             let mark = writes.mark()
             guard let pages = try? await read() else { return false }
             guard writes.quiet(since: mark) else { continue }
-            return store.replaceAll(pages, syncedAt: Date(), ifGeneration: generation)
+            guard store.replaceAll(pages, syncedAt: Date(), ifGeneration: generation) else { return false }
+            writes.synced(mark)
+            NotificationCenter.default.post(name: .localCopyReplaced, object: nil)
+            return true
         }
         return false
     }

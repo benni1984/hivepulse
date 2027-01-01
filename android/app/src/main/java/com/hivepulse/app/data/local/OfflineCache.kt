@@ -5,6 +5,7 @@ import com.hivepulse.app.data.api.ApiaryOut
 import com.hivepulse.app.data.api.FieldDefinitionOut
 import com.hivepulse.app.data.api.HiveOut
 import com.hivepulse.app.data.api.InspectionOut
+import com.hivepulse.app.data.repository.SyncRepository
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,10 +21,26 @@ import javax.inject.Singleton
 class OfflineCache @Inject constructor(
     private val storage: OfflineStorage,
     private val gson: Gson,
+    private val writes: WriteTracker,
 ) {
     private val dao get() = storage.db().cacheDao()
 
     private fun now() = System.currentTimeMillis()
+
+    /**
+     * True when the screens can read from here without asking the server: a sync filled the copy
+     * once, and this phone has changed nothing since that the copy might not have (#882).
+     */
+    suspend fun isCurrent(): Boolean = writes.reflected() && dao.meta(SyncRepository.LAST_SYNCED) != null
+
+    suspend fun removeApiary(id: String) = dao.removeApiary(id)
+
+    suspend fun removeHive(id: String) = dao.removeHive(id)
+
+    suspend fun removeInspection(id: String) = dao.removeInspection(id)
+
+    /** A printed sticker of this account that is on no hive yet. */
+    suspend fun isFreeToken(token: String): Boolean = dao.freeTokens(token) > 0
 
     suspend fun putApiaries(items: List<ApiaryOut>) =
         dao.putApiaries(items.map { CachedApiary(it.id, gson.toJson(it), now()) })

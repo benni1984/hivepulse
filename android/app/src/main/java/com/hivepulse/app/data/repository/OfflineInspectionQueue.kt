@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import com.hivepulse.app.data.api.ApiService
 import com.hivepulse.app.data.api.InspectionCreateRequest
 import com.hivepulse.app.data.api.InspectionOut
+import com.hivepulse.app.data.local.CachedInspection
 import com.hivepulse.app.data.local.PendingInspection
 import com.hivepulse.app.data.local.OfflineStorage
 import com.hivepulse.app.data.local.isOffline
@@ -62,6 +63,7 @@ class OfflineInspectionQueue @Inject constructor(
         dao.put(entry)
         return try {
             val saved = api.createInspection(hiveId, withId)
+            keep(saved)
             dao.delete(entry.clientId)
             saved
         } catch (e: Throwable) {
@@ -93,7 +95,7 @@ class OfflineInspectionQueue @Inject constructor(
             if (storage.ownerId != owner) break
             try {
                 val request = gson.fromJson(entry.requestJson, InspectionCreateRequest::class.java)
-                api.createInspection(entry.hiveId, request)
+                keep(api.createInspection(entry.hiveId, request))
                 dao.delete(entry.clientId)
             } catch (e: Throwable) {
                 if (e is CancellationException) throw e
@@ -107,6 +109,18 @@ class OfflineInspectionQueue @Inject constructor(
             }
         }
         return (dao.count() - refused).coerceAtLeast(0)
+    }
+
+    /** So that an uploaded visit does not vanish from the list until the next sync. */
+    private suspend fun keep(saved: InspectionOut) {
+        // The upload counts even if the copy cannot be written; the next sync brings the row.
+        runCatching {
+            storage.db().cacheDao().putInspections(
+                listOf(
+                    CachedInspection(saved.id, saved.hiveId, saved.date, gson.toJson(saved), System.currentTimeMillis())
+                )
+            )
+        }
     }
 
     private fun PendingInspection.asInspection(): InspectionOut {

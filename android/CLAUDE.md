@@ -12,7 +12,9 @@
 
 At the apiary there is usually no signal, so the field path works without one:
 
-- **Reads** (`ApiaryRepository`, `HiveRepository`, `InspectionRepository`) try the network first and
+- **Reads** (`ApiaryRepository`, `HiveRepository`, `InspectionRepository`) come from the local copy
+  while it is current (`OfflineCache.isCurrent()`: a sync filled it and this phone changed nothing
+  since); the screens refresh it with `ReloadOnSync`. Otherwise they try the network first and
   fall back to `OfflineCache` **only** when the failure is an `IOException` (see `Throwable.isOffline()`).
   An HTTP error (401, 404, 422) must keep surfacing — stale data must never hide a real answer.
 - **Recording an inspection** always goes through `OfflineInspectionQueue`: the entry is written to Room
@@ -50,6 +52,8 @@ At the apiary there is usually no signal, so the field path works without one:
 apiary list (not more than every five minutes), and after the upload worker. It replaces every
 `cached_*` table in one transaction; the queue is not touched. A reading during which the app
 changed something (`WriteTracker`, an OkHttp interceptor), or the account changed, is not applied.
+An instrumented test with a relaxed `ApiService` mock must make `syncSnapshot` fail, or the empty
+snapshot it answers with becomes the local copy the screens show.
 The cases in `test/resources/sync/cases.json` are the iPhone app's `sync_cases.json`.
 
 ## R8 (shrinking and obfuscation) — IMPORTANT

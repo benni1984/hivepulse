@@ -9,6 +9,7 @@ final class WriteTracker: @unchecked Sendable {
     private let lock = NSLock()
     private var changes = 0
     private var running = 0
+    private var syncedMark = 0
 
     func begin() {
         lock.withLock {
@@ -29,6 +30,16 @@ final class WriteTracker: @unchecked Sendable {
 
     func quiet(since mark: Int) -> Bool {
         lock.withLock { running == 0 && changes == mark }
+    }
+
+    /// The local copy now holds everything up to `mark`.
+    func synced(_ mark: Int) {
+        lock.withLock { syncedMark = mark }
+    }
+
+    /// False once something was changed on the server that no sync has brought back yet.
+    var reflected: Bool {
+        lock.withLock { running == 0 && changes == syncedMark }
     }
 
     /// Reading, signing in and renewing a token change nothing a snapshot holds.

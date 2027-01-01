@@ -5,6 +5,9 @@ import com.hivepulse.app.data.api.ApiService
 import com.hivepulse.app.data.api.SyncSnapshot
 import com.hivepulse.app.data.local.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -36,6 +39,11 @@ class SyncRepository @Inject constructor(
 ) {
     private val mutex = Mutex()
 
+    private val _revision = MutableStateFlow(0)
+
+    /** Counts up each time the local copy was replaced, for screens that show it. */
+    val revision: StateFlow<Int> = _revision.asStateFlow()
+
     /** When the local copy was last replaced, in epoch milliseconds. */
     suspend fun lastSyncedAt(): Long? = storage.db().syncDao().meta(LAST_SYNCED)?.toLongOrNull()
 
@@ -44,7 +52,9 @@ class SyncRepository @Inject constructor(
         // Signed out there is nothing to ask for, and no database to open for it.
         if (tokenStore.accessToken == null) return false
         val last = lastSyncedAt()
-        if (last != null && System.currentTimeMillis() - last in 0 until maxAgeMillis) return false
+        if (writes.reflected() && last != null &&
+            System.currentTimeMillis() - last in 0 until maxAgeMillis
+        ) return false
         return sync()
     }
 
@@ -65,6 +75,8 @@ class SyncRepository @Inject constructor(
                 database.syncDao().replace(
                     copy, SyncMeta(LAST_SYNCED, System.currentTimeMillis().toString())
                 )
+                writes.synced(mark)
+                _revision.value++
                 return true
             }
             false

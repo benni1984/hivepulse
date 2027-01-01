@@ -12,7 +12,9 @@
 
 At the apiary there is usually no signal, so the field path works without one:
 
-- **Reads** (`ApiaryService`, `HiveService`, `InspectionService`) try the network first and fall back to
+- **Reads** (`ApiaryService`, `HiveService`, `InspectionService`) come from the local copy while it
+  is current (`OfflineStore.isCurrent`: a sync filled it and this phone changed nothing since); the
+  screens refresh it with `.reloadOnSync`. Otherwise they try the network first and fall back to
   `OfflineStore` **only** when `error.isOffline` — an HTTP 401/404/422 must keep surfacing, stale data
   must never hide a real answer.
 - **`InspectionService` is the offline-aware one**; `InspectionAPIService` talks to the API directly and

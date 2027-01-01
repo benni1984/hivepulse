@@ -1,5 +1,6 @@
 package com.hivepulse.app.ui.hives
 
+import com.hivepulse.app.ui.sync.ReloadOnSync
 import com.hivepulse.app.ui.common.displayMessage
 import com.hivepulse.app.ui.home.formatDay
 import androidx.compose.foundation.BorderStroke
@@ -118,6 +119,7 @@ fun HiveDetailScreen(
     vm: HiveDetailViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
+    ReloadOnSync(onChanged = { vm.load() })
     var showEdit by remember { mutableStateOf(false) }
 
     // The ViewModel survives while the inspection form is open (it belongs to this
@@ -176,7 +178,7 @@ fun HiveDetailScreen(
         }
     ) { padding ->
         when {
-            state.isLoading -> LoadingScreen()
+            state.isLoading && state.hive == null -> LoadingScreen()
             else -> LazyColumn(
                 Modifier.padding(padding),
                 contentPadding = PaddingValues(bottom = 88.dp),

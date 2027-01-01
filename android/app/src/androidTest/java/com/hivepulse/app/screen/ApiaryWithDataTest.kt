@@ -52,6 +52,9 @@ class ApiaryWithDataTest {
 
     @BindValue @JvmField
     val apiService: ApiService = mockk<ApiService>(relaxed = true).also {
+        // No sync here: a relaxed mock would answer with an empty snapshot, and the screens
+        // would then rightly show an empty local copy instead of what this test serves.
+        coEvery { it.syncSnapshot(any()) } throws java.io.IOException("no sync in this test")
         coEvery { it.listApiaries(any(), any()) } returns PaginatedResponse(testApiaries, 2, 1, 1)
         coEvery { it.getApiary("id-1") } returns testApiaries[0]
         coEvery { it.listHives("id-1", any(), any()) } returns PaginatedResponse(emptyList<HiveOut>(), 0, 1, 1)

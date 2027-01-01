@@ -40,17 +40,25 @@ struct InspectionService: InspectionServiceProtocol {
     private let api: InspectionServiceProtocol
     private let store: OfflineStore
     private let queue: OfflineInspectionQueue
+    private let writes: WriteTracker
 
     init(api: InspectionServiceProtocol = InspectionAPIService(),
          store: OfflineStore = .shared,
-         queue: OfflineInspectionQueue = .shared) {
+         queue: OfflineInspectionQueue = .shared,
+         writes: WriteTracker = .shared) {
         self.api = api
         self.store = store
         self.queue = queue
+        self.writes = writes
     }
 
     func list(hiveId: String, page: Int = 1) async throws -> PaginatedResponse<InspectionOut> {
         let pending = page == 1 ? await queue.pending(hiveId: hiveId) : []
+        // A hive the copy does not know may be newer than the last sync: ask for it.
+        if page == 1, store.isCurrent(writes), store.hive(id: hiveId) != nil {
+            let items = pending + store.inspections(hiveId: hiveId)
+            return PaginatedResponse(items: items, total: items.count, page: 1, perPage: items.count, pages: 1)
+        }
         do {
             let response = try await api.list(hiveId: hiveId, page: page)
             store.rememberInspections(response.items)
@@ -80,10 +88,13 @@ struct InspectionService: InspectionServiceProtocol {
     }
 
     func update(_ id: String, request: InspectionCreateRequest) async throws -> InspectionOut {
-        try await api.update(id, request: request)
+        let updated = try await api.update(id, request: request)
+        store.rememberInspections([updated])
+        return updated
     }
 
     func delete(_ id: String) async throws {
         try await api.delete(id)
+        store.forgetInspection(id: id)
     }
 }
