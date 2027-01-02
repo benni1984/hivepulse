@@ -187,4 +187,64 @@ final class OfflineInspectionQueueTests: XCTestCase {
         let count = await queue.count
         XCTAssertEqual(count, 0)
     }
+
+    // MARK: - Not uploaded
+
+    private func queuedThenRefused() async throws -> String {
+        service.createResult = .failure(offline)
+        _ = try await queue.submit(hiveId: "h-1", request: request())
+        service.createResult = .failure(APIError.notFound("gone"))
+        _ = await queue.flush()
+        let refused = await queue.refused()
+        return try XCTUnwrap(refused.first).clientId
+    }
+
+    func test_aRefusedEntryIsListedWithTheServersStatus() async throws {
+        _ = try await queuedThenRefused()
+
+        let refused = await queue.refused()
+
+        XCTAssertEqual(refused.map(\.status), [404])
+        XCTAssertEqual(refused.first?.inspection.notes, "Ruhig")
+    }
+
+    func test_aLostConnectionDoesNotTakeBackWhatTheServerSaid() async throws {
+        _ = try await queuedThenRefused()
+        service.createResult = .failure(offline)
+
+        _ = await queue.flush()
+
+        let refused = await queue.refused()
+        XCTAssertEqual(refused.count, 1)
+    }
+
+    func test_sendingAgainRemovesTheEntryOnceTheServerTakesIt() async throws {
+        let clientId = try await queuedThenRefused()
+        service.createResult = .success(makeInspection(id: "i-1"))
+
+        let sent = await queue.retry(clientId: clientId)
+
+        XCTAssertTrue(sent)
+        let count = await queue.count
+        XCTAssertEqual(count, 0)
+    }
+
+    func test_sendingAgainKeepsARefusedEntry() async throws {
+        let clientId = try await queuedThenRefused()
+
+        let sent = await queue.retry(clientId: clientId)
+
+        XCTAssertFalse(sent)
+        let count = await queue.count
+        XCTAssertEqual(count, 1)
+    }
+
+    func test_discardingRemovesTheEntry() async throws {
+        let clientId = try await queuedThenRefused()
+
+        await queue.discard(clientId: clientId)
+
+        let count = await queue.count
+        XCTAssertEqual(count, 0)
+    }
 }

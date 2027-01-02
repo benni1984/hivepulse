@@ -65,7 +65,7 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       <section className="help-section">
         <h2 className="help-section-title">Bez połączenia</h2>
         <p>
-          Obie aplikacje (iPhone i Android) zapisują przeglądy bez zasięgu. Przegląd trafia najpierw do telefonu i jest oznaczony na liście jako <strong>Czeka na przesłanie</strong>; zostanie wysłany, gdy tylko pojawi się połączenie. Nic nie przepadnie, jeśli w trakcie przeglądu stracisz zasięg.
+          Obie aplikacje (iPhone i Android) zapisują przeglądy bez zasięgu. Przegląd trafia najpierw do telefonu i jest oznaczony na liście jako <strong>Czeka na przesłanie</strong>; zostanie wysłany, gdy tylko pojawi się połączenie. Nic nie przepadnie, jeśli w trakcie przeglądu stracisz zasięg. Jeśli serwer nie przyjmie takiego przeglądu, na przykład dlatego, że pasieka nie jest Ci już udostępniana, widać to nad listą pasiek: możesz go obejrzeć, wysłać ponownie lub odrzucić.
         </p>
         <p>
           Obie aplikacje pokazują bez zasięgu to, co już mają: pasieki, rodziny, przeglądy, zaplanowane zabiegi, historię przewozów, własne pola, ekran główny i zeskanowane ule. Kopia w telefonie jest odświeżana przy każdym połączeniu; wiersz nad listą pasiek pokazuje, z kiedy pochodzi. Planowanie i odhaczanie zabiegów, przewożenie rodzin i edycja nadal wymagają połączenia, podobnie jak statystyki i rok pszczelarski. Gdy sesja wygaśnie, aplikacje pozostają otwarte: nadal przeglądasz i zapisujesz, a nad listą pasiek możesz zalogować się ponownie. Wtedy zapisane dane zostaną wysłane.

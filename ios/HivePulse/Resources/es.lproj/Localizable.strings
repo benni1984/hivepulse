@@ -700,3 +700,17 @@
 "news.tag.design" = "Diseño";
 "news.tag.release" = "Lanzamiento";
 "news.tag.privacy" = "Privacidad";
+
+/* Not uploaded */
+"notUploaded.title" = "Sin subir";
+"notUploaded.open" = "%d no aceptadas por el servidor";
+"notUploaded.intro" = "El servidor no ha aceptado estas revisiones. Se quedan en este teléfono hasta que las envíes de nuevo o las descartes.";
+"notUploaded.send" = "Enviar de nuevo";
+"notUploaded.discard" = "Descartar";
+"notUploaded.discardConfirm" = "¿Descartar esta revisión? Solo existe en este teléfono y no se puede recuperar.";
+"notUploaded.empty" = "Todo se ha subido.";
+"notUploaded.unknownHive" = "Colmena ya no disponible";
+"notUploaded.forbidden" = "Ya no puedes escribir en esta colmena.";
+"notUploaded.gone" = "La colmena se ha eliminado o ya no se comparte contigo.";
+"notUploaded.invalid" = "El servidor ha rechazado la entrada tal como está.";
+"notUploaded.failed" = "Sigue sin aceptarse.";

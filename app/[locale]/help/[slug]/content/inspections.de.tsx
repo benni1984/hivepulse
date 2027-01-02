@@ -65,7 +65,7 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       <section className="help-section">
         <h2 className="help-section-title">Ohne Verbindung</h2>
         <p>
-          Beide Apps (iPhone und Android) erfassen Kontrollen auch ohne Netz. Die Kontrolle wird zuerst auf dem Telefon gespeichert und in der Liste mit <strong>Wartet auf Upload</strong> gekennzeichnet; sie wird gesendet, sobald wieder eine Verbindung besteht. Nichts geht verloren, wenn das Netz mitten in der Kontrolle abreißt.
+          Beide Apps (iPhone und Android) erfassen Kontrollen auch ohne Netz. Die Kontrolle wird zuerst auf dem Telefon gespeichert und in der Liste mit <strong>Wartet auf Upload</strong> gekennzeichnet; sie wird gesendet, sobald wieder eine Verbindung besteht. Nichts geht verloren, wenn das Netz mitten in der Kontrolle abreißt. Nimmt der Server eine solche Kontrolle nicht an, etwa weil der Bienenstand nicht mehr mit dir geteilt ist, steht das über der Liste der Bienenstände: Du kannst sie ansehen, erneut senden oder verwerfen.
         </p>
         <p>
           Beide Apps zeigen auch ohne Netz, was sie schon haben: Bienenstände, Völker, Kontrollen, geplante Behandlungen, den Umzugsverlauf, eigene Felder, die Startseite und gescannte Völker. Die Kopie auf dem Telefon wird bei jeder Verbindung aktualisiert; die Zeile über der Liste der Bienenstände sagt, von wann sie ist. Behandlungen planen oder abhaken, Völker umziehen und Bearbeiten brauchen weiterhin eine Verbindung, ebenso Statistik und Imkerjahr. Läuft deine Anmeldung ab, bleiben die Apps offen: Du liest und erfasst weiter, und über der Liste der Bienenstände kannst du dich neu anmelden. Dann wird das Erfasste hochgeladen.

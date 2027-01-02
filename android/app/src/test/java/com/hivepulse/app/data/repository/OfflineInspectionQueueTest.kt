@@ -246,4 +246,67 @@ class OfflineInspectionQueueTest {
 
         coVerify(exactly = 1) { api.createInspection(any(), any()) }
     }
+
+    @Test
+    fun `a refused entry is listed with the server's status`() = runTest {
+        coEvery { dao.all() } returns listOf(
+            entry("c1").copy(lastError = "refused:403"),
+            entry("c2").copy(lastError = "HTTP 500 "),
+            entry("c3"),
+        )
+
+        val refused = queue.refused()
+
+        assertEquals(listOf("c1"), refused.map { it.clientId })
+        assertEquals(403, refused[0].status)
+        assertEquals("Ruhig", refused[0].inspection.notes)
+    }
+
+    @Test
+    fun `a refusal is written down so that it can be shown`() = runTest {
+        coEvery { dao.all() } returns listOf(entry("c1"))
+        coEvery { api.createInspection(any(), any()) } throws httpError(404)
+
+        queue.flush()
+
+        coVerify { dao.recordFailure("c1", "refused:404") }
+    }
+
+    @Test
+    fun `a lost connection does not take back what the server said`() = runTest {
+        coEvery { dao.all() } returns listOf(entry("c1").copy(lastError = "refused:403"))
+        coEvery { api.createInspection(any(), any()) } throws IOException("offline")
+
+        queue.flush()
+
+        coVerify(exactly = 0) { dao.recordFailure(any(), any()) }
+    }
+
+    @Test
+    fun `sending again removes the entry once the server takes it`() = runTest {
+        coEvery { dao.all() } returns listOf(entry("c1").copy(lastError = "refused:403"))
+        coEvery { api.createInspection("h1", any()) } returns saved()
+
+        assertTrue(queue.retry("c1"))
+
+        coVerify { dao.delete("c1") }
+    }
+
+    @Test
+    fun `sending again keeps a refused entry`() = runTest {
+        coEvery { dao.all() } returns listOf(entry("c1"))
+        coEvery { api.createInspection(any(), any()) } throws httpError(422)
+
+        assertEquals(false, queue.retry("c1"))
+
+        coVerify { dao.recordFailure("c1", "refused:422") }
+        coVerify(exactly = 0) { dao.delete(any()) }
+    }
+
+    @Test
+    fun `discarding removes only that entry`() = runTest {
+        queue.discard("c1")
+
+        coVerify(exactly = 1) { dao.delete("c1") }
+    }
 }

@@ -625,4 +625,16 @@
     <string name="news_tag_release">Premiera</string>
     <string name="news_tag_privacy">Prywatność</string>
     <string name="push_channel_reminders">Przypomnienia o przeglądach</string>
+    <string name="not_uploaded_title">Niewysłane</string>
+    <string name="not_uploaded_open">%1$d nieprzyjętych przez serwer</string>
+    <string name="not_uploaded_intro">Serwer nie przyjął tych przeglądów. Zostają w tym telefonie, dopóki nie wyślesz ich ponownie lub ich nie odrzucisz.</string>
+    <string name="not_uploaded_send">Wyślij ponownie</string>
+    <string name="not_uploaded_discard">Odrzuć</string>
+    <string name="not_uploaded_discard_confirm">Odrzucić ten przegląd? Istnieje tylko w tym telefonie i nie da się go przywrócić.</string>
+    <string name="not_uploaded_empty">Wszystko zostało wysłane.</string>
+    <string name="not_uploaded_unknown_hive">Rodzina niedostępna</string>
+    <string name="not_uploaded_forbidden">Nie możesz już zapisywać w tej rodzinie.</string>
+    <string name="not_uploaded_gone">Rodzina została usunięta lub nie jest Ci już udostępniana.</string>
+    <string name="not_uploaded_invalid">Serwer odrzucił wpis w tej postaci.</string>
+    <string name="not_uploaded_failed">Nadal nieprzyjęty.</string>
 </resources>
