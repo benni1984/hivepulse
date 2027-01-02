@@ -171,6 +171,7 @@ Inspection reminders are sent by Vercel Cron (`vercel.json`); `send-reminders.ym
 | `migrate-staging.yml` | hand | database migration on staging |
 | `send-reminders.yml` | hand | inspection reminders now |
 | `move-database.yml` | hand | move the production database to Frankfurt, or rehearse it (#849) |
+| `backup-database.yml` | nightly, hand | encrypted backup of the production database; see `database-backup.md` (#889) |
 
 ## Shared steps
 

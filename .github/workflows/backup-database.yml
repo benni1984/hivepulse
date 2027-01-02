@@ -1,0 +1,58 @@
+name: Back up the production database
+
+# Nightly, and by hand to try it (#889). Restoring: docs/database-backup.md.
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: backup
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: backup-database
+      cancel-in-progress: false
+    services:
+      # Empty and gone with the job: every dump is restored into it before it is stored.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: check
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the Postgres 17 client, a current age and the Blob client
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          # Ubuntu's age is too old for a post-quantum key (age1pq1...): a fixed release, checked.
+          curl -fsSL -o "$RUNNER_TEMP/age.tar.gz" https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  $RUNNER_TEMP/age.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/age" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/blob"
+          cp scripts/blob_store.mjs "$RUNNER_TEMP/blob/"
+          npm install --prefix "$RUNNER_TEMP/blob" --no-audit --no-fund @vercel/blob@2.3
+
+      - name: Back up
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_BLOB_TOKEN: ${{ secrets.BACKUP_BLOB_TOKEN }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          CHECK_DATABASE_URL: postgresql://postgres:check@localhost:5432/postgres
+          BLOB_SCRIPT: ${{ runner.temp }}/blob/blob_store.mjs
+        run: python3 scripts/backup_database.py
