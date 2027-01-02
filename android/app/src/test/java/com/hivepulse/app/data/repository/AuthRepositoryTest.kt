@@ -83,6 +83,20 @@ class AuthRepositoryTest {
     }
 
     @Test
+    fun `signing in forgets the expired session and uploads what waited for it`() = runTest {
+        coEvery { api.login(any()) } returns TokenResponse("at", "rt", user())
+
+        repo.login("a@b.com", "secret")
+
+        coVerifyOrder {
+            tokenStore.clear()
+            tokenStore.accessToken = "at"
+            syncScheduler.cancel()
+            syncScheduler.requestSync()
+        }
+    }
+
+    @Test
     fun `login stores tokens and returns user`() = runTest {
         val user = user()
         coEvery { api.login(LoginRequest("a@b.com", "secret")) } returns

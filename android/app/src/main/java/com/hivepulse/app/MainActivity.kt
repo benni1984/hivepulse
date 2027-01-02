@@ -148,16 +148,12 @@ class MainActivity : ComponentActivity() {
                 val isScanSection    = currentRoute == Routes.QR_SCAN
 
                 // The session can end while the app is open: after thirty days the server stops
-                // accepting the refresh token, and until #467 that showed as an alert about
-                // credentials over an empty apiary list, with no way out but Settings. The tokens
-                // are already gone by the time this arrives; what is left is to say so and go
-                // back to the form. The offline data stays - the same beekeeper is usually about
-                // to sign back in (#469).
+                // accepting the refresh token (#467). The app stays where it is and works on the
+                // local copy; this says why, and the apiary list offers to sign in (#882).
                 val context = LocalContext.current
                 LaunchedEffect(Unit) {
                     sessionEvents.expired.collect {
                         Toast.makeText(context, R.string.session_expired, Toast.LENGTH_LONG).show()
-                        navController.navigate(Routes.LOGIN) { popUpTo(0) { inclusive = true } }
                     }
                 }
 

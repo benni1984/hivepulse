@@ -37,6 +37,7 @@ struct ApiaryListView: View {
     @StateObject private var newsVM = NewsViewModel()
     @State private var showNews = false
     @StateObject private var syncStatus = SyncStatusModel()
+    @EnvironmentObject private var authVM: AuthViewModel
     @State private var showCreate = false
     /// Asked once, three days in (#546). `false` until the store has been read in `.task`, so
     /// the card never flashes at somebody who has already answered.
@@ -260,6 +261,12 @@ struct ApiaryListView: View {
                 }
             }
         }
+        // Above the list and above the empty page alike.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if authVM.sessionHasExpired {
+                SessionExpiredBanner { authVM.askSignIn() }
+            }
+        }
         .navigationTitle(NSLocalizedString("screen.apiaries", comment: ""))
         // Beside the open apiary the column is narrow and the icons fill its bar: the title gets a
         // line of its own, or it reads "Api…".
@@ -315,7 +322,10 @@ struct ApiaryListView: View {
         .sheet(isPresented: $showNews) {
             NavigationStack { NewsView(onClose: { showNews = false }) }
         }
-        .reloadOnSync { await apiaryVM.load() }
+        .reloadOnSync {
+            await apiaryVM.load()
+            await homeVM.load()
+        }
         .refreshable {
             await apiaryVM.load()
             await invitationsVM.load()

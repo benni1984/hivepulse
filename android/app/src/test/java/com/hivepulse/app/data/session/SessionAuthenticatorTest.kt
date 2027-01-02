@@ -3,6 +3,9 @@ package com.hivepulse.app.data.session
 import com.hivepulse.app.data.api.AccessTokenResponse
 import com.hivepulse.app.data.api.ApiService
 import com.hivepulse.app.data.local.TokenStore
+import com.hivepulse.app.data.local.isOffline
+import com.hivepulse.app.ui.common.SESSION_EXPIRED_ERROR
+import com.hivepulse.app.ui.common.displayMessage
 import dagger.Lazy
 import io.mockk.*
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -99,11 +102,49 @@ class SessionAuthenticatorTest {
         // Thirty days, and that is simply what happens.
         answers(refused())
 
-        val retry = authenticator.authenticate(null, unauthorized())
+        // Not retried: the request fails like one without a connection, so that the screen
+        // shows the local copy instead of the server's sentence about tokens (#882).
+        assertThrows(SessionExpiredException::class.java) {
+            authenticator.authenticate(null, unauthorized())
+        }
 
-        assertNull("the request must not be retried with a dead session", retry)
-        verify { tokenStore.clear() }
+        verify { tokenStore.expire() }
         verify { sessionEvents.signalExpired() }
+    }
+
+    @Test
+    fun `once expired, a refused request fails the same way and says nothing again`() {
+        every { tokenStore.refreshToken } returns null
+        every { tokenStore.accessToken } returns null
+        every { tokenStore.sessionExpired } returns true
+
+        assertThrows(SessionExpiredException::class.java) {
+            authenticator.authenticate(null, unauthorized())
+        }
+
+        verify(exactly = 0) { tokenStore.expire() }
+        verify(exactly = 0) { sessionEvents.signalExpired() }
+        verify(exactly = 0) { api.refreshBlocking(any()) }
+    }
+
+    @Test
+    fun `a wrong password is not an expired session`() {
+        every { tokenStore.refreshToken } returns null
+        every { tokenStore.accessToken } returns null
+
+        assertNull(authenticator.authenticate(null, unauthorized(path = "auth/login")))
+        assertNull(authenticator.authenticate(null, unauthorized()))
+
+        verify(exactly = 0) { tokenStore.expire() }
+        verify(exactly = 0) { sessionEvents.signalExpired() }
+    }
+
+    @Test
+    fun `an expired session is offline to the repositories and says what it is on screen`() {
+        val failure = SessionExpiredException()
+
+        assertTrue(failure.isOffline())
+        assertEquals(SESSION_EXPIRED_ERROR, failure.displayMessage())
     }
 
     @Test
@@ -123,10 +164,11 @@ class SessionAuthenticatorTest {
     fun `no refresh token at all ends it too`() {
         every { tokenStore.refreshToken } returns null
 
-        val retry = authenticator.authenticate(null, unauthorized())
+        assertThrows(SessionExpiredException::class.java) {
+            authenticator.authenticate(null, unauthorized())
+        }
 
-        assertNull(retry)
-        verify { tokenStore.clear() }
+        verify { tokenStore.expire() }
         verify { sessionEvents.signalExpired() }
     }
 
@@ -139,7 +181,7 @@ class SessionAuthenticatorTest {
         val retry = authenticator.authenticate(null, unauthorized())
 
         assertNull(retry)
-        verify(exactly = 0) { tokenStore.clear() }
+        verify(exactly = 0) { tokenStore.expire() }
         verify(exactly = 0) { sessionEvents.signalExpired() }
     }
 
@@ -149,7 +191,7 @@ class SessionAuthenticatorTest {
 
         authenticator.authenticate(null, unauthorized())
 
-        verify(exactly = 0) { tokenStore.clear() }
+        verify(exactly = 0) { tokenStore.expire() }
         verify(exactly = 0) { sessionEvents.signalExpired() }
     }
 
@@ -161,7 +203,7 @@ class SessionAuthenticatorTest {
 
         assertEquals("Bearer a-fresh-access-token", retry?.header("Authorization"))
         verify { tokenStore.accessToken = "a-fresh-access-token" }
-        verify(exactly = 0) { tokenStore.clear() }
+        verify(exactly = 0) { tokenStore.expire() }
         verify(exactly = 0) { sessionEvents.signalExpired() }
     }
 
@@ -175,7 +217,7 @@ class SessionAuthenticatorTest {
             .build()
 
         assertNull(authenticator.authenticate(null, notFound))
-        verify(exactly = 0) { tokenStore.clear() }
+        verify(exactly = 0) { tokenStore.expire() }
     }
 
     /**

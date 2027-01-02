@@ -39,6 +39,9 @@ actor OfflineInspectionQueue {
 
     var count: Int { entries.count }
 
+    /// Everything that waits, for any hive.
+    func allPending() -> [InspectionOut] { entries.map(\.asInspection) }
+
     func pending(hiveId: String) -> [InspectionOut] {
         entries.filter { $0.hiveId == hiveId }.map(\.asInspection)
     }

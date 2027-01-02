@@ -21,9 +21,20 @@ final class KeychainService {
         }
     }
 
+    /// The server refused the session and nobody has signed in or out since. The app stays open
+    /// on the local copy until the same or another account signs in (#882).
+    var sessionExpired: Bool { read(key: "session_expired") != nil }
+
+    /// Drops the tokens the server no longer accepts, and remembers that this account was here.
+    func expire() {
+        clearAll()
+        save("1", key: "session_expired")
+    }
+
     func clearAll() {
         delete(key: "access_token")
         delete(key: "refresh_token")
+        delete(key: "session_expired")
     }
 
     private func save(_ value: String, key: String) {

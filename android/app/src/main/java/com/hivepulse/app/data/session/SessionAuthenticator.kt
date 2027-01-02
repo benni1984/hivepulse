@@ -8,8 +8,16 @@ import okhttp3.Authenticator
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/**
+ * A request that needs a session there no longer is. An [IOException] on purpose: every screen,
+ * repository and the upload queue already know what to do when the server cannot be reached, and
+ * that is what an expired session is to them (#882).
+ */
+class SessionExpiredException : IOException("Session expired")
 
 /**
  * Renews an expired access token, and notices when there is nothing left to renew.
@@ -35,8 +43,9 @@ class SessionAuthenticator @Inject constructor(
         if (response.code != 401) return null
 
         // The refresh call travels through this same client, so its own 401 arrives here too.
-        // Renewing a token with the token that was just refused is a loop, not a recovery.
-        if (response.request.url.encodedPath.endsWith("/auth/refresh")) return null
+        // Renewing a token with the token that was just refused is a loop, not a recovery. A
+        // refused sign-in is not a session either: the form shows what the server said.
+        if ("auth" in response.request.url.pathSegments) return null
 
         // Okhttp follows one request up to twenty times. A single retry with a fresh token is a
         // recovery; a second says the token was never the problem, and forty round trips on a
@@ -55,8 +64,15 @@ class SessionAuthenticator @Inject constructor(
             return response.request.newBuilder().header("Authorization", "Bearer $current").build()
         }
 
-        val refresh = tokenStore.refreshToken ?: return endSession()
+        val refresh = tokenStore.refreshToken
+        if (refresh == null) {
+            if (tokenStore.sessionExpired) throw SessionExpiredException()
+            // Nobody is signed in: the answer is the answer.
+            if (tokenStore.accessToken == null) return null
+            endSession()
+        }
 
+        var refused = false
         val newToken = try {
             // Synchronous on purpose, and this is the whole of #599: this method runs on the
             // thread of a call that is still in flight, and okhttp caps *enqueued* calls at five
@@ -68,27 +84,32 @@ class SessionAuthenticator @Inject constructor(
                 result.isSuccessful -> result.body()?.accessToken
                 // The server refused the refresh token itself. After thirty days that is simply
                 // what happens, and it is the end of the session.
-                result.code() == 401 -> endSession()
+                result.code() == 401 -> {
+                    refused = true
+                    null
+                }
                 else -> null
             }
         } catch (e: Exception) {
             // No connection, a 500, a proxy: the session is not over, this request is.
             null
-        } ?: return null
+        }
+        // Outside the try, which would swallow what this throws.
+        if (refused) endSession()
+        if (newToken == null) return null
 
         tokenStore.accessToken = newToken
         return response.request.newBuilder().header("Authorization", "Bearer $newToken").build()
     }
 
     /**
-     * Clears the tokens and says so. The offline data is deliberately left where it is: the same
-     * beekeeper is about to sign back in, and an inspection waiting in the queue was recorded at
-     * a hive with no signal and exists nowhere else. What keeps it from the *next* account is the
-     * owner check when somebody signs in (#469), not this.
+     * Drops the tokens and says so. The app stays where it is and keeps working on the local
+     * copy; what is queued waits for the next sign-in. What keeps the data from the *next*
+     * account is that every account has a database of its own (#469, #882).
      */
-    private fun endSession(): Nothing? {
-        tokenStore.clear()
+    private fun endSession(): Nothing {
+        tokenStore.expire()
         sessionEvents.signalExpired()
-        return null
+        throw SessionExpiredException()
     }
 }

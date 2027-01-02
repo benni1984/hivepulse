@@ -31,6 +31,30 @@ interface CacheDao {
     @Query("DELETE FROM cached_inspections WHERE id = :id")
     suspend fun removeInspection(id: String)
 
+    @Query("SELECT * FROM cached_hives")
+    suspend fun allHives(): List<CachedHive>
+
+    @Query("SELECT * FROM cached_inspections")
+    suspend fun allInspections(): List<CachedInspection>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putTreatments(items: List<CachedTreatment>)
+
+    @Query("SELECT * FROM cached_treatments")
+    suspend fun treatments(): List<CachedTreatment>
+
+    @Query("DELETE FROM cached_treatments WHERE id = :id")
+    suspend fun removeTreatment(id: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putMoves(items: List<CachedMove>)
+
+    @Query("SELECT * FROM cached_moves")
+    suspend fun moves(): List<CachedMove>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun setMeta(item: SyncMeta)
+
     @Query("SELECT COUNT(*) FROM cached_qr_tokens WHERE token = :token")
     suspend fun freeTokens(token: String): Int
 

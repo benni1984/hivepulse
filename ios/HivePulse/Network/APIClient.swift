@@ -7,6 +7,13 @@ extension Notification.Name {
     static let sessionExpired = Notification.Name("hivepulse.sessionExpired")
 }
 
+/// A request that needs a session there no longer is. It travels as `APIError.network`, because
+/// every screen, cache and the upload queue already know what to do when the server cannot be
+/// reached, and that is what an expired session is to them (#882).
+struct SessionExpiredError: LocalizedError {
+    var errorDescription: String? { NSLocalizedString("error.unauthorized", comment: "") }
+}
+
 enum APIError: LocalizedError {
     /// A 401 on a call that carried a token: it is no longer good, so the session is over.
     case unauthorized
@@ -39,7 +46,9 @@ enum APIError: LocalizedError {
         case .server(let m):    return m
         // No connection is not a fault, and the system's own sentence for it (on a phone without a
         // signal: the host name and "No address associated with hostname") reads like one (#704).
-        case .network(let e):   return isOffline ? NSLocalizedString("offline.notice", comment: "") : e.localizedDescription
+        case .network(let e):
+            if e is SessionExpiredError { return e.localizedDescription }
+            return isOffline ? NSLocalizedString("offline.notice", comment: "") : e.localizedDescription
         case .decoding(let e):  return "Decode error: \(e.localizedDescription)"
         }
     }
@@ -187,7 +196,10 @@ final class APIClient {
         req.setValue(lang, forHTTPHeaderField: "Accept-Language")
         if let bodyData { req.httpBody = bodyData }
         if requiresAuth {
-            guard let token = KeychainService.shared.accessToken else { throw APIError.unauthorized }
+            guard let token = KeychainService.shared.accessToken else {
+                if KeychainService.shared.sessionExpired { throw APIError.network(SessionExpiredError()) }
+                throw APIError.unauthorized
+            }
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         return req
@@ -231,10 +243,16 @@ final class APIClient {
         }
     }
 
-    /// Said once, so whatever is on screen can return to sign-in instead of showing an error the
-    /// user cannot act on.
-    private static func announceSessionExpired() {
-        NotificationCenter.default.post(name: .sessionExpired, object: nil)
+    /// Drops the refused tokens and says so once, so that the screen can offer to sign in. A
+    /// request that finishes after a sign-out ends nothing: there is no session to end.
+    private static func endSession() -> APIError {
+        let keychain = KeychainService.shared
+        if !keychain.sessionExpired {
+            guard keychain.accessToken != nil || keychain.refreshToken != nil else { return .unauthorized }
+            keychain.expire()
+            NotificationCenter.default.post(name: .sessionExpired, object: nil)
+        }
+        return .network(SessionExpiredError())
     }
 
     private func ensureTokenRefreshed() async throws {
@@ -243,10 +261,7 @@ final class APIClient {
         }
         let task = Task<Void, Error> {
             defer { self.refreshTask = nil }
-            guard let refresh = KeychainService.shared.refreshToken else {
-                Self.announceSessionExpired()
-                throw APIError.unauthorized
-            }
+            guard let refresh = KeychainService.shared.refreshToken else { throw Self.endSession() }
             let body = RefreshRequest(refreshToken: refresh)
             do {
                 let resp: AccessTokenResponse = try await postNoAuth("auth/refresh", body: body)
@@ -257,8 +272,7 @@ final class APIClient {
                 // the one request where that is wrong: nobody typed anything, the stored session
                 // simply ran out, and the user is shown "Could not validate credentials" with no
                 // idea what to do about it (#467).
-                Self.announceSessionExpired()
-                throw APIError.unauthorized
+                throw Self.endSession()
             }
             // Every other failure leaves the session alone. At the apiary there is usually no
             // signal, and being offline must never sign a beekeeper out.

@@ -4,6 +4,13 @@ import SwiftUI
 @MainActor
 final class AuthViewModel: ObservableObject {
     @Published var isAuthenticated = false
+    /// Still signed in on this device, but the server refused the session: the app shows the
+    /// local copy and offers to sign in (#882).
+    @Published var sessionHasExpired = false
+    /// The sign-in form over the app, opened from that offer.
+    @Published var showSignIn = false
+    /// Counts up with each sign-in that ends an expired session, so the tabs are built anew.
+    @Published private(set) var signInGeneration = 0
     @Published var currentUser: UserOut?
     @Published var reminderSettings: ReminderSettingsOut?
     @Published var isLoading = false
@@ -38,7 +45,8 @@ final class AuthViewModel: ObservableObject {
         self.onboarding = onboarding
         self.queue = queue
         self.store = store
-        isAuthenticated = KeychainService.shared.accessToken != nil
+        sessionHasExpired = KeychainService.shared.sessionExpired
+        isAuthenticated = KeychainService.shared.accessToken != nil || sessionHasExpired
     }
 
     func login(email: String, password: String) async {
@@ -161,28 +169,27 @@ final class AuthViewModel: ObservableObject {
         store.deleteCurrent()
         currentUser = nil
         isAuthenticated = false
+        sessionHasExpired = false
         showGuidedTour = false
     }
 
     /// The session ended without anybody ending it: the refresh token was refused, which after
     /// thirty days is simply what happens.
     ///
-    /// Everything `logout()` does to the keychain, and nothing it does to the offline data. The
-    /// same beekeeper is about to sign back in, and an inspection waiting in the queue was
-    /// recorded at a hive with no signal and exists nowhere else -- it must survive an expiry it
-    /// had nothing to do with. What keeps it from the *next* account is that every account has a
-    /// database of its own, which `OfflineStore.adopt` switches to at sign-in (#469).
-    ///
-    /// The message is `error.unauthorized`: "Session expired. Please log in again." It has been
-    /// written and translated into five languages all along, and until #467 it was shown to
-    /// nobody -- the server's sentence about credentials took its place.
+    /// Nobody is thrown out. The app stays on the local copy, what is recorded waits in the
+    /// queue, and the apiary list offers to sign in (#882). What keeps the data from the *next*
+    /// account is that every account has a database of its own, which `OfflineStore.adopt`
+    /// switches to at sign-in (#469).
     func sessionExpired() {
         guard isAuthenticated else { return }
-        KeychainService.shared.clearAll()
-        currentUser = nil
-        isAuthenticated = false
+        KeychainService.shared.expire()
+        sessionHasExpired = true
         showGuidedTour = false
-        errorMessage = APIError.unauthorized.errorDescription
+    }
+
+    func askSignIn() {
+        errorMessage = nil
+        showSignIn = true
     }
 
     func loadProfile() async {
@@ -222,6 +229,7 @@ final class AuthViewModel: ObservableObject {
             store.deleteCurrent()
             currentUser = nil
             isAuthenticated = false
+            sessionHasExpired = false
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -271,10 +279,17 @@ final class AuthViewModel: ObservableObject {
         // while the SDK still holds an anonymous id is a payment that reaches nobody (#17).
         let userID = resp.user.id
         Task { await PurchaseServices.current.identify(userID: userID) }
+        // Also forgets that a session had expired.
+        KeychainService.shared.clearAll()
         KeychainService.shared.accessToken  = resp.accessToken
         KeychainService.shared.refreshToken = resp.refreshToken
         currentUser = resp.user
         isAuthenticated = true
+        if sessionHasExpired {
+            sessionHasExpired = false
+            signInGeneration += 1
+        }
+        showSignIn = false
         showGuidedTour = !onboarding.hasSeenGuidedTour
         UserDefaults.standard.set(resp.user.locale, forKey: "appLocale")
     }

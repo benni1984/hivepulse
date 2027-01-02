@@ -36,6 +36,7 @@ import com.hivepulse.app.R
 import com.hivepulse.app.data.api.HiveMoveOut
 import com.hivepulse.app.data.api.MoveResultOut
 import com.hivepulse.app.ui.common.ErrorBanner
+import com.hivepulse.app.ui.sync.ReloadOnSync
 import com.hivepulse.app.ui.common.LoadingScreen
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -314,6 +315,8 @@ internal fun DateField(
 fun HiveMovesScreen(onBack: () -> Unit, vm: HiveMovesViewModel = hiltViewModel()) {
     val state by vm.state.collectAsState()
 
+    ReloadOnSync(onChanged = { vm.load() })
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -369,6 +372,8 @@ private fun MoveListItem(move: HiveMoveOut, showHive: Boolean = false) {
 @Composable
 fun MovesOverviewScreen(onBack: () -> Unit, vm: MovesOverviewViewModel = hiltViewModel()) {
     val state by vm.state.collectAsState()
+
+    ReloadOnSync(onChanged = { vm.load() })
 
     Scaffold(
         topBar = {

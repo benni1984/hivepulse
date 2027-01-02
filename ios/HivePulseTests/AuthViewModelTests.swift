@@ -194,28 +194,40 @@ final class AuthViewModelTests: XCTestCase {
 
     // MARK: - A session that ends without anybody ending it (#467)
 
-    func test_sessionExpired_clearsTheTokensAndReturnsToSignIn() async {
+    func test_sessionExpired_dropsTheTokensAndKeepsTheAppOpen() async {
         await vm.login(email: "a@b.com", password: "pass")
-        XCTAssertTrue(vm.isAuthenticated)
 
         vm.sessionExpired()
 
-        XCTAssertFalse(vm.isAuthenticated)
-        XCTAssertNil(vm.currentUser)
+        XCTAssertTrue(vm.isAuthenticated)
+        XCTAssertTrue(vm.sessionHasExpired)
+        XCTAssertTrue(KeychainService.shared.sessionExpired)
         XCTAssertNil(KeychainService.shared.accessToken)
         XCTAssertNil(KeychainService.shared.refreshToken)
+        // The next launch is still inside the app.
+        XCTAssertTrue(AuthViewModel(service: svc).isAuthenticated)
     }
 
-    func test_sessionExpired_saysTheSessionExpired_notWhatTheServerSaidAboutTokens() async {
+    func test_signingInAgain_endsTheExpiredStateAndBuildsTheTabsAnew() async {
+        await vm.login(email: "a@b.com", password: "pass")
+        vm.sessionExpired()
+        vm.askSignIn()
+        XCTAssertTrue(vm.showSignIn)
+        let before = vm.signInGeneration
+
         await vm.login(email: "a@b.com", password: "pass")
 
-        vm.sessionExpired()
+        XCTAssertFalse(vm.sessionHasExpired)
+        XCTAssertFalse(vm.showSignIn)
+        XCTAssertFalse(KeychainService.shared.sessionExpired)
+        XCTAssertEqual(vm.signInGeneration, before + 1)
+    }
 
-        // This sentence was written and translated into five languages and, until #467, shown to
-        // nobody: the backend's "Could not validate credentials." took its place, which describes
-        // a token the reader cannot do anything about.
-        XCTAssertEqual(vm.errorMessage, NSLocalizedString("error.unauthorized", comment: ""))
-        XCTAssertNotEqual(vm.errorMessage, "Could not validate credentials.")
+    func test_anExpiredSession_isOfflineToTheAppAndSaysWhatItIs() {
+        let failure = APIError.network(SessionExpiredError())
+
+        XCTAssertTrue(failure.isOffline)
+        XCTAssertEqual(failure.errorDescription, NSLocalizedString("error.unauthorized", comment: ""))
     }
 
     func test_sessionExpired_doesNothingWhenNobodyIsSignedIn() {
