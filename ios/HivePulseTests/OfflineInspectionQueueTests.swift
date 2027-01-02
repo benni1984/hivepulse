@@ -187,4 +187,90 @@ final class OfflineInspectionQueueTests: XCTestCase {
         let count = await queue.count
         XCTAssertEqual(count, 0)
     }
+
+    // MARK: - Not uploaded
+
+    private func queuedThenRefused() async throws -> String {
+        service.createResult = .failure(offline)
+        _ = try await queue.submit(hiveId: "h-1", request: request())
+        service.createResult = .failure(APIError.notFound("gone"))
+        _ = await queue.flush()
+        let refused = await queue.refused()
+        return try XCTUnwrap(refused.first).clientId
+    }
+
+    func test_aRefusedEntryIsListedWithTheServersStatus() async throws {
+        _ = try await queuedThenRefused()
+
+        let refused = await queue.refused()
+
+        XCTAssertEqual(refused.map(\.status), [404])
+        XCTAssertEqual(refused.first?.inspection.notes, "Ruhig")
+    }
+
+    func test_aLostConnectionDoesNotTakeBackWhatTheServerSaid() async throws {
+        _ = try await queuedThenRefused()
+        service.createResult = .failure(offline)
+
+        _ = await queue.flush()
+
+        let refused = await queue.refused()
+        XCTAssertEqual(refused.count, 1)
+    }
+
+    func test_sendingAgainRemovesTheEntryOnceTheServerTakesIt() async throws {
+        let clientId = try await queuedThenRefused()
+        service.createResult = .success(makeInspection(id: "i-1"))
+
+        let sent = await queue.retry(clientId: clientId)
+
+        XCTAssertTrue(sent)
+        let count = await queue.count
+        XCTAssertEqual(count, 0)
+    }
+
+    func test_sendingAgainKeepsARefusedEntry() async throws {
+        let clientId = try await queuedThenRefused()
+
+        let sent = await queue.retry(clientId: clientId)
+
+        XCTAssertFalse(sent)
+        let count = await queue.count
+        XCTAssertEqual(count, 1)
+    }
+
+    func test_discardingRemovesTheEntry() async throws {
+        let clientId = try await queuedThenRefused()
+
+        await queue.discard(clientId: clientId)
+
+        let count = await queue.count
+        XCTAssertEqual(count, 0)
+    }
+
+    func test_aWaitingVisitCanBeChanged() async throws {
+        service.createResult = .failure(offline)
+        let waiting = try await queue.submit(hiveId: "h-1", request: request())
+        let clientId = String(waiting.id.dropFirst(pendingIdPrefix.count))
+
+        let changed = try await queue.edit(clientId: clientId, request: request(notes: "Neu"))
+
+        XCTAssertEqual(changed.id, waiting.id)
+        XCTAssertEqual(changed.notes, "Neu")
+        let pending = await queue.pending(hiveId: "h-1")
+        XCTAssertEqual(pending.first?.notes, "Neu")
+    }
+
+    func test_aDeletedWaitingVisit_staysHiddenUntilTheServerHasNone() async throws {
+        service.createResult = .failure(offline)
+        let waiting = try await queue.submit(hiveId: "h-1", request: request())
+
+        await queue.discard(clientId: String(waiting.id.dropFirst(pendingIdPrefix.count)))
+
+        let pending = await queue.pending(hiveId: "h-1")
+        XCTAssertTrue(pending.isEmpty)
+        // An earlier attempt may have stored it: it goes up once more and is then deleted.
+        let count = await queue.count
+        XCTAssertEqual(count, 1)
+    }
 }

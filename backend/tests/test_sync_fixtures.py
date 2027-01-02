@@ -18,3 +18,10 @@ def test_the_pages_are_what_the_server_sends():
     for case in json.loads(ANDROID.read_text(encoding="utf-8"))["cases"]:
         for page in case["pages"]:
             SyncSnapshot.model_validate(page)
+
+
+def test_both_apps_run_the_same_merge_cases():
+    """The rules for two edits of one inspection (#898), likewise one file per app."""
+    android = ANDROID.with_name("merge_cases.json")
+    ios = IOS.with_name("merge_cases.json")
+    assert android.read_text(encoding="utf-8") == ios.read_text(encoding="utf-8")

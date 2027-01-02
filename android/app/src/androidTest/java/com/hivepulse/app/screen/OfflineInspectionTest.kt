@@ -131,6 +131,7 @@ class OfflineInspectionTest {
         val remaining = runBlocking {
             val queue = com.hivepulse.app.data.repository.OfflineInspectionQueue(
                 apiService, storage, com.google.gson.Gson(),
+                com.hivepulse.app.data.repository.InspectionChanges(apiService, storage, com.google.gson.Gson()),
             )
             queue.flush()
         }

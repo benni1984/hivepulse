@@ -59,6 +59,25 @@ data class PendingInspection(
     val createdAt: Long,
     val attempts: Int = 0,
     val lastError: String? = null,
+    /** Changed after it was queued: an earlier attempt may have stored the older text. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val edited: Boolean = false,
+    /** Deleted by the person. Kept until the server has no copy of it either. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val deleted: Boolean = false,
+)
+
+/**
+ * An edit or a deletion of an inspection the server already has, not yet confirmed (#898).
+ * [baseJson] is the inspection as the person saw it, [changesJson] the fields they changed.
+ */
+@Entity(tableName = "pending_changes")
+data class PendingChange(
+    @PrimaryKey val inspectionId: String,
+    val hiveId: String,
+    val deleted: Boolean,
+    val baseJson: String,
+    val changesJson: String,
+    val createdAt: Long,
+    val refusedStatus: Int? = null,
 )
 
 /** A planned treatment, of a hive or of an apiary. */

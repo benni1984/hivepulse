@@ -68,7 +68,14 @@ class InspectionFormViewModel @Inject constructor(
 
     init {
         loadFieldDefs()
-        if (inspectionId == null) loadHistory()
+        if (inspectionId == null) loadHistory() else loadExisting(inspectionId)
+    }
+
+    /** An edit starts from what is stored: an empty form would overwrite it. */
+    private fun loadExisting(id: String) = viewModelScope.launch {
+        runCatching { repo.find(hiveId, id) }
+            .onSuccess { found -> _state.update { it.copy(existing = found) } }
+            .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 
     /** Best effort: without it the form is just the form. Offline it comes from the cache. */
@@ -89,19 +96,39 @@ class InspectionFormViewModel @Inject constructor(
     fun save(request: InspectionCreateRequest) = viewModelScope.launch {
         _state.update { it.copy(isLoading = true, error = null) }
         runCatching {
-            if (inspectionId == null) repo.create(hiveId, request)
-            else repo.update(inspectionId, request)
+            if (inspectionId == null) repo.create(hiveId, request).let { it to it.isPending() }
+            else repo.update(inspectionId, request.keeping(_state.value.existing, _state.value.fieldDefs.map { it.name }.toSet())).let { it.inspection to it.queued }
         }
-        .onSuccess { saved ->
+        .onSuccess { (_, queued) ->
             // Recorded without a connection: the entry is queued, so ask WorkManager to
             // upload it as soon as the device has a network again.
-            if (saved.isPending()) syncScheduler.requestSync()
-            _state.update { it.copy(isLoading = false, saved = true, queuedOffline = saved.isPending()) }
+            if (queued) syncScheduler.requestSync()
+            _state.update { it.copy(isLoading = false, saved = true, queuedOffline = queued) }
         }
         .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }
+}
+
+/**
+ * What the form cannot show stays as it was: a frame count of 0 (it reads as "not set"), a feeding
+ * type from before the fixed list, and values of custom fields that did not load.
+ */
+internal fun InspectionCreateRequest.keeping(existing: InspectionOut?, shown: Set<String>): InspectionCreateRequest =
+    if (existing == null) this else copy(
+        broodFrames = broodFrames ?: existing.broodFrames.takeIf { it == 0 },
+        honeyFrames = honeyFrames ?: existing.honeyFrames.takeIf { it == 0 },
+        feedingType = feedingType
+            ?: existing.feedingType?.takeIf { it !in FEEDING_TYPES && feedingDone == existing.feedingDone },
+        customFields = existing.customFields.filterKeys { it !in shown } + customFields,
+    )
+
+/** A stored number or text as the form's text field holds it. */
+internal fun formText(value: Any?): String = when {
+    value == null -> ""
+    value is Double && value == kotlin.math.floor(value) -> value.toLong().toString()
+    else -> value.toString()
 }
 
 /**
@@ -206,6 +233,34 @@ fun InspectionFormScreen(
     var notes           by remember { mutableStateOf("") }
 
     val customValues    = remember { mutableStateMapOf<String, String>() }
+
+    // An edit shows what is stored, once it is there; typing afterwards is not overwritten.
+    var filled by remember { mutableStateOf(false) }
+    LaunchedEffect(state.existing, state.fieldDefs) {
+        val stored = state.existing ?: return@LaunchedEffect
+        state.fieldDefs.forEach { def ->
+            if (def.id !in customValues) customValues[def.id] = formText(stored.customFields[def.name])
+        }
+        if (filled) return@LaunchedEffect
+        filled = true
+        date = stored.date
+        datePickerState.selectedDateMillis =
+            runCatching { LocalDate.parse(stored.date).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }
+                .getOrNull()
+        queenSeenIdx = when (stored.queenSeen) { true -> 1; false -> 2; null -> null }
+        queenColor = stored.queenColor
+        broodFrames = stored.broodFrames ?: 0
+        honeyFrames = stored.honeyFrames ?: 0
+        moodIdx = moodOptions.indexOf(stored.mood).takeIf { it >= 0 }
+        populationIdx = stored.populationStrength?.minus(1)
+        swarmCellsIdx = when (stored.swarmCellsSeen) { true -> 1; false -> 2; null -> null }
+        varroaIdx = stored.varroaLevel
+        treatment = stored.treatmentApplied.orEmpty()
+        feedingIdx = when (stored.feedingDone) { true -> 1; false -> 2; null -> null }
+        feedingTypeIdx = FEEDING_TYPES.indexOf(stored.feedingType).takeIf { it >= 0 }
+        weightKg = formText(stored.weightKg)
+        notes = stored.notes.orEmpty()
+    }
 
     // Helpers to convert toggle indices to API values
     fun queenSeenBool()  = when (queenSeenIdx)  { 1 -> true; 2 -> false; else -> null }
@@ -449,7 +504,7 @@ fun InspectionFormScreen(
                         val raw = customValues[def.id] ?: ""
                         def.name to when (def.type) {
                             "number"  -> raw.toDoubleOrNull()
-                            "boolean" -> raw == "true"
+                            "boolean" -> if (raw.isBlank() && inspectionId != null) null else raw == "true"
                             else      -> raw.ifBlank { null }
                         }
                     }.filterValues { it != null }
@@ -472,7 +527,7 @@ fun InspectionFormScreen(
                         customFields       = customFields,
                     ))
                 },
-                enabled  = !state.isLoading,
+                enabled  = !state.isLoading && (inspectionId == null || state.existing != null),
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape    = MaterialTheme.shapes.medium,
             ) {

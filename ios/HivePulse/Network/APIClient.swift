@@ -102,6 +102,25 @@ final class APIClient {
         try await perform(method: "PUT", path: path, bodyData: try encoder.encode(body))
     }
 
+    /// An edit with `base_version`: a `VERSION_CONFLICT` comes back with what is stored now.
+    func putInspection(_ id: String, body: Data) async throws -> InspectionPutResult {
+        let (data, status) = try await fetch(method: "PUT", path: "inspections/\(id)", bodyData: body)
+        if status == 409,
+           let detail = InspectionMerge.object(data)["detail"] as? [String: Any],
+           detail["code"] as? String == "VERSION_CONFLICT",
+           let current = detail["current"] as? [String: Any] {
+            return .conflict(current: InspectionMerge.data(current))
+        }
+        return .saved(try decode(data, statusCode: status, requiresAuth: true))
+    }
+
+    /// A 404 counts as done: gone is what was wanted.
+    func deleteIfPresent(_ path: String) async throws {
+        let (data, status) = try await fetch(method: "DELETE", path: path)
+        if (200..<300).contains(status) || status == 404 { return }
+        let _: InspectionOut = try decode(data, statusCode: status, requiresAuth: true)
+    }
+
     func delete(_ path: String) async throws {
         try await performVoid(method: "DELETE", path: path)
     }
@@ -144,17 +163,26 @@ final class APIClient {
         bodyData: Data? = nil,
         requiresAuth: Bool = true
     ) async throws -> T {
-        var req = try buildRequest(method: method, path: path, bodyData: bodyData, requiresAuth: requiresAuth)
-        let (data, resp) = try await execute(req)
+        let (data, status) = try await fetch(method: method, path: path, bodyData: bodyData,
+                                             requiresAuth: requiresAuth)
+        return try decode(data, statusCode: status, requiresAuth: requiresAuth)
+    }
 
+    /// One request, with a renewed access token when the old one ran out.
+    private func fetch(
+        method: String,
+        path: String,
+        bodyData: Data? = nil,
+        requiresAuth: Bool = true
+    ) async throws -> (Data, Int) {
+        var req = try buildRequest(method: method, path: path, bodyData: bodyData, requiresAuth: requiresAuth)
+        var (data, resp) = try await execute(req)
         if resp.statusCode == 401 && requiresAuth {
             try await ensureTokenRefreshed()
             req = try buildRequest(method: method, path: path, bodyData: bodyData, requiresAuth: true)
-            let (retryData, retryResp) = try await execute(req)
-            return try decode(retryData, statusCode: retryResp.statusCode, requiresAuth: true)
+            (data, resp) = try await execute(req)
         }
-
-        return try decode(data, statusCode: resp.statusCode, requiresAuth: requiresAuth)
+        return (data, resp.statusCode)
     }
 
     private func performVoid(

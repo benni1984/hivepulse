@@ -14,11 +14,16 @@ class InspectionRepositoryTest {
     private val api = mockk<ApiService>()
     private val cache = mockk<OfflineCache>(relaxed = true)
     private val queue = mockk<OfflineInspectionQueue>(relaxed = true)
+    private val changes = mockk<InspectionChanges>(relaxed = true) {
+        coEvery { overlay(any(), any()) } answers { secondArg() }
+        coEvery { edit(any(), any()) } returns null
+        coEvery { delete(any()) } returns null
+    }
     private lateinit var repo: InspectionRepository
 
     @Before
     fun setUp() {
-        repo = InspectionRepository(api, cache, queue)
+        repo = InspectionRepository(api, cache, queue, changes)
     }
 
     @After
@@ -65,7 +70,7 @@ class InspectionRepositoryTest {
         val updated = inspection("i1")
         coEvery { api.updateInspection("i1", req) } returns updated
 
-        val result = repo.update("i1", req)
+        val result = repo.update("i1", req).inspection
 
         assertEquals(updated, result)
     }

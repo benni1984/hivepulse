@@ -705,3 +705,20 @@
 "news.tag.design" = "Design";
 "news.tag.release" = "Release";
 "news.tag.privacy" = "Privacy";
+
+/* Not uploaded */
+"notUploaded.title" = "Not uploaded";
+"notUploaded.open" = "%d not accepted by the server";
+"notUploaded.intro" = "The server did not accept these inspections. They stay on this phone until you send them again or discard them.";
+"notUploaded.send" = "Send again";
+"notUploaded.discard" = "Discard";
+"notUploaded.discardConfirm" = "Discard this inspection? It exists only on this phone and cannot be restored.";
+"notUploaded.empty" = "Everything has been uploaded.";
+"notUploaded.unknownHive" = "Hive no longer available";
+"notUploaded.forbidden" = "You may no longer write in this hive.";
+"notUploaded.gone" = "The hive was deleted or is no longer shared with you.";
+"notUploaded.invalid" = "The server refused the entry as it is.";
+"notUploaded.failed" = "Still not accepted.";
+"notUploaded.deletion" = "Deletion";
+"notUploaded.conflict" = "Somebody else changed the same entry. 'Send again' puts your version over theirs, 'Discard' keeps theirs.";
+"notUploaded.deleted" = "This inspection was deleted in the meantime. Your change is kept here until you discard it.";

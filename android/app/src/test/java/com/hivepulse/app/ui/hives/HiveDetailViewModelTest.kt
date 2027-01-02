@@ -25,7 +25,7 @@ class HiveDetailViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         coEvery { hiveRepo.get("h1") } returns hive()
         coEvery { inspRepo.list("h1") } returns PaginatedResponse(emptyList(), 0, 1, 0)
-        vm = HiveDetailViewModel(SavedStateHandle(mapOf("hiveId" to "h1")), hiveRepo, inspRepo)
+        vm = HiveDetailViewModel(SavedStateHandle(mapOf("hiveId" to "h1")), hiveRepo, inspRepo, mockk(relaxed = true))
     }
 
     @After
@@ -41,7 +41,7 @@ class HiveDetailViewModelTest {
         val inspections = listOf(inspection("i1"), inspection("i2"))
         coEvery { inspRepo.list("h1") } returns PaginatedResponse(inspections, 2, 1, 1)
         val vm = HiveDetailViewModel(
-            SavedStateHandle(mapOf("hiveId" to "h1")), hiveRepo, inspRepo
+            SavedStateHandle(mapOf("hiveId" to "h1")), hiveRepo, inspRepo, mockk(relaxed = true)
         )
         vm.load()
 
@@ -54,7 +54,7 @@ class HiveDetailViewModelTest {
     fun `load failure sets error`() = runTest {
         coEvery { hiveRepo.get(any()) } throws RuntimeException("not found")
         val vm = HiveDetailViewModel(
-            SavedStateHandle(mapOf("hiveId" to "h1")), hiveRepo, inspRepo
+            SavedStateHandle(mapOf("hiveId" to "h1")), hiveRepo, inspRepo, mockk(relaxed = true)
         )
         vm.load()
 
@@ -66,7 +66,7 @@ class HiveDetailViewModelTest {
         val inspections = listOf(inspection("i1"), inspection("i2"))
         coEvery { inspRepo.list("h1") } returns PaginatedResponse(inspections, 2, 1, 1)
         vm.load()
-        coEvery { inspRepo.delete("i1") } returns Unit
+        coEvery { inspRepo.delete("i1") } returns false
 
         vm.deleteInspection("i1")
 
@@ -86,7 +86,7 @@ class HiveDetailViewModelTest {
     fun `clearError removes error from state`() = runTest {
         coEvery { hiveRepo.get(any()) } throws RuntimeException("err")
         val vm = HiveDetailViewModel(
-            SavedStateHandle(mapOf("hiveId" to "h1")), hiveRepo, inspRepo
+            SavedStateHandle(mapOf("hiveId" to "h1")), hiveRepo, inspRepo, mockk(relaxed = true)
         )
         vm.load()
         assertNotNull(vm.state.value.error)

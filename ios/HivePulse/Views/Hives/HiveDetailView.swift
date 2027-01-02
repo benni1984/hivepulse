@@ -6,6 +6,7 @@ struct HiveDetailView: View {
     @StateObject private var inspectionVM = InspectionViewModel()
     @StateObject private var hiveVM = HiveViewModel()
     @State private var showAddInspection = false
+    @State private var editingWaiting: InspectionOut?
     @State private var showEdit = false
     @State private var showMove = false
     /// The hives of this apiary, so the form can offer them with this one ticked.
@@ -119,10 +120,10 @@ struct HiveDetailView: View {
                 } else {
                     ForEach(inspectionVM.inspections) { insp in
                         if insp.isPending {
-                            // Recorded at the apiary without a connection: it exists only on
-                            // this device until the upload succeeds, so there is nothing to
-                            // open or delete on the server yet.
-                            InspectionRow(inspection: insp)
+                            // Recorded without a connection and not uploaded yet: it opens
+                            // straight in the form.
+                            Button { editingWaiting = insp } label: { InspectionRow(inspection: insp) }
+                                .buttonStyle(.plain)
                         } else {
                             NavigationLink(destination: InspectionDetailView(inspection: insp, hiveId: hive.id, apiaryId: apiaryId, inspectionVM: inspectionVM)) {
                                 InspectionRow(inspection: insp)
@@ -133,7 +134,6 @@ struct HiveDetailView: View {
                         Task {
                             for i in indices {
                                 let inspection = inspectionVM.inspections[i]
-                                guard !inspection.isPending else { continue }
                                 try? await inspectionVM.delete(inspection.id)
                             }
                         }
@@ -173,6 +173,13 @@ struct HiveDetailView: View {
         .task { await inspectionVM.load(hiveId: hive.id) }
         .reloadOnSync { await inspectionVM.load(hiveId: hive.id) }
         .refreshable { await inspectionVM.load(hiveId: hive.id) }
+        .sheet(item: $editingWaiting) { waiting in
+            InspectionFormView(hiveId: hive.id, apiaryId: apiaryId, mode: .edit(waiting)) { req in
+                try await inspectionVM.update(waiting.id, request: req)
+                editingWaiting = nil
+                await inspectionVM.load(hiveId: hive.id)
+            }
+        }
         .sheet(isPresented: $showAddInspection) {
             InspectionFormView(hiveId: hive.id, apiaryId: apiaryId, mode: .create,
                                history: inspectionVM.inspections) { req in

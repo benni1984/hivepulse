@@ -1,0 +1,26 @@
+{
+  "date": "2027-01-02",
+  "tag": "feature",
+  "text": {
+    "en": {
+      "title": "Nothing gets stuck unnoticed",
+      "body": "An inspection recorded without a signal is uploaded later. If the server does not accept it, for example because the apiary is no longer shared with you, both apps now say so above the apiary list. You can look at the entry, send it again or discard it. Nothing is removed unless you say so."
+    },
+    "de": {
+      "title": "Nichts bleibt unbemerkt liegen",
+      "body": "Eine ohne Netz erfasste Kontrolle wird später hochgeladen. Nimmt der Server sie nicht an, etwa weil der Bienenstand nicht mehr mit dir geteilt ist, sagen beide Apps das jetzt über der Liste der Bienenstände. Du kannst den Eintrag ansehen, erneut senden oder verwerfen. Ohne dein Wort wird nichts entfernt."
+    },
+    "fr": {
+      "title": "Rien ne reste bloqué sans le dire",
+      "body": "Une visite saisie sans réseau est envoyée plus tard. Si le serveur ne l’accepte pas, par exemple parce que le rucher n’est plus partagé avec vous, les deux applications l’indiquent désormais au-dessus de la liste des ruchers. Vous pouvez consulter la saisie, la renvoyer ou la supprimer. Rien n’est effacé sans votre accord."
+    },
+    "es": {
+      "title": "Nada se queda atascado sin avisar",
+      "body": "Una revisión anotada sin cobertura se sube más tarde. Si el servidor no la acepta, por ejemplo porque el colmenar ya no se comparte contigo, las dos apps lo dicen ahora encima de la lista de colmenares. Puedes mirar la entrada, enviarla de nuevo o descartarla. No se elimina nada sin que tú lo digas."
+    },
+    "pl": {
+      "title": "Nic nie utknie niezauważone",
+      "body": "Przegląd zapisany bez zasięgu jest wysyłany później. Jeśli serwer go nie przyjmie, na przykład dlatego, że pasieka nie jest Ci już udostępniana, obie aplikacje informują teraz o tym nad listą pasiek. Możesz obejrzeć wpis, wysłać go ponownie lub odrzucić. Bez Twojej decyzji nic nie jest usuwane."
+    }
+  }
+}

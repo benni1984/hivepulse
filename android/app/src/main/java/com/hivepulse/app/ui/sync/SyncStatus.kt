@@ -1,7 +1,9 @@
 package com.hivepulse.app.ui.sync
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -26,7 +28,7 @@ import java.util.Date
 import javax.inject.Inject
 
 /** What the line above the list says: how old the local copy is and what still waits. */
-data class SyncStatus(val syncedAt: Long? = null, val pending: Int = 0)
+data class SyncStatus(val syncedAt: Long? = null, val pending: Int = 0, val refused: Int = 0)
 
 @HiltViewModel
 class SyncStatusViewModel @Inject constructor(
@@ -43,7 +45,7 @@ class SyncStatusViewModel @Inject constructor(
     }
 
     private suspend fun show() {
-        runCatching { SyncStatus(sync.lastSyncedAt(), queue.count()) }
+        runCatching { SyncStatus(sync.lastSyncedAt(), queue.count(), queue.refused().size) }
             .onSuccess { _state.value = it }
     }
 }
@@ -80,16 +82,23 @@ fun syncTimeText(syncedAt: Long, now: Long = System.currentTimeMillis()): String
 }
 
 @Composable
-fun SyncStatusLine(status: SyncStatus, modifier: Modifier = Modifier) {
+fun SyncStatusLine(status: SyncStatus, modifier: Modifier = Modifier, onShowRefused: () -> Unit = {}) {
     val parts = listOfNotNull(
         status.syncedAt?.let { stringResource(R.string.sync_as_of, syncTimeText(it)) },
         if (status.pending > 0) stringResource(R.string.sync_not_uploaded, status.pending) else null,
     )
     if (parts.isEmpty()) return
-    Text(
-        parts.joinToString(" · "),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.testTag("syncStatus"),
-    )
+    Column(modifier) {
+        Text(
+            parts.joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("syncStatus"),
+        )
+        if (status.refused > 0) {
+            TextButton(onClick = onShowRefused, modifier = Modifier.testTag("showRefused")) {
+                Text(stringResource(R.string.not_uploaded_open, status.refused))
+            }
+        }
+    }
 }

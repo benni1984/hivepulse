@@ -35,6 +35,60 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2027-01-03',
+    title: t(
+      'Change inspections without a signal',
+      'Kontrollen ohne Netz ändern',
+      'Modifier les visites sans réseau',
+      'Cambiar revisiones sin cobertura',
+      'Zmieniaj przeglądy bez zasięgu',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'Both apps now let you change and delete inspections without a signal; it is uploaded later. This includes inspections still waiting to be uploaded. If two people changed the same field, you decide which value counts.',
+          'In beiden Apps kannst du Kontrollen jetzt auch ohne Netz ändern und löschen; übertragen wird später. Das gilt auch für Kontrollen, die noch auf den Upload warten. Haben zwei dasselbe Feld geändert, entscheidest du, welcher Wert gilt.',
+          'Les deux applications permettent désormais de modifier et supprimer des visites sans réseau ; l’envoi se fait plus tard. Cela vaut aussi pour les visites encore en attente d’envoi. Si deux personnes ont changé le même champ, vous décidez quelle valeur compte.',
+          'Las dos apps permiten ahora cambiar y borrar revisiones sin cobertura; se suben más tarde. Esto incluye las revisiones que aún están pendientes de subir. Si dos personas cambiaron el mismo campo, tú decides qué valor vale.',
+          'W obu aplikacjach można teraz zmieniać i usuwać przeglądy bez zasięgu; zostaną wysłane później. Dotyczy to też przeglądów, które jeszcze czekają na przesłanie. Jeśli dwie osoby zmieniły to samo pole, Ty decydujesz, która wartość obowiązuje.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Android: editing an inspection now shows what is stored instead of an empty form.',
+          'Android: Beim Bearbeiten einer Kontrolle steht jetzt das Gespeicherte im Formular statt eines leeren Formulars.',
+          'Android : la modification d’une visite affiche maintenant les données enregistrées au lieu d’un formulaire vide.',
+          'Android: al editar una revisión ahora se ve lo guardado en lugar de un formulario vacío.',
+          'Android: przy edycji przeglądu formularz pokazuje teraz zapisane dane zamiast być pusty.',
+        ),
+      },
+    ],
+  },
+  {
+    date: '2027-01-02',
+    title: t(
+      'Not uploaded, not lost',
+      'Nicht übertragen, nicht verloren',
+      'Non envoyé, non perdu',
+      'Sin subir, pero no perdido',
+      'Niewysłane, ale nie stracone',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'If the server does not accept an inspection recorded without a signal, both apps now say so above the apiary list: look at it, send it again or discard it.',
+          'Nimmt der Server eine ohne Netz erfasste Kontrolle nicht an, sagen beide Apps das jetzt über der Liste der Bienenstände: ansehen, erneut senden oder verwerfen.',
+          'Si le serveur n’accepte pas une visite saisie sans réseau, les deux applications l’indiquent désormais au-dessus de la liste des ruchers : consultez-la, renvoyez-la ou supprimez-la.',
+          'Si el servidor no acepta una revisión anotada sin cobertura, las dos apps lo dicen ahora encima de la lista de colmenares: mírala, envíala de nuevo o descártala.',
+          'Jeśli serwer nie przyjmie przeglądu zapisanego bez zasięgu, obie aplikacje informują o tym nad listą pasiek: można go obejrzeć, wysłać ponownie lub odrzucić.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2027-01-01',
     title: t(
       'Your records without a signal',

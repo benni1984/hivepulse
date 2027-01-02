@@ -17,7 +17,9 @@ class LocalReadTest {
     private val queue = mockk<OfflineInspectionQueue>(relaxed = true)
     private val apiaries = ApiaryRepository(api, cache)
     private val hives = HiveRepository(api, cache)
-    private val inspections = InspectionRepository(api, cache, queue)
+    private val inspections = InspectionRepository(api, cache, queue, mockk<InspectionChanges>(relaxed = true) {
+        coEvery { overlay(any(), any()) } answers { secondArg() }
+    })
 
     private fun current() = coEvery { cache.isCurrent() } returns true
 

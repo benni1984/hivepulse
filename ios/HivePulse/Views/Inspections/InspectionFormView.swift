@@ -237,6 +237,12 @@ struct InspectionFormView: View {
                 customFields[def.name] = .string(raw)
             }
         }
+        // Values of custom fields that did not load stay as they are.
+        if case .edit(let stored) = mode {
+            for (name, value) in stored.customFields where !fieldDefs.contains(where: { $0.name == name }) {
+                customFields[name] = value
+            }
+        }
         let req = InspectionCreateRequest(
             date:               dateFormatter.string(from: date),
             queenSeen:          queenSeen,

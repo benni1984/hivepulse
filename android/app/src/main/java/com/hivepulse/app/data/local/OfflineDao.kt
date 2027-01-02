@@ -79,6 +79,9 @@ interface CacheDao {
     @Query("SELECT * FROM cached_inspections WHERE hiveId = :hiveId ORDER BY date DESC")
     suspend fun inspectionsForHive(hiveId: String): List<CachedInspection>
 
+    @Query("SELECT * FROM cached_inspections WHERE id = :id")
+    suspend fun inspection(id: String): CachedInspection?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun putFieldDefinitions(items: List<CachedFieldDefinition>)
 
@@ -99,6 +102,9 @@ interface PendingInspectionDao {
     @Query("SELECT * FROM pending_inspections WHERE hiveId = :hiveId ORDER BY createdAt")
     suspend fun forHive(hiveId: String): List<PendingInspection>
 
+    @Query("SELECT * FROM pending_inspections WHERE clientId = :clientId")
+    suspend fun find(clientId: String): PendingInspection?
+
     @Query("SELECT COUNT(*) FROM pending_inspections")
     suspend fun count(): Int
 
@@ -107,6 +113,25 @@ interface PendingInspectionDao {
 
     @Query("UPDATE pending_inspections SET attempts = attempts + 1, lastError = :error WHERE clientId = :clientId")
     suspend fun recordFailure(clientId: String, error: String?)
+}
+
+@Dao
+interface PendingChangeDao {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(item: PendingChange)
+
+    @Query("SELECT * FROM pending_changes ORDER BY createdAt")
+    suspend fun all(): List<PendingChange>
+
+    @Query("SELECT * FROM pending_changes WHERE hiveId = :hiveId")
+    suspend fun forHive(hiveId: String): List<PendingChange>
+
+    @Query("SELECT * FROM pending_changes WHERE inspectionId = :id")
+    suspend fun find(id: String): PendingChange?
+
+    @Query("DELETE FROM pending_changes WHERE inspectionId = :id")
+    suspend fun delete(id: String)
 }
 
 /** Replaces the copy of the server's data as a whole. The queue is not among these tables. */

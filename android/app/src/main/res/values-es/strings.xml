@@ -590,4 +590,19 @@
     <string name="news_tag_release">Lanzamiento</string>
     <string name="news_tag_privacy">Privacidad</string>
     <string name="push_channel_reminders">Recordatorios de revisión</string>
+    <string name="not_uploaded_title">Sin subir</string>
+    <string name="not_uploaded_open">%1$d no aceptadas por el servidor</string>
+    <string name="not_uploaded_intro">El servidor no ha aceptado estas revisiones. Se quedan en este teléfono hasta que las envíes de nuevo o las descartes.</string>
+    <string name="not_uploaded_send">Enviar de nuevo</string>
+    <string name="not_uploaded_discard">Descartar</string>
+    <string name="not_uploaded_discard_confirm">¿Descartar esta revisión? Solo existe en este teléfono y no se puede recuperar.</string>
+    <string name="not_uploaded_empty">Todo se ha subido.</string>
+    <string name="not_uploaded_unknown_hive">Colmena ya no disponible</string>
+    <string name="not_uploaded_forbidden">Ya no puedes escribir en esta colmena.</string>
+    <string name="not_uploaded_gone">La colmena se ha eliminado o ya no se comparte contigo.</string>
+    <string name="not_uploaded_invalid">El servidor ha rechazado la entrada tal como está.</string>
+    <string name="not_uploaded_failed">Sigue sin aceptarse.</string>
+    <string name="not_uploaded_deletion">Eliminación</string>
+    <string name="not_uploaded_conflict">Otra persona ha cambiado la misma entrada. «Enviar de nuevo» pone tu versión encima de la suya; «Descartar» conserva la suya.</string>
+    <string name="not_uploaded_deleted">Esta revisión se ha eliminado entretanto. Tu cambio se queda aquí hasta que lo descartes.</string>
 </resources>

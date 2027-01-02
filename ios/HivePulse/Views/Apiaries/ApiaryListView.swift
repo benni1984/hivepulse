@@ -207,6 +207,15 @@ struct ApiaryListView: View {
                             .listRowBackground(Color.clear)
                             .accessibilityIdentifier("syncStatus")
                     }
+                    if syncStatus.refused > 0 {
+                        NavigationLink {
+                            NotUploadedView()
+                        } label: {
+                            Text(String(format: NSLocalizedString("notUploaded.open", comment: ""), syncStatus.refused))
+                                .font(.dmSans(14, weight: .medium))
+                        }
+                        .accessibilityIdentifier("showRefused")
+                    }
                     if newsVM.banner != nil {
                         // An important announcement above the question: it is news the beekeeper
                         // should read, the card below is only us asking.

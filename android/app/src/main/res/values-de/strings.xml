@@ -623,4 +623,19 @@
     <string name="news_tag_release">Start</string>
     <string name="news_tag_privacy">Datenschutz</string>
     <string name="push_channel_reminders">Kontrollerinnerungen</string>
+    <string name="not_uploaded_title">Nicht übertragen</string>
+    <string name="not_uploaded_open">%1$d vom Server nicht angenommen</string>
+    <string name="not_uploaded_intro">Diese Kontrollen hat der Server nicht angenommen. Sie bleiben auf diesem Handy, bis du sie erneut sendest oder verwirfst.</string>
+    <string name="not_uploaded_send">Erneut senden</string>
+    <string name="not_uploaded_discard">Verwerfen</string>
+    <string name="not_uploaded_discard_confirm">Diese Kontrolle verwerfen? Sie liegt nur auf diesem Handy und lässt sich nicht wiederherstellen.</string>
+    <string name="not_uploaded_empty">Alles ist übertragen.</string>
+    <string name="not_uploaded_unknown_hive">Volk nicht mehr verfügbar</string>
+    <string name="not_uploaded_forbidden">Du darfst in diesem Volk nicht mehr schreiben.</string>
+    <string name="not_uploaded_gone">Das Volk wurde gelöscht oder ist nicht mehr mit dir geteilt.</string>
+    <string name="not_uploaded_invalid">Der Server hat den Eintrag so abgelehnt.</string>
+    <string name="not_uploaded_failed">Wird weiterhin nicht angenommen.</string>
+    <string name="not_uploaded_deletion">Löschung</string>
+    <string name="not_uploaded_conflict">Jemand anderes hat denselben Eintrag geändert. „Erneut senden“ überschreibt ihn mit deiner Fassung, „Verwerfen“ behält die andere.</string>
+    <string name="not_uploaded_deleted">Diese Kontrolle wurde inzwischen gelöscht. Deine Änderung bleibt hier, bis du sie verwirfst.</string>
 </resources>

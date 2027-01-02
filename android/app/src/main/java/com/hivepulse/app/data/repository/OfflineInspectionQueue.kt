@@ -6,11 +6,13 @@ import com.hivepulse.app.data.api.InspectionCreateRequest
 import com.hivepulse.app.data.api.InspectionOut
 import com.hivepulse.app.data.local.CachedInspection
 import com.hivepulse.app.data.local.PendingInspection
+import com.hivepulse.app.data.local.PendingInspectionDao
 import com.hivepulse.app.data.local.OfflineStorage
 import com.hivepulse.app.data.local.isOffline
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,11 +23,26 @@ fun InspectionOut.isPending(): Boolean = id.startsWith(PENDING_ID_PREFIX)
 
 private fun Throwable.httpCode(): Int? = (this as? HttpException)?.code()
 
+/** How a queued entry remembers that the server said no, in [PendingInspection.lastError]. */
+private const val REFUSED_PREFIX = "refused:"
+
+/** An entry the server does not accept as it is; the person decides what happens to it. */
+data class RefusedInspection(
+    val clientId: String,
+    val hiveId: String,
+    /** The server's HTTP status: 403 no write access, 404 the hive is gone, otherwise the entry itself. */
+    val status: Int,
+    val inspection: InspectionOut,
+    val kind: ChangeKind = ChangeKind.NEW,
+)
+
+enum class ChangeKind { NEW, EDIT, DELETE }
+
 /**
  * A real "no" from the server: sending the same thing again will not change the answer. An
  * expired session (401), a timeout (408), a rate limit (429) and every 5xx pass with time.
  */
-private fun Throwable.isRefusal(): Boolean =
+internal fun Throwable.isRefusal(): Boolean =
     httpCode().let { it != null && it in 400..499 && it != 401 && it != 408 && it != 429 }
 
 /**
@@ -41,16 +58,113 @@ class OfflineInspectionQueue @Inject constructor(
     private val api: ApiService,
     private val storage: OfflineStorage,
     private val gson: Gson,
+    private val changes: InspectionChanges,
 ) {
     private val dao get() = storage.db().pendingInspectionDao()
 
-    suspend fun count(): Int = dao.count()
+    /** Server ids of what went up while the app runs: a form or a list may still hold the old one. */
+    private val uploaded = ConcurrentHashMap<String, String>()
+
+
+    /** New inspections, edits and deletions alike: one outbox to the person waiting for it. */
+    suspend fun count(): Int = dao.count() + changes.count()
 
     suspend fun pendingForHive(hiveId: String): List<InspectionOut> =
-        dao.forHive(hiveId).map { it.asInspection() }
+        dao.forHive(hiveId).filterNot { it.deleted }.map { it.asInspection() }
 
     /** Everything that waits, for any hive. */
-    suspend fun allPending(): List<InspectionOut> = dao.all().map { it.asInspection() }
+    suspend fun allPending(): List<InspectionOut> = dao.all().filterNot { it.deleted }.map { it.asInspection() }
+
+    suspend fun refused(): List<RefusedInspection> = dao.all().mapNotNull { entry ->
+        val status = entry.lastError?.removePrefix(REFUSED_PREFIX)
+            ?.takeIf { entry.lastError.startsWith(REFUSED_PREFIX) }?.toIntOrNull()
+        status?.let { RefusedInspection(entry.clientId, entry.hiveId, it, entry.asInspection()) }
+    } + changes.refused()
+
+    /** Sends one entry again. True once the server has it; otherwise it stays where it is. */
+    suspend fun retry(clientId: String): Boolean {
+        if (clientId.startsWith(InspectionChanges.CHANGE_PREFIX)) {
+            return changes.retry(clientId.removePrefix(InspectionChanges.CHANGE_PREFIX))
+        }
+        val dao = dao
+        val entry = dao.all().firstOrNull { it.clientId == clientId } ?: return true
+        return try {
+            send(dao, entry)
+            true
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            remember(dao, entry, e)
+            false
+        }
+    }
+
+    /** Changes a visit that still waits, and tries to send it. */
+    suspend fun edit(clientId: String, request: InspectionCreateRequest): SavedChange {
+        val dao = dao
+        val entry = dao.find(clientId) ?: run {
+            // It went up while the form was open: the change goes to the stored one.
+            val id = checkNotNull(uploaded[clientId]) { "inspection is no longer waiting" }
+            return checkNotNull(changes.edit(id, request)) { "inspection $id is not on this phone" }
+        }
+        val changed = entry.copy(
+            requestJson = gson.toJson(request.copy(clientId = clientId)),
+            lastError = null,
+            edited = true,
+        )
+        dao.put(changed)
+        retry(clientId)
+        val left = dao.find(clientId)
+        return SavedChange((left ?: changed).asInspection(), queued = left != null)
+    }
+
+    /** Only ever on the person's own word: the entry is nowhere else. */
+    suspend fun discard(clientId: String) {
+        if (clientId.startsWith(InspectionChanges.CHANGE_PREFIX)) {
+            changes.discard(clientId.removePrefix(InspectionChanges.CHANGE_PREFIX))
+            return
+        }
+        val dao = dao
+        val entry = dao.find(clientId)
+        when {
+            entry == null -> uploaded[clientId]?.let { changes.delete(it) }
+            // The server said no to it, so there is no copy anywhere else.
+            entry.lastError?.startsWith(REFUSED_PREFIX) == true -> dao.delete(clientId)
+            else -> {
+                // An attempt whose answer got lost may have stored it: ask again, then delete.
+                dao.put(entry.copy(deleted = true))
+                retry(clientId)
+            }
+        }
+    }
+
+    private suspend fun send(dao: PendingInspectionDao, entry: PendingInspection) {
+        val request = gson.fromJson(entry.requestJson, InspectionCreateRequest::class.java)
+        val saved = api.createInspection(entry.hiveId, request)
+        keep(saved)
+        uploaded[entry.clientId] = saved.id
+        val now = dao.find(entry.clientId)
+        dao.delete(entry.clientId)
+        // Changed or deleted since, or an earlier attempt had stored an older text: follow up.
+        runCatching {
+            when {
+                now?.deleted == true -> changes.delete(saved.id)
+                now?.edited == true ->
+                    changes.edit(saved.id, gson.fromJson(now.requestJson, InspectionCreateRequest::class.java))
+                else -> Unit
+            }
+        }
+    }
+
+    private suspend fun remember(dao: PendingInspectionDao, entry: PendingInspection, e: Throwable) {
+        when {
+            // Deleted by the person and not accepted by the server: gone on both sides.
+            e.isRefusal() && dao.find(entry.clientId)?.deleted == true -> dao.delete(entry.clientId)
+            e.isRefusal() -> dao.recordFailure(entry.clientId, REFUSED_PREFIX + e.httpCode())
+            // A lost connection says nothing about the entry: what the server said before stands.
+            entry.lastError?.startsWith(REFUSED_PREFIX) == true -> Unit
+            else -> dao.recordFailure(entry.clientId, e.message)
+        }
+    }
 
     /** Stores the entry, then tries once. Returns the server's inspection or the queued one. */
     suspend fun submit(hiveId: String, request: InspectionCreateRequest): InspectionOut {
@@ -97,12 +211,10 @@ class OfflineInspectionQueue @Inject constructor(
             // Somebody else signed in meanwhile: nothing of this account goes out under theirs.
             if (storage.ownerId != owner) break
             try {
-                val request = gson.fromJson(entry.requestJson, InspectionCreateRequest::class.java)
-                keep(api.createInspection(entry.hiveId, request))
-                dao.delete(entry.clientId)
+                send(dao, entry)
             } catch (e: Throwable) {
                 if (e is CancellationException) throw e
-                dao.recordFailure(entry.clientId, e.message)
+                remember(dao, entry, e)
                 if (e.isRefusal()) {
                     refused++
                     continue
@@ -111,7 +223,9 @@ class OfflineInspectionQueue @Inject constructor(
                 if (e.isOffline() || e.httpCode() == 401 || e.httpCode() == 429) break
             }
         }
-        return (dao.count() - refused).coerceAtLeast(0)
+        val waiting = (dao.count() - refused).coerceAtLeast(0)
+        // After the new ones: an edit never depends on them, and they are what was lost before.
+        return waiting + if (storage.ownerId == owner) changes.flush() else 0
     }
 
     /** So that an uploaded visit does not vanish from the list until the next sync. */
