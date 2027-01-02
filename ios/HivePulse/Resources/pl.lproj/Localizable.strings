@@ -705,3 +705,17 @@
 "news.tag.design" = "Design";
 "news.tag.release" = "Premiera";
 "news.tag.privacy" = "Prywatność";
+
+/* Not uploaded */
+"notUploaded.title" = "Niewysłane";
+"notUploaded.open" = "%d nieprzyjętych przez serwer";
+"notUploaded.intro" = "Serwer nie przyjął tych przeglądów. Zostają w tym telefonie, dopóki nie wyślesz ich ponownie lub ich nie odrzucisz.";
+"notUploaded.send" = "Wyślij ponownie";
+"notUploaded.discard" = "Odrzuć";
+"notUploaded.discardConfirm" = "Odrzucić ten przegląd? Istnieje tylko w tym telefonie i nie da się go przywrócić.";
+"notUploaded.empty" = "Wszystko zostało wysłane.";
+"notUploaded.unknownHive" = "Rodzina niedostępna";
+"notUploaded.forbidden" = "Nie możesz już zapisywać w tej rodzinie.";
+"notUploaded.gone" = "Rodzina została usunięta lub nie jest Ci już udostępniana.";
+"notUploaded.invalid" = "Serwer odrzucił wpis w tej postaci.";
+"notUploaded.failed" = "Nadal nieprzyjęty.";

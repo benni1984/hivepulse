@@ -704,3 +704,17 @@
 "news.tag.design" = "Design";
 "news.tag.release" = "Start";
 "news.tag.privacy" = "Datenschutz";
+
+/* Not uploaded */
+"notUploaded.title" = "Nicht übertragen";
+"notUploaded.open" = "%d vom Server nicht angenommen";
+"notUploaded.intro" = "Diese Kontrollen hat der Server nicht angenommen. Sie bleiben auf diesem Handy, bis du sie erneut sendest oder verwirfst.";
+"notUploaded.send" = "Erneut senden";
+"notUploaded.discard" = "Verwerfen";
+"notUploaded.discardConfirm" = "Diese Kontrolle verwerfen? Sie liegt nur auf diesem Handy und lässt sich nicht wiederherstellen.";
+"notUploaded.empty" = "Alles ist übertragen.";
+"notUploaded.unknownHive" = "Volk nicht mehr verfügbar";
+"notUploaded.forbidden" = "Du darfst in diesem Volk nicht mehr schreiben.";
+"notUploaded.gone" = "Das Volk wurde gelöscht oder ist nicht mehr mit dir geteilt.";
+"notUploaded.invalid" = "Der Server hat den Eintrag so abgelehnt.";
+"notUploaded.failed" = "Wird weiterhin nicht angenommen.";

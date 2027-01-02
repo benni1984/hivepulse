@@ -15,6 +15,19 @@ struct PendingInspection: Codable {
     let createdAt: Date
     var attempts: Int = 0
     var lastError: String?
+    /// The HTTP status of the server's "no", once it said so: 403 no write access, 404 the hive
+    /// is gone, otherwise the entry itself.
+    var refusedStatus: Int?
+}
+
+/// An entry the server does not accept as it is; the person decides what happens to it.
+struct RefusedInspection: Identifiable {
+    let clientId: String
+    let hiveId: String
+    let status: Int
+    let inspection: InspectionOut
+
+    var id: String { clientId }
 }
 
 /// Inspections recorded without a connection.
@@ -44,6 +57,33 @@ actor OfflineInspectionQueue {
 
     func pending(hiveId: String) -> [InspectionOut] {
         entries.filter { $0.hiveId == hiveId }.map(\.asInspection)
+    }
+
+    func refused() -> [RefusedInspection] {
+        entries.compactMap { entry in
+            entry.refusedStatus.map {
+                RefusedInspection(clientId: entry.clientId, hiveId: entry.hiveId, status: $0,
+                                  inspection: entry.asInspection)
+            }
+        }
+    }
+
+    /// Sends one entry again. True once the server has it; otherwise it stays where it is.
+    func retry(clientId: String) async -> Bool {
+        guard let entry = entries.first(where: { $0.clientId == clientId }) else { return true }
+        do {
+            _ = try await service.create(hiveId: entry.hiveId, request: entry.request)
+            remove(clientId: clientId)
+            return true
+        } catch {
+            recordFailure(clientId: clientId, error: error)
+            return false
+        }
+    }
+
+    /// Only ever on the person's own word: the entry is nowhere else.
+    func discard(clientId: String) {
+        remove(clientId: clientId)
     }
 
     /// Stores the entry, then tries once. Returns the server's inspection or the queued one.
@@ -109,6 +149,8 @@ actor OfflineInspectionQueue {
         guard var entry = entries.first(where: { $0.clientId == clientId }) else { return }
         entry.attempts += 1
         entry.lastError = error.localizedDescription
+        // A lost connection says nothing about the entry: what the server said before stands.
+        if let status = error.refusedStatus { entry.refusedStatus = status }
         try? store.savePending(entry)
     }
 }
@@ -116,10 +158,15 @@ actor OfflineInspectionQueue {
 private extension Error {
     /// A real "no" from the server: sending the same thing again will not change the answer. An
     /// expired session, a rate limit and a server error pass with time.
-    var isRefusal: Bool {
+    var isRefusal: Bool { refusedStatus != nil }
+
+    var refusedStatus: Int? {
         switch self as? APIError {
-        case .rejected, .notFound, .conflict, .validation: return true
-        default: return false
+        case .rejected: return 403
+        case .notFound: return 404
+        case .conflict: return 409
+        case .validation: return 422
+        default: return nil
         }
     }
 

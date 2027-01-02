@@ -102,6 +102,7 @@ fun ApiaryTwoPane(
                 onNewsClick     = { navController.navigate(com.hivepulse.app.ui.navigation.Routes.NEWS) },
                 selectedId      = selectedApiary,
                 onSignInClick   = { navController.navigate(com.hivepulse.app.ui.navigation.Routes.LOGIN) },
+                onNotUploadedClick = { navController.navigate(com.hivepulse.app.ui.navigation.Routes.NOT_UPLOADED) },
             )
         }
         VerticalDivider()

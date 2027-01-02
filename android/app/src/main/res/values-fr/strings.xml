@@ -623,4 +623,16 @@
     <string name="news_tag_release">Lancement</string>
     <string name="news_tag_privacy">Confidentialité</string>
     <string name="push_channel_reminders">Rappels de visite</string>
+    <string name="not_uploaded_title">Non envoyé</string>
+    <string name="not_uploaded_open">%1$d refusé(s) par le serveur</string>
+    <string name="not_uploaded_intro">Le serveur n’a pas accepté ces visites. Elles restent sur ce téléphone jusqu’à ce que vous les renvoyiez ou les supprimiez.</string>
+    <string name="not_uploaded_send">Renvoyer</string>
+    <string name="not_uploaded_discard">Supprimer</string>
+    <string name="not_uploaded_discard_confirm">Supprimer cette visite ? Elle n’existe que sur ce téléphone et ne pourra pas être restaurée.</string>
+    <string name="not_uploaded_empty">Tout a été envoyé.</string>
+    <string name="not_uploaded_unknown_hive">Ruche plus disponible</string>
+    <string name="not_uploaded_forbidden">Vous n’avez plus le droit d’écrire dans cette ruche.</string>
+    <string name="not_uploaded_gone">La ruche a été supprimée ou n’est plus partagée avec vous.</string>
+    <string name="not_uploaded_invalid">Le serveur a refusé la saisie telle quelle.</string>
+    <string name="not_uploaded_failed">Toujours refusé.</string>
 </resources>

@@ -5,6 +5,8 @@ import SwiftUI
 final class SyncStatusModel: ObservableObject {
     @Published private(set) var syncedAt: Date?
     @Published private(set) var pending = 0
+    /// How many of the waiting entries the server does not accept as they are.
+    @Published private(set) var refused = 0
 
     private let store: OfflineStore
     private let sync: SyncService
@@ -28,7 +30,9 @@ final class SyncStatusModel: ObservableObject {
 
     private func show() {
         syncedAt = store.lastSyncedAt()
-        pending = (try? store.pendingInspections().count) ?? 0
+        let waiting = (try? store.pendingInspections()) ?? []
+        pending = waiting.count
+        refused = waiting.filter { $0.refusedStatus != nil }.count
     }
 
     var text: String? {

@@ -625,4 +625,16 @@
     <string name="news_tag_release">Release</string>
     <string name="news_tag_privacy">Privacy</string>
     <string name="push_channel_reminders">Inspection reminders</string>
+    <string name="not_uploaded_title">Not uploaded</string>
+    <string name="not_uploaded_open">%1$d not accepted by the server</string>
+    <string name="not_uploaded_intro">The server did not accept these inspections. They stay on this phone until you send them again or discard them.</string>
+    <string name="not_uploaded_send">Send again</string>
+    <string name="not_uploaded_discard">Discard</string>
+    <string name="not_uploaded_discard_confirm">Discard this inspection? It exists only on this phone and cannot be restored.</string>
+    <string name="not_uploaded_empty">Everything has been uploaded.</string>
+    <string name="not_uploaded_unknown_hive">Hive no longer available</string>
+    <string name="not_uploaded_forbidden">You may no longer write in this hive.</string>
+    <string name="not_uploaded_gone">The hive was deleted or is no longer shared with you.</string>
+    <string name="not_uploaded_invalid">The server refused the entry as it is.</string>
+    <string name="not_uploaded_failed">Still not accepted.</string>
 </resources>

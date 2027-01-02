@@ -27,6 +27,7 @@ import com.hivepulse.app.ui.onboarding.TourListScreen
 
 object Routes {
     const val LOGIN              = "login"
+    const val NOT_UPLOADED       = "not_uploaded"
     const val REGISTER           = "register"
     const val FORGOT_PASSWORD    = "forgot_password?email={email}"
     const val APIARY_LIST        = "apiary_list"
@@ -138,7 +139,11 @@ fun HivePulseNavGraph(
                 onHiveClick     = { id -> navController.navigate("hive_detail/$id") },
                 onNewsClick     = { navController.navigate(Routes.NEWS) },
                 onSignInClick   = { navController.navigate(Routes.LOGIN) },
+                onNotUploadedClick = { navController.navigate(Routes.NOT_UPLOADED) },
             )
+        }
+        composable(Routes.NOT_UPLOADED) {
+            com.hivepulse.app.ui.sync.NotUploadedScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.STATS_OVERVIEW) {
             OverviewStatsScreen(

@@ -53,6 +53,7 @@ fun ApiaryListScreen(
     /** The apiary open in the detail pane of a tablet, marked in the list. */
     selectedId: String? = null,
     onSignInClick: () -> Unit = {},
+    onNotUploadedClick: () -> Unit = {},
     sessionVm: com.hivepulse.app.ui.sync.SessionViewModel = hiltViewModel(),
     vm: ApiaryViewModel = hiltViewModel(),
     invitationsVm: InvitationsViewModel = hiltViewModel(),
@@ -139,7 +140,7 @@ fun ApiaryListScreen(
                     contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    item { SyncStatusLine(syncStatus) }
+                    item { SyncStatusLine(syncStatus, onShowRefused = onNotUploadedClick) }
                     state.error?.takeIf { !showCreate }?.let { item { ErrorBanner(it) { vm.clearError() } } }
                     invitations.error?.let { item { ErrorBanner(it) { invitationsVm.clearError() } } }
                     if (invitations.linkInvalid) {

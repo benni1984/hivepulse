@@ -65,7 +65,7 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
       <section className="help-section">
         <h2 className="help-section-title">Sans connexion</h2>
         <p>
-          Les deux applications (iPhone et Android) enregistrent les visites sans réseau. La visite est d’abord enregistrée sur le téléphone et marquée <strong>En attente d’envoi</strong> dans la liste ; elle est envoyée dès que la connexion revient. Rien n’est perdu si vous sortez de la couverture en pleine visite.
+          Les deux applications (iPhone et Android) enregistrent les visites sans réseau. La visite est d’abord enregistrée sur le téléphone et marquée <strong>En attente d’envoi</strong> dans la liste ; elle est envoyée dès que la connexion revient. Rien n’est perdu si vous sortez de la couverture en pleine visite. Si le serveur n’accepte pas une de ces visites, par exemple parce que le rucher n’est plus partagé avec vous, la liste des ruchers l’indique : vous pouvez la consulter, la renvoyer ou la supprimer.
         </p>
         <p>
           Les deux applications affichent aussi sans réseau ce qu’elles ont déjà : ruchers, ruches, visites, traitements prévus, historique des déplacements, champs personnalisés, accueil et ruches scannées. La copie sur le téléphone est mise à jour dès qu’il y a une connexion ; la ligne au-dessus de la liste des ruchers indique de quand elle date. Prévoir ou cocher un traitement, déplacer des ruches et modifier demandent toujours une connexion, tout comme les statistiques et l’année apicole. Si votre session expire, les applications restent ouvertes : vous continuez à consulter et à saisir, et la liste des ruchers propose de vous reconnecter. Vos saisies sont alors envoyées.

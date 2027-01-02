@@ -35,6 +35,28 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2027-01-02',
+    title: t(
+      'Not uploaded, not lost',
+      'Nicht übertragen, nicht verloren',
+      'Non envoyé, non perdu',
+      'Sin subir, pero no perdido',
+      'Niewysłane, ale nie stracone',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'If the server does not accept an inspection recorded without a signal, both apps now say so above the apiary list: look at it, send it again or discard it.',
+          'Nimmt der Server eine ohne Netz erfasste Kontrolle nicht an, sagen beide Apps das jetzt über der Liste der Bienenstände: ansehen, erneut senden oder verwerfen.',
+          'Si le serveur n’accepte pas une visite saisie sans réseau, les deux applications l’indiquent désormais au-dessus de la liste des ruchers : consultez-la, renvoyez-la ou supprimez-la.',
+          'Si el servidor no acepta una revisión anotada sin cobertura, las dos apps lo dicen ahora encima de la lista de colmenares: mírala, envíala de nuevo o descártala.',
+          'Jeśli serwer nie przyjmie przeglądu zapisanego bez zasięgu, obie aplikacje informują o tym nad listą pasiek: można go obejrzeć, wysłać ponownie lub odrzucić.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2027-01-01',
     title: t(
       'Your records without a signal',

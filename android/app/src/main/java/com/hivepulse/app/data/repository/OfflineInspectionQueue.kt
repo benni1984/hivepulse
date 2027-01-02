@@ -6,6 +6,7 @@ import com.hivepulse.app.data.api.InspectionCreateRequest
 import com.hivepulse.app.data.api.InspectionOut
 import com.hivepulse.app.data.local.CachedInspection
 import com.hivepulse.app.data.local.PendingInspection
+import com.hivepulse.app.data.local.PendingInspectionDao
 import com.hivepulse.app.data.local.OfflineStorage
 import com.hivepulse.app.data.local.isOffline
 import kotlinx.coroutines.CancellationException
@@ -20,6 +21,18 @@ const val PENDING_ID_PREFIX = "pending:"
 fun InspectionOut.isPending(): Boolean = id.startsWith(PENDING_ID_PREFIX)
 
 private fun Throwable.httpCode(): Int? = (this as? HttpException)?.code()
+
+/** How a queued entry remembers that the server said no, in [PendingInspection.lastError]. */
+private const val REFUSED_PREFIX = "refused:"
+
+/** An entry the server does not accept as it is; the person decides what happens to it. */
+data class RefusedInspection(
+    val clientId: String,
+    val hiveId: String,
+    /** The server's HTTP status: 403 no write access, 404 the hive is gone, otherwise the entry itself. */
+    val status: Int,
+    val inspection: InspectionOut,
+)
 
 /**
  * A real "no" from the server: sending the same thing again will not change the answer. An
@@ -51,6 +64,44 @@ class OfflineInspectionQueue @Inject constructor(
 
     /** Everything that waits, for any hive. */
     suspend fun allPending(): List<InspectionOut> = dao.all().map { it.asInspection() }
+
+    suspend fun refused(): List<RefusedInspection> = dao.all().mapNotNull { entry ->
+        val status = entry.lastError?.removePrefix(REFUSED_PREFIX)
+            ?.takeIf { entry.lastError.startsWith(REFUSED_PREFIX) }?.toIntOrNull()
+        status?.let { RefusedInspection(entry.clientId, entry.hiveId, it, entry.asInspection()) }
+    }
+
+    /** Sends one entry again. True once the server has it; otherwise it stays where it is. */
+    suspend fun retry(clientId: String): Boolean {
+        val dao = dao
+        val entry = dao.all().firstOrNull { it.clientId == clientId } ?: return true
+        return try {
+            send(dao, entry)
+            true
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            remember(dao, entry, e)
+            false
+        }
+    }
+
+    /** Only ever on the person's own word: the entry is nowhere else. */
+    suspend fun discard(clientId: String) = dao.delete(clientId)
+
+    private suspend fun send(dao: PendingInspectionDao, entry: PendingInspection) {
+        val request = gson.fromJson(entry.requestJson, InspectionCreateRequest::class.java)
+        keep(api.createInspection(entry.hiveId, request))
+        dao.delete(entry.clientId)
+    }
+
+    private suspend fun remember(dao: PendingInspectionDao, entry: PendingInspection, e: Throwable) {
+        when {
+            e.isRefusal() -> dao.recordFailure(entry.clientId, REFUSED_PREFIX + e.httpCode())
+            // A lost connection says nothing about the entry: what the server said before stands.
+            entry.lastError?.startsWith(REFUSED_PREFIX) == true -> Unit
+            else -> dao.recordFailure(entry.clientId, e.message)
+        }
+    }
 
     /** Stores the entry, then tries once. Returns the server's inspection or the queued one. */
     suspend fun submit(hiveId: String, request: InspectionCreateRequest): InspectionOut {
@@ -97,12 +148,10 @@ class OfflineInspectionQueue @Inject constructor(
             // Somebody else signed in meanwhile: nothing of this account goes out under theirs.
             if (storage.ownerId != owner) break
             try {
-                val request = gson.fromJson(entry.requestJson, InspectionCreateRequest::class.java)
-                keep(api.createInspection(entry.hiveId, request))
-                dao.delete(entry.clientId)
+                send(dao, entry)
             } catch (e: Throwable) {
                 if (e is CancellationException) throw e
-                dao.recordFailure(entry.clientId, e.message)
+                remember(dao, entry, e)
                 if (e.isRefusal()) {
                     refused++
                     continue

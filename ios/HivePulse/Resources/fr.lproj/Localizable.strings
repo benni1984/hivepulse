@@ -703,3 +703,17 @@
 "news.tag.design" = "Design";
 "news.tag.release" = "Lancement";
 "news.tag.privacy" = "Confidentialité";
+
+/* Not uploaded */
+"notUploaded.title" = "Non envoyé";
+"notUploaded.open" = "%d refusé(s) par le serveur";
+"notUploaded.intro" = "Le serveur n’a pas accepté ces visites. Elles restent sur ce téléphone jusqu’à ce que vous les renvoyiez ou les supprimiez.";
+"notUploaded.send" = "Renvoyer";
+"notUploaded.discard" = "Supprimer";
+"notUploaded.discardConfirm" = "Supprimer cette visite ? Elle n’existe que sur ce téléphone et ne pourra pas être restaurée.";
+"notUploaded.empty" = "Tout a été envoyé.";
+"notUploaded.unknownHive" = "Ruche plus disponible";
+"notUploaded.forbidden" = "Vous n’avez plus le droit d’écrire dans cette ruche.";
+"notUploaded.gone" = "La ruche a été supprimée ou n’est plus partagée avec vous.";
+"notUploaded.invalid" = "Le serveur a refusé la saisie telle quelle.";
+"notUploaded.failed" = "Toujours refusé.";
