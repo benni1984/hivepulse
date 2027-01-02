@@ -352,7 +352,7 @@ paragraph says what the app is rather than greeting the reader.
 
 ### What's New — max 4000
 
-The release this describes is **1.1.3**. It is the App Store's release notes; Play takes its own
+The release this describes is **1.1.4**. It is the App Store's release notes; Play takes its own
 from `distribution/whatsnew/` during the automated upload. Keep the two apart: a fix that only
 happened on one platform belongs only in that platform's notes.
 

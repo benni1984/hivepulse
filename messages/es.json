@@ -358,7 +358,7 @@
   },
   "privacy": {
     "title": "Política de privacidad",
-    "updated": "Última actualización: diciembre de 2026",
+    "updated": "Última actualización: enero de 2027",
     "intro": "HivePulse es una aplicación de apicultura de código abierto. Esta política explica qué datos recopilamos, por qué los recopilamos y las opciones que tienes, incluido cómo controlas si tu colmenar aparece en el mapa público.",
     "s1title": "1. Datos que recopilamos",
     "s1body": "Al registrarte: tu dirección de correo electrónico, nombre de display e idioma preferido. Al usar la app: nombres de colmenares y coordenadas GPS (si las introduces), detalles de colmenas y registros de revisiones. No recopilamos identificadores de dispositivo, IDs publicitarios ni datos de ubicación precisos sin que tú los introduzcas explícitamente. Si indicas una región para el año apícola: el país y el código postal que escribes. El código postal se busca una vez y solo se conserva la posición obtenida, nunca una dirección. Si usas el módulo de facturación: los datos de tu empresa (nombre, dirección, SIRET, en su caso número de IVA, datos bancarios, logotipo), los datos de tus clientes (nombre, dirección, en su caso SIRET, número de IVA y correo electrónico), y tus productos, facturas y abonos. Tratamos los datos de tus clientes solo por cuenta tuya, para crear tus facturas; eres responsable de la licitud de la facturación a tus clientes.",
@@ -373,7 +373,7 @@
     "s6title": "6. Base legal (RGPD y LPD suiza)",
     "s6body": "Para usuarios de la UE/EEE, procesamos tus datos sobre la base del cumplimiento del contrato (Art. 6(1)(b) RGPD) para las funciones principales de la app, y sobre la base de tu consentimiento explícito (Art. 6(1)(a) RGPD) para el mapa público. Puedes retirar el consentimiento en cualquier momento. Operamos el servicio desde Suiza, por lo que a este tratamiento le resulta también aplicable la Ley Federal suiza de Protección de Datos (LPD); cuando ambas difieran, nos atenemos a la que te otorgue el derecho más amplio.",
     "s7title": "7. Retención de datos",
-    "s7body": "Tus datos se conservan mientras tu cuenta esté activa. Puedes solicitar la eliminación completa en hivepulse@multihead.de — eliminaremos tu cuenta y todos los registros asociados en 30 días. Las facturas y los abonos no se pueden eliminar uno a uno; desaparecen con la cuenta. Descárgalos antes: los plazos legales de conservación (en Francia, por lo general 10 años) se aplican a ti, no a nosotros.",
+    "s7body": "Tus datos se conservan mientras tu cuenta esté activa. Puedes solicitar la eliminación completa en hivepulse@multihead.de — eliminaremos tu cuenta y todos los registros asociados en 30 días. Las facturas y los abonos no se pueden eliminar uno a uno; desaparecen con la cuenta. Descárgalos antes: los plazos legales de conservación (en Francia, por lo general 10 años) se aplican a ti, no a nosotros. Para evitar la pérdida de datos, cada noche se hace una copia de seguridad cifrada de la base de datos, alojada en Vercel en servidores de la UE. Las copias se conservan 30 días, por lo que los datos eliminados pueden seguir en ellas hasta entonces; si no se crean copias nuevas, se conservan las siete últimas hasta que las haya.",
     "s8title": "8. Tus derechos",
     "s8body": "Conforme al RGPD, tienes derecho de acceso, rectificación, supresión y portabilidad de tus datos. Contacto: hivepulse@multihead.de.",
     "s9title": "9. Seguridad",
