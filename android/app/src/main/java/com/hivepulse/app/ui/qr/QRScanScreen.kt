@@ -93,6 +93,9 @@ fun QRScanScreen(
     val state by vm.state.collectAsState()
     val cameraPermission = rememberPermissionState(Manifest.permission.CAMERA)
 
+    // A message belongs to the visit it came up in; the state can outlive it (#894).
+    LaunchedEffect(Unit) { vm.clearError() }
+
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(stringResource(R.string.screen_scan_qr)) },

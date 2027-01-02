@@ -95,6 +95,15 @@ struct QRScanEntryView: View {
         #endif
     }
 
+    /// DEBUG only: `-mockScannedCode <token>` has the mock preview read that code, once.
+    private static var mockScannedCode: String? = {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "mockScannedCode")
+        #else
+        return nil
+        #endif
+    }()
+
     private static var cameraIsUsable: Bool {
         if usesMockPreview { return true }
         // `isAvailable` is false when the person has refused the camera, so this covers the
@@ -123,7 +132,11 @@ struct QRScanEntryView: View {
         .navigationTitle(NSLocalizedString("scan.title", comment: ""))
         // Re-read on every appearance: the person may have granted or refused the camera in
         // Settings since the last time this tab was open.
-        .onAppear { cameraUsable = Self.cameraIsUsable }
+        .onAppear {
+            cameraUsable = Self.cameraIsUsable
+            // The tab keeps its state, so an old message came back with every visit (#894).
+            errorMessage = nil
+        }
         .sheet(isPresented: $showInitialize) {
             if let token = scannedToken {
                 HiveInitializeView(
@@ -152,6 +165,11 @@ struct QRScanEntryView: View {
     @ViewBuilder private var cameraLayer: some View {
         if Self.usesMockPreview {
             Color.hpStone900
+                .task {
+                    guard let token = Self.mockScannedCode else { return }
+                    Self.mockScannedCode = nil
+                    await handleScan(token: token)
+                }
         } else {
             QRScannerView { token in
                 Task { await handleScan(token: token) }
