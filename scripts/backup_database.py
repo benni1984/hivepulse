@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
-PG_BIN = os.environ.get("PG_BIN", "/usr/lib/postgresql/17/bin")
+PG_BIN = os.environ.get("PG_BIN", "/usr/lib/postgresql/18/bin")
 PREFIX = "db/"
 KEEP_DAYS = 30
 # Even when the job failed for a long time, the last good ones stay.

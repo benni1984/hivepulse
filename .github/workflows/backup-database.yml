@@ -21,7 +21,7 @@ jobs:
     services:
       # Empty and gone with the job: every dump is restored into it before it is stored.
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_PASSWORD: check
         ports:
@@ -35,10 +35,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install the Postgres 17 client, a current age and the Blob client
+      - name: Install the Postgres 18 client, a current age and the Blob client
         run: |
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y postgresql-client-17
+          sudo apt-get install -y postgresql-client-18
           # Ubuntu's age is too old for a post-quantum key (age1pq1...): a fixed release, checked.
           curl -fsSL -o "$RUNNER_TEMP/age.tar.gz" https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
           echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  $RUNNER_TEMP/age.tar.gz" | sha256sum --check
