@@ -90,7 +90,7 @@ HivePulse turns a hive visit into half a minute of tapping.
 Stick a QR code on each hive. Scan it, and the app opens that hive straight away — no scrolling through a list with cold hands. Log what you saw: brood and honey frames, queen sighted, temperament, varroa count, treatments, feed, your own notes. Numbers from 0 to 10 are large buttons, not tiny arrows, so the form works with gloves on.
 
 WORKS WITHOUT A SIGNAL
-Apiaries are rarely where the bars are. Inspections you record offline are stored on the phone and sent as soon as there is a connection again. Nothing is lost, and a retry can never produce a duplicate visit.
+Apiaries are rarely where the bars are. Your apiaries, hives, inspections and treatments can be read on the phone without a signal. Inspections you record offline are stored on the phone and sent as soon as there is a connection again. Nothing is lost, and a retry can never produce a duplicate visit.
 
 YOUR OWN FIELDS
 Every beekeeper counts something nobody else does. Add your own fields — for all your hives or just one apiary — and they appear in the form like the built-in ones.
@@ -126,7 +126,7 @@ HivePulse macht aus einer Durchsicht eine halbe Minute Tippen.
 Kleb einen QR-Code auf jedes Volk. Scannen, und die App öffnet genau dieses Volk — kein Scrollen durch eine Liste mit kalten Händen. Erfasse, was du gesehen hast: Brut- und Honigrahmen, Königin gesehen, Sanftmut, Varroa-Zahl, Behandlungen, Futter, eigene Notizen. Zahlen von 0 bis 10 sind große Knöpfe statt winziger Pfeile, damit das Formular auch mit Handschuhen funktioniert.
 
 GEHT AUCH OHNE NETZ
-Bienenstände stehen selten da, wo der Empfang ist. Durchsichten, die du offline erfasst, liegen auf dem Handy und gehen raus, sobald wieder Verbindung da ist. Nichts geht verloren, und ein zweiter Versuch kann keinen Doppeleintrag erzeugen.
+Bienenstände stehen selten da, wo der Empfang ist. Bienenstände, Völker, Durchsichten und Behandlungen liest du auch ohne Netz auf dem Handy. Durchsichten, die du offline erfasst, liegen auf dem Handy und gehen raus, sobald wieder Verbindung da ist. Nichts geht verloren, und ein zweiter Versuch kann keinen Doppeleintrag erzeugen.
 
 EIGENE FELDER
 Jeder Imker zählt etwas, das sonst niemand zählt. Lege eigene Felder an — für alle Völker oder nur für einen Stand — und sie erscheinen im Formular wie die eingebauten.
@@ -162,7 +162,7 @@ HivePulse réduit une visite de ruche à une demi-minute d'appuis.
 Collez un QR code sur chaque ruche. Scannez-le, et l'application ouvre directement cette ruche — sans faire défiler une liste les mains froides. Notez ce que vous avez vu : cadres de couvain et de miel, reine vue, douceur, comptage varroa, traitements, nourrissement, vos propres notes. Les chiffres de 0 à 10 sont de grands boutons et non de minuscules flèches, pour que le formulaire reste utilisable avec des gants.
 
 FONCTIONNE SANS RÉSEAU
-Les ruchers sont rarement là où il y a du réseau. Les visites saisies hors ligne restent sur le téléphone et partent dès que la connexion revient. Rien n'est perdu, et une nouvelle tentative ne peut pas créer de doublon.
+Les ruchers sont rarement là où il y a du réseau. Ruchers, ruches, visites et traitements se consultent sur le téléphone sans réseau. Les visites saisies hors ligne restent sur le téléphone et partent dès que la connexion revient. Rien n'est perdu, et une nouvelle tentative ne peut pas créer de doublon.
 
 VOS PROPRES CHAMPS
 Chaque apiculteur compte quelque chose que personne d'autre ne compte. Créez vos propres champs — pour toutes vos ruches ou pour un seul rucher — et ils apparaissent dans le formulaire comme ceux d'origine.
@@ -198,7 +198,7 @@ HivePulse convierte una revisión de colmena en medio minuto de toques.
 Pega un código QR en cada colmena. Escanéalo y la aplicación abre esa colmena directamente, sin recorrer una lista con las manos frías. Anota lo que has visto: cuadros de cría y de miel, reina vista, mansedumbre, recuento de varroa, tratamientos, alimentación y tus propias notas. Los números del 0 al 10 son botones grandes en lugar de flechas diminutas, para que el formulario funcione con guantes.
 
 FUNCIONA SIN COBERTURA
-Los colmenares rara vez están donde hay cobertura. Las revisiones que anotas sin conexión se guardan en el teléfono y se envían en cuanto vuelve la señal. Nada se pierde, y un segundo intento no puede crear un duplicado.
+Los colmenares rara vez están donde hay cobertura. Colmenares, colmenas, revisiones y tratamientos se consultan en el teléfono sin cobertura. Las revisiones que anotas sin conexión se guardan en el teléfono y se envían en cuanto vuelve la señal. Nada se pierde, y un segundo intento no puede crear un duplicado.
 
 TUS PROPIOS CAMPOS
 Cada apicultor cuenta algo que no cuenta nadie más. Crea tus propios campos —para todas tus colmenas o solo para un colmenar— y aparecerán en el formulario como los de serie.
@@ -234,7 +234,7 @@ HivePulse zamienia przegląd w pół minuty stukania.
 Naklej kod QR na każdy ul. Zeskanuj go, a aplikacja od razu otworzy właśnie ten ul — bez przewijania listy zmarzniętymi rękami. Zapisz obserwacje: ramki z czerwiem i miodem, widziana matka, łagodność, liczba warrozy, zabiegi, dokarmianie, własne notatki. Liczby od 0 do 10 to duże przyciski zamiast małych strzałek, więc formularz działa także w rękawicach.
 
 DZIAŁA BEZ ZASIĘGU
-Pasieki rzadko stoją tam, gdzie jest zasięg. Przeglądy zapisane offline czekają w telefonie i wysyłają się, gdy tylko wróci połączenie. Nic nie ginie, a ponowna próba nie utworzy duplikatu.
+Pasieki rzadko stoją tam, gdzie jest zasięg. Pasieki, rodziny, przeglądy i zabiegi przeczytasz w telefonie bez zasięgu. Przeglądy zapisane offline czekają w telefonie i wysyłają się, gdy tylko wróci połączenie. Nic nie ginie, a ponowna próba nie utworzy duplikatu.
 
 WŁASNE POLA
 Każdy pszczelarz liczy coś, czego nikt inny nie liczy. Dodaj własne pola — dla wszystkich rodzin albo tylko dla jednej pasieki — a pojawią się w formularzu jak te wbudowane.
@@ -352,7 +352,7 @@ paragraph says what the app is rather than greeting the reader.
 
 ### What's New — max 4000
 
-The release this describes is **1.1.3**. It is the App Store's release notes; Play takes its own
+The release this describes is **1.1.4**. It is the App Store's release notes; Play takes its own
 from `distribution/whatsnew/` during the automated upload. Keep the two apart: a fix that only
 happened on one platform belongs only in that platform's notes.
 
@@ -363,26 +363,31 @@ previous one: it grew that way until it retold every release since 1.0.
 
 **en**
 ```
+• Read apiaries, hives, inspections, treatments and move history without a signal
 • Small fixes and stability improvements
 ```
 
 **de**
 ```
+• Bienenstände, Völker, Kontrollen, Behandlungen und Umzüge auch ohne Netz lesen
 • Kleine Korrekturen und mehr Stabilität
 ```
 
 **fr**
 ```
+• Ruchers, ruches, visites, traitements et déplacements consultables sans réseau
 • Petites corrections et meilleure stabilité
 ```
 
 **es**
 ```
+• Colmenares, colmenas, revisiones, tratamientos y traslados sin cobertura
 • Pequeñas correcciones y mejoras de estabilidad
 ```
 
 **pl**
 ```
+• Pasieki, rodziny, przeglądy, zabiegi i przewozy także bez zasięgu
 • Drobne poprawki i lepsza stabilność
 ```
 

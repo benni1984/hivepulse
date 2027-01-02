@@ -28,7 +28,18 @@ class TokenStore @Inject constructor(@ApplicationContext context: Context) {
         set(value) = if (value == null) prefs.edit().remove("refresh_token").apply()
                      else prefs.edit().putString("refresh_token", value).apply()
 
-    val isLoggedIn get() = accessToken != null
+    /**
+     * The server refused the session and nobody has signed in or out since. The app stays open on
+     * the local copy until the same or another account signs in (#882).
+     */
+    val sessionExpired: Boolean get() = prefs.getBoolean("session_expired", false)
+
+    val isLoggedIn get() = accessToken != null || sessionExpired
+
+    /** Drops the tokens the server no longer accepts, and remembers that this account was here. */
+    fun expire() {
+        prefs.edit().clear().putBoolean("session_expired", true).apply()
+    }
 
     fun clear() {
         prefs.edit().clear().apply()

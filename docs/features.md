@@ -33,6 +33,7 @@ iPad as well (#581) and shows the same screens there, so an **I** means both.
 | Glove-friendly input: large buttons, words instead of numbers | Inspection form | | ✔ | ✔ | |
 | Last visit card on the hive page; swipe or tap between the form and an "Earlier visits" page while recording (state kept) | Hive page; new inspection | | ✔ | ✔ | Inspections, tour "Look back while you record" |
 | Works without a connection; uploaded later (`client_id` makes a repeat harmless) | Both apps | | ✔ | ✔ | Inspections |
+| Read without a connection: apiaries, hives, inspections, treatments, move history, custom fields, QR scan and the home summary, from a local copy kept by `GET /sync/snapshot` (#882) | Both apps | | ✔ | ✔ | Offline Sync |
 
 ## Home screen, treatments and reminders
 

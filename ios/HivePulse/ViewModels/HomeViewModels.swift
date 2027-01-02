@@ -20,6 +20,8 @@ final class HomeSummaryViewModel: ObservableObject {
     var isVisible: Bool { (home?.hiveCount ?? 0) > 0 }
 
     func load() async {
+        // What the phone has is shown first, so the cards do not wait for a slow connection (#882).
+        if home == nil { home = await homeService.local() }
         // The apiary list is usable without it: a failed load keeps what was there and shows no error of its own.
         if let summary = try? await homeService.home() {
             home = summary

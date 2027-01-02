@@ -3,6 +3,7 @@ package com.hivepulse.app.ui.moves
 import androidx.lifecycle.SavedStateHandle
 import com.google.gson.Gson
 import com.hivepulse.app.data.api.*
+import com.hivepulse.app.data.local.OfflineCache
 import com.hivepulse.app.data.repository.ApiaryRepository
 import com.hivepulse.app.data.repository.HiveRepository
 import com.hivepulse.app.data.repository.MoveRepository
@@ -166,7 +167,8 @@ class MoveDtoTest {
 class MoveRepositoryTest {
 
     private val api = mockk<ApiService>()
-    private val repo = MoveRepository(api)
+    private val cache = mockk<OfflineCache>(relaxed = true)
+    private val repo = MoveRepository(api, cache)
 
     @After fun tearDown() = clearAllMocks()
 

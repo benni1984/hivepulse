@@ -86,7 +86,9 @@ fun HivePulseNavGraph(
     val tourController = LocalTourController.current
     val afterAuth: () -> Unit = remember(navController, onboardingStore, tourController) {
         {
-            navController.navigate(Routes.APIARY_LIST) { popUpTo(Routes.LOGIN) { inclusive = true } }
+            // Everything under the form goes too: after an expired session the list is there,
+            // and it may have been another account's.
+            navController.navigate(Routes.APIARY_LIST) { popUpTo(0) { inclusive = true } }
             // The carousel ran *instead of* the apiary list and then vanished, leaving somebody
             // in front of "No apiaries yet" with nothing pointed at. This one runs *on* it, and
             // the first thing it points at is the button that ends that sentence.
@@ -134,7 +136,8 @@ fun HivePulseNavGraph(
                 onMovesClick    = { navController.navigate(Routes.MOVES_OVERVIEW) },
                 onCalendarClick = { navController.navigate(Routes.BEEKEEPING_YEAR) },
                 onHiveClick     = { id -> navController.navigate("hive_detail/$id") },
-                onNewsClick     = { navController.navigate(Routes.NEWS) }
+                onNewsClick     = { navController.navigate(Routes.NEWS) },
+                onSignInClick   = { navController.navigate(Routes.LOGIN) },
             )
         }
         composable(Routes.STATS_OVERVIEW) {

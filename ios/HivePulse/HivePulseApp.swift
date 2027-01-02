@@ -122,7 +122,9 @@ struct HivePulseApp: App {
                     }
                         // On the view, not the container: keying the container would restart
                         // the .task below and ask for push permission again.
-                        .id(languageOverride)
+                        // A new sign-in after an expired session starts the tabs afresh: the
+                        // .task below then uploads what waited and syncs.
+                        .id("\(languageOverride)-\(authVM.signInGeneration)")
                         .environmentObject(authVM)
                         .task {
                             await authVM.loadProfile()
@@ -182,10 +184,13 @@ struct HivePulseApp: App {
                 }
             }
             // On the container, not on either branch: the session can run out while the tabs are
-            // up, and the view that notices has to survive the switch back to the login screen
-            // it is about to cause (#467).
+            // up (#467), and the sign-in sheet has to survive the tabs being built anew.
             .onReceive(NotificationCenter.default.publisher(for: .sessionExpired)) { _ in
                 authVM.sessionExpired()
+            }
+            .sheet(isPresented: $authVM.showSignIn) {
+                LoginView(onCancel: { authVM.showSignIn = false })
+                    .environmentObject(authVM)
             }
 
         }

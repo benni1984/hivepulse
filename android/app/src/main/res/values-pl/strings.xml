@@ -533,6 +533,7 @@
     <string name="region_error">Nie udało się zapisać regionu.</string>
     <string name="region_not_located">Nie znaleziono tego kodu pocztowego, więc terminy opierają się na twojej pierwszej pasiece albo na środkowych Niemczech.</string>
     <string name="session_expired">Sesja wygasła. Zaloguj się ponownie.</string>
+    <string name="session_expired_banner">Twoja sesja wygasła. To, co zapiszesz, zostanie w tym telefonie, dopóki nie zalogujesz się ponownie.</string>
 
     <!-- Strona wspierającego (#17). Z ustawień i z blokady Członków. -->
     <string name="supporter_title">Wspierający</string>

@@ -12,11 +12,16 @@
 
 At the apiary there is usually no signal, so the field path works without one:
 
-- **Reads** (`ApiaryRepository`, `HiveRepository`, `InspectionRepository`) come from the local copy
+- **Reads** (`ApiaryRepository`, `HiveRepository`, `InspectionRepository`, `TreatmentRepository`,
+  `MoveRepository`) come from the local copy
   while it is current (`OfflineCache.isCurrent()`: a sync filled it and this phone changed nothing
   since); the screens refresh it with `ReloadOnSync`. Otherwise they try the network first and
   fall back to `OfflineCache` **only** when the failure is an `IOException` (see `Throwable.isOffline()`).
   An HTTP error (401, 404, 422) must keep surfacing — stale data must never hide a real answer.
+- **The home summary** is the server's answer; without a connection `homeFromCopy` works it out by the
+  rules of `backend/app/routers/home.py`. A change there changes both apps too: the shared cases
+  (`home/cases.json`, the iPhone's `home_cases.json`) are answered by the server in
+  `backend/tests/test_home_fixtures.py`.
 - **Recording an inspection** always goes through `OfflineInspectionQueue`: the entry is written to Room
   *before* the request, carries a `client_id` the server uses to ignore a repeated POST (api-contract.md),
   and is deleted only once the server confirmed it. `InspectionSyncWorker` (WorkManager, network
@@ -33,13 +38,16 @@ At the apiary there is usually no signal, so the field path works without one:
   `OfflineOwner` (its own preferences file, never `TokenStore`).
 - **Signing out** and deleting the account remove that account's database. With visits not uploaded
   yet, sign-out says how many and offers to upload them first. **A session that ends by itself
-  removes nothing** (#467, #469): a queued inspection exists nowhere else.
+  removes nothing** (#467, #469): a queued inspection exists nowhere else. Nor does it sign anybody out
+  of the app (#882): `TokenStore.expire()` keeps `isLoggedIn`, the authenticator throws
+  `SessionExpiredException` (an `IOException`, so offline to every repository and the queue) and the
+  apiary list offers to sign in.
 - **Schema changes get a migration**, never a destructive fallback. The schema of every version is
   checked in under `app/schemas/`, and `OfflineStorageTest` migrates from it.
 - `SessionAuthenticator` (its own class, so a test can reach it — the instrumented tests uninstall
   `NetworkModule`) renews the access token and tells a dead session apart from a bad connection: a
-  **401 from the refresh call** clears the tokens and emits `SessionEvents.expired`, which
-  `MainActivity` turns into a message and a return to the sign-in screen. Any other failure leaves
+  **401 from the refresh call** drops the tokens and emits `SessionEvents.expired`, which
+  `MainActivity` turns into a message. Any other failure leaves
   the session alone, because at the apiary there is usually no signal.
 - Tests: `OfflineInspectionQueueTest`, `OfflineFallbackTest` (unit) and `OfflineInspectionTest`
   (instrumented, real Room, network mocked as offline).

@@ -49,6 +49,9 @@ class OfflineInspectionQueue @Inject constructor(
     suspend fun pendingForHive(hiveId: String): List<InspectionOut> =
         dao.forHive(hiveId).map { it.asInspection() }
 
+    /** Everything that waits, for any hive. */
+    suspend fun allPending(): List<InspectionOut> = dao.all().map { it.asInspection() }
+
     /** Stores the entry, then tries once. Returns the server's inspection or the queued one. */
     suspend fun submit(hiveId: String, request: InspectionCreateRequest): InspectionOut {
         val withId = request.copy(clientId = request.clientId ?: UUID.randomUUID().toString())

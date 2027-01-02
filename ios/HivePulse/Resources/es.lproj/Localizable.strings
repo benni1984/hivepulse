@@ -5,6 +5,7 @@
 "action.createAccount" = "Crear cuenta";
 "screen.register" = "Crear cuenta";
 "error.unauthorized" = "Sesión caducada. Por favor, inicia sesión de nuevo.";
+"session.expiredBanner" = "Tu sesión ha caducado. Lo que anotes se queda en este dispositivo hasta que vuelvas a iniciar sesión.";
 "error.cameraNotAvailable" = "La cámara no está disponible en este dispositivo.";
 
 /* Tabs */
