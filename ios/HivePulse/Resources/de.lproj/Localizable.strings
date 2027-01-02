@@ -718,3 +718,6 @@
 "notUploaded.gone" = "Das Volk wurde gelöscht oder ist nicht mehr mit dir geteilt.";
 "notUploaded.invalid" = "Der Server hat den Eintrag so abgelehnt.";
 "notUploaded.failed" = "Wird weiterhin nicht angenommen.";
+"notUploaded.deletion" = "Löschung";
+"notUploaded.conflict" = "Jemand anderes hat denselben Eintrag geändert. „Erneut senden“ überschreibt ihn mit deiner Fassung, „Verwerfen“ behält die andere.";
+"notUploaded.deleted" = "Diese Kontrolle wurde inzwischen gelöscht. Deine Änderung bleibt hier, bis du sie verwirfst.";

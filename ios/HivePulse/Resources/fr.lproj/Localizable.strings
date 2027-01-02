@@ -717,3 +717,6 @@
 "notUploaded.gone" = "La ruche a été supprimée ou n’est plus partagée avec vous.";
 "notUploaded.invalid" = "Le serveur a refusé la saisie telle quelle.";
 "notUploaded.failed" = "Toujours refusé.";
+"notUploaded.deletion" = "Suppression";
+"notUploaded.conflict" = "Quelqu’un d’autre a modifié la même entrée. « Renvoyer » remplace sa version par la vôtre, « Supprimer » garde la sienne.";
+"notUploaded.deleted" = "Cette visite a été supprimée entre-temps. Votre modification reste ici jusqu’à ce que vous la supprimiez.";

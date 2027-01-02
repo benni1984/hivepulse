@@ -637,4 +637,7 @@
     <string name="not_uploaded_gone">Rodzina została usunięta lub nie jest Ci już udostępniana.</string>
     <string name="not_uploaded_invalid">Serwer odrzucił wpis w tej postaci.</string>
     <string name="not_uploaded_failed">Nadal nieprzyjęty.</string>
+    <string name="not_uploaded_deletion">Usunięcie</string>
+    <string name="not_uploaded_conflict">Ktoś inny zmienił ten sam wpis. „Wyślij ponownie” nadpisze go Twoją wersją, „Odrzuć” zachowa tamtą.</string>
+    <string name="not_uploaded_deleted">Ten przegląd został w międzyczasie usunięty. Twoja zmiana zostanie tutaj, dopóki jej nie odrzucisz.</string>
 </resources>

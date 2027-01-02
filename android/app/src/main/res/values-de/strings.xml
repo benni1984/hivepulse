@@ -635,4 +635,7 @@
     <string name="not_uploaded_gone">Das Volk wurde gelöscht oder ist nicht mehr mit dir geteilt.</string>
     <string name="not_uploaded_invalid">Der Server hat den Eintrag so abgelehnt.</string>
     <string name="not_uploaded_failed">Wird weiterhin nicht angenommen.</string>
+    <string name="not_uploaded_deletion">Löschung</string>
+    <string name="not_uploaded_conflict">Jemand anderes hat denselben Eintrag geändert. „Erneut senden“ überschreibt ihn mit deiner Fassung, „Verwerfen“ behält die andere.</string>
+    <string name="not_uploaded_deleted">Diese Kontrolle wurde inzwischen gelöscht. Deine Änderung bleibt hier, bis du sie verwirfst.</string>
 </resources>

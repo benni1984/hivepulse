@@ -38,7 +38,7 @@ class InspectionDetailViewModel @Inject constructor(
     val inspection = _insp.asStateFlow()
     var isLoading by mutableStateOf(false)
 
-    init { viewModelScope.launch { isLoading = true; _insp.value = runCatching { repo.list(hiveId).items.firstOrNull { it.id == inspectionId } }.getOrNull(); isLoading = false } }
+    fun load() { viewModelScope.launch { isLoading = true; _insp.value = runCatching { repo.list(hiveId).items.firstOrNull { it.id == inspectionId } }.getOrNull(); isLoading = false } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +51,8 @@ fun InspectionDetailScreen(
     vm: InspectionDetailViewModel = hiltViewModel()
 ) {
     val insp by vm.inspection.collectAsState()
+    // Also on the way back from the edit form, so the page shows what was just saved.
+    LaunchedEffect(Unit) { vm.load() }
 
     Scaffold(topBar = {
         TopAppBar(

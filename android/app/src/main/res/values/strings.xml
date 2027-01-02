@@ -637,4 +637,7 @@
     <string name="not_uploaded_gone">The hive was deleted or is no longer shared with you.</string>
     <string name="not_uploaded_invalid">The server refused the entry as it is.</string>
     <string name="not_uploaded_failed">Still not accepted.</string>
+    <string name="not_uploaded_deletion">Deletion</string>
+    <string name="not_uploaded_conflict">Somebody else changed the same entry. \'Send again\' puts your version over theirs, \'Discard\' keeps theirs.</string>
+    <string name="not_uploaded_deleted">This inspection was deleted in the meantime. Your change is kept here until you discard it.</string>
 </resources>

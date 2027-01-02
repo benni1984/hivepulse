@@ -602,4 +602,7 @@
     <string name="not_uploaded_gone">La colmena se ha eliminado o ya no se comparte contigo.</string>
     <string name="not_uploaded_invalid">El servidor ha rechazado la entrada tal como está.</string>
     <string name="not_uploaded_failed">Sigue sin aceptarse.</string>
+    <string name="not_uploaded_deletion">Eliminación</string>
+    <string name="not_uploaded_conflict">Otra persona ha cambiado la misma entrada. «Enviar de nuevo» pone tu versión encima de la suya; «Descartar» conserva la suya.</string>
+    <string name="not_uploaded_deleted">Esta revisión se ha eliminado entretanto. Tu cambio se queda aquí hasta que lo descartes.</string>
 </resources>

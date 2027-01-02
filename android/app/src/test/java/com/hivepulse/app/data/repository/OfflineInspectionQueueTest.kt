@@ -52,7 +52,7 @@ class OfflineInspectionQueueTest {
 
     @Before
     fun setUp() {
-        queue = OfflineInspectionQueue(api, storage, gson)
+        queue = OfflineInspectionQueue(api, storage, gson, mockk(relaxed = true))
     }
 
     @After

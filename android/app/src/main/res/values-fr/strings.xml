@@ -635,4 +635,7 @@
     <string name="not_uploaded_gone">La ruche a été supprimée ou n’est plus partagée avec vous.</string>
     <string name="not_uploaded_invalid">Le serveur a refusé la saisie telle quelle.</string>
     <string name="not_uploaded_failed">Toujours refusé.</string>
+    <string name="not_uploaded_deletion">Suppression</string>
+    <string name="not_uploaded_conflict">Quelqu’un d’autre a modifié la même entrée. « Renvoyer » remplace sa version par la vôtre, « Supprimer » garde la sienne.</string>
+    <string name="not_uploaded_deleted">Cette visite a été supprimée entre-temps. Votre modification reste ici jusqu’à ce que vous la supprimiez.</string>
 </resources>

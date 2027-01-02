@@ -11,6 +11,7 @@ class InspectionRepository @Inject constructor(
     private val api: ApiService,
     private val cache: OfflineCache,
     private val queue: OfflineInspectionQueue,
+    private val changes: InspectionChanges,
 ) {
 
     /**
@@ -21,18 +22,22 @@ class InspectionRepository @Inject constructor(
         val pending = if (page == 1) queue.pendingForHive(hiveId) else emptyList()
         // A hive the copy does not know may be newer than the last sync: ask for it.
         if (page == 1 && cache.isCurrent() && cache.hive(hiveId) != null) {
-            val items = pending + cache.inspectionsForHive(hiveId)
+            val items = pending + changes.overlay(hiveId, cache.inspectionsForHive(hiveId))
             return PaginatedResponse(items = items, total = items.size, page = 1, pages = 1)
         }
         return try {
             val response = api.listInspections(hiveId, page)
             cache.putInspections(hiveId, response.items)
-            response.copy(items = pending + response.items, total = response.total + pending.size)
+            val known = changes.overlay(hiveId, response.items)
+            response.copy(
+                items = pending + known,
+                total = response.total + pending.size - (response.items.size - known.size),
+            )
         } catch (e: Throwable) {
             if (!e.isOffline()) throw e
             val cached = cache.inspectionsForHive(hiveId)
             if (cached.isEmpty() && pending.isEmpty()) throw e
-            val items = pending + cached
+            val items = pending + changes.overlay(hiveId, cached)
             PaginatedResponse(items = items, total = items.size, page = 1, pages = 1)
         }
     }
@@ -41,12 +46,22 @@ class InspectionRepository @Inject constructor(
     suspend fun create(hiveId: String, request: InspectionCreateRequest): InspectionOut =
         queue.submit(hiveId, request)
 
-    suspend fun update(id: String, request: InspectionCreateRequest): InspectionOut =
-        api.updateInspection(id, request).also { cache.putInspections(it.hiveId, listOf(it)) }
+    /** One inspection as the hive page shows it, for the form that edits it. */
+    suspend fun find(hiveId: String, id: String): InspectionOut? =
+        list(hiveId).items.firstOrNull { it.id == id }
 
-    suspend fun delete(id: String) {
+    /** Without a connection the edit waits in the outbox (#898). */
+    suspend fun update(id: String, request: InspectionCreateRequest): SavedChange =
+        changes.edit(id, request)
+            ?: SavedChange(api.updateInspection(id, request), queued = false)
+                .also { cache.putInspections(it.inspection.hiveId, listOf(it.inspection)) }
+
+    /** True when the deletion waits for a connection. */
+    suspend fun delete(id: String): Boolean {
+        changes.delete(id)?.let { return it }
         api.deleteInspection(id)
         cache.removeInspection(id)
+        return false
     }
 
     suspend fun listFieldDefinitions(): List<FieldDefinitionOut> =

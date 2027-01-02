@@ -3,6 +3,7 @@ package com.hivepulse.app.ui.inspections
 import androidx.lifecycle.SavedStateHandle
 import com.hivepulse.app.data.api.InspectionCreateRequest
 import com.hivepulse.app.data.api.InspectionOut
+import com.hivepulse.app.data.repository.SavedChange
 import com.hivepulse.app.data.repository.ApiaryRepository
 import com.hivepulse.app.data.repository.HiveRepository
 import com.hivepulse.app.data.repository.InspectionRepository
@@ -57,7 +58,7 @@ class InspectionFormViewModelTest {
     @Test
     fun `save updates existing inspection when inspectionId is present`() = runTest {
         val vm = vmForEdit("i1")
-        coEvery { repo.update("i1", any()) } returns inspection("i1")
+        coEvery { repo.update("i1", any()) } returns SavedChange(inspection("i1"), queued = false)
 
         vm.save(request())
 
@@ -134,6 +135,26 @@ class InspectionFormViewModelTest {
 
         assertTrue(vm.state.value.history.isEmpty())
         assertNull(vm.state.value.error)
+    }
+
+    @Test
+    fun `saving keeps what the form cannot show`() {
+        val stored = inspection("i1").copy(
+            broodFrames = 0, feedingDone = true, feedingType = "Honigwaben",
+            customFields = mapOf("Alt" to "x"),
+        )
+        val sent = InspectionCreateRequest(
+            date = stored.date, queenSeen = null, queenColor = null, broodFrames = null, honeyFrames = null,
+            mood = null, populationStrength = null, varroaLevel = null, swarmCellsSeen = null,
+            treatmentApplied = null, feedingDone = true, feedingType = null, weightKg = null, notes = null,
+            customFields = mapOf("Neu" to "y"),
+        ).keeping(stored, shown = setOf("Neu"))
+
+        assertEquals(0, sent.broodFrames)
+        assertEquals("Honigwaben", sent.feedingType)
+        assertEquals(mapOf("Alt" to "x", "Neu" to "y"), sent.customFields)
+        assertEquals("3", formText(3.0))
+        assertEquals("30.5", formText(30.5))
     }
 
     private fun vmForNew() = InspectionFormViewModel(

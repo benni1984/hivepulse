@@ -766,8 +766,10 @@ struct InspectionOut: Codable, Identifiable {
     let createdAt: Date
     /// Who recorded it. Empty for records made before sharing existed.
     var createdByName: String? = nil
+    /// Raised by every change; an edit says which one it was made on.
+    var version: Int? = nil
     enum CodingKeys: String, CodingKey {
-        case id, date, notes
+        case id, date, notes, version
         case createdByName    = "created_by_name"
         case hiveId           = "hive_id"
         case clientId         = "client_id"

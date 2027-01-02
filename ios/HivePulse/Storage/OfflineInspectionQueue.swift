@@ -26,6 +26,7 @@ struct RefusedInspection: Identifiable {
     let hiveId: String
     let status: Int
     let inspection: InspectionOut
+    var kind: ChangeKind = .new
 
     var id: String { clientId }
 }
@@ -43,14 +44,20 @@ actor OfflineInspectionQueue {
     private let store: OfflineStore
     private let service: any InspectionServiceProtocol
 
-    init(store: OfflineStore = .shared, service: any InspectionServiceProtocol = InspectionAPIService()) {
+    private let changes: InspectionChanges
+    private static let changePrefix = "change:"
+
+    init(store: OfflineStore = .shared, service: any InspectionServiceProtocol = InspectionAPIService(),
+         changes: InspectionChanges? = nil) {
         self.store = store
         self.service = service
+        self.changes = changes ?? (store === OfflineStore.shared ? .shared : InspectionChanges(store: store))
     }
 
     private var entries: [PendingInspection] { (try? store.pendingInspections()) ?? [] }
 
-    var count: Int { entries.count }
+    /// New inspections, edits and deletions alike: one outbox to the person waiting for it.
+    var count: Int { entries.count + store.allChanges().count }
 
     /// Everything that waits, for any hive.
     func allPending() -> [InspectionOut] { entries.map(\.asInspection) }
@@ -60,16 +67,25 @@ actor OfflineInspectionQueue {
     }
 
     func refused() -> [RefusedInspection] {
-        entries.compactMap { entry in
+        let new: [RefusedInspection] = entries.compactMap { entry in
             entry.refusedStatus.map {
                 RefusedInspection(clientId: entry.clientId, hiveId: entry.hiveId, status: $0,
                                   inspection: entry.asInspection)
             }
         }
+        let changed: [RefusedInspection] = store.allChanges().compactMap { change in
+            guard let status = change.refusedStatus, let shown = store.shown(change) else { return nil }
+            return RefusedInspection(clientId: Self.changePrefix + change.inspectionId, hiveId: change.hiveId,
+                                     status: status, inspection: shown, kind: change.deleted ? .delete : .edit)
+        }
+        return new + changed
     }
 
     /// Sends one entry again. True once the server has it; otherwise it stays where it is.
     func retry(clientId: String) async -> Bool {
+        if clientId.hasPrefix(Self.changePrefix) {
+            return await changes.retry(String(clientId.dropFirst(Self.changePrefix.count)))
+        }
         guard let entry = entries.first(where: { $0.clientId == clientId }) else { return true }
         do {
             _ = try await service.create(hiveId: entry.hiveId, request: entry.request)
@@ -82,8 +98,12 @@ actor OfflineInspectionQueue {
     }
 
     /// Only ever on the person's own word: the entry is nowhere else.
-    func discard(clientId: String) {
-        remove(clientId: clientId)
+    func discard(clientId: String) async {
+        if clientId.hasPrefix(Self.changePrefix) {
+            await changes.discard(String(clientId.dropFirst(Self.changePrefix.count)))
+        } else {
+            remove(clientId: clientId)
+        }
     }
 
     /// Stores the entry, then tries once. Returns the server's inspection or the queued one.
@@ -138,7 +158,10 @@ actor OfflineInspectionQueue {
                 if error.isOffline || error.stopsTheUpload { break }
             }
         }
-        return max(entries.count - refused, 0)
+        let waiting = max(entries.count - refused, 0)
+        // After the new ones: an edit never depends on them, and they are what was lost before.
+        guard store.owner == owner else { return waiting }
+        return waiting + (await changes.flush())
     }
 
     private func remove(clientId: String) {
@@ -155,7 +178,7 @@ actor OfflineInspectionQueue {
     }
 }
 
-private extension Error {
+extension Error {
     /// A real "no" from the server: sending the same thing again will not change the answer. An
     /// expired session, a rate limit and a server error pass with time.
     var isRefusal: Bool { refusedStatus != nil }

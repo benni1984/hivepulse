@@ -147,6 +147,11 @@ final class OfflineStore {
                 CREATE TABLE pending_inspections (clientId TEXT PRIMARY KEY, hiveId TEXT NOT NULL, json BLOB NOT NULL, createdAt DOUBLE NOT NULL);
                 """)
         }
+        migrator.registerMigration("v2") { db in
+            try db.execute(sql: """
+                CREATE TABLE pending_changes (inspectionId TEXT PRIMARY KEY, json BLOB NOT NULL, createdAt DOUBLE NOT NULL);
+                """)
+        }
         try migrator.migrate(queue)
         return queue
     }
@@ -466,6 +471,61 @@ final class OfflineStore {
             try String.fetchAll(db, sql: "SELECT \(column) FROM \(table) ORDER BY rowid")
         }
         return ids ?? []
+    }
+
+    // MARK: - Edits and deletions that wait
+
+    func allChanges() -> [PendingChange] {
+        rows("SELECT json FROM pending_changes ORDER BY createdAt, rowid")
+    }
+
+    func pendingChange(_ id: String) -> PendingChange? {
+        let found: [PendingChange] = rows("SELECT json FROM pending_changes WHERE inspectionId = ?", [id])
+        return found.first
+    }
+
+    /// Reports a failure, unlike the cache: this is the only place the change exists.
+    func saveChange(_ change: PendingChange) throws {
+        let data = try encoder.encode(change)
+        try database().write { db in
+            try db.execute(sql: "INSERT OR REPLACE INTO pending_changes (inspectionId, json, createdAt) VALUES (?, ?, ?)",
+                           arguments: [change.inspectionId, data, change.createdAt.timeIntervalSince1970])
+        }
+    }
+
+    func removeChange(_ id: String) {
+        self.change { db in try db.execute(sql: "DELETE FROM pending_changes WHERE inspectionId = ?", arguments: [id]) }
+    }
+
+    func inspectionJSON(id: String) -> Data? {
+        let found: [InspectionOut] = rows("SELECT json FROM cached_inspections WHERE id = ?", [id])
+        return found.first.flatMap { try? encoder.encode($0) }
+    }
+
+    func inspection(json: Data) -> InspectionOut? {
+        try? decoder.decode(InspectionOut.self, from: json)
+    }
+
+    /// The inspection as it looks with the change applied.
+    func shown(_ change: PendingChange) -> InspectionOut? {
+        let applied = InspectionMerge.apply(InspectionMerge.object(change.changes),
+                                            to: InspectionMerge.object(change.base))
+        return inspection(json: InspectionMerge.data(applied))
+    }
+
+    /// What the server listed, with what is still waiting here laid over it.
+    func overlay(_ items: [InspectionOut]) -> [InspectionOut] {
+        let waiting = Dictionary(allChanges().map { ($0.inspectionId, $0) }) { _, last in last }
+        if waiting.isEmpty { return items }
+        return items.compactMap { item in
+            guard let change = waiting[item.id] else { return item }
+            // A deletion the server refused did not happen.
+            if change.deleted { return change.refusedStatus == nil ? nil : item }
+            guard let data = try? encoder.encode(item) else { return item }
+            let applied = InspectionMerge.apply(InspectionMerge.object(change.changes),
+                                                to: InspectionMerge.object(data))
+            return inspection(json: InspectionMerge.data(applied)) ?? item
+        }
     }
 
     // MARK: - The upload queue

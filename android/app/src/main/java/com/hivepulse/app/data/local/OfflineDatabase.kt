@@ -18,14 +18,16 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CachedMove::class,
         CachedQrToken::class,
         SyncMeta::class,
+        PendingChange::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class OfflineDatabase : RoomDatabase() {
     abstract fun cacheDao(): CacheDao
     abstract fun pendingInspectionDao(): PendingInspectionDao
     abstract fun syncDao(): SyncDao
+    abstract fun pendingChangeDao(): PendingChangeDao
 
     companion object {
         /**
@@ -47,9 +49,20 @@ abstract class OfflineDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `pending_changes` (`inspectionId` TEXT NOT NULL, " +
+                        "`hiveId` TEXT NOT NULL, `deleted` INTEGER NOT NULL, `baseJson` TEXT NOT NULL, " +
+                        "`changesJson` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `refusedStatus` INTEGER, " +
+                        "PRIMARY KEY(`inspectionId`))"
+                )
+            }
+        }
+
         fun build(context: Context, name: String): OfflineDatabase =
             Room.databaseBuilder(context, OfflineDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

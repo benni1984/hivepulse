@@ -719,3 +719,6 @@
 "notUploaded.gone" = "The hive was deleted or is no longer shared with you.";
 "notUploaded.invalid" = "The server refused the entry as it is.";
 "notUploaded.failed" = "Still not accepted.";
+"notUploaded.deletion" = "Deletion";
+"notUploaded.conflict" = "Somebody else changed the same entry. 'Send again' puts your version over theirs, 'Discard' keeps theirs.";
+"notUploaded.deleted" = "This inspection was deleted in the meantime. Your change is kept here until you discard it.";

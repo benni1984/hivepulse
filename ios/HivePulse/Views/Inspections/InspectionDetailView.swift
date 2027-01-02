@@ -1,12 +1,24 @@
 import SwiftUI
 
 struct InspectionDetailView: View {
-    let inspection: InspectionOut
+    /// As it was when the page opened; an edit replaces the entry in the view model.
+    let opened: InspectionOut
     let hiveId: String
     let apiaryId: String
     @ObservedObject var inspectionVM: InspectionViewModel
     @State private var showEdit = false
     @Environment(\.dismiss) var dismiss
+
+    init(inspection: InspectionOut, hiveId: String, apiaryId: String, inspectionVM: InspectionViewModel) {
+        opened = inspection
+        self.hiveId = hiveId
+        self.apiaryId = apiaryId
+        self.inspectionVM = inspectionVM
+    }
+
+    private var inspection: InspectionOut {
+        inspectionVM.inspections.first { $0.id == opened.id } ?? opened
+    }
 
     var body: some View {
         List {

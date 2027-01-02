@@ -17,6 +17,7 @@ import androidx.lifecycle.viewModelScope
 import com.hivepulse.app.R
 import com.hivepulse.app.data.local.OfflineCache
 import com.hivepulse.app.data.repository.OfflineInspectionQueue
+import com.hivepulse.app.data.repository.ChangeKind
 import com.hivepulse.app.data.repository.RefusedInspection
 import com.hivepulse.app.ui.home.formatDay
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -113,11 +114,15 @@ fun NotUploadedList(
                     )
                     Text(formatDay(row.entry.inspection.date), style = MaterialTheme.typography.bodySmall)
                     row.entry.inspection.notes?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                    if (row.entry.kind == ChangeKind.DELETE) Text(stringResource(R.string.not_uploaded_deletion))
                     Text(
                         stringResource(
-                            when (row.entry.status) {
-                                403 -> R.string.not_uploaded_forbidden
-                                404 -> R.string.not_uploaded_gone
+                            when {
+                                row.entry.status == 403 -> R.string.not_uploaded_forbidden
+                                row.entry.status == 404 && row.entry.kind == ChangeKind.EDIT ->
+                                    R.string.not_uploaded_deleted
+                                row.entry.status == 404 -> R.string.not_uploaded_gone
+                                row.entry.status == 409 -> R.string.not_uploaded_conflict
                                 else -> R.string.not_uploaded_invalid
                             }
                         ),

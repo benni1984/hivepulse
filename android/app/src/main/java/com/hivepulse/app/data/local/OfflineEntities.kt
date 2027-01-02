@@ -61,6 +61,21 @@ data class PendingInspection(
     val lastError: String? = null,
 )
 
+/**
+ * An edit or a deletion of an inspection the server already has, not yet confirmed (#898).
+ * [baseJson] is the inspection as the person saw it, [changesJson] the fields they changed.
+ */
+@Entity(tableName = "pending_changes")
+data class PendingChange(
+    @PrimaryKey val inspectionId: String,
+    val hiveId: String,
+    val deleted: Boolean,
+    val baseJson: String,
+    val changesJson: String,
+    val createdAt: Long,
+    val refusedStatus: Int? = null,
+)
+
 /** A planned treatment, of a hive or of an apiary. */
 @Entity(tableName = "cached_treatments")
 data class CachedTreatment(

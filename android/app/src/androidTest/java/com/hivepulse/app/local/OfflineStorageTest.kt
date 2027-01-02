@@ -62,7 +62,7 @@ class OfflineStorageTest {
     fun theMigrationKeepsTheQueuedInspection() {
         versionOne("migration-test.db")
 
-        helper.runMigrationsAndValidate("migration-test.db", 2, true, OfflineDatabase.MIGRATION_1_2).use { db ->
+        helper.runMigrationsAndValidate("migration-test.db", 3, true, OfflineDatabase.MIGRATION_1_2, OfflineDatabase.MIGRATION_2_3).use { db ->
             db.query("SELECT clientId FROM pending_inspections").use {
                 it.moveToFirst()
                 assertEquals("c1", it.getString(0))

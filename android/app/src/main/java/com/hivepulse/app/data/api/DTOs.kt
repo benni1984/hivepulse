@@ -443,6 +443,8 @@ data class InspectionOut(
     @SerializedName("created_at")          val createdAt: String,
     /** Who recorded it. Empty for records made before sharing existed. */
     @SerializedName("created_by_name")     val createdByName: String? = null,
+    /** Raised by every change; an edit says which one it was made on. */
+    val version: Int? = null,
 )
 data class InspectionCreateRequest(
     val date: String,

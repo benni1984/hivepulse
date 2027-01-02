@@ -35,6 +35,7 @@ import com.hivepulse.app.data.api.isOwner
 import com.hivepulse.app.data.repository.HiveRepository
 import com.hivepulse.app.data.repository.isPending
 import com.hivepulse.app.data.repository.InspectionRepository
+import com.hivepulse.app.data.sync.SyncScheduler
 import com.hivepulse.app.ui.common.ErrorBanner
 import com.hivepulse.app.ui.common.InfoRow
 import com.hivepulse.app.ui.common.LoadingScreen
@@ -64,6 +65,7 @@ class HiveDetailViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val hiveRepo: HiveRepository,
     private val inspRepo: InspectionRepository,
+    private val syncScheduler: SyncScheduler,
 ) : ViewModel() {
     val hiveId = savedState.get<String>("hiveId")!!
     private val _state = MutableStateFlow(HiveDetailState())
@@ -80,7 +82,10 @@ class HiveDetailViewModel @Inject constructor(
 
     fun deleteInspection(id: String) = viewModelScope.launch {
         runCatching { inspRepo.delete(id) }
-            .onSuccess { _state.update { it.copy(inspections = it.inspections.filter { i -> i.id != id }) } }
+            .onSuccess { queued ->
+                if (queued) syncScheduler.requestSync()
+                _state.update { it.copy(inspections = it.inspections.filter { i -> i.id != id }) }
+            }
             .onFailure { e -> _state.update { it.copy(error = e.displayMessage()) } }
     }
 

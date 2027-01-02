@@ -719,3 +719,6 @@
 "notUploaded.gone" = "Rodzina została usunięta lub nie jest Ci już udostępniana.";
 "notUploaded.invalid" = "Serwer odrzucił wpis w tej postaci.";
 "notUploaded.failed" = "Nadal nieprzyjęty.";
+"notUploaded.deletion" = "Usunięcie";
+"notUploaded.conflict" = "Ktoś inny zmienił ten sam wpis. „Wyślij ponownie” nadpisze go Twoją wersją, „Odrzuć” zachowa tamtą.";
+"notUploaded.deleted" = "Ten przegląd został w międzyczasie usunięty. Twoja zmiana zostanie tutaj, dopóki jej nie odrzucisz.";

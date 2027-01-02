@@ -1,0 +1,150 @@
+[
+  {
+    "name": "different fields merge",
+    "base": {
+      "mood": "calm",
+      "brood_frames": 5
+    },
+    "changes": {
+      "brood_frames": 6
+    },
+    "current": {
+      "mood": "nervous",
+      "brood_frames": 5
+    },
+    "expect": {
+      "brood_frames": 6
+    },
+    "conflict": false
+  },
+  {
+    "name": "the same field twice is a conflict",
+    "base": {
+      "mood": "calm"
+    },
+    "changes": {
+      "mood": "nervous"
+    },
+    "current": {
+      "mood": "aggressive"
+    },
+    "expect": {
+      "mood": "nervous"
+    },
+    "conflict": true
+  },
+  {
+    "name": "the same value twice needs nothing",
+    "base": {
+      "mood": "calm"
+    },
+    "changes": {
+      "mood": "nervous"
+    },
+    "current": {
+      "mood": "nervous"
+    },
+    "expect": {},
+    "conflict": false
+  },
+  {
+    "name": "both texts of the notes are kept",
+    "base": {
+      "notes": "a"
+    },
+    "changes": {
+      "notes": "mine"
+    },
+    "current": {
+      "notes": "theirs"
+    },
+    "expect": {
+      "notes": "theirs\n\nmine"
+    },
+    "conflict": false
+  },
+  {
+    "name": "a cleared field stays cleared",
+    "base": {
+      "weight_kg": 31.5
+    },
+    "changes": {
+      "weight_kg": null
+    },
+    "current": {
+      "weight_kg": 31.5
+    },
+    "expect": {
+      "weight_kg": null
+    },
+    "conflict": false
+  },
+  {
+    "name": "clearing notes somebody rewrote is a conflict",
+    "base": {
+      "notes": "a"
+    },
+    "changes": {
+      "notes": null
+    },
+    "current": {
+      "notes": "theirs"
+    },
+    "expect": {
+      "notes": null
+    },
+    "conflict": true
+  },
+  {
+    "name": "custom fields merge by key",
+    "base": {
+      "custom_fields": {
+        "a": "1",
+        "b": "1"
+      }
+    },
+    "changes": {
+      "custom_fields": {
+        "a": "2",
+        "b": "1"
+      }
+    },
+    "current": {
+      "custom_fields": {
+        "a": "1",
+        "b": "3"
+      }
+    },
+    "expect": {
+      "custom_fields": {
+        "a": "2",
+        "b": "3"
+      }
+    },
+    "conflict": false
+  },
+  {
+    "name": "the same custom field twice is a conflict",
+    "base": {
+      "custom_fields": {
+        "a": "1"
+      }
+    },
+    "changes": {
+      "custom_fields": {
+        "a": "2"
+      }
+    },
+    "current": {
+      "custom_fields": {
+        "a": "3"
+      }
+    },
+    "expect": {
+      "custom_fields": {
+        "a": "2"
+      }
+    },
+    "conflict": true
+  }
+]

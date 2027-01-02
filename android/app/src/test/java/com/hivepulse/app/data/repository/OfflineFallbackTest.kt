@@ -26,7 +26,9 @@ class OfflineFallbackTest {
 
     private val apiaryRepo = ApiaryRepository(api, cache)
     private val hiveRepo = HiveRepository(api, cache)
-    private val inspectionRepo = InspectionRepository(api, cache, queue)
+    private val inspectionRepo = InspectionRepository(api, cache, queue, mockk<InspectionChanges>(relaxed = true) {
+        coEvery { overlay(any(), any()) } answers { secondArg() }
+    })
 
     private val offline = IOException("no network")
     private fun http(code: Int) =

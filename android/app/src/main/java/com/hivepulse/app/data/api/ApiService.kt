@@ -285,6 +285,10 @@ interface ApiService {
     @PUT("inspections/{id}")
     suspend fun updateInspection(@Path("id") id: String, @Body body: InspectionCreateRequest): InspectionOut
 
+    /** Only the changed fields, cleared ones as null, which [updateInspection] leaves out. */
+    @PUT("inspections/{id}")
+    suspend fun patchInspection(@Path("id") id: String, @Body body: okhttp3.RequestBody): InspectionOut
+
     @DELETE("inspections/{id}")
     suspend fun deleteInspection(@Path("id") id: String): Response<Unit>
 

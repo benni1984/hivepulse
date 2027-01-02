@@ -714,3 +714,6 @@
 "notUploaded.gone" = "La colmena se ha eliminado o ya no se comparte contigo.";
 "notUploaded.invalid" = "El servidor ha rechazado la entrada tal como está.";
 "notUploaded.failed" = "Sigue sin aceptarse.";
+"notUploaded.deletion" = "Eliminación";
+"notUploaded.conflict" = "Otra persona ha cambiado la misma entrada. «Enviar de nuevo» pone tu versión encima de la suya; «Descartar» conserva la suya.";
+"notUploaded.deleted" = "Esta revisión se ha eliminado entretanto. Tu cambio se queda aquí hasta que lo descartes.";

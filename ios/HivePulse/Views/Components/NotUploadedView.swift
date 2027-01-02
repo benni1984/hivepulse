@@ -50,7 +50,10 @@ struct NotUploadedView: View {
             if let notes = entry.inspection.notes, !notes.isEmpty {
                 Text(notes)
             }
-            Text(NSLocalizedString(Self.reason(entry.status), comment: ""))
+            if entry.kind == .delete {
+                Text(NSLocalizedString("notUploaded.deletion", comment: ""))
+            }
+            Text(NSLocalizedString(Self.reason(entry.status, kind: entry.kind), comment: ""))
                 .font(.dmSans(13))
                 .foregroundColor(.red)
             HStack(spacing: 20) {
@@ -68,10 +71,11 @@ struct NotUploadedView: View {
         }
     }
 
-    static func reason(_ status: Int) -> String {
+    static func reason(_ status: Int, kind: ChangeKind = .new) -> String {
         switch status {
         case 403: return "notUploaded.forbidden"
-        case 404: return "notUploaded.gone"
+        case 404: return kind == .edit ? "notUploaded.deleted" : "notUploaded.gone"
+        case 409: return "notUploaded.conflict"
         default: return "notUploaded.invalid"
         }
     }
