@@ -35,6 +35,38 @@ export function pick(text: Localized, locale: string): string {
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    date: '2027-01-01',
+    title: t(
+      'Your records without a signal',
+      'Deine Daten auch ohne Netz',
+      'Vos données même sans réseau',
+      'Tus datos también sin cobertura',
+      'Twoje dane także bez zasięgu',
+    ),
+    items: [
+      {
+        kind: 'added',
+        text: t(
+          'At the apiary, both apps now show your apiaries, hives, inspections, treatments, move history and home screen without a signal, as of the last sync.',
+          'Am Bienenstand zeigen beide Apps jetzt auch ohne Netz deine Bienenstände, Völker, Kontrollen, Behandlungen, den Umzugsverlauf und die Startseite, mit dem Stand des letzten Abgleichs.',
+          'Au rucher, les deux applications affichent désormais sans réseau vos ruchers, ruches, visites, traitements, l’historique des déplacements et l’accueil, à jour de la dernière synchronisation.',
+          'En el colmenar, las dos apps muestran ahora sin cobertura tus colmenares, colmenas, revisiones, tratamientos, el historial de traslados y la pantalla de inicio, según la última sincronización.',
+          'Na pasiece obie aplikacje pokazują teraz bez zasięgu pasieki, rodziny, przeglądy, zabiegi, historię przewozów i ekran główny, według stanu z ostatniej synchronizacji.',
+        ),
+      },
+      {
+        kind: 'added',
+        text: t(
+          'When your session expires, the apps no longer send you back to the sign-in screen: you keep reading and recording, and sign in again when it suits you.',
+          'Läuft deine Anmeldung ab, werfen dich die Apps nicht mehr auf die Anmeldeseite: Du liest und erfasst weiter und meldest dich an, wenn es passt.',
+          'Quand votre session expire, les applications ne vous renvoient plus à la connexion : vous continuez à consulter et à saisir, et vous reconnectez quand cela vous convient.',
+          'Cuando caduca tu sesión, las apps ya no te devuelven a la pantalla de acceso: sigues consultando y anotando, e inicias sesión cuando te venga bien.',
+          'Gdy sesja wygaśnie, aplikacje nie odsyłają już do ekranu logowania: nadal przeglądasz i zapisujesz, a zalogujesz się, kiedy ci wygodnie.',
+        ),
+      },
+    ],
+  },
+  {
     date: '2026-12-31',
     title: t(
       'A truer Varroa chart',
@@ -1639,6 +1671,13 @@ export const FEATURES: FeatureGroup[] = [
         'Fonctionne sans connexion dans les applications : les visites restent sur le téléphone et sont envoyées au retour du réseau.',
         'Funciona sin conexión en las apps: las revisiones se guardan en el teléfono y se suben cuando vuelve la señal.',
         'W aplikacjach działa bez połączenia: wizyty są zapisywane na telefonie i przesyłane, gdy wróci zasięg.',
+      ),
+      t(
+        'Reading without a connection in the apps: apiaries, hives, inspections, treatments, move history and the home screen, from a copy on the phone.',
+        'In den Apps ohne Verbindung lesen: Bienenstände, Völker, Kontrollen, Behandlungen, Umzugsverlauf und Startseite aus einer Kopie auf dem Telefon.',
+        'Consulter sans connexion dans les applications : ruchers, ruches, visites, traitements, historique des déplacements et accueil, depuis une copie sur le téléphone.',
+        'Leer sin conexión en las apps: colmenares, colmenas, revisiones, tratamientos, historial de traslados y pantalla de inicio, desde una copia en el teléfono.',
+        'Odczyt bez połączenia w aplikacjach: pasieki, rodziny, przeglądy, zabiegi, historia przewozów i ekran główny z kopii w telefonie.',
       ),
     ],
   },

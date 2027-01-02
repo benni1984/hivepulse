@@ -61,6 +61,10 @@ class HomeSummaryViewModel @Inject constructor(
     /** The screen asks as it appears, just after `init` did: a request that is under way is enough (#866). */
     fun load(): Job = loading?.takeIf { it.isActive } ?: viewModelScope.launch {
         // The apiary list is usable without it: a failed load keeps what was there and shows no error of its own.
+        // What the phone has is shown first, so the cards do not wait for a slow connection (#882).
+        if (_state.value.home == null) {
+            runCatching { homeRepo.local() }.getOrNull()?.let { local -> _state.update { it.copy(home = local) } }
+        }
         runCatching { homeRepo.home() }.onSuccess { summary -> _state.update { it.copy(home = summary) } }
     }.also { loading = it }
 

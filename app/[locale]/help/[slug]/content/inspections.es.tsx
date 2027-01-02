@@ -68,6 +68,9 @@ export default function InspectionsContent({ Screenshot }: { Screenshot: typeof 
           Las dos aplicaciones (iPhone y Android) registran revisiones sin cobertura. La revisión se guarda primero en el teléfono y aparece en la lista como <strong>Pendiente de subir</strong>; se envía en cuanto haya conexión. No se pierde nada si te quedas sin cobertura en plena revisión.
         </p>
         <p>
+          Las dos aplicaciones muestran también sin cobertura lo que ya tienen: colmenares, colmenas, revisiones, tratamientos previstos, historial de traslados, campos propios, la pantalla de inicio y las colmenas que escaneas. La copia del teléfono se actualiza cada vez que hay conexión; la línea sobre la lista de colmenares indica de cuándo es. Planificar o marcar tratamientos, trasladar colmenas y editar siguen necesitando conexión, igual que las estadísticas y el año apícola. Si tu sesión caduca, las apps siguen abiertas: puedes consultar y anotar, y la lista de colmenares te ofrece iniciar sesión de nuevo. Entonces se sube lo que anotaste.
+        </p>
+        <p>
           La web necesita conexión.
         </p>
       </section>

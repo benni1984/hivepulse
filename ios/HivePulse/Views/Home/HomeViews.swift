@@ -289,6 +289,7 @@ struct TreatmentsView: View {
         // somebody does with a document they have to keep.
         .quickLookPreview($vm.recordURL)
         .task { await vm.load() }
+        .reloadOnSync { await vm.load() }
         .refreshable { await vm.load() }
         .confirmationDialog(
             NSLocalizedString("treatments.confirmDelete", comment: ""),

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.hivepulse.app.R
 import com.hivepulse.app.data.local.isOffline
+import com.hivepulse.app.data.session.SessionExpiredException
 
 /**
  * What a screen's `error` holds when the phone has no connection (#704).
@@ -16,12 +17,22 @@ import com.hivepulse.app.data.local.isOffline
 const val OFFLINE_ERROR = "​offline"
 
 /** The text a view model keeps for a failure: the marker when there is no connection, else the message. */
-fun Throwable.displayMessage(): String? =
-    if (isOffline()) OFFLINE_ERROR else message ?: cause?.message
+fun Throwable.displayMessage(): String? = when {
+    this is SessionExpiredException || cause is SessionExpiredException -> SESSION_EXPIRED_ERROR
+    isOffline() -> OFFLINE_ERROR
+    else -> message ?: cause?.message
+}
+
+/** The same for a request that needs a session there no longer is. */
+const val SESSION_EXPIRED_ERROR = "\u200Bsession_expired"
 
 val String.isOfflineError: Boolean get() = this == OFFLINE_ERROR
 
 /** The words to show for an `error` string: the notice for [OFFLINE_ERROR], the message otherwise. */
 @Composable
 fun String.asErrorText(): String =
-    if (isOfflineError) stringResource(R.string.offline_notice) else this
+    when {
+        isOfflineError -> stringResource(R.string.offline_notice)
+        this == SESSION_EXPIRED_ERROR -> stringResource(R.string.session_expired)
+        else -> this
+    }

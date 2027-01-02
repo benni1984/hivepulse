@@ -153,6 +153,7 @@ struct HiveMovesView: View {
         .navigationTitle(NSLocalizedString("moves.historyTitle", comment: ""))
         .hpScreenBackground()
         .task { await vm.load() }
+        .reloadOnSync { await vm.load() }
         .refreshable { await vm.load() }
     }
 }
@@ -206,6 +207,7 @@ struct MovesOverviewView: View {
         .navigationTitle(NSLocalizedString("moves.overviewTitle", comment: ""))
         .hpScreenBackground()
         .task { await vm.load() }
+        .reloadOnSync { await vm.load() }
         .refreshable { await vm.load() }
         .onChange(of: useFrom) { _, _ in applyRange() }
         .onChange(of: useTo) { _, _ in applyRange() }

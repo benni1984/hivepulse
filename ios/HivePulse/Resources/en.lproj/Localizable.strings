@@ -5,6 +5,7 @@
 "action.createAccount" = "Create Account";
 "screen.register" = "Create Account";
 "error.unauthorized" = "Session expired. Please log in again.";
+"session.expiredBanner" = "Your session has expired. What you record stays on this device until you sign in again.";
 "error.cameraNotAvailable" = "Camera is not available on this device.";
 
 /* Tabs */

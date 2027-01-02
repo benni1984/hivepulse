@@ -5,6 +5,7 @@
 "action.createAccount" = "Załóż konto";
 "screen.register" = "Załóż konto";
 "error.unauthorized" = "Sesja wygasła. Zaloguj się ponownie.";
+"session.expiredBanner" = "Twoja sesja wygasła. To, co zapiszesz, zostanie na tym urządzeniu, dopóki nie zalogujesz się ponownie.";
 "error.cameraNotAvailable" = "Aparat nie jest dostępny na tym urządzeniu.";
 
 /* Tabs */
