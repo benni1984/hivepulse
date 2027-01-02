@@ -175,6 +175,12 @@ struct QRScanEntryView: View {
         }
     }
 
+    /// A 404 here means the server does not know the code for this account (#894).
+    static func scanErrorMessage(_ error: Error) -> String {
+        if case APIError.notFound = error { return NSLocalizedString("scan.unknownCode", comment: "") }
+        return error.localizedDescription
+    }
+
     private func handleScan(token: String) async {
         isLoading = true
         errorMessage = nil
@@ -189,7 +195,7 @@ struct QRScanEntryView: View {
                 showInitialize = true
             }
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = Self.scanErrorMessage(error)
         }
         isLoading = false
         // Whatever happened, the next code should be readable without leaving the tab.

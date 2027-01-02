@@ -152,6 +152,7 @@
 
 /* Scan */
 "scan.instruction" = "Escanea el código QR en tu colmena para abrir su ficha o configurarla por primera vez.";
+"scan.unknownCode" = "HivePulse no reconoce este código QR para tu cuenta.";
 
 /* Export */
 "section.export" = "Exportar datos";

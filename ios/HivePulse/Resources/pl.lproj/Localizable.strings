@@ -152,6 +152,7 @@
 
 /* Scan */
 "scan.instruction" = "Zeskanuj kod QR na ulu, aby otworzyć jego wpis albo założyć go po raz pierwszy.";
+"scan.unknownCode" = "HivePulse nie rozpoznaje tego kodu QR na Twoim koncie.";
 
 /* Export */
 "section.export" = "Eksport danych";

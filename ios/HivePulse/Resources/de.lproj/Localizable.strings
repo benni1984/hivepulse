@@ -152,6 +152,7 @@
 
 /* Scan */
 "scan.instruction" = "Scanne den QR-Code auf deinem Volk, um die Akte zu öffnen oder es erstmalig einzurichten.";
+"scan.unknownCode" = "HivePulse kennt diesen QR-Code für dein Konto nicht.";
 
 /* Export */
 "section.export" = "Datenexport";

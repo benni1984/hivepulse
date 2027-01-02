@@ -11,6 +11,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -62,6 +63,24 @@ class QRViewModelTest {
 
         assertEquals("Token not found", vm.state.value.error)
         assertFalse(vm.state.value.isLoading)
+    }
+
+    @Test
+    fun `resolve marks a 404 as an unknown code instead of showing the status line`() = runTest {
+        val notFound = retrofit2.HttpException(
+            retrofit2.Response.error<Any>(404, "{}".toResponseBody(null))
+        )
+        coEvery { hiveRepo.resolveQR(any()) } throws notFound
+        val vm = QRScanViewModel(hiveRepo)
+
+        vm.resolve("bad-token", onLinked = {}, onUnlinked = {})
+
+        assertTrue(vm.state.value.unknownCode)
+        assertNull(vm.state.value.error)
+        assertFalse(vm.state.value.isLoading)
+
+        vm.clearError()
+        assertFalse(vm.state.value.unknownCode)
     }
 
     @Test

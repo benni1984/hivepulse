@@ -44,4 +44,17 @@ final class QRScanDecodingTests: XCTestCase {
         XCTAssertEqual(hive.id, "h-1")
         XCTAssertEqual(hive.name, "Hive Alpha")
     }
+
+    func test_resolveQR_unknownToken_isWordedAsUnknownCode() async {
+        MockURLProtocol.configure([("hives/by-qr/tok-gone", 404, "{}")])
+        APIClient.shared = .forUITesting()
+
+        do {
+            _ = try await HiveService().resolveQR(token: "tok-gone")
+            XCTFail("expected a 404")
+        } catch {
+            XCTAssertEqual(QRScanEntryView.scanErrorMessage(error),
+                           NSLocalizedString("scan.unknownCode", comment: ""))
+        }
+    }
 }
