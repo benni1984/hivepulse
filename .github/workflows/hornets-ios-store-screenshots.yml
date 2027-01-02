@@ -16,7 +16,7 @@ on:
 jobs:
   capture:
     name: Hornet Tracker screenshots (${{ matrix.device }}, ${{ matrix.language }})
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 60
 
     strategy:

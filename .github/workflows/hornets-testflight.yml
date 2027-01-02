@@ -48,7 +48,7 @@ jobs:
   upload:
     name: Build & upload the Hornet Tracker to TestFlight
     needs: gate
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
     # Only for the tag at the end; everything else here reads.
     permissions:

@@ -67,14 +67,15 @@ final class SettingsUITests: XCTestCase {
     // MARK: - Lower-form elements (scroll required)
 
     func test_settings_helpDiagnosticsAndAccountEnd() {
+        // A SwiftUI `Link` is a link in the element tree from iOS 27 on; up to 26 a button (#509).
         section("release notes link") {
-            XCTAssertTrue(scrollDownUntilVisible(app.buttons["releaseNotesLink"]))
+            XCTAssertTrue(scrollDownUntilVisible(app.links["releaseNotesLink"]))
         }
 
         section("feedback link") {
         /// A closed test with no way of answering is what Google refused the app over; the
         /// iPhone carries the same entry so the two apps stay the same app.
-            XCTAssertTrue(scrollDownUntilVisible(app.buttons["feedbackLink"]))
+            XCTAssertTrue(scrollDownUntilVisible(app.links["feedbackLink"]))
         }
 
         section("diagnostics section") {
