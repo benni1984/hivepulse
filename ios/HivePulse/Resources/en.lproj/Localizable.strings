@@ -153,6 +153,7 @@
 
 /* Scan */
 "scan.instruction" = "Scan the QR code on your hive to open its record or set it up for the first time.";
+"scan.unknownCode" = "HivePulse doesn’t know this QR code for your account.";
 
 /* Export */
 "section.export" = "Data Export";

@@ -93,6 +93,9 @@ fun QRScanScreen(
     val state by vm.state.collectAsState()
     val cameraPermission = rememberPermissionState(Manifest.permission.CAMERA)
 
+    // A message belongs to the visit it came up in; the state can outlive it (#894).
+    LaunchedEffect(Unit) { vm.clearError() }
+
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(stringResource(R.string.screen_scan_qr)) },
@@ -114,7 +117,8 @@ fun QRScanScreen(
                             CircularProgressIndicator()
                         }
                     }
-                    state.error?.let {
+                    val unknownCode = stringResource(R.string.scan_unknown_code)
+                    (if (state.unknownCode) unknownCode else state.error)?.let {
                         Box(Modifier.align(Alignment.BottomCenter).padding(16.dp)) {
                             ErrorBanner(it) { vm.clearError() }
                         }

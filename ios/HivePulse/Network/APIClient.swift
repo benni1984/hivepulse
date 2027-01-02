@@ -133,6 +133,7 @@ final class APIClient {
         }
         if (200..<300).contains(resp.statusCode) { return data }
         let msg = (try? decoder.decode(APIErrorEnvelope.self, from: data))?.message ?? "Request failed"
+        if resp.statusCode == 404 { throw APIError.notFound(msg) }
         throw APIError.server(msg)
     }
 

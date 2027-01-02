@@ -53,6 +53,23 @@ final class QRScanUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Scan QR Code"].appears(within: 5))
     }
 
+    func test_anOldScanMessageIsGoneWhenTheTabIsOpenedAgain() {
+        // Relaunched so that the mock preview reads a code the server does not know (#894).
+        app.terminate()
+        app.launchArguments += ["-mockScannedCode", "tok-gone"]
+        app.launch()
+        openScanTab()
+        let message = app.staticTexts["HivePulse doesn’t know this QR code for your account."]
+        XCTAssertTrue(message.appears(within: 5))
+
+        app.tabBars.buttons["Apiaries"].tap()
+        XCTAssertTrue(app.navigationBars["Apiaries"].appears(within: 5))
+        app.tabBars.buttons["Scan"].tap()
+
+        XCTAssertTrue(app.navigationBars["Scan QR Code"].appears(within: 5))
+        XCTAssertFalse(message.exists, "the message from the earlier scan came back")
+    }
+
     // MARK: - Helper
 
     private func openScanTab() {

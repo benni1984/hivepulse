@@ -214,6 +214,7 @@
     <string name="login_subtitle">Inicia sesión para gestionar tus colmenas</string>
     <string name="permission_camera_rationale">Se necesita acceso a la cámara para escanear los códigos QR de tus colmenas.</string>
     <string name="scan_instruction">Escanea el código QR en tu colmena para abrir su ficha o configurarla por primera vez.</string>
+    <string name="scan_unknown_code">HivePulse no reconoce este código QR para tu cuenta.</string>
     <string name="scan_viewfinder">Visor — coloca el código QR dentro del marco</string>
     <string name="screen_admin">Panel de administración</string>
     <string name="section_admin">Administración</string>

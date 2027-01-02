@@ -83,6 +83,7 @@ extension MockURLProtocol {
 
     // Authenticated screens, one apiary containing one hive (for deep-navigation tests).
     static let apiaryWithHiveHandlers: [(String, Int, String)] = [
+        ("hives/by-qr/tok-gone", 404, "{}"),              // a code nobody knows (#894)
         ("hives/by-qr/tok-free", 200, qrUnlinkedJSON),   // before "hives"
         ("hives/by-qr/tok-h1",   200, qrLinkedHiveJSON),
         ("stats/overview",                 200, overviewJSON),

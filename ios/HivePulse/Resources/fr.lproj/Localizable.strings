@@ -153,6 +153,7 @@
 
 /* Scan */
 "scan.instruction" = "Scannez le code QR sur votre ruche pour ouvrir sa fiche ou la configurer pour la première fois.";
+"scan.unknownCode" = "HivePulse ne reconnaît pas ce code QR pour votre compte.";
 
 /* Export */
 "section.export" = "Export de données";

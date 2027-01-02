@@ -15,10 +15,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import retrofit2.HttpException
 
 // ── QR Scan ──────────────────────────────────────────────────────────────────
 
-data class QRScanState(val isLoading: Boolean = false, val error: String? = null)
+data class QRScanState(
+    val isLoading: Boolean = false,
+    val error: String? = null,
+    /** The server does not know this code for this account; the screen words it (#894). */
+    val unknownCode: Boolean = false
+)
 
 @HiltViewModel
 class QRScanViewModel @Inject constructor(private val hiveRepo: HiveRepository) : ViewModel() {
@@ -28,7 +34,7 @@ class QRScanViewModel @Inject constructor(private val hiveRepo: HiveRepository) 
 
     fun resolve(token: String, onLinked: (String) -> Unit, onUnlinked: (String) -> Unit) =
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
+            _state.update { it.copy(isLoading = true, error = null, unknownCode = false) }
             runCatching { hiveRepo.resolveQR(token) }
                 .onSuccess { result ->
                     _state.update { it.copy(isLoading = false) }
@@ -37,10 +43,15 @@ class QRScanViewModel @Inject constructor(private val hiveRepo: HiveRepository) 
                         is QRScanResult.Unlinked -> onUnlinked(result.token)
                     }
                 }
-                .onFailure { e -> _state.update { it.copy(isLoading = false, error = e.displayMessage()) } }
+                .onFailure { e ->
+                    val unknown = (e as? HttpException)?.code() == 404
+                    _state.update {
+                        it.copy(isLoading = false, unknownCode = unknown, error = if (unknown) null else e.displayMessage())
+                    }
+                }
         }
 
-    fun clearError() = _state.update { it.copy(error = null) }
+    fun clearError() = _state.update { it.copy(error = null, unknownCode = false) }
 }
 
 // ── QR Batch List ─────────────────────────────────────────────────────────────
