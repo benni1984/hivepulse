@@ -32,8 +32,8 @@ At the apiary there is usually no signal, so the field path works without one:
   itself. The cases in `test/resources/sync/merge_cases.json` are the iPhone's `merge_cases.json`.
 - **No error deletes a waiting entry** (#868): a refusal (400/403/404/409/422) leaves it parked while the
   others go; only a refused *first* attempt is dropped, because the open form shows the reason.
-- Queued visits appear in the hive's list marked "Waiting to upload" (`offline_pending_upload`), cannot be
-  opened or deleted, and carry the id prefix `pending:` (`InspectionOut.isPending()`).
+- Queued visits appear in the hive's list marked "Waiting to upload" (`offline_pending_upload`), open straight in the
+  form, can be deleted after a question, and carry the id prefix `pending:` (`InspectionOut.isPending()`).
 - **One database per account** (`offline-<userId>.db`, `OfflineStorage`, #882). Every way in goes
   through `AuthRepository.store()`, which calls `switchTo`: another account can read and upload
   nothing of this one's, and this one's queue is still there when it signs in again. Ask

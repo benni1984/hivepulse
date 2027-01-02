@@ -33,6 +33,7 @@ class OfflineInspectionQueueTest {
         every { ownerId } answers { account }
     }
     private val gson = Gson()
+    private val changes = mockk<InspectionChanges>(relaxed = true)
     private lateinit var queue: OfflineInspectionQueue
 
     private val request = InspectionCreateRequest(
@@ -52,7 +53,7 @@ class OfflineInspectionQueueTest {
 
     @Before
     fun setUp() {
-        queue = OfflineInspectionQueue(api, storage, gson, mockk(relaxed = true))
+        queue = OfflineInspectionQueue(api, storage, gson, changes)
     }
 
     @After
@@ -305,8 +306,60 @@ class OfflineInspectionQueueTest {
 
     @Test
     fun `discarding removes only that entry`() = runTest {
+        coEvery { dao.find("c1") } returns entry("c1").copy(lastError = "refused:403")
         queue.discard("c1")
 
         coVerify(exactly = 1) { dao.delete("c1") }
+    }
+
+    private fun waiting(edited: Boolean = false) =
+        PendingInspection("c1", "h1", gson.toJson(request.copy(clientId = "c1")), 1L, edited = edited)
+
+    @Test
+    fun `a waiting visit can be changed and goes up with the new values`() = runTest {
+        var entry: PendingInspection? = waiting()
+        coEvery { dao.find("c1") } answers { entry }
+        coEvery { dao.all() } answers { listOfNotNull(entry) }
+        coEvery { dao.put(any()) } answers { entry = firstArg() }
+        coEvery { api.createInspection(any(), any()) } throws IOException("offline")
+
+        val result = queue.edit("c1", request.copy(notes = "Neu"))
+
+        assertTrue(result.queued)
+        assertEquals("Neu", result.inspection.notes)
+        assertTrue(entry!!.edited)
+    }
+
+    @Test
+    fun `an edited visit that an earlier attempt had stored is corrected afterwards`() = runTest {
+        coEvery { dao.find("c1") } returns waiting(edited = true)
+        coEvery { dao.all() } returns listOf(waiting(edited = true))
+        coEvery { api.createInspection("h1", any()) } returns saved(clientId = "c1")
+
+        queue.flush()
+
+        coVerify { changes.edit("i1", any()) }
+    }
+
+    @Test
+    fun `a waiting visit deleted without a connection stays hidden until the server has none`() = runTest {
+        var entry: PendingInspection? = waiting()
+        coEvery { dao.find("c1") } answers { entry }
+        coEvery { dao.all() } answers { listOfNotNull(entry) }
+        coEvery { dao.put(any()) } answers { entry = firstArg() }
+        coEvery { dao.delete("c1") } answers { entry = null }
+        coEvery { dao.forHive("h1") } answers { listOfNotNull(entry) }
+        coEvery { api.createInspection(any(), any()) } throws IOException("offline")
+
+        queue.discard("c1")
+        assertTrue(queue.pendingForHive("h1").isEmpty())
+        assertNotNull(entry)
+
+        // An earlier attempt may have stored it: the server answers with it, and it is deleted.
+        coEvery { api.createInspection(any(), any()) } returns saved(clientId = "c1")
+        queue.flush()
+
+        coVerify { changes.delete("i1") }
+        assertNull(entry)
     }
 }

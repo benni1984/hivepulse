@@ -59,6 +59,10 @@ data class PendingInspection(
     val createdAt: Long,
     val attempts: Int = 0,
     val lastError: String? = null,
+    /** Changed after it was queued: an earlier attempt may have stored the older text. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val edited: Boolean = false,
+    /** Deleted by the person. Kept until the server has no copy of it either. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val deleted: Boolean = false,
 )
 
 /**

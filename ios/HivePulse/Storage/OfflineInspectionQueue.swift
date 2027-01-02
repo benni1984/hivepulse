@@ -18,6 +18,10 @@ struct PendingInspection: Codable {
     /// The HTTP status of the server's "no", once it said so: 403 no write access, 404 the hive
     /// is gone, otherwise the entry itself.
     var refusedStatus: Int?
+    /// Changed after it was queued: an earlier attempt may have stored the older text.
+    var edited: Bool?
+    /// Deleted by the person. Kept until the server has no copy of it either.
+    var deleted: Bool?
 }
 
 /// An entry the server does not accept as it is; the person decides what happens to it.
@@ -46,6 +50,9 @@ actor OfflineInspectionQueue {
 
     private let changes: InspectionChanges
     private static let changePrefix = "change:"
+    /// Server ids of what went up while the app runs: a form or a list may still hold the old one.
+    private var uploaded: [String: String] = [:]
+
 
     init(store: OfflineStore = .shared, service: any InspectionServiceProtocol = InspectionAPIService(),
          changes: InspectionChanges? = nil) {
@@ -60,10 +67,10 @@ actor OfflineInspectionQueue {
     var count: Int { entries.count + store.allChanges().count }
 
     /// Everything that waits, for any hive.
-    func allPending() -> [InspectionOut] { entries.map(\.asInspection) }
+    func allPending() -> [InspectionOut] { entries.filter { $0.deleted != true }.map(\.asInspection) }
 
     func pending(hiveId: String) -> [InspectionOut] {
-        entries.filter { $0.hiveId == hiveId }.map(\.asInspection)
+        entries.filter { $0.hiveId == hiveId && $0.deleted != true }.map(\.asInspection)
     }
 
     func refused() -> [RefusedInspection] {
@@ -88,8 +95,7 @@ actor OfflineInspectionQueue {
         }
         guard let entry = entries.first(where: { $0.clientId == clientId }) else { return true }
         do {
-            _ = try await service.create(hiveId: entry.hiveId, request: entry.request)
-            remove(clientId: clientId)
+            try await upload(entry)
             return true
         } catch {
             recordFailure(clientId: clientId, error: error)
@@ -97,13 +103,57 @@ actor OfflineInspectionQueue {
         }
     }
 
+    /// Changes a visit that still waits, and tries to send it.
+    func edit(clientId: String, request: InspectionCreateRequest) async throws -> InspectionOut {
+        guard var entry = entries.first(where: { $0.clientId == clientId }) else {
+            // It went up while the form was open: the change goes to the stored one.
+            if let id = uploaded[clientId], let saved = try await changes.edit(id, request: request) {
+                return saved.inspection
+            }
+            throw APIError.notFound(NSLocalizedString("notUploaded.deleted", comment: ""))
+        }
+        entry = PendingInspection(
+            clientId: clientId, hiveId: entry.hiveId, request: request.withClientId(clientId),
+            createdAt: entry.createdAt, attempts: entry.attempts, edited: true
+        )
+        try store.savePending(entry)
+        _ = await retry(clientId: clientId)
+        return (entries.first { $0.clientId == clientId } ?? entry).asInspection
+    }
+
+    private func upload(_ entry: PendingInspection) async throws {
+        let saved = try await service.create(hiveId: entry.hiveId, request: entry.request)
+        store.rememberInspections([saved])
+        uploaded[entry.clientId] = saved.id
+        let now = entries.first { $0.clientId == entry.clientId }
+        remove(clientId: entry.clientId)
+        // Changed or deleted since, or an earlier attempt had stored an older text: follow up.
+        if now?.deleted == true {
+            _ = try? await changes.delete(saved.id)
+        } else if let now, now.edited == true {
+            _ = try? await changes.edit(saved.id, request: now.request)
+        }
+    }
+
     /// Only ever on the person's own word: the entry is nowhere else.
     func discard(clientId: String) async {
         if clientId.hasPrefix(Self.changePrefix) {
             await changes.discard(String(clientId.dropFirst(Self.changePrefix.count)))
-        } else {
-            remove(clientId: clientId)
+            return
         }
+        guard var entry = entries.first(where: { $0.clientId == clientId }) else {
+            if let id = uploaded[clientId] { _ = try? await changes.delete(id) }
+            return
+        }
+        // The server said no to it, so there is no copy anywhere else.
+        if entry.refusedStatus != nil {
+            remove(clientId: clientId)
+            return
+        }
+        // An attempt whose answer got lost may have stored it: ask again, then delete.
+        entry.deleted = true
+        try? store.savePending(entry)
+        _ = await retry(clientId: clientId)
     }
 
     /// Stores the entry, then tries once. Returns the server's inspection or the queued one.
@@ -146,8 +196,7 @@ actor OfflineInspectionQueue {
             // Somebody else signed in meanwhile: nothing of this account goes out under theirs.
             if store.owner != owner { break }
             do {
-                _ = try await service.create(hiveId: entry.hiveId, request: entry.request)
-                remove(clientId: entry.clientId)
+                try await upload(entry)
             } catch {
                 recordFailure(clientId: entry.clientId, error: error)
                 if error.isRefusal {
@@ -172,6 +221,11 @@ actor OfflineInspectionQueue {
         guard var entry = entries.first(where: { $0.clientId == clientId }) else { return }
         entry.attempts += 1
         entry.lastError = error.localizedDescription
+        // Deleted by the person and not accepted by the server: gone on both sides.
+        if entry.deleted == true && error.isRefusal {
+            remove(clientId: clientId)
+            return
+        }
         // A lost connection says nothing about the entry: what the server said before stands.
         if let status = error.refusedStatus { entry.refusedStatus = status }
         try? store.savePending(entry)

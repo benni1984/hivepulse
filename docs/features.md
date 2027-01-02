@@ -35,7 +35,7 @@ iPad as well (#581) and shows the same screens there, so an **I** means both.
 | Works without a connection; uploaded later (`client_id` makes a repeat harmless) | Both apps | | ✔ | ✔ | Inspections |
 | Read without a connection: apiaries, hives, inspections, treatments, move history, custom fields, QR scan and the home summary, from a local copy kept by `GET /sync/snapshot` (#882) | Both apps | | ✔ | ✔ | Offline Sync |
 | Entries the server does not accept are listed as "Not uploaded": look at them, send again, discard (#898) | Both apps | | ✔ | ✔ | Offline Sync |
-| Change and delete inspections without a connection; two edits of one inspection are merged, the same field is left to the user (#898) | Both apps | | ✔ | ✔ | Offline Sync |
+| Change and delete inspections without a connection; two edits of one inspection are merged, the same field is left to the user; also for inspections still waiting to be uploaded (#898) | Both apps | | ✔ | ✔ | Offline Sync |
 
 ## Home screen, treatments and reminders
 

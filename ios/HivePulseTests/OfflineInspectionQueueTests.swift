@@ -247,4 +247,30 @@ final class OfflineInspectionQueueTests: XCTestCase {
         let count = await queue.count
         XCTAssertEqual(count, 0)
     }
+
+    func test_aWaitingVisitCanBeChanged() async throws {
+        service.createResult = .failure(offline)
+        let waiting = try await queue.submit(hiveId: "h-1", request: request())
+        let clientId = String(waiting.id.dropFirst(pendingIdPrefix.count))
+
+        let changed = try await queue.edit(clientId: clientId, request: request(notes: "Neu"))
+
+        XCTAssertEqual(changed.id, waiting.id)
+        XCTAssertEqual(changed.notes, "Neu")
+        let pending = await queue.pending(hiveId: "h-1")
+        XCTAssertEqual(pending.first?.notes, "Neu")
+    }
+
+    func test_aDeletedWaitingVisit_staysHiddenUntilTheServerHasNone() async throws {
+        service.createResult = .failure(offline)
+        let waiting = try await queue.submit(hiveId: "h-1", request: request())
+
+        await queue.discard(clientId: String(waiting.id.dropFirst(pendingIdPrefix.count)))
+
+        let pending = await queue.pending(hiveId: "h-1")
+        XCTAssertTrue(pending.isEmpty)
+        // An earlier attempt may have stored it: it goes up once more and is then deleted.
+        let count = await queue.count
+        XCTAssertEqual(count, 1)
+    }
 }

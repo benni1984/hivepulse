@@ -167,6 +167,7 @@ fun HivePulseNavGraph(
             arguments = listOf(navArgument("hiveId") { type = NavType.StringType })) { back ->
             HiveDetailScreen(
                 hiveId = back.arguments!!.getString("hiveId")!!,
+                onEditWaiting = { hiveId, id -> navController.navigate("inspection_form/$hiveId?inspectionId=$id") },
                 onInspectionClick = { inspId, hiveId -> navController.navigate("inspection_detail/$inspId/$hiveId") },
                 onAddInspection   = { hiveId -> navController.navigate("inspection_form/$hiveId?inspectionId=") },
                 onStatsClick      = { hiveId -> navController.navigate("hive_stats/$hiveId") },

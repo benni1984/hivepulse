@@ -4,23 +4,23 @@
   "text": {
     "en": {
       "title": "Change inspections without a signal",
-      "body": "Both apps now let you change and delete inspections without a signal; it is uploaded later. If two people changed the same field, you decide which value counts. Android: editing an inspection now shows what is stored instead of an empty form."
+      "body": "Both apps now let you change and delete inspections without a signal; it is uploaded later. This includes inspections still waiting to be uploaded. If two people changed the same field, you decide which value counts. Android: editing an inspection now shows what is stored instead of an empty form."
     },
     "de": {
       "title": "Kontrollen ohne Netz ändern",
-      "body": "In beiden Apps kannst du Kontrollen jetzt auch ohne Netz ändern und löschen; übertragen wird später. Haben zwei dasselbe Feld geändert, entscheidest du, welcher Wert gilt. Android: Beim Bearbeiten einer Kontrolle steht jetzt das Gespeicherte im Formular statt eines leeren Formulars."
+      "body": "In beiden Apps kannst du Kontrollen jetzt auch ohne Netz ändern und löschen; übertragen wird später. Das gilt auch für Kontrollen, die noch auf den Upload warten. Haben zwei dasselbe Feld geändert, entscheidest du, welcher Wert gilt. Android: Beim Bearbeiten einer Kontrolle steht jetzt das Gespeicherte im Formular statt eines leeren Formulars."
     },
     "fr": {
       "title": "Modifier les visites sans réseau",
-      "body": "Les deux applications permettent désormais de modifier et supprimer des visites sans réseau ; l’envoi se fait plus tard. Si deux personnes ont changé le même champ, vous décidez quelle valeur compte. Android : la modification d’une visite affiche maintenant les données enregistrées au lieu d’un formulaire vide."
+      "body": "Les deux applications permettent désormais de modifier et supprimer des visites sans réseau ; l’envoi se fait plus tard. Cela vaut aussi pour les visites encore en attente d’envoi. Si deux personnes ont changé le même champ, vous décidez quelle valeur compte. Android : la modification d’une visite affiche maintenant les données enregistrées au lieu d’un formulaire vide."
     },
     "es": {
       "title": "Cambiar revisiones sin cobertura",
-      "body": "Las dos apps permiten ahora cambiar y borrar revisiones sin cobertura; se suben más tarde. Si dos personas cambiaron el mismo campo, tú decides qué valor vale. Android: al editar una revisión ahora se ve lo guardado en lugar de un formulario vacío."
+      "body": "Las dos apps permiten ahora cambiar y borrar revisiones sin cobertura; se suben más tarde. Esto incluye las revisiones que aún están pendientes de subir. Si dos personas cambiaron el mismo campo, tú decides qué valor vale. Android: al editar una revisión ahora se ve lo guardado en lugar de un formulario vacío."
     },
     "pl": {
       "title": "Zmieniaj przeglądy bez zasięgu",
-      "body": "W obu aplikacjach można teraz zmieniać i usuwać przeglądy bez zasięgu; zostaną wysłane później. Jeśli dwie osoby zmieniły to samo pole, Ty decydujesz, która wartość obowiązuje. Android: przy edycji przeglądu formularz pokazuje teraz zapisane dane zamiast być pusty."
+      "body": "W obu aplikacjach można teraz zmieniać i usuwać przeglądy bez zasięgu; zostaną wysłane później. Dotyczy to też przeglądów, które jeszcze czekają na przesłanie. Jeśli dwie osoby zmieniły to samo pole, Ty decydujesz, która wartość obowiązuje. Android: przy edycji przeglądu formularz pokazuje teraz zapisane dane zamiast być pusty."
     }
   }
 }

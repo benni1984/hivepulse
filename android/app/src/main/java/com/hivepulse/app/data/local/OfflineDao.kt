@@ -102,6 +102,9 @@ interface PendingInspectionDao {
     @Query("SELECT * FROM pending_inspections WHERE hiveId = :hiveId ORDER BY createdAt")
     suspend fun forHive(hiveId: String): List<PendingInspection>
 
+    @Query("SELECT * FROM pending_inspections WHERE clientId = :clientId")
+    suspend fun find(clientId: String): PendingInspection?
+
     @Query("SELECT COUNT(*) FROM pending_inspections")
     suspend fun count(): Int
 

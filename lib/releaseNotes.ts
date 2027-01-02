@@ -47,11 +47,11 @@ export const RELEASES: Release[] = [
       {
         kind: 'added',
         text: t(
-          'Both apps now let you change and delete inspections without a signal; it is uploaded later. If two people changed the same field, you decide which value counts.',
-          'In beiden Apps kannst du Kontrollen jetzt auch ohne Netz ändern und löschen; übertragen wird später. Haben zwei dasselbe Feld geändert, entscheidest du, welcher Wert gilt.',
-          'Les deux applications permettent désormais de modifier et supprimer des visites sans réseau ; l’envoi se fait plus tard. Si deux personnes ont changé le même champ, vous décidez quelle valeur compte.',
-          'Las dos apps permiten ahora cambiar y borrar revisiones sin cobertura; se suben más tarde. Si dos personas cambiaron el mismo campo, tú decides qué valor vale.',
-          'W obu aplikacjach można teraz zmieniać i usuwać przeglądy bez zasięgu; zostaną wysłane później. Jeśli dwie osoby zmieniły to samo pole, Ty decydujesz, która wartość obowiązuje.',
+          'Both apps now let you change and delete inspections without a signal; it is uploaded later. This includes inspections still waiting to be uploaded. If two people changed the same field, you decide which value counts.',
+          'In beiden Apps kannst du Kontrollen jetzt auch ohne Netz ändern und löschen; übertragen wird später. Das gilt auch für Kontrollen, die noch auf den Upload warten. Haben zwei dasselbe Feld geändert, entscheidest du, welcher Wert gilt.',
+          'Les deux applications permettent désormais de modifier et supprimer des visites sans réseau ; l’envoi se fait plus tard. Cela vaut aussi pour les visites encore en attente d’envoi. Si deux personnes ont changé le même champ, vous décidez quelle valeur compte.',
+          'Las dos apps permiten ahora cambiar y borrar revisiones sin cobertura; se suben más tarde. Esto incluye las revisiones que aún están pendientes de subir. Si dos personas cambiaron el mismo campo, tú decides qué valor vale.',
+          'W obu aplikacjach można teraz zmieniać i usuwać przeglądy bez zasięgu; zostaną wysłane później. Dotyczy to też przeglądów, które jeszcze czekają na przesłanie. Jeśli dwie osoby zmieniły to samo pole, Ty decydujesz, która wartość obowiązuje.',
         ),
       },
       {

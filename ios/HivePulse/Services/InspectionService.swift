@@ -92,6 +92,9 @@ struct InspectionService: InspectionServiceProtocol {
     }
 
     func update(_ id: String, request: InspectionCreateRequest) async throws -> InspectionOut {
+        if id.hasPrefix(pendingIdPrefix) {
+            return try await queue.edit(clientId: String(id.dropFirst(pendingIdPrefix.count)), request: request)
+        }
         // Without a connection the edit waits in the outbox (#898).
         if let saved = try await changes.edit(id, request: request) { return saved.inspection }
         let updated = try await api.update(id, request: request)
@@ -100,6 +103,10 @@ struct InspectionService: InspectionServiceProtocol {
     }
 
     func delete(_ id: String) async throws {
+        if id.hasPrefix(pendingIdPrefix) {
+            await queue.discard(clientId: String(id.dropFirst(pendingIdPrefix.count)))
+            return
+        }
         if try await changes.delete(id) != nil { return }
         try await api.delete(id)
         store.forgetInspection(id: id)

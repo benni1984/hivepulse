@@ -57,6 +57,8 @@ abstract class OfflineDatabase : RoomDatabase() {
                         "`changesJson` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `refusedStatus` INTEGER, " +
                         "PRIMARY KEY(`inspectionId`))"
                 )
+                db.execSQL("ALTER TABLE `pending_inspections` ADD COLUMN `edited` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `pending_inspections` ADD COLUMN `deleted` INTEGER NOT NULL DEFAULT 0")
             }
         }
 

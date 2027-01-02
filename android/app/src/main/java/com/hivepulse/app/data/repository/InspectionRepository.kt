@@ -52,12 +52,17 @@ class InspectionRepository @Inject constructor(
 
     /** Without a connection the edit waits in the outbox (#898). */
     suspend fun update(id: String, request: InspectionCreateRequest): SavedChange =
-        changes.edit(id, request)
+        if (id.startsWith(PENDING_ID_PREFIX)) queue.edit(id.removePrefix(PENDING_ID_PREFIX), request)
+        else changes.edit(id, request)
             ?: SavedChange(api.updateInspection(id, request), queued = false)
                 .also { cache.putInspections(it.inspection.hiveId, listOf(it.inspection)) }
 
     /** True when the deletion waits for a connection. */
     suspend fun delete(id: String): Boolean {
+        if (id.startsWith(PENDING_ID_PREFIX)) {
+            queue.discard(id.removePrefix(PENDING_ID_PREFIX))
+            return false
+        }
         changes.delete(id)?.let { return it }
         api.deleteInspection(id)
         cache.removeInspection(id)

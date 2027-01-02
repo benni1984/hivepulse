@@ -112,6 +112,8 @@ class HiveDetailViewModel @Inject constructor(
 fun HiveDetailScreen(
     hiveId: String,
     onInspectionClick: (String, String) -> Unit,
+    /** A visit that still waits for its upload opens straight in the form: (hiveId, id). */
+    onEditWaiting: (String, String) -> Unit = { _, _ -> },
     onAddInspection: (String) -> Unit,
     onStatsClick: (String) -> Unit,
     onQrClick: (String) -> Unit,
@@ -126,6 +128,24 @@ fun HiveDetailScreen(
     val state by vm.state.collectAsState()
     ReloadOnSync(onChanged = { vm.load() })
     var showEdit by remember { mutableStateOf(false) }
+    var discarding by remember { mutableStateOf<String?>(null) }
+
+    // A waiting visit exists only on this phone, so one tap is not enough to lose it.
+    discarding?.let { id ->
+        AlertDialog(
+            onDismissRequest = { discarding = null },
+            text = { Text(stringResource(R.string.not_uploaded_discard_confirm)) },
+            confirmButton = {
+                TextButton(
+                    onClick = { discarding = null; vm.deleteInspection(id) },
+                    modifier = Modifier.testTag("confirmDiscard"),
+                ) { Text(stringResource(R.string.not_uploaded_discard)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { discarding = null }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
 
     // The ViewModel survives while the inspection form is open (it belongs to this
     // navigation entry), but the composable is recreated when the user comes back — so
@@ -279,8 +299,13 @@ fun HiveDetailScreen(
                     items(state.inspections) { insp ->
                         InspectionListItem(
                             insp,
-                            onClick  = { if (!insp.isPending()) onInspectionClick(insp.id, hiveId) },
-                            onDelete = if (insp.isPending()) null else ({ vm.deleteInspection(insp.id) }),
+                            onClick  = {
+                                if (insp.isPending()) onEditWaiting(hiveId, insp.id)
+                                else onInspectionClick(insp.id, hiveId)
+                            },
+                            onDelete = {
+                                if (insp.isPending()) discarding = insp.id else vm.deleteInspection(insp.id)
+                            },
                         )
                     }
                 }
