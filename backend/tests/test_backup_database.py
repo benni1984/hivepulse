@@ -82,7 +82,12 @@ def test_nothing_is_stored_or_deleted_when_a_step_fails(monkeypatch, step):
 
 def test_age_is_a_checked_release_new_enough_for_a_post_quantum_key():
     assert "age-v1.4.0-linux-amd64.tar.gz" in WORKFLOW and "sha256sum --check" in WORKFLOW
-    assert "apt-get install -y postgresql-client-17\n" in WORKFLOW
+    # Production runs Postgres 18; pg_dump refuses a server newer than itself. Client,
+    # throwaway server and the script's default path have to name the same version.
+    script = (ROOT / "scripts" / "backup_database.py").read_text(encoding="utf-8")
+    assert "apt-get install -y postgresql-client-18\n" in WORKFLOW
+    assert "image: postgres:18\n" in WORKFLOW
+    assert "/usr/lib/postgresql/18/bin" in script
 
 
 def test_the_workflow_keeps_the_dump_out_of_the_public_repository():
