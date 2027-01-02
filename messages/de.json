@@ -358,7 +358,7 @@
   },
   "privacy": {
     "title": "Datenschutzerklärung",
-    "updated": "Zuletzt aktualisiert: Dezember 2026",
+    "updated": "Zuletzt aktualisiert: Januar 2027",
     "intro": "HivePulse ist eine Open-Source-Imker-App. Diese Datenschutzerklärung erläutert, welche Daten wir erheben, warum wir sie verarbeiten und welche Wahlmöglichkeiten du hast – insbesondere wie du steuerst, ob dein Bienenstand auf der öffentlichen Karte erscheint.",
     "s1title": "1. Erhobene Daten",
     "s1body": "Bei der Registrierung: deine E-Mail-Adresse, dein Anzeigename und deine bevorzugte Sprache. Bei der App-Nutzung: Bienenstands-Namen und GPS-Koordinaten (wenn du sie eingibst), Völkerdetails und Kontrolldaten. Wir erheben keine Gerätekennungen, Werbe-IDs oder genaue Standortdaten ohne ausdrückliche Eingabe durch dich. Wenn du eine Region für das Imkerjahr festlegst: das Land und die Postleitzahl, die du eingibst. Die Postleitzahl wird einmal nachgeschlagen, und nur die daraus gewonnene Position wird behalten, nie eine Adresse. Wenn du das Rechnungsmodul benutzt: deine Firmendaten (Name, Adresse, SIRET, gegebenenfalls USt-IdNr., Bankverbindung, Logo), die Daten deiner Kunden (Name, Adresse, gegebenenfalls SIRET, USt-IdNr., E-Mail-Adresse) sowie deine Produkte, Rechnungen und Gutschriften. Die Daten deiner Kunden verarbeiten wir nur in deinem Auftrag, um deine Rechnungen zu erstellen; für die Rechtmäßigkeit der Rechnungsstellung gegenüber deinen Kunden bist du verantwortlich.",
@@ -373,7 +373,7 @@
     "s6title": "6. Rechtsgrundlage (DSGVO und schweizerisches DSG)",
     "s6body": "Für EU/EWR-Nutzer verarbeiten wir deine Daten auf Basis der Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO) für die App-Kernfunktionen und auf Basis deiner ausdrücklichen Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) für die öffentliche Karte. Du kannst die Einwilligung jederzeit widerrufen. Wir betreiben den Dienst aus der Schweiz, daher gilt für diese Verarbeitung auch das schweizerische Datenschutzgesetz (DSG); wo sich beide unterscheiden, richten wir uns nach dem, was dir das stärkere Recht gibt.",
     "s7title": "7. Datenspeicherung",
-    "s7body": "Deine Daten werden gespeichert, solange dein Konto aktiv ist. Du kannst die vollständige Löschung unter hivepulse@multihead.de beantragen – wir löschen alle Daten innerhalb von 30 Tagen. Rechnungen und Gutschriften können nicht einzeln gelöscht werden, sie verschwinden erst mit dem Konto. Lade sie vorher herunter: Gesetzliche Aufbewahrungsfristen (in Frankreich in der Regel 10 Jahre) gelten für dich, nicht für uns.",
+    "s7body": "Deine Daten werden gespeichert, solange dein Konto aktiv ist. Du kannst die vollständige Löschung unter hivepulse@multihead.de beantragen – wir löschen alle Daten innerhalb von 30 Tagen. Rechnungen und Gutschriften können nicht einzeln gelöscht werden, sie verschwinden erst mit dem Konto. Lade sie vorher herunter: Gesetzliche Aufbewahrungsfristen (in Frankreich in der Regel 10 Jahre) gelten für dich, nicht für uns. Zum Schutz vor Datenverlust wird die Datenbank jede Nacht verschlüsselt gesichert, bei Vercel auf Servern in der EU. Sicherungen werden 30 Tage aufbewahrt, gelöschte Daten können also bis dahin noch darin enthalten sein; entstehen keine neuen Sicherungen, bleiben die letzten sieben erhalten, bis es wieder neue gibt.",
     "s8title": "8. Deine Rechte",
     "s8body": "Du hast das Recht auf Auskunft, Berichtigung, Löschung und Datenübertragbarkeit sowie das Widerspruchsrecht. Kontakt: hivepulse@multihead.de.",
     "s9title": "9. Sicherheit",
